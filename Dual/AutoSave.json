@@ -7,13 +7,13 @@
                     "Data": {
                         "BlendDuration": 1.0,
                         "Fov": 0.8726646304130554,
-                        "PosX": 38.20762634277344,
-                        "PosY": 30.104440689086914,
-                        "PosZ": -476.0928039550781,
-                        "RotW": 0.30102571845054626,
-                        "RotX": 0.00410420773550868,
-                        "RotY": -0.9535185694694519,
-                        "RotZ": 0.013000345788896084
+                        "PosX": 53.544921875,
+                        "PosY": 9.134721755981445,
+                        "PosZ": -339.69708251953125,
+                        "RotW": 0.9857094287872314,
+                        "RotX": -0.1654842644929886,
+                        "RotY": -0.031060192734003067,
+                        "RotZ": -0.005214490927755833
                     },
                     "Type": "CameraController"
                 }
@@ -21,7 +21,76 @@
             "Name": "MainCamera"
         },
         {
-            "Children": [],
+            "Children": [
+                {
+                    "Children": [],
+                    "Components": [
+                        {
+                            "Data": {
+                                "DamageAmount": 5.0,
+                                "DamageType": 0,
+                                "IsActive": true
+                            },
+                            "Type": "DamageDealerComponent"
+                        },
+                        {
+                            "Data": {
+                                "Position": [
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ],
+                                "Rotation": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "Scale": [
+                                    0.019999999552965164,
+                                    0.019999999552965164,
+                                    0.019999999552965164
+                                ]
+                            },
+                            "Type": "TransformComponent"
+                        },
+                        {
+                            "Data": {
+                                "ModelPath": "Resources/Models/knight/sword.sdkmesh",
+                                "TextureDir": "Resources/Models/knight"
+                            },
+                            "Type": "StaticModelComponent"
+                        },
+                        {
+                            "Data": {
+                                "ColliderTag": "",
+                                "ExtentsX": 0.5516932010650635,
+                                "ExtentsY": 0.05977078527212143,
+                                "ExtentsZ": 2.910851001739502,
+                                "IsTrigger": true,
+                                "Layer": 2,
+                                "Mask": 40,
+                                "OffsetX": -0.005071967840194702,
+                                "OffsetY": -1.3597309589385986e-07,
+                                "OffsetZ": -2.9160337448120117,
+                                "RotW": 1.0,
+                                "RotX": 0.0,
+                                "RotY": 0.0,
+                                "RotZ": 0.0
+                            },
+                            "Type": "OBBColliderComponent"
+                        },
+                        {
+                            "Data": {
+                                "OwnerTag": "Player",
+                                "SocketName": "WeaponSocket"
+                            },
+                            "Type": "SocketAttachmentComponent"
+                        }
+                    ],
+                    "Name": "Sword"
+                }
+            ],
             "Components": [
                 {
                     "Data": {
@@ -35,15 +104,15 @@
                 {
                     "Data": {
                         "Position": [
-                            62.49220657348633,
-                            5.675763130187988,
-                            -442.3213195800781
+                            52.89690399169922,
+                            -10.321025848388672,
+                            -350.7960510253906
                         ],
                         "Rotation": [
-                            -0.0,
                             0.0,
-                            -0.0,
-                            1.0
+                            -0.8660244941711426,
+                            0.0,
+                            0.5000015497207642
                         ],
                         "Scale": [
                             0.10000000149011612,
@@ -95,6 +164,8 @@
                         "ColliderTag": "HeadCollider",
                         "Height": 1.0,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -116,8 +187,10 @@
                 {
                     "Data": {
                         "ColliderTag": "BodyCollider",
-                        "Height": 3.716041088104248,
+                        "Height": 3.715578079223633,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -140,8 +213,10 @@
                 {
                     "Data": {
                         "ColliderTag": "RarmCollider",
-                        "Height": 2.5574285984039307,
+                        "Height": 2.5574448108673096,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -164,8 +239,10 @@
                 {
                     "Data": {
                         "ColliderTag": "RforearmCollider",
-                        "Height": 2.1603353023529053,
+                        "Height": 2.1603424549102783,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -188,8 +265,10 @@
                 {
                     "Data": {
                         "ColliderTag": "LarmCollider",
-                        "Height": 2.55743408203125,
+                        "Height": 2.5574307441711426,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -212,8 +291,10 @@
                 {
                     "Data": {
                         "ColliderTag": "LforearmCollider",
-                        "Height": 2.1603353023529053,
+                        "Height": 2.1603291034698486,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -236,8 +317,10 @@
                 {
                     "Data": {
                         "ColliderTag": "RupLegCollider",
-                        "Height": 4.1702094078063965,
+                        "Height": 4.170205116271973,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -260,8 +343,10 @@
                 {
                     "Data": {
                         "ColliderTag": "RLegCollider",
-                        "Height": 3.6981022357940674,
+                        "Height": 3.6980974674224854,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -284,8 +369,10 @@
                 {
                     "Data": {
                         "ColliderTag": "LupLegCollider",
-                        "Height": 4.170215606689453,
+                        "Height": 4.170206546783447,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -308,8 +395,10 @@
                 {
                     "Data": {
                         "ColliderTag": "LLegCollider",
-                        "Height": 3.6981046199798584,
+                        "Height": 3.6981041431427,
                         "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -335,12 +424,12 @@
                             {
                                 "BoneName": "mixamorig:RightHand",
                                 "Name": "WeaponSocket",
-                                "PosX": -1.7300000190734863,
-                                "PosY": 0.3799999952316284,
-                                "PosZ": -0.1899999976158142,
-                                "RotX": 3.0,
-                                "RotY": 1.600000023841858,
-                                "RotZ": 2.0
+                                "PosX": -1.9500000476837158,
+                                "PosY": 0.25,
+                                "PosZ": -0.4000000059604645,
+                                "RotX": 0.0,
+                                "RotY": 0.0,
+                                "RotZ": -1.27409029006958
                             }
                         ]
                     },
@@ -359,6 +448,8 @@
                         "ColliderTag": "PlayerRoot",
                         "Height": 12.0,
                         "IsTrigger": false,
+                        "Layer": 4,
+                        "Mask": 10,
                         "OffsetX": 0.0,
                         "OffsetY": 90.0,
                         "OffsetZ": 0.0,
@@ -380,77 +471,98 @@
             "Name": "Player"
         },
         {
-            "Children": [],
-            "Components": [
+            "Children": [
                 {
-                    "Data": {
-                        "DamageAmount": 5.0,
-                        "DamageType": 0,
-                        "IsActive": true
-                    },
-                    "Type": "DamageDealerComponent"
-                },
-                {
-                    "Data": {
-                        "Position": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "Rotation": [
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0
-                        ],
-                        "Scale": [
-                            2.0,
-                            2.0,
-                            2.0
-                        ]
-                    },
-                    "Type": "TransformComponent"
-                },
-                {
-                    "Data": {
-                        "ModelPath": "Resources/Models/knight/sword.sdkmesh",
-                        "TextureDir": "Resources/Models/knight"
-                    },
-                    "Type": "StaticModelComponent"
-                },
-                {
-                    "Data": {
-                        "ColliderTag": "",
-                        "ExtentsX": 0.30000001192092896,
-                        "ExtentsY": 0.10000000149011612,
-                        "ExtentsZ": 2.5,
-                        "IsTrigger": true,
-                        "OffsetX": 0.0,
-                        "OffsetY": 0.0,
-                        "OffsetZ": -3.299999952316284,
-                        "RotW": 1.0,
-                        "RotX": 0.0,
-                        "RotY": 0.0,
-                        "RotZ": 0.0
-                    },
-                    "Type": "OBBColliderComponent"
-                },
-                {
-                    "Data": {
-                        "OwnerTag": "Player",
-                        "SocketName": "WeaponSocket"
-                    },
-                    "Type": "SocketAttachmentComponent"
+                    "Children": [],
+                    "Components": [
+                        {
+                            "Data": {
+                                "DamageAmount": 20.0,
+                                "DamageType": 0,
+                                "IsActive": true
+                            },
+                            "Type": "DamageDealerComponent"
+                        },
+                        {
+                            "Data": {
+                                "Position": [
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ],
+                                "Rotation": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "Scale": [
+                                    0.10000000149011612,
+                                    0.10000000149011612,
+                                    0.10000000149011612
+                                ]
+                            },
+                            "Type": "TransformComponent"
+                        },
+                        {
+                            "Data": {
+                                "ModelPath": "Resources/Models/boss/axe.sdkmesh",
+                                "TextureDir": "Resources/Models/boss"
+                            },
+                            "Type": "StaticModelComponent"
+                        },
+                        {
+                            "Data": {
+                                "ColliderTag": "",
+                                "ExtentsX": 17.950000762939453,
+                                "ExtentsY": 27.450000762939453,
+                                "ExtentsZ": 3.4000000953674316,
+                                "IsTrigger": true,
+                                "Layer": 32,
+                                "Mask": 20,
+                                "OffsetX": -14.432999610900879,
+                                "OffsetY": 101.0770034790039,
+                                "OffsetZ": 1.1230000257492065,
+                                "RotW": 0.9998807907104492,
+                                "RotX": 0.008725827559828758,
+                                "RotY": -0.00011118090333184227,
+                                "RotZ": 0.01274007000029087
+                            },
+                            "Type": "OBBColliderComponent"
+                        },
+                        {
+                            "Data": {
+                                "ColliderTag": "",
+                                "Height": 8.0,
+                                "IsTrigger": true,
+                                "Layer": 32,
+                                "Mask": 20,
+                                "OffsetX": -0.7200000286102295,
+                                "OffsetY": 42.130001068115234,
+                                "OffsetZ": 0.2199999988079071,
+                                "Radius": 0.5,
+                                "RotW": 0.8011317849159241,
+                                "RotX": 0.01398380659520626,
+                                "RotY": -0.5982334613800049,
+                                "RotZ": 0.010442203842103481
+                            },
+                            "Type": "CapsuleColliderComponent"
+                        },
+                        {
+                            "Data": {
+                                "OwnerTag": "Enemy",
+                                "SocketName": "WeaponSocket"
+                            },
+                            "Type": "SocketAttachmentComponent"
+                        }
+                    ],
+                    "Name": "Axe"
                 }
             ],
-            "Name": "Sword"
-        },
-        {
-            "Children": [],
             "Components": [
                 {
                     "Data": {
-                        "CurrentHealth": 65.0,
+                        "CurrentHealth": 100.0,
                         "IsGameplayInvincible": false,
                         "IsInvincible": false,
                         "MaxHealth": 100.0
@@ -460,20 +572,20 @@
                 {
                     "Data": {
                         "Position": [
-                            58.699424743652344,
-                            5.6757636070251465,
-                            -415.134033203125
+                            36.64497756958008,
+                            -6.791845798492432,
+                            -370.7996520996094
                         ],
                         "Rotation": [
                             0.0,
-                            0.0692501813173294,
+                            0.942410409450531,
                             -0.0,
-                            -0.9975993037223816
+                            -0.33445876836776733
                         ],
                         "Scale": [
-                            0.15000002086162567,
+                            0.14999999105930328,
                             0.15000000596046448,
-                            0.15000002086162567
+                            0.14999999105930328
                         ]
                     },
                     "Type": "TransformComponent"
@@ -516,6 +628,8 @@
                         "ColliderTag": "",
                         "Height": 1.0,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -537,8 +651,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 6.461271286010742,
+                        "Height": 6.513240337371826,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -561,8 +677,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 7.395197868347168,
+                        "Height": 7.395175933837891,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -585,8 +703,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 4.740771770477295,
+                        "Height": 4.7407546043396,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -609,8 +729,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 7.395195960998535,
+                        "Height": 7.395175933837891,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -633,8 +755,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 4.7407121658325195,
+                        "Height": 4.740715503692627,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -657,8 +781,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 5.742430210113525,
+                        "Height": 5.742455005645752,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -681,8 +807,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 4.902595043182373,
+                        "Height": 4.902592182159424,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -705,8 +833,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 5.742433071136475,
+                        "Height": 5.742437839508057,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -729,8 +859,10 @@
                 {
                     "Data": {
                         "ColliderTag": "",
-                        "Height": 4.902579307556152,
+                        "Height": 4.9026031494140625,
                         "IsTrigger": true,
+                        "Layer": 8,
+                        "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
@@ -759,9 +891,9 @@
                                 "PosX": 1.0,
                                 "PosY": 3.0,
                                 "PosZ": -1.0,
-                                "RotX": 3.0,
+                                "RotX": 0.0,
                                 "RotY": 0.0,
-                                "RotZ": 1.5
+                                "RotZ": 4.659034252166748
                             }
                         ]
                     },
@@ -780,6 +912,8 @@
                         "ColliderTag": "EnemyRoot",
                         "Height": 17.0,
                         "IsTrigger": false,
+                        "Layer": 8,
+                        "Mask": 6,
                         "OffsetX": 0.0,
                         "OffsetY": 90.0,
                         "OffsetZ": 0.0,
@@ -799,88 +933,6 @@
                 }
             ],
             "Name": "Enemy"
-        },
-        {
-            "Children": [],
-            "Components": [
-                {
-                    "Data": {
-                        "DamageAmount": 20.0,
-                        "DamageType": 0,
-                        "IsActive": true
-                    },
-                    "Type": "DamageDealerComponent"
-                },
-                {
-                    "Data": {
-                        "Position": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "Rotation": [
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0
-                        ],
-                        "Scale": [
-                            10.0,
-                            10.0,
-                            10.0
-                        ]
-                    },
-                    "Type": "TransformComponent"
-                },
-                {
-                    "Data": {
-                        "ModelPath": "Resources/Models/boss/axe.sdkmesh",
-                        "TextureDir": "Resources/Models/boss"
-                    },
-                    "Type": "StaticModelComponent"
-                },
-                {
-                    "Data": {
-                        "ColliderTag": "",
-                        "ExtentsX": 0.20000000298023224,
-                        "ExtentsY": 0.30000001192092896,
-                        "ExtentsZ": 0.05000000074505806,
-                        "IsTrigger": true,
-                        "OffsetX": -0.4000000059604645,
-                        "OffsetY": -0.8999999761581421,
-                        "OffsetZ": -0.05000000074505806,
-                        "RotW": 0.9944382309913635,
-                        "RotX": 0.007766264025121927,
-                        "RotY": 0.009590537287294865,
-                        "RotZ": -0.10459624230861664
-                    },
-                    "Type": "OBBColliderComponent"
-                },
-                {
-                    "Data": {
-                        "ColliderTag": "",
-                        "Height": 8.0,
-                        "IsTrigger": true,
-                        "OffsetX": -0.07000000029802322,
-                        "OffsetY": -0.2199999988079071,
-                        "OffsetZ": -0.029999999329447746,
-                        "Radius": 0.5,
-                        "RotW": 0.9901007413864136,
-                        "RotX": 0.011069105938076973,
-                        "RotY": -0.016067586839199066,
-                        "RotZ": -0.13899579644203186
-                    },
-                    "Type": "CapsuleColliderComponent"
-                },
-                {
-                    "Data": {
-                        "OwnerTag": "Enemy",
-                        "SocketName": "WeaponSocket"
-                    },
-                    "Type": "SocketAttachmentComponent"
-                }
-            ],
-            "Name": "Axe"
         },
         {
             "Children": [
@@ -919,6 +971,8 @@
                             "Data": {
                                 "ColliderTag": "",
                                 "IsTrigger": false,
+                                "Layer": 2,
+                                "Mask": 4294967295,
                                 "ObjPath": "Resources/Models/stage/floor1.obj",
                                 "OffsetX": 0.0,
                                 "OffsetY": 0.0,
@@ -964,6 +1018,8 @@
                                 "ExtentsY": 1.0,
                                 "ExtentsZ": 10.0,
                                 "IsTrigger": false,
+                                "Layer": 2,
+                                "Mask": 4294967295,
                                 "OffsetX": 0.0,
                                 "OffsetY": 0.0,
                                 "OffsetZ": 0.0,
@@ -1008,6 +1064,8 @@
                                 "ExtentsY": 1.0,
                                 "ExtentsZ": 0.07999999821186066,
                                 "IsTrigger": false,
+                                "Layer": 2,
+                                "Mask": 4294967295,
                                 "OffsetX": 0.0,
                                 "OffsetY": 0.0,
                                 "OffsetZ": 0.0,
@@ -1052,6 +1110,8 @@
                                 "ExtentsY": 1.0,
                                 "ExtentsZ": 10.399999618530273,
                                 "IsTrigger": false,
+                                "Layer": 2,
+                                "Mask": 4294967295,
                                 "OffsetX": 0.0,
                                 "OffsetY": 0.0,
                                 "OffsetZ": 0.0,
@@ -1096,6 +1156,8 @@
                                 "ExtentsY": 1.0,
                                 "ExtentsZ": 0.07999999821186066,
                                 "IsTrigger": false,
+                                "Layer": 2,
+                                "Mask": 4294967295,
                                 "OffsetX": 0.0,
                                 "OffsetY": 0.0,
                                 "OffsetZ": 0.0,
@@ -1122,13 +1184,13 @@
                                 "Rotation": [
                                     0.0,
                                     0.0,
-                                    0.0,
-                                    1.0
+                                    -0.7071068286895752,
+                                    0.7071067690849304
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1156,13 +1218,13 @@
                                 "Rotation": [
                                     0.0,
                                     0.0,
-                                    0.0,
-                                    1.0
+                                    -0.7071068286895752,
+                                    0.7071067690849304
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1190,13 +1252,13 @@
                                 "Rotation": [
                                     0.0,
                                     0.0,
-                                    0.0,
-                                    1.0
+                                    -0.7071068286895752,
+                                    0.7071067690849304
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1224,13 +1286,13 @@
                                 "Rotation": [
                                     0.0,
                                     0.0,
-                                    0.0,
-                                    1.0
+                                    -0.7071068286895752,
+                                    0.7071067690849304
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1253,18 +1315,18 @@
                                 "Position": [
                                     10.0,
                                     0.0,
-                                    10.0
+                                    -10.0
                                 ],
                                 "Rotation": [
-                                    0.0,
-                                    0.7071068286895752,
-                                    0.0,
-                                    0.7071067690849304
+                                    0.7071067690849304,
+                                    -8.42937097900176e-08,
+                                    -0.7071068286895752,
+                                    -8.429370268459024e-08
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1290,15 +1352,15 @@
                                     10.0
                                 ],
                                 "Rotation": [
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0
+                                    0.7071067690849304,
+                                    8.42937097900176e-08,
+                                    0.7071068286895752,
+                                    -8.429370268459024e-08
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1324,15 +1386,15 @@
                                     10.0
                                 ],
                                 "Rotation": [
-                                    0.0,
-                                    0.7071068286895752,
-                                    0.0,
-                                    0.7071067690849304
+                                    -1.1920930376163597e-07,
+                                    -1.1920930376163597e-07,
+                                    -1.0,
+                                    1.4210858103333793e-14
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1358,15 +1420,15 @@
                                     -10.0
                                 ],
                                 "Rotation": [
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0
+                                    -1.1920930376163597e-07,
+                                    1.1920930376163597e-07,
+                                    1.0,
+                                    1.4210858103333793e-14
                                 ],
                                 "Scale": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.009999999776482582,
+                                    0.009999999776482582,
+                                    0.009999999776482582
                                 ]
                             },
                             "Type": "TransformComponent"
@@ -1380,6 +1442,56 @@
                         }
                     ],
                     "Name": "Bridge3"
+                },
+                {
+                    "Children": [],
+                    "Components": [
+                        {
+                            "Data": {
+                                "Position": [
+                                    -10.192133903503418,
+                                    -16.875038146972656,
+                                    42.78971481323242
+                                ],
+                                "Rotation": [
+                                    -0.0,
+                                    0.0,
+                                    -0.0,
+                                    1.0
+                                ],
+                                "Scale": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
+                            "Type": "TransformComponent"
+                        },
+                        {
+                            "Data": {
+                                "ColorMapPath": "Resources/Textures/colormap.bmp",
+                                "DiffuseColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "HeightMapPath": "Resources/Textures/heightmap.bmp",
+                                "HeightScale": 35.0,
+                                "IsVisible": true,
+                                "LightDirection": [
+                                    -1.0,
+                                    -1.0,
+                                    -0.6499999761581421
+                                ],
+                                "NormalMapPath": "",
+                                "TexturePath": "Resources/Textures/dirt01d.dds",
+                                "TextureTiling": 10.5,
+                                "isWiredFrame": false
+                            },
+                            "Type": "TerrainComponent"
+                        }
+                    ],
+                    "Name": "Terrian"
                 }
             ],
             "Components": [
