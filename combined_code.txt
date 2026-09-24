@@ -216,88 +216,6 @@ namespace HEIN
 
 
 ================================================================================
-FILE: Dual\BehaviourTree\BTAwakeCheckNode.cpp
-================================================================================
-
-#include "pch.h"
-#include "BTAwakeCheckNode.h"
-#include "BlackBoard/CombatBlackBoard.h"
-#include "Components/TransformComponent.h"
-#include "../../External/Engine/Camera/CameraController.h"
-
-HEIN::BTNodeState HEIN::BTAwakeCheckNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HEIN::ActorID targetID, float deltaTime)
-{
-	HEIN::CombatBlackBoard* blackboard = self->GetComponent<HEIN::CombatBlackBoard>();
-	if (!blackboard) return BTNodeState::Failure;
-
-	if (blackboard->hasBeenSeenByPlayer)
-	{
-		// Already awake, fail this node to let the rest of the AI run
-		return BTNodeState::Failure;
-	}
-
-	HEIN::Actor* player = manager->GetActor(targetID);
-	if (!player) return BTNodeState::Success; // Return success to stay idle if no player
-
-	HEIN::Actor* cameraActor = manager->GetActorByName(L"MainCamera");
-	if (!cameraActor) return BTNodeState::Success;
-
-	HEIN::CameraController* cam = cameraActor->GetComponent<HEIN::CameraController>();
-	HEIN::TransformComponent* transform = self->GetComponent<HEIN::TransformComponent>();
-
-	if (!cam || !transform) return BTNodeState::Success;
-
-	DirectX::SimpleMath::Vector3 camPos = cam->GetPosition();
-	DirectX::SimpleMath::Matrix view = cam->GetView();
-	DirectX::SimpleMath::Matrix invView = view.Invert();
-	DirectX::SimpleMath::Vector3 camForward = invView.Forward();
-	camForward.Normalize();
-
-	DirectX::SimpleMath::Vector3 enemyPos = transform->GetPosition();
-	DirectX::SimpleMath::Vector3 dirToEnemy = enemyPos - camPos;
-	dirToEnemy.Normalize();
-
-	float dot = camForward.Dot(dirToEnemy);
-	float distToPlayer = (enemyPos - camPos).Length();
-
-	// Wake up if looked at (dot > 0.0f is a 90 degree cone) 
-	// OR if the player gets closer than 15 meters
-	if (dot > 0.0f || distToPlayer < 15.0f)
-	{
-		blackboard->hasBeenSeenByPlayer = true;
-		return BTNodeState::Failure; // Wake up! Let the rest of the AI run.
-	}
-
-	// Not seen yet, stay idle
-	blackboard->activeNodeName = "Dormant / Unseen";
-	blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-	blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-	blackboard->isLockedOn = false;
-	
-	return BTNodeState::Success; // Stop BT execution here
-}
-
-
-================================================================================
-FILE: Dual\BehaviourTree\BTAwakeCheckNode.h
-================================================================================
-
-#pragma once
-#include "../../External/Engine/BehaviourTree/BTNode.h"
-#include "../../External/Engine/Entities/ActorManager.h"
-
-namespace HEIN
-{
-	class BTAwakeCheckNode : public BTNode
-	{
-	public:
-		BTAwakeCheckNode() {}
-		BTNodeState Tick(Actor* self, ActorManager* manager, ActorID targetID, float deltaTime) override;
-	};
-}
-
-
-================================================================================
 FILE: Dual\BehaviourTree\BTChaseNode.cpp
 ================================================================================
 
@@ -1897,6 +1815,7 @@ FILE: Dual\Factory\ActorFactory.cpp
 #include "../../External/Engine/Camera/CameraController.h"
 #include "ActorFactory.h"
 #include "../../External/Engine/Components/TransformComponent.h"
+#include "../../External/Engine/Components/ProceduralAnimationComponent.h"
 #include <BehaviourTree/BTReturnToSpawnNode.h>
 #include <BehaviourTree/BTCheckTetherNode.h>
 
@@ -2141,6 +2060,7 @@ HEIN::PlayerSpawnData HEIN::ActorFactory::CreateKnight(
     playerActor->AddComponent<HEIN::PlayerInputComponent>(&actorManager); 
     playerActor->AddComponent<HEIN::TargetTrackingComponent>(&actorManager, HEIN::ActorType::Enemy);
     playerActor->AddComponent<HEIN::CharacterMovementComponent>();
+    playerActor->AddComponent<HEIN::ProceduralAnimationComponent>(&actorManager);
 
     playerActor->Start();
     return spawnData;
@@ -2303,90 +2223,7 @@ HEIN::ActorID HEIN::ActorFactory::CreateStage(ActorManager& actorManager, GameCo
     floorActor->SetParent(stageRoot->GetID());
     stageRoot->AddChild(floorActor->GetID());
 
-    // WALL CHILD 
-    DirectX::SimpleMath::Vector3 wallPosition[] =
-    {
-        DirectX::SimpleMath::Vector3(9.0f, 1.0f, 0.0f),
-        DirectX::SimpleMath::Vector3(0.0f, 1.0f, 9.0f),
-        DirectX::SimpleMath::Vector3(-9.0f, 1.0f, 0.0f),
-        DirectX::SimpleMath::Vector3(0.0f, 1.0f, -9.0f),
-    };
-    DirectX::SimpleMath::Vector3 wallColPos[] =
-    {
-        DirectX::SimpleMath::Vector3(0.08f, 1.0f, 10.0f),
-        DirectX::SimpleMath::Vector3(10.0f, 1.0f, 0.08f),
-        DirectX::SimpleMath::Vector3(0.08f, 1.0f, 10.4f),
-        DirectX::SimpleMath::Vector3(10.0f, 1.0f, 0.08f)
-    };
-    for (int i = 0; i < 4; ++i)
-    {
-        std::wstring wallName = L"StageWall" + std::to_wstring(i);
-        HEIN::Actor* wallActor = actorManager.CreateActor(wallName);
-        HEIN::TransformComponent* wallTrans = wallActor->AddComponent<HEIN::TransformComponent>();
-        wallTrans->SetPosition(wallPosition[i]);
-        HEIN::AABBColliderComponent* wallCol = wallActor->AddComponent<HEIN::AABBColliderComponent>();
-        wallCol->Initialize(wallColPos[i]);
-        wallCol->SetCollisionLayer(CollisionLayer::Layer_Environment);
-        wallActor->SetParent(stageRoot->GetID());
-        stageRoot->AddChild(wallActor->GetID());
-
-        wallActor->Start();
-    }
-    
-
-    // PILLAR
-    DirectX::SimpleMath::Vector3 pillarPosition[] =
-    {
-        DirectX::SimpleMath::Vector3(10.0f, 0.0f, 10.0f),
-        DirectX::SimpleMath::Vector3(10.0f, 0.0f, -10.0f),
-        DirectX::SimpleMath::Vector3(-10.0f, 0.0f, 10.0f),
-        DirectX::SimpleMath::Vector3(-10.0f, 0.0f, -10.0f)
-    };
-    
-    for (int i = 0; i < 4; ++i)
-    {
-        std::wstring pillarName = L"Pillar" + std::to_wstring(i);
-        HEIN::Actor* pillarActor = actorManager.CreateActor(pillarName);
-        HEIN::TransformComponent* pillarTrans = pillarActor->AddComponent<HEIN::TransformComponent>();
-        pillarTrans->SetPosition(pillarPosition[i]);
-        HEIN::StaticModelComponent* pillarModel = pillarActor->AddComponent<HEIN::StaticModelComponent>();
-        pillarModel->Initialize(gameContext, L"Resources/Models/stage/pillar.sdkmesh", L"Resources/Models/stage");
-
-        pillarActor->SetParent(stageRoot->GetID());
-        stageRoot->AddChild(pillarActor->GetID());
-
-        pillarActor->Start();
-    }
-    // Bridge
-    DirectX::SimpleMath::Vector3 bridgePosition[] =
-    {
-        DirectX::SimpleMath::Vector3(10.0f, 0.0f, 10.0f),
-        DirectX::SimpleMath::Vector3(-10.0f, 0.0f, 10.0f),
-        DirectX::SimpleMath::Vector3(10.0f, 0.0f, -10.0f),
-        DirectX::SimpleMath::Vector3(-10.0f, 0.0f, -10.0f)
-    };
-    DirectX::SimpleMath::Vector3 bridgeRotation[] =
-    {
-        DirectX::SimpleMath::Vector3(0.0f, DirectX::XMConvertToRadians(90.0f), 0.0f),
-        DirectX::SimpleMath::Vector3(0.0f, DirectX::XMConvertToRadians(0.0f), 0.0f),
-        DirectX::SimpleMath::Vector3(0.0f, DirectX::XMConvertToRadians(90.0f), 0.0f),
-        DirectX::SimpleMath::Vector3(0.0f, DirectX::XMConvertToRadians(0.0f), 0.0f)
-    };
-
-    for (int i = 0; i < 4; ++i)
-    {
-        std::wstring bridgeName = L"Bridge" + std::to_wstring(i);
-        HEIN::Actor* bridgeActor = actorManager.CreateActor(bridgeName);
-        HEIN::TransformComponent* bridgeTrans = bridgeActor->AddComponent<HEIN::TransformComponent>();
-        bridgeTrans->SetPosition(bridgePosition[i]);
-        bridgeTrans->SetRotationEuler(bridgeRotation[i]);
-        HEIN::StaticModelComponent* bridModel = bridgeActor->AddComponent<HEIN::StaticModelComponent>();
-        bridModel->Initialize(gameContext, L"Resources/Models/stage/bridge.sdkmesh", L"Resources/Models/stage");
-        bridgeActor->SetParent(stageRoot->GetID());
-        stageRoot->AddChild(bridgeActor->GetID());
-
-        bridgeActor->Start();
-    }
+   
    
 
     stageRoot->Start();
@@ -2653,6 +2490,8 @@ HEIN::EnemySpawnData HEIN::ActorFactory::CreateEnemy(
     dodgeConfig.transitions["OnStrafe"] = "Strafe";
     fsm->AddState("Dodge", std::make_unique<HEIN::DodgeState>(dodgeConfig));
 
+    enemyActor->AddComponent<HEIN::ProceduralAnimationComponent>(&actorManager);
+
     enemyActor->Start();
     return spawnData;
 }
@@ -2863,7 +2702,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
             g_game->RegisterScene<GameScene>("GameScene");
 
             // Load the initial scene
-            g_game->LoadScene("GameScene");
+            g_game->LoadScene("TitleScene");
         }
 
         // Main message loop
@@ -3158,6 +2997,8 @@ FILE: Dual\Scene\GameScene\GameScene.cpp
 #include <utility>
 #include "../../../External/Engine/Common/json.hpp"
 #include <Components/TerrainComponent.h>
+#include "../../../External/Engine/Components/ColliderComponent/TerrainColliderComponent.h"
+#include "../../../External/Engine/Factory/ComponentFactory.h"
 
 using namespace DirectX;
 
@@ -3176,7 +3017,7 @@ void GameScene::OnEnter(GameContext& gameContext)
     // Default Projection
     D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
     float aspectRatio = static_cast<float>(viewport.Width) / static_cast<float>(viewport.Height);
-    m_proj = SimpleMath::Matrix::CreatePerspectiveFieldOfView(DirectX::XM_PI / 4.0f, aspectRatio, 0.01f, 1000.0f);
+    m_proj = SimpleMath::Matrix::CreatePerspectiveFieldOfView(DirectX::XM_PI / 4.0f, aspectRatio, 0.01f, 5000.0f);
 
 
     // -------------------------------------------------------
@@ -3507,7 +3348,7 @@ void GameScene::Update(GameContext& gameContext)
     {
         D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
         float aspectRatio = static_cast<float>(viewport.Width) / static_cast<float>(viewport.Height);
-        m_proj = DirectX::SimpleMath::Matrix::CreatePerspectiveFieldOfView(activeCamera->GetFov(), aspectRatio, 0.1f, 1000.0f);
+        m_proj = DirectX::SimpleMath::Matrix::CreatePerspectiveFieldOfView(activeCamera->GetFov(), aspectRatio, 0.1f, 5000.0f);
     }
 
     // // ---------------------------------------------------------
@@ -5228,6 +5069,7 @@ FILE: External\Engine\Camera\CameraCollisionHelper.h
 #include <Components/ColliderComponent/MeshColliderComponent.h>
 #include <Components/ColliderComponent/AABBColliderComponent.h>
 #include <Components/ColliderComponent/OBBColliderComponent.h>
+#include <Components/ColliderComponent/TerrainColliderComponent.h>
 #include <Common/CollisionMath.h>
 #include <vector>
 #include <algorithm>
@@ -5319,6 +5161,35 @@ namespace HEIN
 								closestHit = safeDist;
 							}
 						}
+					}
+				}
+
+				// Terrain Colliders (Ray Marching approximation)
+				std::vector<TerrainColliderComponent*> terrains = actor->GetComponents<TerrainColliderComponent>();
+				for (auto* terrain : terrains)
+				{
+					if (terrain == nullptr) continue;
+					
+					float stepSize = 0.5f; // half meter steps
+					float t = 0.0f;
+					while (t <= maxDistance)
+					{
+						DirectX::SimpleMath::Vector3 p = rayOrigin + rayDir * t;
+						float terrainHeight = 0.0f;
+						DirectX::SimpleMath::Vector3 terrainNormal;
+						if (terrain->GetHeightAtPosition(p.x, p.z, terrainHeight, terrainNormal))
+						{
+							if (p.y - cameraRadius < terrainHeight)
+							{
+								float safeDist = std::max(minDistance, t);
+								if (safeDist < closestHit)
+								{
+									closestHit = safeDist;
+								}
+								break;
+							}
+						}
+						t += stepSize;
 					}
 				}
 			}
@@ -11090,6 +10961,380 @@ namespace HEIN
 
 
 ================================================================================
+FILE: External\Engine\Components\ProceduralAnimationComponent.cpp
+================================================================================
+
+#include "pch.h"
+#include "ProceduralAnimationComponent.h"
+#include "Components/SkinnedModelComponent.h"
+#include "Components/ColliderComponent/TerrainColliderComponent.h"
+#include "Components/TransformComponent.h"
+#include "Entities/ActorManager.h"
+#include <ImGui/imgui.h>
+#include <algorithm>
+#include <cmath>
+
+using namespace DirectX::SimpleMath;
+
+namespace HEIN
+{
+    ProceduralAnimationComponent::ProceduralAnimationComponent(Actor* owner, ActorManager* manager) 
+        : IComponent(owner), m_actorManager(manager)
+    {
+        // Default chains like Unity/Unreal Avatar
+        m_ikChains.push_back({ L"mixamorig:LeftFoot", L"mixamorig:LeftLeg", L"mixamorig:LeftUpLeg", 1.0f, true });
+        m_ikChains.push_back({ L"mixamorig:RightFoot", L"mixamorig:RightLeg", L"mixamorig:RightUpLeg", 1.0f, true });
+    }
+
+    nlohmann::json ProceduralAnimationComponent::Serialize()
+    {
+        nlohmann::json data = IComponent::Serialize();
+        data["Enabled"] = m_enabled;
+        data["GlobalIKWeight"] = m_globalIKWeight;
+
+        nlohmann::json chainsJson = nlohmann::json::array();
+        for (const auto& chain : m_ikChains)
+        {
+            nlohmann::json c;
+            c["Effector"] = std::string(chain.effectorBoneName.begin(), chain.effectorBoneName.end());
+            c["Mid"] = std::string(chain.midBoneName.begin(), chain.midBoneName.end());
+            c["Root"] = std::string(chain.rootBoneName.begin(), chain.rootBoneName.end());
+            c["Weight"] = chain.weight;
+            c["IsFoot"] = chain.isFoot;
+            chainsJson.push_back(c);
+        }
+        data["IKChains"] = chainsJson;
+
+        return data;
+    }
+
+    void ProceduralAnimationComponent::Deserialize(const nlohmann::json& data)
+    {
+        IComponent::Deserialize(data);
+        if (data.contains("Enabled")) m_enabled = data["Enabled"];
+        if (data.contains("GlobalIKWeight")) m_globalIKWeight = data["GlobalIKWeight"];
+
+        if (data.contains("IKChains") && data["IKChains"].is_array())
+        {
+            m_ikChains.clear();
+            for (const auto& c : data["IKChains"])
+            {
+                IKChain chain;
+                if (c.contains("Effector")) { std::string s = c["Effector"]; chain.effectorBoneName = std::wstring(s.begin(), s.end()); }
+                if (c.contains("Mid")) { std::string s = c["Mid"]; chain.midBoneName = std::wstring(s.begin(), s.end()); }
+                if (c.contains("Root")) { std::string s = c["Root"]; chain.rootBoneName = std::wstring(s.begin(), s.end()); }
+                if (c.contains("Weight")) chain.weight = c["Weight"];
+                if (c.contains("IsFoot")) chain.isFoot = c["IsFoot"];
+                m_ikChains.push_back(chain);
+            }
+        }
+    }
+
+    void ProceduralAnimationComponent::OnInspectorGUI(GameContext& gameContext)
+    {
+        if (ImGui::CollapsingHeader("Procedural Animation (Whole Body IK)", ImGuiTreeNodeFlags_DefaultOpen))
+        {
+            ImGui::Checkbox("Enable Procedural IK", &m_enabled);
+            ImGui::SliderFloat("Global IK Weight", &m_globalIKWeight, 0.0f, 1.0f);
+
+            ImGui::Separator();
+            ImGui::Text("IK Chains");
+            
+            for (size_t i = 0; i < m_ikChains.size(); ++i)
+            {
+                ImGui::PushID((int)i);
+                auto& chain = m_ikChains[i];
+                
+                auto drawStr = [](const char* label, std::wstring& ws) {
+                    std::string s(ws.begin(), ws.end());
+                    char buf[256];
+                    strcpy_s(buf, s.c_str());
+                    if (ImGui::InputText(label, buf, 256)) {
+                        std::string ns(buf);
+                        ws = std::wstring(ns.begin(), ns.end());
+                    }
+                };
+
+                drawStr("Effector", chain.effectorBoneName);
+                drawStr("Mid", chain.midBoneName);
+                drawStr("Root", chain.rootBoneName);
+                ImGui::SliderFloat("Weight", &chain.weight, 0.0f, 1.0f);
+                ImGui::Checkbox("Is Foot", &chain.isFoot);
+                
+                if (ImGui::Button("Remove Chain"))
+                {
+                    m_ikChains.erase(m_ikChains.begin() + i);
+                    ImGui::PopID();
+                    break;
+                }
+                ImGui::PopID();
+                ImGui::Separator();
+            }
+
+            if (ImGui::Button("Add IK Chain"))
+            {
+                m_ikChains.push_back({L"NewEffector", L"NewMid", L"NewRoot", 1.0f, false});
+            }
+
+            if (m_terrain)
+                ImGui::TextColored(ImVec4(0, 1, 0, 1), "Terrain Linked");
+            else
+                ImGui::TextColored(ImVec4(1, 0, 0, 1), "Terrain Not Linked");
+        }
+    }
+
+    void ProceduralAnimationComponent::Start()
+    {
+        m_skinnedModel = m_owner->GetComponent<SkinnedModelComponent>();
+    }
+
+    void ProceduralAnimationComponent::Update(float deltaTime) {}
+
+    void ProceduralAnimationComponent::LateUpdate(float deltaTime)
+    {
+        if (!m_enabled || m_globalIKWeight <= 0.01f) return;
+        SolveWholeBodyIK();
+    }
+
+    void ProceduralAnimationComponent::SolveWholeBodyIK()
+    {
+        if (!m_terrain && m_actorManager)
+        {
+            for (auto& pair : m_actorManager->GetAllActors())
+            {
+                if (auto t = pair.second->GetComponent<TerrainColliderComponent>())
+                {
+                    m_terrain = t;
+                    break;
+                }
+            }
+        }
+
+        if (!m_skinnedModel) return;
+
+        const Matrix* currentLocalBones = m_skinnedModel->GetCurrentLocalBones();
+        if (!currentLocalBones) return;
+
+        size_t boneCount = m_skinnedModel->GetBoneCount();
+        std::vector<Matrix> modifiedBones(currentLocalBones, currentLocalBones + boneCount);
+
+        TransformComponent* transform = m_owner->GetComponent<TransformComponent>();
+        if (!transform) return;
+
+        Matrix worldMatrix = transform->GetWorldMatrix();
+
+        for (const auto& chain : m_ikChains)
+        {
+            float totalWeight = chain.weight * m_globalIKWeight;
+            if (totalWeight <= 0.01f) continue;
+
+            int effector = m_skinnedModel->GetBoneIndex(chain.effectorBoneName);
+            int mid = m_skinnedModel->GetBoneIndex(chain.midBoneName);
+            int root = m_skinnedModel->GetBoneIndex(chain.rootBoneName);
+
+            if (effector != -1 && mid != -1 && root != -1)
+            {
+                SolveTwoBoneIK(modifiedBones.data(), root, mid, effector, worldMatrix, totalWeight, chain.isFoot);
+            }
+        }
+
+        m_skinnedModel->OverrideBones(modifiedBones.data());
+    }
+
+    void ProceduralAnimationComponent::SolveTwoBoneIK(
+        Matrix* localBones,
+        int rootIdx, int midIdx, int effectorIdx,
+        const Matrix& worldMatrix,
+        float weight, bool alignToTerrain)
+    {
+        Matrix rootParentToWorld = Matrix::Identity;
+        int curr = m_skinnedModel->GetParentBoneIndex(rootIdx);
+        while (curr != -1)
+        {
+            rootParentToWorld = rootParentToWorld * localBones[curr];
+            curr = m_skinnedModel->GetParentBoneIndex(curr);
+        }
+        rootParentToWorld = rootParentToWorld * worldMatrix;
+
+        Matrix rootWorld = localBones[rootIdx] * rootParentToWorld;
+        Matrix midWorld = localBones[midIdx] * rootWorld;
+        Matrix effectorWorld = localBones[effectorIdx] * midWorld;
+
+        Vector3 rootPos = rootWorld.Translation();
+        Vector3 midPos = midWorld.Translation();
+        Vector3 effectorPos = effectorWorld.Translation();
+
+        float l1 = Vector3::Distance(rootPos, midPos);
+        float l2 = Vector3::Distance(midPos, effectorPos);
+
+        if (l1 < 0.001f || l2 < 0.001f) return;
+
+        Vector3 targetPos = effectorPos;
+        Quaternion effectorRot = Quaternion::Identity;
+
+        if (alignToTerrain && m_terrain)
+        {
+            float h = 0.0f;
+            Vector3 normal;
+            bool hit = m_terrain->GetHeightAtPosition(effectorPos.x, effectorPos.z, h, normal);
+
+            if (hit)
+            {
+                float rootY = worldMatrix.Translation().y;
+                float targetY = h + (effectorPos.y - rootY);
+                if ((effectorPos.y - targetY) < 25.0f) 
+                {
+                    targetPos.y = targetY;
+                    effectorRot = Quaternion::FromToRotation(Vector3::Up, normal);
+                }
+            }
+        }
+
+        Vector3 rootToTarget = targetPos - rootPos;
+        float d = rootToTarget.Length();
+        if (d < 0.001f) return;
+
+        d = std::clamp(d, 0.01f, l1 + l2 - 0.001f);
+        rootToTarget.Normalize();
+
+        Vector3 rootToEffector = effectorPos - rootPos;
+        if (rootToEffector.LengthSquared() < 0.001f) return;
+        rootToEffector.Normalize();
+
+        Quaternion alignRot = Quaternion::Slerp(Quaternion::Identity, Quaternion::FromToRotation(rootToEffector, rootToTarget), weight);
+        Matrix alignMatrix = Matrix::CreateFromQuaternion(alignRot);
+
+        Vector3 rootToMid = midPos - rootPos;
+        if (rootToMid.LengthSquared() < 0.001f) return;
+        
+        Vector3 alignedRootToMid = Vector3::TransformNormal(rootToMid, alignMatrix);
+        alignedRootToMid.Normalize();
+        rootToMid.Normalize();
+
+        Vector3 bendAxis = rootToTarget.Cross(alignedRootToMid);
+        if (bendAxis.LengthSquared() < 0.001f)
+        {
+            bendAxis = worldMatrix.Right();
+            if (bendAxis.LengthSquared() < 0.0001f) bendAxis = Vector3::Right;
+        }
+        bendAxis.Normalize();
+
+        float cosRoot = std::clamp((l1 * l1 + d * d - l2 * l2) / (2.0f * l1 * d), -1.0f, 1.0f);
+        float cosMid = std::clamp((l1 * l1 + l2 * l2 - d * d) / (2.0f * l1 * l2), -1.0f, 1.0f);
+
+        float targetRootAngle = acosf(cosRoot);
+        float targetMidAngle = acosf(cosMid);
+
+        float currentRootAngle = acosf(std::clamp(alignedRootToMid.Dot(rootToTarget), -1.0f, 1.0f));
+
+        Vector3 midToEffector = effectorPos - midPos;
+        if (midToEffector.LengthSquared() < 0.001f) return;
+        midToEffector.Normalize();
+        float currentMidAngle = acosf(std::clamp(rootToMid.Dot(midToEffector), -1.0f, 1.0f));
+
+        float rootBendDelta = (targetRootAngle - currentRootAngle) * weight;
+        Matrix rootWorldRotation = Matrix::CreateFromAxisAngle(bendAxis, rootBendDelta);
+
+        float midBendDelta = (currentMidAngle - (DirectX::XM_PI - targetMidAngle)) * weight;
+        Matrix midWorldRotation = Matrix::CreateFromAxisAngle(bendAxis, midBendDelta);
+
+        // Apply
+        Matrix newRootWorld = rootWorld;
+        newRootWorld.Translation(Vector3::Zero);
+        newRootWorld = newRootWorld * alignMatrix * rootWorldRotation;
+        newRootWorld.Translation(rootPos);
+        localBones[rootIdx] = newRootWorld * rootParentToWorld.Invert();
+
+        Matrix updatedMidWorld = localBones[midIdx] * newRootWorld;
+        Vector3 newMidPos = updatedMidWorld.Translation();
+
+        Matrix newMidWorld = updatedMidWorld;
+        newMidWorld.Translation(Vector3::Zero);
+        newMidWorld = newMidWorld * midWorldRotation;
+        newMidWorld.Translation(newMidPos);
+        localBones[midIdx] = newMidWorld * newRootWorld.Invert();
+
+        if (alignToTerrain)
+        {
+            Matrix updatedEffectorWorld = localBones[effectorIdx] * newMidWorld;
+            Vector3 newEffectorPos = updatedEffectorWorld.Translation();
+            Quaternion blendedRot = Quaternion::Slerp(Quaternion::Identity, effectorRot, weight);
+            
+            Matrix effectorRotMatrix = Matrix::CreateFromQuaternion(blendedRot);
+            Matrix preservedEffectorWorld = effectorWorld;
+            preservedEffectorWorld.Translation(Vector3::Zero);
+            preservedEffectorWorld = preservedEffectorWorld * effectorRotMatrix;
+            preservedEffectorWorld.Translation(newEffectorPos);
+
+            localBones[effectorIdx] = preservedEffectorWorld * newMidWorld.Invert();
+        }
+    }
+}
+
+
+================================================================================
+FILE: External\Engine\Components\ProceduralAnimationComponent.h
+================================================================================
+
+#pragma once
+#include <Components/IComponent.h>
+#include <SimpleMath.h>
+#include <string>
+#include <vector>
+
+namespace HEIN
+{
+    class ActorManager;
+    class SkinnedModelComponent;
+    class TerrainColliderComponent;
+
+    struct IKChain
+    {
+        std::wstring effectorBoneName;
+        std::wstring midBoneName;
+        std::wstring rootBoneName;
+        float weight = 1.0f;
+        bool isFoot = false;
+    };
+
+    class ProceduralAnimationComponent : public IComponent
+    {
+    private:
+        ActorManager* m_actorManager = nullptr;
+        SkinnedModelComponent* m_skinnedModel = nullptr;
+        TerrainColliderComponent* m_terrain = nullptr;
+
+        bool m_enabled = true;
+        float m_globalIKWeight = 1.0f;
+
+        std::vector<IKChain> m_ikChains;
+        
+    public:
+        ProceduralAnimationComponent(Actor* owner, ActorManager* manager = nullptr);
+        ~ProceduralAnimationComponent() = default;
+        
+        std::string GetComponentName() const override { return "ProceduralAnimationComponent"; }
+
+        nlohmann::json Serialize() override;
+        void Deserialize(const nlohmann::json& data) override;
+        void OnInspectorGUI(GameContext& gameContext) override;
+
+        void Start() override;
+        void Update(float deltaTime) override;
+        void LateUpdate(float deltaTime) override;
+
+    private:
+        void SolveWholeBodyIK();
+        void SolveTwoBoneIK(
+            DirectX::SimpleMath::Matrix* localBones,
+            int rootIdx, int midIdx, int effectorIdx,
+            const DirectX::SimpleMath::Matrix& worldMatrix,
+            float weight, bool alignToTerrain);
+    };
+}
+
+
+================================================================================
 FILE: External\Engine\Components\RigidBodyComponent.cpp
 ================================================================================
 
@@ -11925,6 +12170,19 @@ namespace HEIN
 		void SetVisible(bool visible) { m_isVisible = visible; }
 		bool IsVisible() const { return m_isVisible; }
 
+		const DirectX::SimpleMath::Matrix* GetCurrentLocalBones() const
+		{
+			if (m_isBlending)
+			{
+				return reinterpret_cast<const DirectX::SimpleMath::Matrix*>(m_blendedLocalBones.get());
+			}
+			if (m_currentAnimation)
+			{
+				return reinterpret_cast<const DirectX::SimpleMath::Matrix*>(m_currentAnimation->GetLocalBones());
+			}
+			return nullptr;
+		}
+
 		size_t GetBoneCount() const { return m_model ? m_model->bones.size() : 0; }
 
 		std::string GetBoneName(int index) const
@@ -11968,7 +12226,6 @@ namespace HEIN
 				m_currentAnimation->ApplySkinMatrix(*m_model, m_model->bones.size(), m_skinBones.get());
 			}
 		}
-
 	};
 }
 
@@ -14160,6 +14417,11 @@ void HEIN::TerrainComponent::Draw(
 		dataPtr->hasNormalMap = m_normalTexture ? 1.0f : 0.0f;
 		dataPtr->hasAlphaMap = m_alphaTexture ? 1.0f : 0.0f;
 		dataPtr->hasTexture2 = m_texture2 ? 1.0f : 0.0f;
+		dataPtr->fogStart = m_fogStart;
+		dataPtr->fogEnd = m_fogEnd;
+		dataPtr->padding1 = 0.0f;
+		dataPtr->padding2 = 0.0f;
+		dataPtr->fogColor = m_fogColor;
 		context->Unmap(m_lightBuffer.Get(), 0);
 	}
 	context->PSSetConstantBuffers(1, 1, m_lightBuffer.GetAddressOf());
@@ -14203,7 +14465,7 @@ void HEIN::TerrainComponent::Draw(
 				fov,
 				aspect,
 				0.1f,
-				1000.0f
+				5000.0f
 			);
 		}
 
@@ -14280,6 +14542,10 @@ nlohmann::json HEIN::TerrainComponent::Serialize()
 	data["HeightMapPath"] = narrowPath;
 	std::string texPath(m_textureFilename.begin(), m_textureFilename.end());
 	data["TexturePath"] = texPath;
+	std::string tex2Path(m_texture2Filename.begin(), m_texture2Filename.end());
+	data["Texture2Path"] = tex2Path;
+	std::string alphaPath(m_alphaMapFilename.begin(), m_alphaMapFilename.end());
+	data["AlphaMapPath"] = alphaPath;
 	std::string colorPath(m_colorMapFilename.begin(), m_colorMapFilename.end());
 	data["ColorMapPath"] = colorPath;
 	std::string normalPath(m_normalMapFilename.begin(), m_normalMapFilename.end());
@@ -14292,6 +14558,9 @@ nlohmann::json HEIN::TerrainComponent::Serialize()
 	data["IsVisible"] = m_isVisible;
 	data["LightDirection"] = nlohmann::json::array({ m_lightDirection.x, m_lightDirection.y, m_lightDirection.z });
 	data["DiffuseColor"] = nlohmann::json::array({ m_diffuseColor.x, m_diffuseColor.y, m_diffuseColor.z });
+	data["FogStart"] = m_fogStart;
+	data["FogEnd"] = m_fogEnd;
+	data["FogColor"] = nlohmann::json::array({ m_fogColor.x, m_fogColor.y, m_fogColor.z, m_fogColor.w });
 
 	return data;
 }
@@ -14316,6 +14585,24 @@ void HEIN::TerrainComponent::Deserialize(const nlohmann::json& data)
 	else
 	{
 		m_textureFilename = L"";
+	}
+	if (data.contains("Texture2Path"))
+	{
+		std::string tex2Path = data["Texture2Path"];
+		m_texture2Filename = std::wstring(tex2Path.begin(), tex2Path.end());
+	}
+	else
+	{
+		m_texture2Filename = L"";
+	}
+	if (data.contains("AlphaMapPath"))
+	{
+		std::string alphaPath = data["AlphaMapPath"];
+		m_alphaMapFilename = std::wstring(alphaPath.begin(), alphaPath.end());
+	}
+	else
+	{
+		m_alphaMapFilename = L"";
 	}
 	if (data.contains("ColorMapPath")) 
 	{
@@ -14345,6 +14632,12 @@ void HEIN::TerrainComponent::Deserialize(const nlohmann::json& data)
 	if (data.contains("DiffuseColor"))
 	{
 		m_diffuseColor = DirectX::SimpleMath::Vector3(data["DiffuseColor"][0], data["DiffuseColor"][1], data["DiffuseColor"][2]);
+	}
+	if (data.contains("FogStart")) m_fogStart = data["FogStart"];
+	if (data.contains("FogEnd")) m_fogEnd = data["FogEnd"];
+	if (data.contains("FogColor"))
+	{
+		m_fogColor = DirectX::SimpleMath::Vector4(data["FogColor"][0], data["FogColor"][1], data["FogColor"][2], data["FogColor"][3]);
 	}
 	
 	m_needsReload = true; 
@@ -14408,9 +14701,13 @@ void HEIN::TerrainComponent::OnInspectorGUI(GameContext& gameContext)
 		}
 
 		ImGui::Separator();
-		ImGui::Text("Lighting");
+		ImGui::Text("Lighting & Fog");
 		ImGui::DragFloat3("Light Direction", &m_lightDirection.x, 0.05f, -1.0f, 1.0f);
 		ImGui::ColorEdit3("Diffuse Color", &m_diffuseColor.x);
+		
+		ImGui::DragFloat("Fog Start", &m_fogStart, 5.0f, 0.0f, 5000.0f);
+		ImGui::DragFloat("Fog End", &m_fogEnd, 5.0f, 0.0f, 5000.0f);
+		ImGui::ColorEdit4("Fog Color", &m_fogColor.x);
 		
 		ImGui::Separator();
 
@@ -14967,6 +15264,11 @@ namespace HEIN
 			float hasNormalMap;
 			float hasAlphaMap;
 			float hasTexture2;
+			float fogStart;
+			float fogEnd;
+			float padding1;
+			float padding2;
+			DirectX::SimpleMath::Vector4 fogColor;
 		};
 
 	public:
@@ -15025,6 +15327,11 @@ namespace HEIN
 		// Light Controls
 		DirectX::SimpleMath::Vector3 m_lightDirection = DirectX::SimpleMath::Vector3(-0.5f, -1.0f, 0.5f);
 		DirectX::SimpleMath::Vector3 m_diffuseColor = DirectX::SimpleMath::Vector3(1.0f, 1.0f, 1.0f);
+
+		// Fog Controls
+		float m_fogStart = 100.0f;
+		float m_fogEnd = 800.0f;
+		DirectX::SimpleMath::Vector4 m_fogColor = DirectX::SimpleMath::Vector4(0.5f, 0.6f, 0.7f, 1.0f);
 
 		bool m_isVisible = true;
 		bool m_isWireFrame = false;
@@ -21956,6 +22263,7 @@ FILE: External\Engine\Factory\ComponentFactory.h
 #include <Components/UIButtonComponent.h>
 #include <Components/TerrainComponent.h>
 #include <Components/SlidingDoorComponent.h>
+#include <Components/ProceduralAnimationComponent.h>
 
 namespace HEIN
 {
@@ -22045,10 +22353,10 @@ namespace HEIN
 			RegisterComponent<TerrainComponent>("TerrainComponent");
 			RegisterComponent<TerrainColliderComponent>("TerrainColliderComponent");
 			RegisterComponent<SlidingDoorComponent>("SlidingDoorComponent");
+			RegisterComponent<ProceduralAnimationComponent>("ProceduralAnimationComponent");
 		}
 	};
 }
-
 
 
 ================================================================================
