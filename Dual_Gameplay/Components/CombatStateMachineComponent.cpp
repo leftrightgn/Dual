@@ -86,7 +86,6 @@ void HEIN::CombatStateMachineComponent::Start()
     {
         msg->Register(m_owner->GetID(), this);
     }
-    EnsureDefaultCombatSoundCues();
 
     // Ensure the default state animation is applied now that SkinnedModelComponent has loaded its animations
     std::string startState = m_defaultStateName;
@@ -558,90 +557,6 @@ bool HEIN::CombatStateMachineComponent::IsGuardCounter() const
 {
     if (m_currentState != nullptr) return m_currentState->IsGuardCounterState();
     return false;
-}
-
-void CombatStateMachineComponent::EnsureDefaultCombatSoundCues()
-{
-    bool modified = false;
-    for (auto& [name, cfg] : m_stateConfigs)
-    {
-        bool hasSoundCue = false;
-        for (auto& fx : cfg.effects)
-        {
-            if (fx.type == StateEffectType::SoundCue)
-            {
-                hasSoundCue = true;
-                // - Normalize legacy WAV stem keys to match SoundComponent preset cue names
-                if (fx.assetKey == "Slash_Swing1")
-                {
-                    fx.assetKey = "Slash1";
-                    modified = true;
-                }
-                else if (fx.assetKey == "Slash_Swing2")
-                {
-                    fx.assetKey = "Slash2";
-                    modified = true;
-                }
-                else if (fx.assetKey == "Slash_Heavy")
-                {
-                    fx.assetKey = (name == "HeavyAttack" || name == "HighSpinAttack") ? "HeavySlam" : "Slash3";
-                    modified = true;
-                }
-                else if (fx.assetKey == "Dodge_Roll")
-                {
-                    fx.assetKey = "Dodge";
-                    modified = true;
-                }
-                break;
-            }
-        }
-        if (hasSoundCue)
-        {
-            continue;
-        }
-
-        if (name == "HeavyAttack" || name == "HighSpinAttack")
-        {
-            StateEffectConfig sfx;
-            sfx.type = StateEffectType::SoundCue;
-            sfx.assetKey = "HeavySlam";
-            sfx.triggerTime = 0.12f;
-            cfg.effects.push_back(sfx);
-            modified = true;
-        }
-        else if (cfg.stateTypeEnum == CombatStateType::ComboFinisher || cfg.isGuardCounter || name == "Slash3" || name == "Combo3")
-        {
-            StateEffectConfig sfx;
-            sfx.type = StateEffectType::SoundCue;
-            sfx.assetKey = "Slash3";
-            sfx.triggerTime = 0.10f;
-            cfg.effects.push_back(sfx);
-            modified = true;
-        }
-        else if (cfg.isAttack || cfg.IsAttackState())
-        {
-            StateEffectConfig sfx;
-            sfx.type = StateEffectType::SoundCue;
-            sfx.assetKey = (name == "Slash2" || name == "Combo2") ? "Slash2" : "Slash1";
-            sfx.triggerTime = 0.08f;
-            cfg.effects.push_back(sfx);
-            modified = true;
-        }
-        else if (cfg.IsDodgeState() || name == "Dodge" || name == "Roll")
-        {
-            StateEffectConfig sfx;
-            sfx.type = StateEffectType::SoundCue;
-            sfx.assetKey = "Dodge";
-            sfx.triggerTime = 0.04f;
-            cfg.effects.push_back(sfx);
-            modified = true;
-        }
-    }
-
-    if (modified)
-    {
-        RebuildAllStates();
-    }
 }
 
 void HEIN::CombatStateMachineComponent::OnTriggerOverLap(const HEIN::TriggerEventPayLoad& payLoad)
@@ -1211,7 +1126,6 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             m_stateConfigs[cfg.stateName] = cfg;
         }
     }
-    EnsureDefaultCombatSoundCues();
     RebuildAllStates();
 }
 
@@ -1783,7 +1697,7 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         std::wstring wTag = col->GetColliderTag();
                         if (!wTag.empty())
                         {
-                            actorColliderTags.emplace_back(wTag.begin(), wTag.end());
+                            actorColliderTags.push_back(HEIN::StringUtils::ToString(wTag));
                         }
                     }
                 }

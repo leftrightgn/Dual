@@ -63,7 +63,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         for (const auto& mod : m_config->colliderModifiers)
         {
             if (mod.colliderTag.empty()) continue;
-            std::wstring wTag(mod.colliderTag.begin(), mod.colliderTag.end());
+            std::wstring wTag = HEIN::StringUtils::ToWString(mod.colliderTag);
             for (auto* col : allColliders)
             {
                 if (!col || col->GetColliderTag() != wTag) continue;
@@ -119,11 +119,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             blackboard->consecutiveHitsTaken = 0;
         }
 
-        for (const auto& effect : m_config->effects)
-        {
-            effect.hasTriggered = false;
-        }
-
+m_triggeredEffects.assign(m_config->effects.size(), false);
         bool isBlockState = m_config->IsBlockState();
         bool isDodgeState = m_config->IsDodgeState();
         bool isJumpState = m_config->IsJumpState();
@@ -354,11 +350,16 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     // Execute modular state action effects (Shockwaves, Camera Shakes, VFX, Sounds) across ALL combat states
     if (owner != nullptr)
     {
-        for (const auto& effect : m_config->effects)
+        if (m_triggeredEffects.size() != m_config->effects.size())
         {
-            if (m_timer >= effect.triggerTime && !effect.hasTriggered)
+            m_triggeredEffects.resize(m_config->effects.size(), false);
+        }
+        for (size_t idx = 0; idx < m_config->effects.size(); ++idx)
+        {
+            const auto& effect = m_config->effects[idx];
+            if (m_timer >= effect.triggerTime && !m_triggeredEffects[idx])
             {
-                effect.hasTriggered = true;
+                m_triggeredEffects[idx] = true;
                 if (effect.type == StateEffectType::Shockwave)
                 {
                     if (auto* emitter = owner->GetComponent<ShockwaveEmitterComponent>())
@@ -471,7 +472,7 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         for (const auto& mod : m_config->colliderModifiers)
         {
             if (m_timer < mod.startTime || m_timer > mod.endTime || mod.colliderTag.empty()) continue;
-            std::wstring wTag(mod.colliderTag.begin(), mod.colliderTag.end());
+            std::wstring wTag = HEIN::StringUtils::ToWString(mod.colliderTag);
             for (const auto& saved : m_savedColliders)
             {
                 if (!saved.collider || saved.collider->GetColliderTag() != wTag) continue;

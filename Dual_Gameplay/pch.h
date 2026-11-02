@@ -63,6 +63,7 @@
 
 // Engine DirectXTK Utilities
 #include "DirectXTK_Utilities/DebugDraw.h"
+#include "Common/StringUtils.h"
 
 // Game Constants
 #include "Framework/GameConstants.h"

@@ -20,6 +20,7 @@ namespace HEIN
 
 		std::string m_cinematicTrackName = "Boss_Intro";
 		std::string m_introAnimName = "Idle";
+		std::string m_encounterBgmCue = "BGM_Arena";
 
 		bool m_enableLockOnOnEnd = true;
 		bool m_enableProximityLockOn = true;
@@ -83,11 +84,13 @@ namespace HEIN
 
 		const std::string& GetIntroAnimName() const { return m_introAnimName; }
 		void SetIntroAnimName(const std::string& anim) { m_introAnimName = anim; }
+const std::string& GetEncounterBgmCue() const { return m_encounterBgmCue; }
+void SetEncounterBgmCue(const std::string& cue) { m_encounterBgmCue = cue; }
 
-		bool IsTriggerVictoryOnDeath() const { return m_triggerVictoryOnDeath; }
-		void SetTriggerVictoryOnDeath(bool trigger) { m_triggerVictoryOnDeath = trigger; }
+bool IsTriggerVictoryOnDeath() const { return m_triggerVictoryOnDeath; }
+void SetTriggerVictoryOnDeath(bool trigger) { m_triggerVictoryOnDeath = trigger; }
 
-		bool IsFreezeOnTrigger() const { return m_freezeOnTrigger; }
+bool IsFreezeOnTrigger() const { return m_freezeOnTrigger; }
 		void SetFreezeOnTrigger(bool freeze) { m_freezeOnTrigger = freeze; }
 
 		bool IsLockOnOnEndEnabled() const { return m_enableLockOnOnEnd; }

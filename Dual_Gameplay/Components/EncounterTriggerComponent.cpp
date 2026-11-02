@@ -10,6 +10,7 @@
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
+#include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Framework/GameContext.h"
@@ -113,6 +114,33 @@ void HEIN::EncounterTriggerComponent::StartEncounter(GameContext& gameContext)
 		FreezeEncounterActors(gameContext);
 	}
 
+	// - Trigger encounter BGM cue on the owning actor or scene SoundComponent
+	if (!m_encounterBgmCue.empty())
+	{
+		bool playedBgm = false;
+		if (GetOwner())
+		{
+			if (auto* ownerSound = GetOwner()->GetComponent<SoundComponent>())
+			{
+				playedBgm = ownerSound->PlayCue(m_encounterBgmCue, 1.0f);
+			}
+		}
+		if (!playedBgm && gameContext.actorManager)
+		{
+			for (const auto& [id, actorPtr] : gameContext.actorManager->GetAllActors())
+			{
+				if (!actorPtr) continue;
+				if (auto* soundComp = actorPtr->GetComponent<SoundComponent>())
+				{
+					if (soundComp->HasCue(m_encounterBgmCue))
+					{
+						playedBgm = soundComp->PlayCue(m_encounterBgmCue, 1.0f);
+						break;
+					}
+				}
+			}
+		}
+	}
 	// - Switch camera to cinematic mode and trigger track
 	if (gameContext.mainCamera)
 	{
@@ -230,6 +258,14 @@ void HEIN::EncounterTriggerComponent::UpdateEncounter(float deltaTime, GameConte
 
 void HEIN::EncounterTriggerComponent::ResetEncounter()
 {
+	if (m_hasTriggered && !m_encounterBgmCue.empty())
+	{
+		if (AudioSystem* audio = AudioSystem::GetInstance())
+		{
+			audio->StopBGM(0.35f);
+		}
+	}
+
 	m_hasTriggered = false;
 	m_isPlayingCutscene = false;
 	m_isWakingUp = false;
@@ -463,35 +499,42 @@ void HEIN::EncounterTriggerComponent::OnInspectorGUI(GameContext& gameContext)
 			m_cinematicTrackName = trackBuffer;
 		}
 
-		char animBuffer[64];
-		strcpy_s(animBuffer, m_introAnimName.c_str());
-		if (ImGui::InputText("Intro Anim Name", animBuffer, sizeof(animBuffer)))
-		{
-			m_introAnimName = animBuffer;
-		}
+char animBuffer[64];
+strcpy_s(animBuffer, m_introAnimName.c_str());
+if (ImGui::InputText("Intro Anim Name", animBuffer, sizeof(animBuffer)))
+{
+	m_introAnimName = animBuffer;
+}
 
-		ImGui::Separator();
-		ImGui::Text("Status: Triggered = %s | Playing = %s (%.1fs)",
-			m_hasTriggered ? "YES" : "NO",
-			m_isPlayingCutscene ? "YES" : "NO",
-			m_encounterTimer);
+char bgmBuffer[64];
+strcpy_s(bgmBuffer, m_encounterBgmCue.c_str());
+if (ImGui::InputText("Encounter BGM Cue", bgmBuffer, sizeof(bgmBuffer)))
+{
+	m_encounterBgmCue = bgmBuffer;
+}
 
-		if (ImGui::Button("Trigger Cutscene Now"))
-		{
-			StartEncounter(gameContext);
-		}
+ImGui::Separator();
+ImGui::Text("Status: Triggered = %s | Playing = %s (%.1fs)",
+	m_hasTriggered ? "YES" : "NO",
+	m_isPlayingCutscene ? "YES" : "NO",
+	m_encounterTimer);
 
-		ImGui::SameLine();
-		if (ImGui::Button("Skip Cutscene"))
-		{
-			SkipCutscene(gameContext);
-		}
+if (ImGui::Button("Trigger Cutscene Now"))
+{
+	StartEncounter(gameContext);
+}
 
-		ImGui::SameLine();
-		if (ImGui::Button("Reset Trigger"))
-		{
-			ResetEncounter();
-		}
+ImGui::SameLine();
+if (ImGui::Button("Skip Cutscene"))
+{
+	SkipCutscene(gameContext);
+}
+
+ImGui::SameLine();
+if (ImGui::Button("Reset Trigger"))
+{
+	ResetEncounter();
+}
 	}
 }
 #else
@@ -510,6 +553,7 @@ nlohmann::json HEIN::EncounterTriggerComponent::Serialize()
 	data["MaxDuration"] = m_maxDuration;
 	data["CinematicTrackName"] = m_cinematicTrackName;
 	data["IntroAnimName"] = m_introAnimName;
+	data["EncounterBgmCue"] = m_encounterBgmCue;
 	data["EnableLockOnOnEnd"] = m_enableLockOnOnEnd;
 	data["EnableProximityLockOn"] = m_enableProximityLockOn;
 	data["LockOnDistance"] = m_lockOnDistance;
@@ -547,6 +591,9 @@ void HEIN::EncounterTriggerComponent::Deserialize(const nlohmann::json& data)
 
 	if (data.contains("IntroAnimName") && data["IntroAnimName"].is_string())
 		m_introAnimName = data["IntroAnimName"].get<std::string>();
+
+	if (data.contains("EncounterBgmCue") && data["EncounterBgmCue"].is_string())
+		m_encounterBgmCue = data["EncounterBgmCue"].get<std::string>();
 
 	if (data.contains("EnableLockOnOnEnd") && data["EnableLockOnOnEnd"].is_boolean())
 		m_enableLockOnOnEnd = data["EnableLockOnOnEnd"].get<bool>();

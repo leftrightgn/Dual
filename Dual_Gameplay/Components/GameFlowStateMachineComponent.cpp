@@ -477,6 +477,7 @@ void HEIN::GameFlowStateMachineComponent::ResetMatch(GameContext& gameContext)
 	if (AudioSystem* audio = AudioSystem::GetInstance())
 	{
 		audio->ResetAllDucking();
+		audio->StopBGM(0.35f);
 	}
 
 	ChangeState(GameFlowState::Gameplay, gameContext);
@@ -726,6 +727,8 @@ void HEIN::GameFlowStateMachineComponent::Deserialize(const nlohmann::json& data
 
 	if (data.contains("IntroBgmCue") && data["IntroBgmCue"].is_string())
 		m_introBgmCue = data["IntroBgmCue"].get<std::string>();
+	if (m_introBgmCue.empty() || m_introBgmCue == "BGM_Intro")
+		m_introBgmCue = "BGM_Arena";
 	if (data.contains("GameplayBgmCue") && data["GameplayBgmCue"].is_string())
 		m_gameplayBgmCue = data["GameplayBgmCue"].get<std::string>();
 	if (data.contains("VictoryBgmCue") && data["VictoryBgmCue"].is_string())

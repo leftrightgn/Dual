@@ -50,8 +50,6 @@ namespace HEIN
 	{
 		StateEffectType type = StateEffectType::Shockwave;
 		float triggerTime = 0.0f;
-		mutable bool hasTriggered = false;
-
 		// Shockwave properties
 		float radius = 24.0f;
 		float duration = 1.1f;
@@ -237,6 +235,7 @@ namespace HEIN
 		bool m_isInWindupPause = false;
 		bool m_isWeaponHitboxActive = false;
 		bool m_hasSpawnedShockwave = false;
+		std::vector<bool> m_triggeredEffects;
 
 		bool m_hasQueuedTransition = false;
 		TransitionData m_queuedTransition;

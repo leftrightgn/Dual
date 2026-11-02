@@ -132,8 +132,9 @@ private:
 	HEIN::ActorID m_gameOverBannerID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_possessPromptID = HEIN::INVALID_ACTOR_ID;
 
-	HEIN::ActorID m_gameManagerID = HEIN::INVALID_ACTOR_ID;
-	HEIN::ActorID m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;
+HEIN::ActorID m_gameManagerID = HEIN::INVALID_ACTOR_ID;
+HEIN::ActorID m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;
+float m_standingCameraHeight = 15.0f;
 };
 } // namespace HEIN
 

@@ -1,27 +1,45 @@
 {
     "AssetType": "VFXAsset",
-    "Version": 1,
-    "ImpactHeightOffset": 0.0,
     "Emitters": [],
+    "ImpactHeightOffset": 0.0,
     "TrailModule": {
-        "Enabled": true,
-        "HasCustomOffsets": false,
-        "ShowDebugBladeLine": false,
-        "EnablePhase2Boost": true,
-        "ShaderName": "WeaponTrail_PS",
+        "BaseOffset": [
+            -0.7200000286102295,
+            79.5999984741211,
+            0.2199999988079071
+        ],
         "BlendMode": 1,
-        "BaseOffset": [ 0.0, 0.0, 0.0 ],
-        "TipOffset": [ 0.0, 0.0, 1.5 ],
-        "Lifetime": 0.45,
+        "CoreColor": [
+            0.9803921580314636,
+            0.057670123875141144,
+            0.0,
+            1.0
+        ],
+        "EdgeColor": [
+            0.8872548937797546,
+            0.039143580943346024,
+            0.039143580943346024,
+            0.8500000238418579
+        ],
+        "EmissiveIntensity": 3.4000000953674316,
+        "EnablePhase2Boost": true,
+        "Enabled": true,
+        "ErosionStrength": 0.41999998688697815,
+        "HasCustomOffsets": true,
+        "LeadingEdgeSharpness": 3.799999952316284,
+        "Lifetime": 0.6000000238418579,
+        "MinVertexDistance": 0.10000000149011612,
+        "NoiseScale": 3.799999952316284,
+        "NoiseScrollSpeed": 2.9000000953674316,
+        "ShaderName": "WeaponTrail_PS",
+        "ShowDebugBladeLine": true,
         "Subdivisions": 4,
-        "MinVertexDistance": 0.1,
-        "CoreColor": [ 1.0, 0.28, 0.05, 1.0 ],
-        "EdgeColor": [ 0.65, 0.02, 0.08, 0.85 ],
-        "EmissiveIntensity": 3.4,
-        "TipFalloffPower": 1.2,
-        "NoiseScale": 3.2,
-        "NoiseScrollSpeed": 2.2,
-        "ErosionStrength": 0.35,
-        "LeadingEdgeSharpness": 1.8
-    }
+        "TipFalloffPower": 0.5,
+        "TipOffset": [
+            -0.7200000286102295,
+            127.1500015258789,
+            0.2199999988079071
+        ]
+    },
+    "Version": 1
 }

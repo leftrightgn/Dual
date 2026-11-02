@@ -265,7 +265,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
     }
     if (auto* audio = AudioSystem::GetInstance())
     {
-        audio->PlayBGM("Resources/Audio/BGM_Intro.wav", 0.55f, 1.2f);
+        audio->PlayBGM("Resources/Audio/BGM_Intro.wav", 0.55f, 0.0f, 1.2f);
     }
     auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
     if (camAct)
@@ -396,6 +396,7 @@ void TitleScene::OnExit(GameContext& gameContext)
     {
         audio->ResetAllDucking();
         audio->StopAllLoopingSFX();
+        audio->StopBGM(0.5f);
     }
     m_actorManager.ClearAllActors();
 

@@ -174,7 +174,6 @@ namespace HEIN
 		
 		const std::string& GetCurrentStateName() const { return m_currentStateName; }
 		const std::unordered_map<std::string, StateConfig>& GetConfigs() const { return m_stateConfigs; }
-		void EnsureDefaultCombatSoundCues();
 
 		// --- Modular Asset Configuration ---
 		const std::string& GetConfigPath() const { return m_configPath; }

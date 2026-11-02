@@ -228,7 +228,13 @@ void GameScene::OnEnter(GameContext& gameContext)
 
     }
 
-    // Clean all previous actors to guarantee scene isolation from TitleScene or earlier runs
+    // Clean all previous actors and lingering audio to guarantee scene isolation from TitleScene or earlier runs
+    if (auto* audio = AudioSystem::GetInstance())
+    {
+        audio->ResetAllDucking();
+        audio->StopAllLoopingSFX();
+        audio->StopBGM(0.0f);
+    }
     m_actorManager.ClearAllActors();
 
     // Recreate a fresh message bus for this scene: destroy any stale bus left by a previous scene,
@@ -411,6 +417,7 @@ void GameScene::OnExit(GameContext& gameContext)
     {
         audio->ResetAllDucking();
         audio->StopAllLoopingSFX();
+        audio->StopBGM(0.0f);
     }
 
     // Clear all actors and attached components while Messenger is still fully valid
@@ -719,7 +726,7 @@ void GameScene::Render(GameContext& gameContext)
                                 ? ImVec4(0.7f, 0.7f, 0.7f, 0.85f)
                                 : (inRange ? ImVec4(1.0f, 0.35f, 0.35f, 0.95f) : ImVec4(0.25f, 0.9f, 1.0f, 0.95f));
 
-                            std::string nameStr(actorName.begin(), actorName.end());
+                            std::string nameStr = HEIN::StringUtils::ToString(actorName);
                             ImGui::TextColored(color, "Encounter [%s]: Range %.1fm | LockOn %.1fm | Dist: %.1fm [%s]", nameStr.c_str(), triggerDist, bestEnc->GetLockOnDistance(), minDistance, bestEnc->HasTriggered() ? "TRIGGERED" : (inRange ? "IN RANGE" : "OUT OF RANGE"));
                         }
                     }
@@ -1507,11 +1514,13 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
 
         m_physicsSystem->UpdateMovement(gameContext, m_actorManager, deltaTime);
 
-        m_physicsSystem->UpdateCollisions(gameContext, m_actorManager, deltaTime);
-
         m_actorManager.UpdateAllHierarchies(); // Math Cascades Downwards
 
         m_actorManager.LateUpdateAll(deltaTime);
+
+        m_physicsSystem->UpdateCollisions(gameContext, m_actorManager, deltaTime);
+
+        m_actorManager.UpdateAllHierarchies();
 
     }
 
@@ -1563,32 +1572,19 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
 
             }
 
-            auto* pSM = player->GetComponent<HEIN::CombatStateMachineComponent>();
-
-            float heightAboveRoot = targetPos.y - playerPos.y;
-
-            static float s_standingHeight = 15.0f;
-
-            bool isDodging = (pSM && pSM->GetCurrentStateName() == "Dodge") || (heightAboveRoot < 6.0f);
-
-            if (!isDodging && heightAboveRoot > 8.0f)
-
-            {
-
-                s_standingHeight = heightAboveRoot;
-
-            }
-
-            if (isDodging)
-
-            {
-
-                // When dodging, maintain camera target at stable standing height above root position
-
-                targetPos.y = pTransform->GetPosition().y + s_standingHeight;
-
-            }
-
+auto* pSM = player->GetComponent<HEIN::CombatStateMachineComponent>();
+float heightAboveRoot = targetPos.y - playerPos.y;
+const auto* curConfig = pSM ? pSM->GetCurrentStateConfig() : nullptr;
+bool isDodging = (curConfig && curConfig->IsDodgeState()) || (heightAboveRoot < 6.0f);
+if (!isDodging && heightAboveRoot > 8.0f)
+{
+    m_standingCameraHeight = heightAboveRoot;
+}
+if (isDodging)
+{
+    // When dodging, maintain camera target at stable standing height above root position
+    targetPos.y = pTransform->GetPosition().y + m_standingCameraHeight;
+}
             m_targetPos = targetPos;
 
         }
@@ -1619,100 +1615,92 @@ void GameScene::ProcessLifecyclePhase(GameContext& gameContext, float deltaTime)
 
     // Health & Death Evaluation
 
-    HEIN::Actor* playerDiedActor = nullptr;
+HEIN::Actor* playerDiedActor = nullptr;
+std::vector<HEIN::Actor*> enemyDiedActors;
+std::vector<HEIN::ActorID> deadNonUiActorIDs;
 
-    HEIN::Actor* enemyDiedActor = nullptr;
+for (const auto& pair : m_actorManager.GetAllActors())
+{
+    HEIN::Actor* currentActor = pair.second.get();
+    if (!currentActor) continue;
 
-    for (const auto& pair : m_actorManager.GetAllActors())
-
+    auto* health = currentActor->GetComponent<HEIN::HealthComponent>();
+    if (health != nullptr && health->isDead())
     {
-
-        HEIN::Actor* currentActor = pair.second.get();
-
-        if (!currentActor) continue;
-
-        auto* health = currentActor->GetComponent<HEIN::HealthComponent>();
-
-        if (health != nullptr && health->isDead())
-
+        if (currentActor->GetID() == m_playerID && currentActor->GetActorType() == HEIN::ActorType::Player)
         {
-
-            if (currentActor->GetID() == m_playerID && currentActor->GetActorType() == HEIN::ActorType::Player)
-
-            {
-
-                playerDiedActor = currentActor;
-
-            }
-
-            else if (currentActor->GetActorType() == HEIN::ActorType::Enemy || currentActor->GetID() == m_enemyID)
-
-            {
-
-                enemyDiedActor = currentActor;
-
-            }
-
-            else if (currentActor->GetID() != m_victoryBannerID && currentActor->GetID() != m_backToTitleButtonID &&
-                     currentActor->GetID() != m_gameOverBannerID && currentActor->GetID() != m_retryButtonID &&
-                     currentActor->GetID() != m_possessPromptID &&
-                     currentActor->GetTag() != L"VictoryBanner" && currentActor->GetTag() != L"BackToTitleButton" &&
-                     currentActor->GetTag() != L"GameOverBanner" && currentActor->GetTag() != L"RetryButton" &&
-                     currentActor->GetTag() != L"PossessPrompt")
-
-            {
-
-                m_actorManager.DestroyID(currentActor->GetID());
-
-            }
-
+            playerDiedActor = currentActor;
         }
-
+        else if (currentActor->GetActorType() == HEIN::ActorType::Enemy || currentActor->GetID() == m_enemyID)
+        {
+            enemyDiedActors.push_back(currentActor);
+        }
+        else if (currentActor->GetID() != m_victoryBannerID && currentActor->GetID() != m_backToTitleButtonID &&
+                 currentActor->GetID() != m_gameOverBannerID && currentActor->GetID() != m_retryButtonID &&
+                 currentActor->GetID() != m_possessPromptID &&
+                 currentActor->GetTag() != L"VictoryBanner" && currentActor->GetTag() != L"BackToTitleButton" &&
+                 currentActor->GetTag() != L"GameOverBanner" && currentActor->GetTag() != L"RetryButton" &&
+                 currentActor->GetTag() != L"PossessPrompt")
+        {
+            deadNonUiActorIDs.push_back(currentActor->GetID());
+        }
     }
+}
 
-    if (enemyDiedActor != nullptr)
+for (HEIN::ActorID deadID : deadNonUiActorIDs)
+{
+    m_actorManager.DestroyID(deadID);
+}
+
+if (!enemyDiedActors.empty())
+{
+    bool shouldTriggerVictory = false;
+    for (HEIN::Actor* enemyDiedActor : enemyDiedActors)
     {
-        // - In Hybrid Mode: evaluate whether this actor's defeat triggers match victory
-        bool shouldTriggerVictory = true;
+        if (!enemyDiedActor) continue;
+        bool actorTriggersVictory = true;
         if (auto* enc = enemyDiedActor->GetComponent<HEIN::EncounterTriggerComponent>())
         {
             if (!enc->IsTriggerVictoryOnDeath())
             {
-                shouldTriggerVictory = false;
+                actorTriggersVictory = false;
             }
         }
-
-        m_actorManager.DestroyID(enemyDiedActor->GetID());
-
-        // - Check if other living actors with EncounterTriggerComponent marked for victory still remain
-        if (shouldTriggerVictory)
+        if (actorTriggersVictory)
         {
-            for (const auto& [id, actor] : m_actorManager.GetAllActors())
+            shouldTriggerVictory = true;
+        }
+        m_actorManager.DestroyID(enemyDiedActor->GetID());
+    }
+
+    // - Check if other living actors with EncounterTriggerComponent marked for victory still remain
+    if (shouldTriggerVictory)
+    {
+        for (const auto& [id, actor] : m_actorManager.GetAllActors())
+        {
+            if (!actor || !actor->IsActive()) continue;
+            if (auto* otherEnc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
             {
-                if (!actor || !actor->IsActive()) continue;
-                if (auto* otherEnc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
+                if (otherEnc->IsTriggerVictoryOnDeath())
                 {
-                    if (otherEnc->IsTriggerVictoryOnDeath())
+                    if (auto* hp = actor->GetComponent<HEIN::HealthComponent>())
                     {
-                        if (auto* hp = actor->GetComponent<HEIN::HealthComponent>())
+                        if (!hp->isDead())
                         {
-                            if (!hp->isDead())
-                            {
-                                shouldTriggerVictory = false;
-                                break;
-                            }
+                            shouldTriggerVictory = false;
+                            break;
                         }
                     }
                 }
             }
         }
-
-        if (shouldTriggerVictory && m_flowState != GameFlowState::Victory)
-        {
-            ChangeFlowState(GameFlowState::Victory, gameContext);
-        }
     }
 
+    if (shouldTriggerVictory && m_flowState != GameFlowState::Victory)
+    {
+        ChangeFlowState(GameFlowState::Victory, gameContext);
+    }
+}
     if (m_flowState == GameFlowState::Victory || m_isVictory)
     {
         // Enforce player Idle state throughout victory celebration
@@ -2233,17 +2221,13 @@ void GameScene::ProcessLifecyclePhase(GameContext& gameContext, float deltaTime)
 
             }
 
-            if (rb)
-
-            {
-
-                rb->SetKinematic(false);
-
-                rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
-                rb->SetNeedsInitialSnap(false);
-
-            }
+if (rb)
+{
+    rb->SetKinematic(false);
+    rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+    rb->SetGroundHoverOffset(3.5f);
+    rb->SetNeedsInitialSnap(false);
+}
 
             if (!ghost->GetComponent<HEIN::CapsuleColliderComponent>())
 
@@ -2426,8 +2410,7 @@ void GameScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext*
 
     {
 
-        // Option 2: World-locked texel snapping for Directional Light shadow map
-
+        // World-locked texel snapping for Directional Light shadow map
         // Establish orientation matrix centered at world origin
 
         DirectX::SimpleMath::Matrix lightViewOrigin = DirectX::SimpleMath::Matrix::CreateLookAt(
@@ -2757,6 +2740,7 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
         {
             audio->ResetAllDucking();
             audio->StopAllLoopingSFX();
+            audio->StopBGM(0.0f);
         }
 
     }
@@ -2811,6 +2795,13 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
 
                         file >> j;
 
+                        if (auto* audio = AudioSystem::GetInstance())
+                        {
+                            audio->ResetAllDucking();
+                            audio->StopAllLoopingSFX();
+                            audio->StopBGM(0.0f);
+                        }
+
                         gameContext.mainCamera = nullptr;
 
                         m_actorManager.Deserialize(j);
@@ -2848,6 +2839,13 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     else if (uiAction == HEIN::EditorAction::NewScenePressed)
 
     {
+
+        if (auto* audio = AudioSystem::GetInstance())
+        {
+            audio->ResetAllDucking();
+            audio->StopAllLoopingSFX();
+            audio->StopBGM(0.0f);
+        }
 
         gameContext.mainCamera = nullptr;
 
@@ -3474,20 +3472,6 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
     HEIN::Actor* enemy = GetEnemyActor();
 
-    // If enemy actor was missing or destroyed in a prior save, reconstruct from factory template
-
-    if (enemy == nullptr)
-
-    {
-
-        HEIN::EnemySpawnData spawnData = HEIN::ActorFactory::CreateEnemy(m_actorManager, gameContext, player != nullptr ? player->GetID() : HEIN::INVALID_ACTOR_ID);
-
-        enemy = m_actorManager.GetActor(spawnData.enemyID);
-
-        m_enemyID = spawnData.enemyID;
-
-    }
-
     HEIN::CameraController* camera = GetActiveCameraController(gameContext);
 
     if (player != nullptr)
@@ -3557,6 +3541,8 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                     rb->SetKinematic(true);
 
                     rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+
+                    rb->SetGroundHoverOffset(3.5f);
 
                 }
 
@@ -4004,7 +3990,6 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
             {
                 combatSound->ApplyCombatCharacterPreset();
             }
-            csm->EnsureDefaultCombatSoundCues();
         }
 
         if (auto* uiBtn = actor->GetComponent<UIButtonComponent>())
@@ -4757,6 +4742,12 @@ void GameScene::ResetMatch(GameContext& gameContext)
     m_deathAnimTimer = 0.0f;
 
     // Reset actors and re-link post scene load
+
+    if (auto* audio = HEIN::AudioSystem::GetInstance())
+    {
+        audio->ResetAllDucking();
+        audio->StopBGM(0.35f);
+    }
 
     PostSceneLoadInit(gameContext);
 

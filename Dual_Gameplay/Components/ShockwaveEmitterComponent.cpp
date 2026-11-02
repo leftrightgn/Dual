@@ -203,19 +203,19 @@ namespace HEIN
 		diff.y = 0.0f;
 		float dist2D = diff.Length();
 
-		// Elden Ring Hollow Wave-Front Band Check:
-		// Active zone is a band between (R - thickness) and (R + buffer).
-		// Once the expanding wave passes, the interior is safe.
-		float minBand = std::max(0.0f, wave.currentRadius - wave.waveThickness);
-		float maxBand = wave.currentRadius + GameConstants::Shockwave::WavefrontOuterBuffer;
-
-		if (dist2D < minBand || dist2D > maxBand)
-		{
-			return; // Target is either inside the cleared core or outside the wavefront
-		}
-
 		if (wave.isGroundOnly)
 		{
+			// Elden Ring Hollow Wave-Front Band Check:
+			// Active zone is a band between (R - thickness) and (R + buffer).
+			// Once the expanding wave passes, the interior is safe.
+			float minBand = std::max(0.0f, wave.currentRadius - wave.waveThickness);
+			float maxBand = wave.currentRadius + GameConstants::Shockwave::WavefrontOuterBuffer;
+
+			if (dist2D < minBand || dist2D > maxBand)
+			{
+				return; // Target is either inside the cleared core or outside the wavefront
+			}
+
 			// Check Jump Evade (Elden Ring Jump Dodge)
 			bool isJumping = false;
 			auto* targetBB = target->GetComponent<CombatBlackBoard>();
@@ -300,7 +300,8 @@ namespace HEIN
 			}
 			else if (auto* rb = target->GetComponent<RigidBodyComponent>())
 			{
-				rb->SetHorizontalVelocity(rb->GetVelocity() + blastImpulse);
+				float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
+				rb->SetVelocity(rb->GetVelocity() + (blastImpulse / mass));
 			}
 
 			// Hit Confirmation for Attacker
@@ -344,7 +345,8 @@ namespace HEIN
 				}
 				else if (auto* rb = target->GetComponent<RigidBodyComponent>())
 				{
-					rb->SetHorizontalVelocity(rb->GetVelocity() + blastImpulse);
+					float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
+					rb->SetVelocity(rb->GetVelocity() + (blastImpulse / mass));
 				}
 
 				if (m_owner)

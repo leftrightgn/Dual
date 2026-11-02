@@ -100,11 +100,12 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	// Decay external physical impulses (knockback, blast, etc.) smoothly via friction
 	if (m_impulseVelocity.LengthSquared() > 0.0001f)
 	{
-		m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
-			m_impulseVelocity,
-			DirectX::SimpleMath::Vector3::Zero,
-			deltaTime * m_friction
-		);
+const float frictionAlpha = 1.0f - std::exp(-m_friction * deltaTime);
+m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
+	m_impulseVelocity,
+	DirectX::SimpleMath::Vector3::Zero,
+	frictionAlpha
+);
 		if (m_impulseVelocity.LengthSquared() <= 0.0001f)
 		{
 			m_impulseVelocity = DirectX::SimpleMath::Vector3::Zero;
@@ -113,24 +114,26 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 
 	bool allowRootMotion = m_blackboard->hasRootMotion;
 
-	if (!m_useLocomotionRootMotion)
-	{
-		// When locomotion root motion is disabled, only attack and jump animations drive root motion
-		bool isAttackOrJump = (
-			m_blackboard->isAttacking ||
-			m_blackboard->isJumping ||
-			m_blackboard->currentStance == HEIN::CombatStance::AttackRelese ||
-			m_blackboard->currentStance == HEIN::CombatStance::OneHand ||
-			m_blackboard->currentStance == HEIN::CombatStance::AttackWindup ||
-			m_blackboard->currentStance == HEIN::CombatStance::AttackRecovery ||
-			m_blackboard->currentStance == HEIN::CombatStance::Jumping ||
-			m_blackboard->currentStance == HEIN::CombatStance::Dodging
-		);
+	bool isActionRootMotion = (
+		m_blackboard->isAttacking ||
+		m_blackboard->isJumping ||
+		m_blackboard->currentStance == HEIN::CombatStance::AttackRelese ||
+		m_blackboard->currentStance == HEIN::CombatStance::OneHand ||
+		m_blackboard->currentStance == HEIN::CombatStance::AttackWindup ||
+		m_blackboard->currentStance == HEIN::CombatStance::AttackRecovery ||
+		m_blackboard->currentStance == HEIN::CombatStance::Jumping ||
+		m_blackboard->currentStance == HEIN::CombatStance::Dodging
+	);
 
-		if (!isAttackOrJump)
-		{
-			allowRootMotion = false;
-		}
+	bool isLocomotionMoving = (
+		m_useLocomotionRootMotion &&
+		m_blackboard->currentSpeed > 0.001f &&
+		m_blackboard->moveIntent.LengthSquared() > 0.0001f
+	);
+
+	if (!isActionRootMotion && !isLocomotionMoving)
+	{
+		allowRootMotion = false;
 	}
 
 	float timeScale = (m_owner != nullptr) ? m_owner->GetEffectiveTimeScale() : 1.0f;
@@ -175,10 +178,11 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		}
 		else
 		{
+			const float frictionAlpha = 1.0f - std::exp(-m_friction * deltaTime);
 			m_blackboard->currentVelocity = DirectX::SimpleMath::Vector3::Lerp(
 				m_blackboard->currentVelocity,
 				desiredVelocity,
-				deltaTime * m_friction
+				frictionAlpha
 			);
 		}
 
@@ -238,10 +242,9 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		float difference = targetYaw - currentRot.y;
 		while (difference < -DirectX::XM_PI) difference += DirectX::XM_2PI;
 		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
-
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 12.0f;
 		turnSpeed = std::max(turnSpeed, 24.0f);
-		currentRot.y += difference * turnSpeed * deltaTime;
+		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
 
 		currentRot.x = 0.0f;
 		currentRot.z = 0.0f;
@@ -262,7 +265,7 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
 
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
-		currentRot.y += difference * turnSpeed * deltaTime;
+		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
 
 		currentRot.x = 0.0f;
 		currentRot.z = 0.0f;
@@ -282,7 +285,7 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
 
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 8.0f;
-		currentRot.y += difference * turnSpeed * deltaTime;
+		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
 
 		currentRot.x = 0.0f;
 		currentRot.z = 0.0f;

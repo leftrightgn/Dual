@@ -6,20 +6,6 @@ namespace HEIN
 {
 	class SocketComponent;
 	class ActorManager;
-	// Data
-	struct PlayerSpawnData
-	{
-		HEIN::ActorID playerID = HEIN::INVALID_ACTOR_ID;
-		HEIN::SkinnedModelComponent* tpsModel = nullptr;
-		//HEIN::SkinnedModelComponent* fpsModel = nullptr;
-	};
-
-	struct EnemySpawnData
-	{
-		HEIN::ActorID enemyID = HEIN::INVALID_ACTOR_ID;
-		HEIN::SkinnedModelComponent* tpsModel = nullptr;
-	};
-
 	/**
 	 * @brief The ActorFactory class handles the creation and initial configuration 
 	 * of various game entities (Actors). It abstracts the complexities of assembling
@@ -29,41 +15,10 @@ namespace HEIN
 	class ActorFactory
 	{
 	public:
-
-		static PlayerSpawnData CreateKnight(
-			ActorManager& actorManager,
-			GameContext& gameContext,
-			DirectX::SimpleMath::Vector3* targetCameraOut
-		);
-
-		static HEIN::ActorID CreateSword(
-			ActorManager& actorManager,
-			GameContext& gameContext,
-			HEIN::ActorID wielderID,
-			float damage
-		);
-		static HEIN::ActorID CreateAxe(
-			ActorManager& actorManager,
-			GameContext& gameContext,
-			HEIN::ActorID wielderID,
-			float damage
-		);
-
 		static HEIN::ActorID CreateStage(
 			ActorManager& actorManager,
 			GameContext& gameContext
 		);
-
-		static EnemySpawnData CreateEnemy(
-			ActorManager& actorManager,
-			GameContext& gameContext,
-			HEIN::ActorID targetID
-		);
-		
-		static HEIN::ActorID CreateMainCamera(
-			ActorManager& actorManager
-		);
-
 		static void RegisterGameComponents();
 
 		static void SetupEnemyAI(

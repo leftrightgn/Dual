@@ -18,29 +18,29 @@
                                         {
                                             "duration": 2.4000000953674316,
                                             "eye": [
-                                                -180.77183532714844,
-                                                -76.27098846435547,
-                                                -1640.7017822265625
+                                                -176.96084594726563,
+                                                -81.42173767089844,
+                                                -1647.37939453125
                                             ],
                                             "fov": 74.80000305175781,
                                             "lookAt": [
-                                                -184.5330810546875,
-                                                -78.34400177001953,
-                                                -1645.895263671875
+                                                -182.5419921875,
+                                                -81.5979995727539,
+                                                -1655.0858154296875
                                             ]
                                         },
                                         {
                                             "duration": 2.0,
                                             "eye": [
-                                                -195.90646362304688,
+                                                -193.21075439453125,
                                                 -93.6455307006836,
-                                                -1637.4854736328125
+                                                -1669.67333984375
                                             ],
                                             "fov": 54.20000076293945,
                                             "lookAt": [
-                                                -197.1027374267578,
-                                                -91.40518188476562,
-                                                -1647.1575927734375
+                                                -194.4070281982422,
+                                                -91.40518188476563,
+                                                -1679.345458984375
                                             ]
                                         }
                                     ]
@@ -52,13 +52,13 @@
                                             "duration": 2.4000000953674316,
                                             "eye": [
                                                 -87.99171447753906,
-                                                -93.45535278320312,
+                                                -93.45535278320313,
                                                 -1401.2298583984375
                                             ],
                                             "fov": 45.0,
                                             "lookAt": [
                                                 -89.99171447753906,
-                                                -91.45535278320312,
+                                                -91.45535278320313,
                                                 -1408.7298583984375
                                             ]
                                         },
@@ -95,13 +95,13 @@
                             ]
                         },
                         "Fov": 0.8726646304130554,
-                        "PosX": -60.85649490356445,
-                        "PosY": -75.1242446899414,
-                        "PosZ": -1388.9735107421875,
-                        "RotW": 0.9256646633148193,
-                        "RotX": -0.04152744263410568,
-                        "RotY": 0.3756812512874603,
-                        "RotZ": 0.016853922978043556
+                        "PosX": 46.33006286621094,
+                        "PosY": -67.85157775878906,
+                        "PosZ": -1230.060791015625,
+                        "RotW": 0.9852770566940308,
+                        "RotX": -0.02761847712099552,
+                        "RotY": 0.1686534434556961,
+                        "RotZ": 0.004727554507553577
                     },
                     "Type": "CameraController"
                 }
@@ -187,8 +187,22 @@
                             "Type": "SocketAttachmentComponent"
                         },
                         {
-                            "Type": "ParticleComponent",
-                            "AssetPath": "Resources/Data/VFX/GoldenSlashTrail.json"
+                            "Data": {
+                                "AssetPath": "Resources/Data/VFX/ColdSteelTrail.json",
+                                "BaseOffset": [
+                                    1.75,
+                                    143.54998779296875,
+                                    0.0
+                                ],
+                                "HasCustomOffsets": true,
+                                "TipOffset": [
+                                    1.75,
+                                    583.5499877929688,
+                                    0.0
+                                ],
+                                "Type": "ParticleComponent"
+                            },
+                            "Type": "ParticleComponent"
                         }
                     ],
                     "EnableFrustumCulling": true,
@@ -219,15 +233,15 @@
                 {
                     "Data": {
                         "Position": [
-                            -88.60885620117188,
-                            -94.54747009277344,
-                            -1419.2586669921875
+                            34.03506851196289,
+                            -85.90457153320313,
+                            -1266.2362060546875
                         ],
                         "Rotation": [
                             -0.0,
-                            -0.9817216992378235,
+                            -0.09689008444547653,
                             0.0,
-                            -0.19032235443592072
+                            -0.9952951073646545
                         ],
                         "Scale": [
                             0.10000001639127731,
@@ -350,6 +364,8 @@
                 {
                     "Data": {
                         "AllowDistanceCulling": false,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
                         "IsKinematic": false,
                         "Mass": 80.0,
                         "NeedsInitialSnap": false,
@@ -387,7 +403,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.6934995651245117,
+                        "Height": 3.708467721939087,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -414,7 +430,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.5573763847351074,
+                        "Height": 2.557410717010498,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -441,7 +457,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603024005889893,
+                        "Height": 2.160332679748535,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -468,7 +484,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.557431936264038,
+                        "Height": 2.5574142932891846,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -495,7 +511,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160315752029419,
+                        "Height": 2.1603505611419678,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -522,7 +538,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.1702117919921875,
+                        "Height": 4.170202732086182,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -548,15 +564,19 @@
                 {
                     "Data": {
                         "ColliderTag": "RLegCollider",
+                        "ContactSoundCooldown": 0.2199999988079071,
+                        "ContactSoundCue": "Footstep",
+                        "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.698113203048706,
+                        "Height": 3.6980488300323486,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 0.699999988079071,
+                        "Radius": 1.350000023841858,
+                        "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
                         "RotY": 0.0,
@@ -576,7 +596,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170207500457764,
+                        "Height": 4.17019510269165,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -602,15 +622,19 @@
                 {
                     "Data": {
                         "ColliderTag": "LLegCollider",
+                        "ContactSoundCooldown": 0.2199999988079071,
+                        "ContactSoundCue": "Footstep",
+                        "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.698108673095703,
+                        "Height": 3.698103666305542,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 0.699999988079071,
+                        "Radius": 1.350000023841858,
+                        "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
                         "RotY": 0.0,
@@ -880,8 +904,12 @@
                     "Type": "ShockwaveEmitterComponent"
                 },
                 {
-                    "Type": "ParticleComponent",
-                    "AssetPath": "Resources/Data/VFX/CombatImpact.json"
+                    "Data": {
+                        "AssetPath": "Resources/Data/VFX/CombatImpact.json",
+                        "HasCustomOffsets": false,
+                        "Type": "ParticleComponent"
+                    },
+                    "Type": "ParticleComponent"
                 },
                 {
                     "Data": {
@@ -1005,7 +1033,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.6499999761581421
+                                "Volume": 0.10
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -1090,7 +1118,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
@@ -1176,8 +1204,22 @@
                             "Type": "SocketAttachmentComponent"
                         },
                         {
-                            "Type": "ParticleComponent",
-                            "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json"
+                            "Data": {
+                                "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
+                                "BaseOffset": [
+                                    -0.7200000286102295,
+                                    79.5999984741211,
+                                    0.2199999988079071
+                                ],
+                                "HasCustomOffsets": true,
+                                "TipOffset": [
+                                    -0.7200000286102295,
+                                    127.1500015258789,
+                                    0.2199999988079071
+                                ],
+                                "Type": "ParticleComponent"
+                            },
+                            "Type": "ParticleComponent"
                         }
                     ],
                     "EnableFrustumCulling": true,
@@ -1208,20 +1250,20 @@
                 {
                     "Data": {
                         "Position": [
-                            -200.1102752685547,
+                            -203.6259765625,
                             -109.43873596191406,
-                            -1655.13671875
+                            -1692.1876220703125
                         ],
                         "Rotation": [
                             0.0,
                             0.9883615374565125,
-                            -0.0,
-                            -0.1521233469247818
+                            0.0,
+                            -0.15212328732013702
                         ],
                         "Scale": [
-                            0.15001897513866425,
+                            0.15001961588859558,
                             0.15000000596046448,
-                            0.15001897513866425
+                            0.15001961588859558
                         ]
                     },
                     "Type": "TransformComponent"
@@ -1301,7 +1343,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 6.512269020080566,
+                        "Height": 6.502150058746338,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1328,7 +1370,7 @@
                     "Data": {
                         "ColliderTag": "RArmCollider",
                         "Enabled": true,
-                        "Height": 7.395822048187256,
+                        "Height": 7.395723819732666,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1355,7 +1397,7 @@
                     "Data": {
                         "ColliderTag": "RForearmCollider",
                         "Enabled": true,
-                        "Height": 4.741060733795166,
+                        "Height": 4.74110746383667,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1382,7 +1424,7 @@
                     "Data": {
                         "ColliderTag": "LArmCollider",
                         "Enabled": true,
-                        "Height": 7.3955397605896,
+                        "Height": 7.3955912590026855,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1409,7 +1451,7 @@
                     "Data": {
                         "ColliderTag": "LForearmCollider",
                         "Enabled": true,
-                        "Height": 4.740862846374512,
+                        "Height": 4.74091911315918,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1436,7 +1478,7 @@
                     "Data": {
                         "ColliderTag": "RUpLegCollider",
                         "Enabled": true,
-                        "Height": 5.742803573608398,
+                        "Height": 5.742818832397461,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1462,15 +1504,19 @@
                 {
                     "Data": {
                         "ColliderTag": "RLegCollider",
+                        "ContactSoundCooldown": 0.25,
+                        "ContactSoundCue": "Footstep",
+                        "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.903027057647705,
+                        "Height": 4.903075218200684,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 1.7999999523162842,
+                        "Radius": 2.25,
+                        "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
                         "RotY": 0.0,
@@ -1490,7 +1536,7 @@
                     "Data": {
                         "ColliderTag": "LUpLegCollider",
                         "Enabled": true,
-                        "Height": 5.742982864379883,
+                        "Height": 5.7430100440979,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1516,15 +1562,19 @@
                 {
                     "Data": {
                         "ColliderTag": "LLegCollider",
+                        "ContactSoundCooldown": 0.25,
+                        "ContactSoundCue": "Footstep",
+                        "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.9026994705200195,
+                        "Height": 4.902685165405273,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 1.7999999523162842,
+                        "Radius": 2.25,
+                        "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
                         "RotY": 0.0,
@@ -1560,6 +1610,8 @@
                 {
                     "Data": {
                         "AllowDistanceCulling": false,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
                         "IsKinematic": false,
                         "Mass": 160.0,
                         "NeedsInitialSnap": false,
@@ -1597,9 +1649,9 @@
                         "aggroRange": 200.0,
                         "hasSetSpawnPosition": true,
                         "spawnPosition": [
-                            -203.60589599609375,
-                            -109.47433471679688,
-                            -1666.9375
+                            -203.6259765625,
+                            -109.43873596191406,
+                            -1692.1876220703125
                         ]
                     },
                     "Type": "BehaviourTreeComponent"
@@ -1730,9 +1782,9 @@
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
                         "SpawnPosition": [
-                            -203.60589599609375,
-                            -109.47433471679688,
-                            -1666.9375
+                            -203.6259765625,
+                            -109.43873596191406,
+                            -1692.1876220703125
                         ],
                         "UseStamina": false
                     },
@@ -1762,6 +1814,7 @@
                         "EnableLockOnOnEnd": true,
                         "EnableProximityLockOn": true,
                         "Enabled": true,
+                        "EncounterBgmCue": "BGM_Arena",
                         "FreezeOnTrigger": true,
                         "HasTriggered": false,
                         "IntroAnimName": "Idle",
@@ -1773,8 +1826,12 @@
                     "Type": "EncounterTriggerComponent"
                 },
                 {
-                    "Type": "ParticleComponent",
-                    "AssetPath": "Resources/Data/VFX/CombatImpact.json"
+                    "Data": {
+                        "AssetPath": "Resources/Data/VFX/CombatImpact.json",
+                        "HasCustomOffsets": false,
+                        "Type": "ParticleComponent"
+                    },
+                    "Type": "ParticleComponent"
                 },
                 {
                     "Data": {
@@ -1898,7 +1955,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.6499999761581421
+                                "Volume": 0.12
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -1983,7 +2040,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
@@ -2971,7 +3028,7 @@
                 {
                     "Data": {
                         "Position": [
-                            974.1641235351562,
+                            974.1641235351563,
                             -76.134765625,
                             -930.9750366210938
                         ],
@@ -3023,6 +3080,8 @@
                 {
                     "Data": {
                         "AllowDistanceCulling": false,
+                        "GroundHoverOffset": 3.5,
+                        "GroundSnapOffset": 0.5,
                         "IsKinematic": true,
                         "Mass": 80.0,
                         "NeedsInitialSnap": false,
@@ -3152,8 +3211,22 @@
                             "Type": "SocketAttachmentComponent"
                         },
                         {
-                            "Type": "ParticleComponent",
-                            "AssetPath": "Resources/Data/VFX/GoldenSlashTrail.json"
+                            "Data": {
+                                "AssetPath": "Resources/Data/VFX/GoldenSlashTrail.json",
+                                "BaseOffset": [
+                                    1.75,
+                                    143.54998779296875,
+                                    0.0
+                                ],
+                                "HasCustomOffsets": true,
+                                "TipOffset": [
+                                    1.75,
+                                    583.5499877929688,
+                                    0.0
+                                ],
+                                "Type": "ParticleComponent"
+                            },
+                            "Type": "ParticleComponent"
                         }
                     ],
                     "EnableFrustumCulling": true,
@@ -3184,9 +3257,9 @@
                 {
                     "Data": {
                         "Position": [
-                            126.39323425292969,
+                            125.75498962402344,
                             -88.96723937988281,
-                            -1227.0599365234375
+                            -1227.0989990234375
                         ],
                         "Rotation": [
                             0.0,
@@ -3315,6 +3388,8 @@
                 {
                     "Data": {
                         "AllowDistanceCulling": false,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
                         "IsKinematic": true,
                         "Mass": 80.0,
                         "NeedsInitialSnap": false,
@@ -3352,7 +3427,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.7094554901123047,
+                        "Height": 3.704691171646118,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3379,7 +3454,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.557427406311035,
+                        "Height": 2.55745005607605,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3406,7 +3481,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603188514709473,
+                        "Height": 2.160342216491699,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3433,7 +3508,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.557438611984253,
+                        "Height": 2.5574605464935303,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3460,7 +3535,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160334587097168,
+                        "Height": 2.1603446006774902,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3487,7 +3562,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170156478881836,
+                        "Height": 4.170231342315674,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3514,7 +3589,7 @@
                     "Data": {
                         "ColliderTag": "RLegCollider",
                         "Enabled": true,
-                        "Height": 3.698082447052002,
+                        "Height": 3.6981091499328613,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3541,7 +3616,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170196533203125,
+                        "Height": 4.170202255249023,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3568,7 +3643,7 @@
                     "Data": {
                         "ColliderTag": "LLegCollider",
                         "Enabled": true,
-                        "Height": 3.6981005668640137,
+                        "Height": 3.698105812072754,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3905,7 +3980,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.6499999761581421
+                                "Volume": 0.12
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -3990,7 +4065,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
@@ -4037,7 +4112,7 @@
                         "GameOverBgmCue": "BGM_GameOver",
                         "GameplayBgmCue": "BGM_Arena",
                         "HasPlayedIntro": false,
-                        "IntroBgmCue": "BGM_Intro",
+                        "IntroBgmCue": "BGM_Arena",
                         "IntroMaxDuration": 8.5,
                         "IntroTrackName": "Boss_Intro",
                         "VictoryBgmCue": "BGM_Victory"
@@ -4065,7 +4140,7 @@
                                 "MinDistance": 15.0,
                                 "Pitch": 0.029999999329447746,
                                 "PitchVariance": 0.0,
-                                "PlayOnStart": true,
+                                "PlayOnStart": false,
                                 "Volume": 0.14000000059604645
                             },
                             {
@@ -4151,7 +4226,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
@@ -4361,7 +4436,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
@@ -4492,7 +4567,7 @@
                         ],
                         "FleshHitCue": "Hit_Flesh",
                         "GuardBreakCue": "Guard_Break",
-                        "HeavyHitCue": "Slash_Heavy",
+                        "HeavyHitCue": "Hit_Flesh",
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
