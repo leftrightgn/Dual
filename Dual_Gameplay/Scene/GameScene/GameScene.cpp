@@ -245,6 +245,7 @@ void GameScene::OnEnter(GameContext& gameContext)
     gameContext.actorManager = &m_actorManager;
 
     gameContext.shadowSystem = &m_shadowSystem;
+    gameContext.postProcessSystem = &m_postProcessSystem;
 
     // Reset all gameplay state flags
 
@@ -301,6 +302,7 @@ void GameScene::OnEnter(GameContext& gameContext)
     m_skybox->Initialize(gameContext, L"Resources/Textures/cloudyskybox.dds");
 
     m_shadowSystem.Initialize(gameContext.deviceResources.GetD3DDevice(), GameConstants::Shadow::DefaultMapWidth, GameConstants::Shadow::DefaultMapHeight);
+    m_postProcessSystem.Initialize(gameContext.deviceResources.GetD3DDevice());
 
     D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
 
@@ -453,10 +455,12 @@ void GameScene::OnExit(GameContext& gameContext)
     m_damageSystem.reset();
 
     m_shadowSystem.Release();
+    m_postProcessSystem.Release();
 
     gameContext.actorManager = nullptr;
 
     gameContext.shadowSystem = nullptr;
+    gameContext.postProcessSystem = nullptr;
 
     gameContext.mainCamera = nullptr;
 
@@ -499,8 +503,10 @@ void GameScene::Update(GameContext& gameContext)
     gameContext.actorManager = &m_actorManager;
 
     gameContext.shadowSystem = &m_shadowSystem;
+    gameContext.postProcessSystem = &m_postProcessSystem;
 
     float deltaTime = static_cast<float>(gameContext.timer.GetElapsedSeconds());
+    m_postProcessSystem.Update(deltaTime);
 
     bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
     gameContext.gameViewport = isEditorVisible
@@ -606,6 +612,7 @@ void GameScene::Render(GameContext& gameContext)
     gameContext.actorManager = &m_actorManager;
 
     gameContext.shadowSystem = &m_shadowSystem;
+    gameContext.postProcessSystem = &m_postProcessSystem;
 
     gameContext.isEditorMode = (!m_isPlaying || isEditorVisible);
 
@@ -2469,45 +2476,28 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
 
 {
 
-    // Restore Main Render Target
-
+    // Main Render Target and Viewport
+    ID3D11Device* device = gameContext.deviceResources.GetD3DDevice();
     ID3D11RenderTargetView* rtv = gameContext.deviceResources.GetRenderTargetView();
-
     ID3D11DepthStencilView* dsv = gameContext.deviceResources.GetDepthStencilView();
-
-    context->OMSetRenderTargets(1, &rtv, dsv);
-
-    bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
-
-    if (isEditorVisible)
-
-    {
-
-        const float editorClearColor[4] = { 0.14f, 0.14f, 0.14f, 1.0f };
-
-        context->ClearRenderTargetView(rtv, editorClearColor);
-
-    }
-
-    D3D11_VIEWPORT viewport = isEditorVisible
-
-        ? m_debugDisplay->GetDebugUI().GetSceneViewport(gameContext)
-
-        : gameContext.deviceResources.GetScreenViewport();
-
-    context->RSSetViewports(1, &viewport);
+    D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
 
     if (viewport.Height > 0.0f)
-
     {
-
         float aspectRatio = viewport.Width / viewport.Height;
-
         float fov = (gameContext.mainCamera != nullptr) ? gameContext.mainCamera->GetFov() : (DirectX::XM_PI / 4.0f);
-
         m_proj = DirectX::SimpleMath::Matrix::CreatePerspectiveFieldOfView(fov, aspectRatio, 0.1f, 5000.0f);
-
     }
+
+    const float clearColor[4] = { 0.10f, 0.10f, 0.12f, 1.0f };
+    m_postProcessSystem.BeginHDRPass(
+        device,
+        context,
+        m_postProcessSystem.GetStandaloneHDRTarget(),
+        static_cast<int>(viewport.Width),
+        static_cast<int>(viewport.Height),
+        clearColor
+    );
 
     if (m_skybox)
 
@@ -2541,9 +2531,27 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
 
     }
 
-    // Draw all active entities
+    // Draw all 3D active entities into HDR target
+    m_actorManager.Draw3D(gameContext, view, m_proj);
 
-    m_actorManager.DrawAll(gameContext, view, m_proj);
+    // Execute Post-Process pipeline onto final backbuffer RTV
+    context->ClearRenderTargetView(rtv, clearColor);
+    m_postProcessSystem.ExecutePostProcess(
+        gameContext,
+        m_postProcessSystem.GetStandaloneHDRTarget(),
+        rtv,
+        viewport,
+        view,
+        m_proj
+    );
+
+    // Rebind swapchain backbuffer RTV + HDR depth DSV so 2D UI & debug wireframes can draw
+    ID3D11DepthStencilView* hdrDSV = m_postProcessSystem.GetStandaloneHDRTarget().GetDepthStencilView();
+    context->OMSetRenderTargets(1, &rtv, hdrDSV ? hdrDSV : dsv);
+    context->RSSetViewports(1, &viewport);
+
+    // Draw crisp 2D UI on top of post-processed HDR output
+    m_actorManager.Draw2DAll(gameContext);
 
     gameContext.showColliders = prevShowColliders;
 

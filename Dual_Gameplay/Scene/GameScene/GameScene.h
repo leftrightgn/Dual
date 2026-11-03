@@ -7,6 +7,7 @@
 #include "../../External/Engine/System/DamageSystem.h"
 #include "../../External/Engine/System/PhysicsSystem.h"
 #include "../../External/Engine/System/ShadowSystem.h"
+#include "../../External/Engine/System/PostProcessSystem.h"
 #include "../../External/Engine/DebugingTools/DebugDisplayController.h"
 #include "../../External/Engine/Effect/Skybox.h"
 #include "../../External/Engine/Entities/Actor.h"
@@ -110,6 +111,7 @@ private:
 
 	HEIN::ActorManager m_actorManager;
 	HEIN::ShadowSystem m_shadowSystem;
+	HEIN::PostProcessSystem m_postProcessSystem;
 
 	std::unique_ptr<HEIN::DebugDisplayController> m_debugDisplay;
 	bool m_isPlaying = true;

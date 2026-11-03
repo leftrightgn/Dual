@@ -95,13 +95,13 @@
                             ]
                         },
                         "Fov": 0.8726646304130554,
-                        "PosX": 46.33006286621094,
-                        "PosY": -67.85157775878906,
-                        "PosZ": -1230.060791015625,
-                        "RotW": 0.9852770566940308,
-                        "RotX": -0.02761847712099552,
-                        "RotY": 0.1686534434556961,
-                        "RotZ": 0.004727554507553577
+                        "PosX": 14.20439338684082,
+                        "PosY": -60.23044204711914,
+                        "PosZ": -1291.3414306640625,
+                        "RotW": 0.9518502950668335,
+                        "RotX": -0.11171712726354599,
+                        "RotY": 0.2835361957550049,
+                        "RotZ": 0.03327818587422371
                     },
                     "Type": "CameraController"
                 }
@@ -233,15 +233,15 @@
                 {
                     "Data": {
                         "Position": [
-                            34.03506851196289,
-                            -85.90457153320313,
-                            -1266.2362060546875
+                            -6.90994930267334,
+                            -85.36776733398438,
+                            -1322.3253173828125
                         ],
                         "Rotation": [
-                            -0.0,
-                            -0.09689008444547653,
                             0.0,
-                            -0.9952951073646545
+                            0.113441601395607,
+                            -0.0,
+                            -0.9935446977615356
                         ],
                         "Scale": [
                             0.10000001639127731,
@@ -255,16 +255,12 @@
                     "Data": {
                         "Animations": [
                             {
-                                "Name": "Idle",
-                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash3",
                                 "Path": "Resources/Models/knight/slash3.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash2",
-                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
+                                "Name": "Idle",
+                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
                             },
                             {
                                 "Name": "Walk",
@@ -275,16 +271,20 @@
                                 "Path": "Resources/Models/knight/roll.sdkmesh_anim"
                             },
                             {
+                                "Name": "Slash2",
+                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
+                            },
+                            {
                                 "Name": "Block",
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Stun",
-                                "Path": "Resources/Models/knight/stun.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash1",
                                 "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Stun",
+                                "Path": "Resources/Models/knight/stun.sdkmesh_anim"
                             },
                             {
                                 "Name": "Jump",
@@ -403,7 +403,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.708467721939087,
+                        "Height": 3.7104594707489014,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -430,7 +430,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.557410717010498,
+                        "Height": 2.5574166774749756,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -457,7 +457,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160332679748535,
+                        "Height": 2.1603310108184814,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -484,7 +484,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.5574142932891846,
+                        "Height": 2.557443141937256,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -511,7 +511,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603505611419678,
+                        "Height": 2.1603102684020996,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -538,7 +538,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170202732086182,
+                        "Height": 4.17020320892334,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -568,7 +568,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.6980488300323486,
+                        "Height": 3.69805908203125,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -596,7 +596,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.17019510269165,
+                        "Height": 4.170217990875244,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -626,7 +626,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.698103666305542,
+                        "Height": 3.698103904724121,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -1033,7 +1033,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.10
+                                "Volume": 0.009999999776482582
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -1276,28 +1276,28 @@
                                 "Path": "Resources/Models/Boss/idle.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo1",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                                "Name": "Walk",
+                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
                             },
                             {
                                 "Name": "Dodge",
                                 "Path": "Resources/Models/Boss/dodgeR.sdkmesh_anim"
                             },
                             {
-                                "Name": "Walk",
-                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
+                                "Name": "Combo1",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
                             },
                             {
                                 "Name": "Combo2",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Downward.sdkmesh_anim"
                             },
                             {
-                                "Name": "OneHand",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Combo3",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "OneHand",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
                             },
                             {
                                 "Name": "HeavyAttack",
@@ -1343,7 +1343,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 6.502150058746338,
+                        "Height": 6.514374256134033,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1370,7 +1370,7 @@
                     "Data": {
                         "ColliderTag": "RArmCollider",
                         "Enabled": true,
-                        "Height": 7.395723819732666,
+                        "Height": 7.395724773406982,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1397,7 +1397,7 @@
                     "Data": {
                         "ColliderTag": "RForearmCollider",
                         "Enabled": true,
-                        "Height": 4.74110746383667,
+                        "Height": 4.741102695465088,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1424,7 +1424,7 @@
                     "Data": {
                         "ColliderTag": "LArmCollider",
                         "Enabled": true,
-                        "Height": 7.3955912590026855,
+                        "Height": 7.395575523376465,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1451,7 +1451,7 @@
                     "Data": {
                         "ColliderTag": "LForearmCollider",
                         "Enabled": true,
-                        "Height": 4.74091911315918,
+                        "Height": 4.740903854370117,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1478,7 +1478,7 @@
                     "Data": {
                         "ColliderTag": "RUpLegCollider",
                         "Enabled": true,
-                        "Height": 5.742818832397461,
+                        "Height": 5.742768287658691,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1508,7 +1508,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.903075218200684,
+                        "Height": 4.903082370758057,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1536,7 +1536,7 @@
                     "Data": {
                         "ColliderTag": "LUpLegCollider",
                         "Enabled": true,
-                        "Height": 5.7430100440979,
+                        "Height": 5.742966651916504,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1566,7 +1566,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.902685165405273,
+                        "Height": 4.9026899337768555,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1955,7 +1955,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.12
+                                "Volume": 0.11999999731779099
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -2985,10 +2985,10 @@
                             0.0
                         ],
                         "Rotation": [
-                            -0.27563735842704773,
-                            0.0,
-                            0.0,
-                            0.9612616896629333
+                            -0.06899023801088333,
+                            0.1474493443965912,
+                            0.010310659185051918,
+                            0.9866067171096802
                         ],
                         "Scale": [
                             1.0,
@@ -3002,12 +3002,12 @@
                     "Data": {
                         "CastShadows": true,
                         "Color": [
-                            0.06018047779798508,
-                            0.047866202890872955,
-                            0.11764705181121826,
+                            1.0,
+                            1.0,
+                            1.0,
                             1.0
                         ],
-                        "Intensity": 5.099999904632568,
+                        "Intensity": 0.4000000059604645,
                         "LightType": 0,
                         "Range": 500.0,
                         "SpotAngle": 45.0
@@ -3279,12 +3279,16 @@
                     "Data": {
                         "Animations": [
                             {
+                                "Name": "Idle",
+                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
+                            },
+                            {
                                 "Name": "Slash3",
                                 "Path": "Resources/Models/knight/slash3.sdkmesh_anim"
                             },
                             {
-                                "Name": "Idle",
-                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
+                                "Name": "Slash2",
+                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
                             },
                             {
                                 "Name": "Walk",
@@ -3295,20 +3299,16 @@
                                 "Path": "Resources/Models/knight/Dodge.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash2",
-                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Block",
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash1",
-                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Stun",
                                 "Path": "Resources/Models/knight/stun.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Slash1",
+                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
                             },
                             {
                                 "Name": "Jump",
@@ -3427,7 +3427,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.704691171646118,
+                        "Height": 3.710448980331421,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3454,7 +3454,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.55745005607605,
+                        "Height": 2.5574235916137695,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3481,7 +3481,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160342216491699,
+                        "Height": 2.1603009700775146,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3508,7 +3508,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.5574605464935303,
+                        "Height": 2.5574305057525635,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3535,7 +3535,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603446006774902,
+                        "Height": 2.1603410243988037,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3562,7 +3562,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170231342315674,
+                        "Height": 4.170193195343018,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3589,7 +3589,7 @@
                     "Data": {
                         "ColliderTag": "RLegCollider",
                         "Enabled": true,
-                        "Height": 3.6981091499328613,
+                        "Height": 3.698101043701172,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3616,7 +3616,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170202255249023,
+                        "Height": 4.1702046394348145,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3643,7 +3643,7 @@
                     "Data": {
                         "ColliderTag": "LLegCollider",
                         "Enabled": true,
-                        "Height": 3.698105812072754,
+                        "Height": 3.6981096267700195,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3980,7 +3980,7 @@
                                 "Pitch": 0.0,
                                 "PitchVariance": 0.05999999865889549,
                                 "PlayOnStart": false,
-                                "Volume": 0.12
+                                "Volume": 0.11999999731779099
                             },
                             {
                                 "Bus": "CombatSFX",
@@ -4577,6 +4577,155 @@
             "IsActive": true,
             "IsVisible": false,
             "Name": "PossessPrompt",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [],
+            "Components": [
+                {
+                    "Data": {
+                        "Position": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "Rotation": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "Scale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "BlendDistance": 25.0,
+                        "BlendRadius": 80.0,
+                        "BlendWeight": 1.0,
+                        "IsGlobal": true,
+                        "Priority": 0,
+                        "Settings": {
+                            "BloomIntensity": 0.7400000095367432,
+                            "BloomScatter": 0.7900000214576721,
+                            "BloomSoftKnee": 0.9399999976158142,
+                            "BloomThreshold": 1.809999942779541,
+                            "BloomTint": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "ChromaticAberration": 0.0,
+                            "ColorFilter": [
+                                1.0,
+                                0.9852941036224365,
+                                0.9852941036224365
+                            ],
+                            "Contrast": 1.9500000476837158,
+                            "DebugViewMode": 0,
+                            "EnableBloom": true,
+                            "EnableChromaticAberration": false,
+                            "EnableColorGrading": true,
+                            "EnableFilmGrain": false,
+                            "EnableFog": true,
+                            "EnableLiftGammaGain": true,
+                            "EnablePostProcess": true,
+                            "EnableRadialBlur": false,
+                            "EnableSSAO": true,
+                            "EnableSharpen": true,
+                            "EnableSplitToning": false,
+                            "EnableVignette": false,
+                            "EnableVolumetricFog": true,
+                            "EnableWhiteBalance": true,
+                            "FilmGrainIntensity": 0.029999999329447746,
+                            "FogAnisotropy": 0.75,
+                            "FogBaseHeight": 65.0,
+                            "FogColor": [
+                                0.4638840854167938,
+                                0.47102075815200806,
+                                0.4852941036224365
+                            ],
+                            "FogDensity": 0.0024999999441206455,
+                            "FogHeightFalloff": 0.11599999666213989,
+                            "FogInscatterColor": [
+                                0.9656862616539001,
+                                0.6248558163642883,
+                                0.0
+                            ],
+                            "FogLightShaftIntensity": 4.0,
+                            "FogMaxDistance": 1131.0999755859375,
+                            "FogNoiseAmount": 0.8700000047683716,
+                            "FogNoiseScale": 0.03999999910593033,
+                            "FogRaymarchSteps": 32,
+                            "FogStartDistance": 8.600000381469727,
+                            "FogWindSpeed": 0.0,
+                            "Gain": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                0.07999999821186066
+                            ],
+                            "Gamma": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                -0.25
+                            ],
+                            "HighlightTint": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "HueShift": 0.0,
+                            "Lift": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "PostExposure": 0.7900000214576721,
+                            "RadialBlurCenter": [
+                                0.5,
+                                0.5
+                            ],
+                            "RadialBlurStrength": 0.0,
+                            "SSAOBias": 0.02500000037252903,
+                            "SSAOIntensity": 0.75,
+                            "SSAORadius": 0.44999998807907104,
+                            "Saturation": 1.7799999713897705,
+                            "ShadowTint": [
+                                0.9019607901573181,
+                                0.8798539042472839,
+                                0.8798539042472839
+                            ],
+                            "SharpenStrength": 0.23000000417232513,
+                            "SplitBalance": 0.009999999776482582,
+                            "SplitScreenPosition": 0.5,
+                            "Temperature": 0.0,
+                            "Tint": 0.0,
+                            "TonemapMode": 3,
+                            "VignetteColor": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "VignetteIntensity": 0.2199999988079071,
+                            "VignetteSmoothness": 0.6499999761581421
+                        }
+                    },
+                    "Type": "PostProcessVolumeComponent"
+                }
+            ],
+            "EnableFrustumCulling": true,
+            "IsActive": true,
+            "IsVisible": true,
+            "Name": "PostProcessVolume_Global",
             "OwnerID": 0
         }
     ]

@@ -1,0 +1,107 @@
+{
+    "BloomIntensity": 0.7400000095367432,
+    "BloomScatter": 0.7900000214576721,
+    "BloomSoftKnee": 0.9399999976158142,
+    "BloomThreshold": 1.809999942779541,
+    "BloomTint": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "ChromaticAberration": 0.0,
+    "ColorFilter": [
+        1.0,
+        0.9852941036224365,
+        0.9852941036224365
+    ],
+    "Contrast": 1.9500000476837158,
+    "DebugViewMode": 0,
+    "EnableBloom": true,
+    "EnableChromaticAberration": false,
+    "EnableColorGrading": true,
+    "EnableFilmGrain": false,
+    "EnableFog": true,
+    "EnableLiftGammaGain": true,
+    "EnablePostProcess": true,
+    "EnableRadialBlur": false,
+    "EnableSSAO": true,
+    "EnableSharpen": true,
+    "EnableSplitToning": false,
+    "EnableVignette": false,
+    "EnableVolumetricFog": true,
+    "EnableWhiteBalance": true,
+    "FilmGrainIntensity": 0.029999999329447746,
+    "FogAnisotropy": 0.7099999785423279,
+    "FogBaseHeight": 100.0,
+    "FogColor": [
+        0.4907728135585785,
+        0.5085544586181641,
+        0.5441176891326904
+    ],
+    "FogDensity": 0.0026000000070780516,
+    "FogHeightFalloff": 0.125,
+    "FogInscatterColor": [
+        0.9656862616539001,
+        0.6248558163642883,
+        0.0
+    ],
+    "FogLightShaftIntensity": 4.0,
+    "FogMaxDistance": 642.5,
+    "FogNoiseAmount": 0.8700000047683716,
+    "FogNoiseScale": 0.03999999910593033,
+    "FogRaymarchSteps": 32,
+    "FogStartDistance": 0.0,
+    "FogWindSpeed": 0.0,
+    "Gain": [
+        1.0,
+        1.0,
+        1.0,
+        0.07999999821186066
+    ],
+    "Gamma": [
+        1.0,
+        1.0,
+        1.0,
+        -0.25
+    ],
+    "HighlightTint": [
+        0.5,
+        0.5,
+        0.5
+    ],
+    "HueShift": 0.0,
+    "Lift": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+    ],
+    "PostExposure": 0.47999998927116394,
+    "RadialBlurCenter": [
+        0.5,
+        0.5
+    ],
+    "RadialBlurStrength": 0.0,
+    "SSAOBias": 0.02500000037252903,
+    "SSAOIntensity": 0.75,
+    "SSAORadius": 0.44999998807907104,
+    "Saturation": 1.7799999713897705,
+    "ShadowTint": [
+        0.9019607901573181,
+        0.8798539042472839,
+        0.8798539042472839
+    ],
+    "SharpenStrength": 0.23000000417232513,
+    "SplitBalance": 0.009999999776482582,
+    "SplitScreenPosition": 0.5,
+    "Temperature": 0.0,
+    "Tint": 0.0,
+    "TonemapMode": 3,
+    "VignetteColor": [
+        0.0,
+        0.0,
+        0.0
+    ],
+    "VignetteIntensity": 0.2199999988079071,
+    "VignetteSmoothness": 0.6499999761581421
+}
