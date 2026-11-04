@@ -53,15 +53,25 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         return 1;
 
     // Normalize asset working directory to Dual project root where Resources directory resides
-    if (!std::filesystem::exists("Resources") && std::filesystem::exists("../Dual/Resources"))
+    WCHAR exePathBuffer[MAX_PATH] = {};
+    GetModuleFileNameW(nullptr, exePathBuffer, MAX_PATH);
+    std::wstring exeDir = std::filesystem::path(exePathBuffer).parent_path().wstring();
+    const std::wstring candidatePaths[] = {
+        exeDir,
+        exeDir + L"\\..\\..\\Dual",
+        exeDir + L"\\..\\Dual",
+        std::filesystem::current_path().wstring(),
+        std::filesystem::current_path().wstring() + L"\\Dual"
+    };
+
+    std::error_code ec;
+    for (const auto& path : candidatePaths)
     {
-        std::error_code ec;
-        std::filesystem::current_path("../Dual", ec);
-    }
-    else if (!std::filesystem::exists("Resources") && std::filesystem::exists("Dual/Resources"))
-    {
-        std::error_code ec;
-        std::filesystem::current_path("Dual", ec);
+        if (std::filesystem::exists(path + L"\\Resources"))
+        {
+            std::filesystem::current_path(path, ec);
+            break;
+        }
     }
 
     std::unique_ptr<Keyboard> keyboard = std::make_unique<Keyboard>();

@@ -2320,156 +2320,68 @@ if (rb)
 // --------------------------------------------------------------------------------------
 
 void GameScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext* context)
-
 {
-
     HEIN::LightComponent* activeLight = nullptr;
-
     for (auto& pair : m_actorManager.GetAllActors())
-
     {
-
         activeLight = pair.second->GetComponent<HEIN::LightComponent>();
-
         if (activeLight && activeLight->CastsShadows()) break;
-
     }
 
     DirectX::SimpleMath::Vector3 lightDir(0.5f, -1.0f, 0.5f);
-
-    DirectX::SimpleMath::Vector3 targetCenter = DirectX::SimpleMath::Vector3::Zero;
-
-    HEIN::Actor* player = GetPlayerActor();
-
-    if (player)
-
-    {
-
-        if (auto* trans = player->GetComponent<HEIN::TransformComponent>())
-
-        {
-
-            targetCenter = trans->GetPosition();
-
-        }
-
-    }
-
-    DirectX::SimpleMath::Vector3 lightPos = targetCenter - lightDir * 1000.0f;
-
-    float projSize = 500.0f;
+    DirectX::SimpleMath::Matrix lightViewProj = DirectX::SimpleMath::Matrix::Identity;
 
     if (activeLight)
-
     {
-
         if (auto* lightOwner = activeLight->GetOwner())
-
         {
-
             if (auto* lightTransform = lightOwner->GetComponent<HEIN::TransformComponent>())
-
             {
-
                 lightDir = lightTransform->GetForward();
-
-                if (activeLight->GetLightType() == HEIN::LightType::Directional)
-
-                {
-
-                    lightPos = targetCenter - lightDir * 1000.0f;
-
-                    projSize = (activeLight->GetRange() > 0.1f) ? activeLight->GetRange() : 500.0f;
-
-                }
-
-                else
-
-                {
-
-                    lightPos = lightTransform->GetPosition();
-
-                    projSize = activeLight->GetRange();
-
-                }
-
             }
-
         }
-
     }
-
     lightDir.Normalize();
 
-    DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::Up;
-
-    if (std::abs(lightDir.Dot(up)) > 0.999f)
-
-    {
-
-        up = DirectX::SimpleMath::Vector3::Right;
-
-    }
-
-    DirectX::SimpleMath::Vector3 finalTargetCenter = targetCenter;
-
     if (activeLight == nullptr || activeLight->GetLightType() == HEIN::LightType::Directional)
-
     {
+        // Camera-Driven Frustum Fitting for Directional Light
+        D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
+        float aspectRatio = (viewport.Height > 0.0f) ? (viewport.Width / viewport.Height) : (16.0f / 9.0f);
+        float fov = (gameContext.mainCamera != nullptr) ? gameContext.mainCamera->GetFov() : (DirectX::XM_PI / 4.0f);
+        DirectX::SimpleMath::Matrix camView = (gameContext.mainCamera != nullptr) ? gameContext.mainCamera->GetView() : DirectX::SimpleMath::Matrix::Identity;
 
-        // World-locked texel snapping for Directional Light shadow map
-        // Establish orientation matrix centered at world origin
-
-        DirectX::SimpleMath::Matrix lightViewOrigin = DirectX::SimpleMath::Matrix::CreateLookAt(
-
-            DirectX::SimpleMath::Vector3::Zero,
-
-            lightDir * 1000.0f,
-
-            up
-
-        );
-
-        // Project targetCenter (player) into orientation space
-
-        DirectX::SimpleMath::Vector3 targetInLight = DirectX::SimpleMath::Vector3::Transform(targetCenter, lightViewOrigin);
-
-        // Snap to discrete texel multiples in world units
-
-        const float shadowMapResolution = 2048.0f;
-
-        float worldUnitsPerTexel = projSize / shadowMapResolution;
-
-        targetInLight.x = std::floor(targetInLight.x / worldUnitsPerTexel) * worldUnitsPerTexel;
-
-        targetInLight.y = std::floor(targetInLight.y / worldUnitsPerTexel) * worldUnitsPerTexel;
-
-        // Transform snapped position back to world space
-
-        DirectX::SimpleMath::Matrix invLightView = lightViewOrigin.Invert();
-
-        finalTargetCenter = DirectX::SimpleMath::Vector3::Transform(targetInLight, invLightView);
-
+        float maxShadowDist = (activeLight && activeLight->GetRange() > 10.0f) ? activeLight->GetRange() : 750.0f;
+        lightViewProj = m_shadowSystem.CalculateCameraFittedLightViewProj(lightDir, camView, fov, aspectRatio, maxShadowDist);
     }
+    else
+    {
+        // Localized projection for point/spot lights
+        DirectX::SimpleMath::Vector3 lightPos = DirectX::SimpleMath::Vector3::Zero;
+        float projSize = activeLight->GetRange();
+        if (auto* lightOwner = activeLight->GetOwner())
+        {
+            if (auto* lightTransform = lightOwner->GetComponent<HEIN::TransformComponent>())
+            {
+                lightPos = lightTransform->GetPosition();
+            }
+        }
 
-    DirectX::SimpleMath::Vector3 finalLightPos = finalTargetCenter - lightDir * 1000.0f;
+        DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::Up;
+        if (std::abs(lightDir.Dot(up)) > 0.999f)
+        {
+            up = DirectX::SimpleMath::Vector3::Right;
+        }
 
-    DirectX::SimpleMath::Vector3 finalTargetPos = finalTargetCenter;
-
-    DirectX::SimpleMath::Matrix viewMat = DirectX::SimpleMath::Matrix::CreateLookAt(finalLightPos, finalTargetPos, up);
-
-    DirectX::SimpleMath::Matrix projMat = DirectX::SimpleMath::Matrix::CreateOrthographic(projSize, projSize, 0.1f, 3000.0f);
-
-    DirectX::SimpleMath::Matrix lightViewProj = viewMat * projMat;
+        DirectX::SimpleMath::Matrix viewMat = DirectX::SimpleMath::Matrix::CreateLookAt(lightPos, lightPos + lightDir, up);
+        DirectX::SimpleMath::Matrix projMat = DirectX::SimpleMath::Matrix::CreateOrthographic(projSize, projSize, 0.1f, projSize);
+        lightViewProj = viewMat * projMat;
+    }
 
     m_shadowSystem.SetLightViewProj(lightViewProj);
-
     m_shadowSystem.BindShadowMap(context);
-
     m_actorManager.DrawAllShadows(gameContext, lightViewProj);
-
     m_shadowSystem.UnbindShadowMap(context);
-
 }
 
 void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContext* context, const DirectX::SimpleMath::Matrix& view)
