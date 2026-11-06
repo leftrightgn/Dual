@@ -682,6 +682,7 @@ void TitleScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext
     HEIN::LightComponent* activeLight = nullptr;
     for (auto& pair : m_actorManager.GetAllActors())
     {
+        if (!pair.second || !pair.second->IsActive()) continue;
         activeLight = pair.second->GetComponent<HEIN::LightComponent>();
         if (activeLight && activeLight->CastsShadows()) break;
     }

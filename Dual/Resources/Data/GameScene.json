@@ -98,10 +98,10 @@
                         "PosX": 14.20439338684082,
                         "PosY": -60.23044204711914,
                         "PosZ": -1291.3414306640625,
-                        "RotW": 0.9518502950668335,
-                        "RotX": -0.11171712726354599,
-                        "RotY": 0.2835361957550049,
-                        "RotZ": 0.03327818587422371
+                        "RotW": 0.9518503546714783,
+                        "RotX": -0.11171713471412659,
+                        "RotY": 0.28353622555732727,
+                        "RotZ": 0.03327818959951401
                     },
                     "Type": "CameraController"
                 }
@@ -255,12 +255,16 @@
                     "Data": {
                         "Animations": [
                             {
+                                "Name": "Idle",
+                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
+                            },
+                            {
                                 "Name": "Slash3",
                                 "Path": "Resources/Models/knight/slash3.sdkmesh_anim"
                             },
                             {
-                                "Name": "Idle",
-                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
+                                "Name": "Slash2",
+                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
                             },
                             {
                                 "Name": "Walk",
@@ -271,20 +275,16 @@
                                 "Path": "Resources/Models/knight/roll.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash2",
-                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Block",
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash1",
-                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Stun",
                                 "Path": "Resources/Models/knight/stun.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Slash1",
+                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
                             },
                             {
                                 "Name": "Jump",
@@ -403,7 +403,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.7104594707489014,
+                        "Height": 3.6935160160064697,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -430,7 +430,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.5574166774749756,
+                        "Height": 2.5574796199798584,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -457,7 +457,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603310108184814,
+                        "Height": 2.1603503227233887,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -484,7 +484,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.557443141937256,
+                        "Height": 2.5574278831481934,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -511,7 +511,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.1603102684020996,
+                        "Height": 2.160344362258911,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -538,7 +538,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.17020320892334,
+                        "Height": 4.170203685760498,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -568,14 +568,14 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.69805908203125,
+                        "Height": 3.6980667114257813,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 1.350000023841858,
+                        "Radius": 0.800000011920929,
                         "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
@@ -596,7 +596,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170217990875244,
+                        "Height": 4.170173645019531,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -626,14 +626,14 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.698103904724121,
+                        "Height": 3.6981070041656494,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
                         "OffsetX": 0.0,
                         "OffsetY": 0.0,
                         "OffsetZ": 0.0,
-                        "Radius": 1.350000023841858,
+                        "Radius": 0.800000011920929,
                         "RequireMovementForContactSound": true,
                         "RotW": 1.0,
                         "RotX": 0.0,
@@ -1276,28 +1276,28 @@
                                 "Path": "Resources/Models/Boss/idle.sdkmesh_anim"
                             },
                             {
-                                "Name": "Walk",
-                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
+                                "Name": "Combo1",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
                             },
                             {
                                 "Name": "Dodge",
                                 "Path": "Resources/Models/Boss/dodgeR.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo1",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                                "Name": "Walk",
+                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
                             },
                             {
                                 "Name": "Combo2",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Downward.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo3",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "OneHand",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Combo3",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
                             },
                             {
                                 "Name": "HeavyAttack",
@@ -3007,9 +3007,24 @@
                             1.0,
                             1.0
                         ],
+                        "GroundAmbient": [
+                            0.23999999463558197,
+                            0.2199999988079071,
+                            0.25999999046325684,
+                            1.0
+                        ],
                         "Intensity": 0.4000000059604645,
                         "LightType": 0,
                         "Range": 500.0,
+                        "ShowBloomSphere": false,
+                        "SkyAmbient": [
+                            0.46000000834465027,
+                            0.5,
+                            0.5799999833106995,
+                            1.0
+                        ],
+                        "SphereEmissive": 3.5,
+                        "SphereRadius": 0.5,
                         "SpotAngle": 45.0
                     },
                     "Type": "LightComponent"
@@ -3279,16 +3294,12 @@
                     "Data": {
                         "Animations": [
                             {
-                                "Name": "Idle",
-                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash3",
                                 "Path": "Resources/Models/knight/slash3.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash2",
-                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
+                                "Name": "Idle",
+                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
                             },
                             {
                                 "Name": "Walk",
@@ -3299,16 +3310,20 @@
                                 "Path": "Resources/Models/knight/Dodge.sdkmesh_anim"
                             },
                             {
+                                "Name": "Slash2",
+                                "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
+                            },
+                            {
                                 "Name": "Block",
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Stun",
-                                "Path": "Resources/Models/knight/stun.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash1",
                                 "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Stun",
+                                "Path": "Resources/Models/knight/stun.sdkmesh_anim"
                             },
                             {
                                 "Name": "Jump",
