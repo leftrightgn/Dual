@@ -1,0 +1,93 @@
+{
+    "AssetType": "VFXAsset",
+    "Emitters": [
+        {
+            "BlendMode": 1,
+            "BurstCount": 1,
+            "CustomTexturePath": "",
+            "Drag": 0.0,
+            "Enabled": true,
+            "EndColor": [
+                0.05000000074505806,
+                0.20000000298023224,
+                0.800000011920929,
+                0.0
+            ],
+            "Gravity": -50.0,
+            "LifetimeMax": 1.600000023841858,
+            "LifetimeMin": 0.800000011920929,
+            "LocalOffset": [
+                0.0,
+                0.5,
+                0.0
+            ],
+            "Looping": true,
+            "ProceduralStyle": 6,
+            "RateOverTime": 21.5,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                3.0,
+                0.10000000149011612,
+                0.0,
+                0.0
+            ],
+            "Shape": 3,
+            "SizeEnd": 0.05000000074505806,
+            "SizeStart": 0.7900000214576721,
+            "SlotName": "SoulWisps",
+            "SpawnRadius": 5.0,
+            "SpeedMax": 4.5,
+            "SpeedMin": 1.5,
+            "SpreadCone": 0.4000000059604645,
+            "StartColor": [
+                0.25,
+                0.8500000238418579,
+                1.0,
+                0.8500000238418579
+            ],
+            "StretchFactor": 0.1599999964237213,
+            "TriggerCue": "OnSpawn"
+        }
+    ],
+    "ImpactHeightOffset": 0.0,
+    "TrailModule": {
+        "BaseOffset": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "BlendMode": 1,
+        "CoreColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ],
+        "EdgeColor": [
+            1.0,
+            1.0,
+            1.0,
+            0.0
+        ],
+        "EmissiveIntensity": 1.0,
+        "EnablePhase2Boost": false,
+        "Enabled": false,
+        "ErosionStrength": 0.20000000298023224,
+        "HasCustomOffsets": false,
+        "LeadingEdgeSharpness": 1.5,
+        "Lifetime": 0.30000001192092896,
+        "MinVertexDistance": 0.10000000149011612,
+        "NoiseScale": 2.0,
+        "NoiseScrollSpeed": 1.0,
+        "ShaderName": "WeaponTrail_PS",
+        "ShowDebugBladeLine": false,
+        "Subdivisions": 4,
+        "TipFalloffPower": 1.0,
+        "TipOffset": [
+            0.0,
+            0.0,
+            1.5
+        ]
+    },
+    "Version": 1
+}

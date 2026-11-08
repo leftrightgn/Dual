@@ -2321,12 +2321,31 @@ if (rb)
 
 void GameScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext* context)
 {
+    // Prioritize directional light for shadow mapping
     HEIN::LightComponent* activeLight = nullptr;
     for (auto& pair : m_actorManager.GetAllActors())
     {
         if (!pair.second || !pair.second->IsActive()) continue;
-        activeLight = pair.second->GetComponent<HEIN::LightComponent>();
-        if (activeLight && activeLight->CastsShadows()) break;
+        auto* lc = pair.second->GetComponent<HEIN::LightComponent>();
+        if (lc && lc->CastsShadows() && lc->GetLightType() == HEIN::LightType::Directional)
+        {
+            activeLight = lc;
+            break;
+        }
+    }
+
+    if (!activeLight)
+    {
+        for (auto& pair : m_actorManager.GetAllActors())
+        {
+            if (!pair.second || !pair.second->IsActive()) continue;
+            auto* lc = pair.second->GetComponent<HEIN::LightComponent>();
+            if (lc && lc->CastsShadows())
+            {
+                activeLight = lc;
+                break;
+            }
+        }
     }
 
     DirectX::SimpleMath::Vector3 lightDir(0.5f, -1.0f, 0.5f);
@@ -2381,7 +2400,10 @@ void GameScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext*
 
     m_shadowSystem.SetLightViewProj(lightViewProj);
     m_shadowSystem.BindShadowMap(context);
-    m_actorManager.DrawAllShadows(gameContext, lightViewProj);
+    if (activeLight && activeLight->CastsShadows())
+    {
+        m_actorManager.DrawAllShadows(gameContext, lightViewProj);
+    }
     m_shadowSystem.UnbindShadowMap(context);
 }
 
@@ -2412,40 +2434,41 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
         clearColor
     );
 
-    if (m_skybox)
+    // Depth Pre-Pass (Z-Prepass): Populate depth buffer at double hardware speed with null pixel shader
+    ID3D11DepthStencilView* hdrDSV = m_postProcessSystem.GetStandaloneHDRTarget().GetDepthStencilView();
+    ID3D11RenderTargetView* nullRTV = nullptr;
+    context->OMSetRenderTargets(1, &nullRTV, hdrDSV);
+    context->OMSetDepthStencilState(m_postProcessSystem.GetDepthPrepassDSS(), 0);
+    m_actorManager.DrawDepthPrePass(gameContext, view, m_proj);
 
-    {
-
-        m_skybox->Draw(gameContext, view, m_proj);
-
-    }
+    // Main 3D Pass: Re-bind HDR color RTV with read-only depth state for zero pixel overdraw
+    ID3D11RenderTargetView* hdrRTV = m_postProcessSystem.GetStandaloneHDRTarget().GetRenderTargetView();
+    context->OMSetRenderTargets(1, &hdrRTV, hdrDSV);
+    context->OMSetDepthStencilState(m_postProcessSystem.GetDepthEqualReadOnlyDSS(), 0);
 
     // Bind Shadow Map SRV for shaders (slot 4)
-
     ID3D11ShaderResourceView* shadowSRV = m_shadowSystem.GetShadowMapSRV();
-
     context->PSSetShaderResources(4, 1, &shadowSRV);
 
     // Bind Comparison Sampler for shaders (slot 1)
-
     ID3D11SamplerState* shadowSampler = m_shadowSystem.GetShadowSampler();
-
     context->PSSetSamplers(1, 1, &shadowSampler);
 
     // If AllColliders mode is active, enable showColliders so DrawAll queues wireframes
-
     bool prevShowColliders = gameContext.showColliders;
-
     if (m_hitboxDebugScope == HitboxDebugScope::AllColliders)
-
     {
-
         gameContext.showColliders = true;
-
     }
 
-    // Draw all 3D active entities into HDR target
+    // Draw all 3D active entities into HDR target with Early-Z
     m_actorManager.Draw3D(gameContext, view, m_proj);
+
+    // Draw Skybox AFTER opaque geometry so hardware Early-Z skips occluded pixels
+    if (m_skybox)
+    {
+        m_skybox->Draw(gameContext, view, m_proj);
+    }
 
     // Execute Post-Process pipeline onto final backbuffer RTV
     context->ClearRenderTargetView(rtv, clearColor);
@@ -2459,9 +2482,9 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
     );
 
     // Rebind swapchain backbuffer RTV + HDR depth DSV so 2D UI & debug wireframes can draw
-    ID3D11DepthStencilView* hdrDSV = m_postProcessSystem.GetStandaloneHDRTarget().GetDepthStencilView();
     context->OMSetRenderTargets(1, &rtv, hdrDSV ? hdrDSV : dsv);
     context->RSSetViewports(1, &viewport);
+    context->OMSetDepthStencilState(gameContext.commonStates.DepthDefault(), 0);
 
     // Draw crisp 2D UI on top of post-processed HDR output
     m_actorManager.Draw2DAll(gameContext);
