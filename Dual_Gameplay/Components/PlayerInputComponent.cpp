@@ -33,7 +33,8 @@ HEIN::PlayerInputComponent::~PlayerInputComponent()
 
 void HEIN::PlayerInputComponent::Start()
 {
-	m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
+	m_blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
+	m_stateMachine = m_owner ? m_owner->GetComponent<HEIN::CombatStateMachineComponent>() : nullptr;
 	if (Messenger* msg = Messenger::GetInstance())
 	{
 		msg->Register(m_owner->GetID(), this);
@@ -42,10 +43,9 @@ void HEIN::PlayerInputComponent::Start()
 
 void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 {
-	m_blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
+	if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
 	if (m_actorManager == nullptr || m_blackboard == nullptr) return;
 	HEIN::CameraController* cameraController = gameContext.mainCamera;
-
 	if (m_blackboard != nullptr)
 	{
 		// Get logical movement directly from the manager
@@ -111,10 +111,13 @@ void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 	case Message::PLAYER_STOP_MOVEMENT: m_localInput = DirectX::SimpleMath::Vector3::Zero; break;
 	}
 
-	HEIN::CombatStateMachineComponent* stateMachine = m_owner->GetComponent<HEIN::CombatStateMachineComponent>();
-	if (stateMachine != nullptr)
+	if (!m_stateMachine && m_owner)
 	{
-		stateMachine->OnMessageAccepted(messageID);
+		m_stateMachine = m_owner->GetComponent<HEIN::CombatStateMachineComponent>();
+	}
+	if (m_stateMachine != nullptr)
+	{
+		m_stateMachine->OnMessageAccepted(messageID);
 	}
 }
 

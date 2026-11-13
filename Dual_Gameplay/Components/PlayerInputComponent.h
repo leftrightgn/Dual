@@ -5,6 +5,7 @@
 namespace HEIN
 {
 	struct CombatBlackBoard;
+	class CombatStateMachineComponent; // Forward-declaration
 	class Actor;
 	class ActorManager;
 
@@ -29,6 +30,9 @@ namespace HEIN
 		/// @brief Pointer to the blackboard used to share state and input info across components.
 		HEIN::CombatBlackBoard* m_blackboard = nullptr;
 		
+		/// @brief Pointer to the state machine component, used to manage player states.
+		HEIN::CombatStateMachineComponent* m_stateMachine = nullptr; // Cached member
+
 		/// @brief Pointer to the actor manager, used to fetch camera or other actor contexts.
 		HEIN::ActorManager* m_actorManager = nullptr;
 
@@ -37,7 +41,7 @@ namespace HEIN
 
 	public:
 		PlayerInputComponent(
-			Actor* owner, 
+			Actor* owner,
 			ActorManager* actorManager
 		);
 		~PlayerInputComponent() override;

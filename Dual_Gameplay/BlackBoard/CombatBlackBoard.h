@@ -5,10 +5,17 @@
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
 #endif
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <string>
+#include <vector>
 
 namespace HEIN
 {
+	struct PlayerBlackBoard;
+	struct BossBlackBoard;
+
 	enum class CombatStance
 	{
 		Idle,
@@ -26,12 +33,9 @@ namespace HEIN
 	};
 
 	/**
-	 * @brief Base CombatBlackBoard holds ONLY the core physical locomotion, root motion,
-	 * and combat stance state shared across all combat actors.
-	 *
-	 * Specialized into:
-	 * - PlayerBlackBoard (shield guard stamina, parry window, player HUD state)
-	 * - BossBlackBoard   (AI Behaviour Tree node state, tether/spawn leash, 6-permutation combo table)
+	 * @brief Unified, composable CombatBlackBoard holding locomotion intents, combat stats,
+	 * guard/deflect posture, ranged/spell mana & charge state, and AI combo/stagger data
+	 * usable by any actor archetype (Melee, Archer, Mage, Boss, Ghost).
 	 */
 	struct CombatBlackBoard : public IComponent
 	{
@@ -95,6 +99,73 @@ namespace HEIN
 		float actionCooldownTimer = 0.0f;
 		float elapsedCombatTime = 0.0f;
 
+		// Capability Flags
+		bool hasGuardCapability = false;
+		bool hasMultiParryStagger = false;
+
+		// Universal Aim & Ranged / Spellcasting Capability
+		DirectX::SimpleMath::Vector3 aimWorldTarget = DirectX::SimpleMath::Vector3::Zero;
+		bool useMana = false;
+		float currentMana = 100.0f;
+		float maxMana = 100.0f;
+		float manaRecoveryRate = 15.0f;
+		float manaRegenDelay = 0.5f;
+		float manaRegenTimer = 0.0f;
+		float chargeRatio = 0.0f;
+		float maxChargeTime = 1.0f;
+		std::string projectileSocket = "";
+
+		// Guard, Block & Deflect Capability
+		float maxBlockStamina = 100.0f;
+		float currentBlockStamina = 100.0f;
+		float guardBoost = 55.0f;
+		float staminaRecoveryRate = 40.0f;
+		float blockRecoveryRate = 40.0f;
+		float blockHeldRecoveryRate = 6.0f;
+		float blockCooldownDuration = 0.18f;
+		float blockCooldownTimer = 0.0f;
+		float exhaustedRegenDelay = 1.20f;
+		float staminaRegenDelayTimer = 0.0f;
+		float guardBreakDelayTimer = 2.0f;
+		bool isBlockBroken = false;
+		float parryStartupWindow = 0.0f;
+		float parryActiveWindow = 0.20f;
+		float partialParryWindow = 0.32f;
+		float parryLockoutTimer = 0.0f;
+		float blockActiveTimer = 0.0f;
+		float guardCounterWindowTimer = 0.0f;
+		int deflectStacks = 0;
+		int maxDeflectStacks = 4;
+		float guardPhysicalAbsorption = 0.85f;
+		float parryStaminaRestore = 20.0f;
+		float guardCounterWindowDuration = 0.65f;
+		float partialParryStaminaMultiplier = 1.25f;
+		float partialParryChipDamageRatio = 0.30f;
+		float guardBreakChipDamageRatio = 0.25f;
+		float guardBreakPushbackMultiplier = 1.20f;
+		float partialParryPushbackMultiplier = 0.60f;
+		float blockPushbackMultiplier = 0.35f;
+		float heavyBlockPushbackMultiplier = 0.75f;
+		float partialParryRegenDelay = 0.80f;
+		float blockRegenDelay = 0.80f;
+		int parryHitstopFrames = 8;
+		int guardCounterHitstopFrames = 9;
+		int comboFinisherHitstopFrames = 8;
+
+		// Poise, Multi-Parry Stagger & Combo Bag Capability
+		bool hasBeenSeenByPlayer = false;
+		int currentParryCount = 0;
+		int parriesRequiredForStagger = 2;
+		int phase2ParriesRequired = 3;
+		float phase2HealthThresholdPct = 0.50f;
+		float parryDecayTimer = 0.0f;
+		float parryDecayDelay = 8.0f;
+		std::vector<std::string> activeComboSequence;
+		std::string activeComboPatternName = "123";
+		int comboIndex = 0;
+		std::vector<int> comboPatternBag;
+		int lastComboPatternIndex = -1;
+
 		CombatBlackBoard(Actor* owner)
 			: IComponent(owner)
 		{
@@ -104,16 +175,76 @@ namespace HEIN
 
 		void Update(float /*deltaTime*/) override {}
 
+		void RollNextBossComboPattern()
+		{
+			static const std::vector<std::vector<std::string>> kPatterns = {
+				{ "Combo1", "Combo2", "Combo3" },
+				{ "Combo1", "Combo3", "Combo2" },
+				{ "Combo2", "Combo1", "Combo3" },
+				{ "Combo2", "Combo3", "Combo1" },
+				{ "Combo3", "Combo1", "Combo2" },
+				{ "Combo3", "Combo2", "Combo1" }
+			};
+			static const char* kPatternNames[] = {
+				"123", "132", "213", "231", "312", "321"
+			};
+
+			if (comboPatternBag.empty())
+			{
+				comboPatternBag = { 0, 1, 2, 3, 4, 5 };
+				for (int i = 5; i > 0; --i)
+				{
+					int j = std::rand() % (i + 1);
+					std::swap(comboPatternBag[i], comboPatternBag[j]);
+				}
+				if (comboPatternBag.back() == lastComboPatternIndex && comboPatternBag.size() > 1)
+				{
+					std::swap(comboPatternBag.back(), comboPatternBag[0]);
+				}
+			}
+
+			int chosenIdx = comboPatternBag.back();
+			comboPatternBag.pop_back();
+			lastComboPatternIndex = chosenIdx;
+
+			activeComboSequence = kPatterns[chosenIdx];
+			activeComboPatternName = kPatternNames[chosenIdx];
+			comboIndex = 0;
+		}
+
 		virtual bool HasAvailableStamina() const
 		{
-			return !useStamina || currentStamina > 0.0f;
+			if (!useStamina) return true;
+			if (hasGuardCapability) return !isBlockBroken && currentBlockStamina > 0.0f;
+			return currentStamina > 0.0f;
 		}
 
 		virtual void ConsumeStamina(float cost, float regenDelay = -1.0f)
 		{
 			if (!useStamina || cost <= 0.0f) return;
+			if (hasGuardCapability)
+			{
+				currentBlockStamina = std::max(minStaminaFloor, currentBlockStamina - cost);
+				staminaRegenDelayTimer = (currentBlockStamina <= 0.0f)
+					? exhaustedRegenDelay
+					: ((regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay);
+				currentStamina = std::max(0.0f, currentBlockStamina);
+				return;
+			}
 			currentStamina = std::max(minStaminaFloor, currentStamina - cost);
 			baseStaminaRegenTimer = (regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay;
+		}
+
+		bool HasAvailableMana(float cost = 0.0f) const
+		{
+			return !useMana || currentMana >= cost;
+		}
+
+		void ConsumeMana(float cost, float regenDelay = -1.0f)
+		{
+			if (!useMana || cost <= 0.0f) return;
+			currentMana = std::max(0.0f, currentMana - cost);
+			manaRegenTimer = (regenDelay >= 0.0f) ? regenDelay : manaRegenDelay;
 		}
 
 		nlohmann::json Serialize() override
@@ -129,6 +260,15 @@ namespace HEIN
 			data["UseStamina"] = useStamina;
 			data["MaxStamina"] = maxStamina;
 			data["CurrentStamina"] = currentStamina;
+			data["HasGuardCapability"] = hasGuardCapability;
+			data["HasMultiParryStagger"] = hasMultiParryStagger;
+			data["UseMana"] = useMana;
+			data["CurrentMana"] = currentMana;
+			data["MaxMana"] = maxMana;
+			data["ManaRecoveryRate"] = manaRecoveryRate;
+			data["ManaRegenDelay"] = manaRegenDelay;
+			data["MaxChargeTime"] = maxChargeTime;
+			data["ProjectileSocket"] = projectileSocket;
 			return data;
 		}
 
@@ -148,6 +288,15 @@ namespace HEIN
 			if (data.contains("UseStamina")) useStamina = data["UseStamina"];
 			if (data.contains("MaxStamina")) maxStamina = data["MaxStamina"];
 			if (data.contains("CurrentStamina")) currentStamina = data["CurrentStamina"];
+			if (data.contains("HasGuardCapability")) hasGuardCapability = data["HasGuardCapability"];
+			if (data.contains("HasMultiParryStagger")) hasMultiParryStagger = data["HasMultiParryStagger"];
+			if (data.contains("UseMana")) useMana = data["UseMana"];
+			if (data.contains("CurrentMana")) currentMana = data["CurrentMana"];
+			if (data.contains("MaxMana")) maxMana = data["MaxMana"];
+			if (data.contains("ManaRecoveryRate")) manaRecoveryRate = data["ManaRecoveryRate"];
+			if (data.contains("ManaRegenDelay")) manaRegenDelay = data["ManaRegenDelay"];
+			if (data.contains("MaxChargeTime")) maxChargeTime = data["MaxChargeTime"];
+			if (data.contains("ProjectileSocket")) projectileSocket = data["ProjectileSocket"];
 		}
 
 #if HEIN_WITH_EDITOR
@@ -177,6 +326,23 @@ namespace HEIN
 				ImGui::Text("Move Intent: (%.2f, %.2f, %.2f)", moveIntent.x, moveIntent.y, moveIntent.z);
 				ImGui::Text("Look Intent: (%.2f, %.2f, %.2f)", lookIntent.x, lookIntent.y, lookIntent.z);
 				ImGui::Text("Velocity: (%.2f, %.2f, %.2f)", currentVelocity.x, currentVelocity.y, currentVelocity.z);
+				ImGui::Checkbox("Has Guard Capability", &hasGuardCapability);
+				ImGui::Checkbox("Has Multi-Parry Stagger", &hasMultiParryStagger);
+				ImGui::Checkbox("Use Mana", &useMana);
+				if (useMana)
+				{
+					ImGui::DragFloat("Current Mana", &currentMana, 0.5f, 0.0f, maxMana);
+					ImGui::DragFloat("Max Mana", &maxMana, 1.0f, 1.0f, 1000.0f);
+					ImGui::DragFloat("Mana Recovery Rate", &manaRecoveryRate, 0.5f, 0.0f, 300.0f);
+					ImGui::DragFloat("Mana Regen Delay (s)", &manaRegenDelay, 0.05f, 0.0f, 5.0f);
+					ImGui::DragFloat("Max Charge Time (s)", &maxChargeTime, 0.05f, 0.1f, 10.0f);
+					char socketBuf[128] = {};
+					sprintf_s(socketBuf, "%s", projectileSocket.c_str());
+					if (ImGui::InputText("Projectile Socket", socketBuf, sizeof(socketBuf)))
+					{
+						projectileSocket = socketBuf;
+					}
+				}
 			}
 		}
 #else
@@ -184,6 +350,24 @@ namespace HEIN
 #endif
 
 		std::string GetComponentName() const override { return "CombatBlackBoard"; }
-	};
-}
 
+		PlayerBlackBoard* AsPlayer() noexcept { return hasGuardCapability ? reinterpret_cast<PlayerBlackBoard*>(this) : nullptr; }
+		const PlayerBlackBoard* AsPlayer() const noexcept { return hasGuardCapability ? reinterpret_cast<const PlayerBlackBoard*>(this) : nullptr; }
+		BossBlackBoard* AsBoss() noexcept { return hasMultiParryStagger ? reinterpret_cast<BossBlackBoard*>(this) : nullptr; }
+		const BossBlackBoard* AsBoss() const noexcept { return hasMultiParryStagger ? reinterpret_cast<const BossBlackBoard*>(this) : nullptr; }
+	};
+
+	template <>
+	inline PlayerBlackBoard* Actor::GetComponent<PlayerBlackBoard>()
+	{
+		CombatBlackBoard* bb = GetComponent<CombatBlackBoard>();
+		return bb ? bb->AsPlayer() : nullptr;
+	}
+
+	template <>
+	inline BossBlackBoard* Actor::GetComponent<BossBlackBoard>()
+	{
+		CombatBlackBoard* bb = GetComponent<CombatBlackBoard>();
+		return bb ? bb->AsBoss() : nullptr;
+	}
+}

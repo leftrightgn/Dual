@@ -15,6 +15,9 @@ namespace HEIN
 {
 	class Actor;
 	class ICombatState;
+	struct CombatBlackBoard;
+	class HealthComponent;
+	class TargetTrackingComponent;
 
 	/**
 	 * @class CombatStateMachineComponent
@@ -66,6 +69,11 @@ namespace HEIN
 		/// @brief Timer tracking how long the current messages have been buffered.
 		float m_bufferTime = 0.0f;
 
+		// Cached component pointers
+		CombatBlackBoard* m_blackboard = nullptr;
+		HealthComponent* m_health = nullptr;
+		TargetTrackingComponent* m_tracking = nullptr;
+
 		/**
 		 * @brief Path to the standalone combat configuration asset JSON (e.g. "Resources/Data/Combat/Knight_Combat.json").
 		 * 
@@ -77,22 +85,22 @@ namespace HEIN
 		 */
 		std::string m_configPath = "";
 
-		/// @brief visual node 
-		bool m_showNodeEditor = false;
-		bool m_showStateDetailsEditor = false;
-		std::string m_lastTransitionFrom = "";
-		std::string m_lastTransitionTo = "";
-		float m_transitionPulseTimer = 0.0f;
-		GenericNodeGraphView m_nodeGraphView;
+	/// @brief visual node 
+	bool m_showNodeEditor = false;
+	bool m_showStateDetailsEditor = false;
+	std::string m_lastTransitionFrom = "";
+	std::string m_lastTransitionTo = "";
+	float m_transitionPulseTimer = 0.0f;
+	GenericNodeGraphView m_nodeGraphView;
 
 
-		void RenderNodeGraph();
-		void RenderStateDetailsWindow();
-		std::string m_selectedNodeName = "";
+	void RenderNodeGraph();
+	void RenderStateDetailsWindow();
+	std::string m_selectedNodeName = "";
 
 
 	public:
-		CombatStateMachineComponent(Actor* owner);
+	CombatStateMachineComponent(Actor* owner);
 		virtual ~CombatStateMachineComponent() override;
 	
 		void Start() override;

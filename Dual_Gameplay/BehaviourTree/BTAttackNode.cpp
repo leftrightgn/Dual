@@ -38,7 +38,7 @@ void BTAttackNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 
 	blackboard->activeNodeName = GetNodeName();
 
-	auto* bossBB = dynamic_cast<HEIN::BossBlackBoard*>(blackboard);
+	auto* bossBB = blackboard->AsBoss();
 	if (bossBB && !m_isHeavyAttack)
 	{
 		bossBB->RollNextBossComboPattern();
@@ -162,7 +162,7 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 
 	m_timer += rawDt;
 
-	auto* bossBB = dynamic_cast<HEIN::BossBlackBoard*>(blackboard);
+	auto* bossBB = blackboard->AsBoss();
 	int currentComboIdx = bossBB ? bossBB->comboIndex : 0;
 	bool isComplete = false;
 	if (!m_isHeavyAttack && m_timer >= GameConstants::BossAI::EarlySwingMissTimeout && currentComboIdx == 0 && !blackboard->lastAttackHit) { isComplete = true; } else if (false)

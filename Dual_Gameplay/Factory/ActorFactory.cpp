@@ -726,18 +726,19 @@ void HEIN::ActorFactory::PossessVessel(
     {
         vessel->AddComponent<HEIN::PlayerInputComponent>(&actorManager);
     }
-
-    // Ensure a single polymorphic PlayerBlackBoard without a shadowing base CombatBlackBoard
-    for (auto* bb : vessel->GetComponents<HEIN::CombatBlackBoard>())
+    // Enable player guard capability on existing CombatBlackBoard without deleting or reallocating memory
+    HEIN::CombatBlackBoard* bb = vessel->GetComponent<HEIN::CombatBlackBoard>();
+    if (!bb)
     {
-        if (dynamic_cast<HEIN::PlayerBlackBoard*>(bb) == nullptr)
-        {
-            vessel->RemoveComponent(bb);
-        }
+        bb = vessel->AddComponent<HEIN::PlayerBlackBoard>();
     }
-    if (!vessel->GetComponent<HEIN::PlayerBlackBoard>())
+    if (bb)
     {
-        vessel->AddComponent<HEIN::PlayerBlackBoard>();
+        bb->hasGuardCapability = true;
+        bb->useStamina = true;
+        bb->isBlockBroken = false;
+        bb->currentBlockStamina = bb->maxBlockStamina;
+        bb->currentStamina = bb->maxBlockStamina;
     }
     if (!vessel->GetComponent<HEIN::CharacterMovementComponent>())
     {

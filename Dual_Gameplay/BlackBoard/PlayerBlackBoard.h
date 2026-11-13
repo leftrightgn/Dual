@@ -11,78 +11,18 @@ namespace HEIN
 	 * Keeps AI/Boss-specific fields (Behaviour Tree node names, tether leash, 6-permutation
 	 * boss combo tables) out of the Player's memory footprint and Inspector UI.
 	 */
-	struct PlayerBlackBoard : public CombatBlackBoard
+struct PlayerBlackBoard : public CombatBlackBoard
+{
+	PlayerBlackBoard(Actor* owner)
+		: CombatBlackBoard(owner)
 	{
-		// 100-Point Guard Boost & Unified Stamina Model 
-		float maxBlockStamina = 100.0f;
-		float currentBlockStamina = 100.0f;
-		float guardBoost = 55.0f;                 // percentage of stamina damage mitigated on standard block (0 to 100)
-		float staminaRecoveryRate = 40.0f;        // Base stamina recovery per second when not blocking or attacking
-		float blockRecoveryRate = 40.0f;          // Alias for backward compatibility (synced with staminaRecoveryRate)
-		float blockHeldRecoveryRate = 6.0f;       // Slow stamina recovery per second while holding block
-		float blockCooldownDuration = 0.18f;      // Short immunity per swing so multi-hit boss combos evaluate every hit
-		float blockCooldownTimer = 0.0f;          // Debounce timer for incoming hits
+		useStamina = true;
+		hasGuardCapability = true;
+	}
 
-		// Post-action delays before recovery begins
-		float exhaustedRegenDelay = 1.20f;        // Extended delay when completely exhausted (stamina <= 0)
-		float staminaRegenDelayTimer = 0.0f;      // Current active countdown timer before recovery starts
-		float guardBreakDelayTimer = 2.0f;        // Delay before stamina recovery begins after guard break
-		bool isBlockBroken = false;
-
-		// Deflect / Parry Windows (at 60fps)
-		float parryStartupWindow = 0.0f;
-		float parryActiveWindow = 0.20f;          // 12 frames at 60fps for Spontaneous Deflect / Perfect Parry
-		float partialParryWindow = 0.32f;         // Early mistimed parry window
-		float parryLockoutTimer = 0.0f;           // Set to 0.35f when exiting Block to prevent spam-tap parrying
-		float blockActiveTimer = 0.0f;            // Time since entering block state
-
-		// Guard Counter & Deflect Stacks
-		float guardCounterWindowTimer = 0.0f;     // Set to 0.65f after successful block/deflect to allow Guard Counter input
-		int deflectStacks = 0;                    // Consecutive deflects build bonus damage/knockback (+20% per stack)
-		int maxDeflectStacks = 4;                 // Up to +80% bonus
-
-		// Combat Absorption
-		float guardPhysicalAbsorption = 0.85f;    // Percentage of physical damage absorbed on block (15% chip damage)
-
-		// Data-Driven Defensive Tuning
-		float parryStaminaRestore = 20.0f;
-		float guardCounterWindowDuration = 0.65f;
-		float partialParryStaminaMultiplier = 1.25f;
-		float partialParryChipDamageRatio = 0.30f;
-		float guardBreakChipDamageRatio = 0.25f;
-		float guardBreakPushbackMultiplier = 1.20f;
-		float partialParryPushbackMultiplier = 0.60f;
-		float blockPushbackMultiplier = 0.35f;
-		float heavyBlockPushbackMultiplier = 0.75f;
-		float partialParryRegenDelay = 0.80f;
-		float blockRegenDelay = 0.80f;
-		int parryHitstopFrames = 8;
-		int guardCounterHitstopFrames = 9;
-		int comboFinisherHitstopFrames = 8;
-
-		PlayerBlackBoard(Actor* owner)
-			: CombatBlackBoard(owner)
-		{
-			useStamina = true;
-		}
-
-		bool HasAvailableStamina() const override
-		{
-			return !useStamina || (!isBlockBroken && currentBlockStamina > 0.0f);
-		}
-
-		void ConsumeStamina(float cost, float regenDelay = -1.0f) override
-		{
-			if (!useStamina || cost <= 0.0f) return;
-			currentBlockStamina = std::max(minStaminaFloor, currentBlockStamina - cost);
-			staminaRegenDelayTimer = (currentBlockStamina <= 0.0f)
-				? exhaustedRegenDelay
-				: ((regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay);
-			currentStamina = std::max(0.0f, currentBlockStamina);
-		}
-		void InitPlayerDefaults()
-		{
-		}
+	void InitPlayerDefaults()
+	{
+	}
 
 #if HEIN_WITH_EDITOR
 		void OnInspectorGUI(GameContext& /*gameContext*/) override

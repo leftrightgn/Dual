@@ -50,6 +50,9 @@ private:
 
 	// --- ECS Update Pipeline Phases ---
 	void ProcessInputPhase(GameContext& gameContext);
+	void UpdateViewportCursorAndFocus(GameContext& gameContext);
+	void UpdateGhostPossessionSystem(GameContext& gameContext);
+	void UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float deltaTime);
 	void ProcessSimulationPhase(GameContext& gameContext, float deltaTime);
 	void ProcessLifecyclePhase(GameContext& gameContext, float deltaTime);
 
@@ -121,6 +124,7 @@ private:
 	float m_manualUnlockCooldown = 0.0f;
 	bool m_isGameViewFocused = false;
 	bool m_wasGameViewFocused = false;
+	bool m_focusJustAcquired = false;
 
 	// Game Flow State Machine
 	GameFlowState m_flowState = GameFlowState::Gameplay;

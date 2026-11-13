@@ -11,64 +11,10 @@ namespace HEIN
 	 */
 	struct BossBlackBoard : public CombatBlackBoard
 	{
-		// Boss Cutscene Flag
-		bool hasBeenSeenByPlayer = false;
-
-		// Multi-Parry Boss Threshold Tracking 
-		int currentParryCount = 0;
-		int parriesRequiredForStagger = 2; // Phase 1
-		int phase2ParriesRequired = 3;     // Phase 2
-		float phase2HealthThresholdPct = 0.50f;
-		float parryDecayTimer = 0.0f;
-		float parryDecayDelay = 8.0f;      // Reset parries if player doesn't parry again within 8 seconds
-
-		// Dynamic 3-Hit Combo Permutation System (123, 132, 213, 231, 312, 321)
-		std::vector<std::string> activeComboSequence;
-		std::string activeComboPatternName = "123";
-		int comboIndex = 0;
-		std::vector<int> comboPatternBag;
-		int lastComboPatternIndex = -1;
-
-		void RollNextBossComboPattern()
-		{
-			static const std::vector<std::vector<std::string>> kPatterns = {
-				{ "Combo1", "Combo2", "Combo3" }, // 123
-				{ "Combo1", "Combo3", "Combo2" }, // 132
-				{ "Combo2", "Combo1", "Combo3" }, // 213
-				{ "Combo2", "Combo3", "Combo1" }, // 231
-				{ "Combo3", "Combo1", "Combo2" }, // 312
-				{ "Combo3", "Combo2", "Combo1" }  // 321
-			};
-			static const char* kPatternNames[] = {
-				"123", "132", "213", "231", "312", "321"
-			};
-
-			if (comboPatternBag.empty())
-			{
-				comboPatternBag = { 0, 1, 2, 3, 4, 5 };
-				for (int i = 5; i > 0; --i)
-				{
-					int j = std::rand() % (i + 1);
-					std::swap(comboPatternBag[i], comboPatternBag[j]);
-				}
-				if (comboPatternBag.back() == lastComboPatternIndex && comboPatternBag.size() > 1)
-				{
-					std::swap(comboPatternBag.back(), comboPatternBag[0]);
-				}
-			}
-
-			int chosenIdx = comboPatternBag.back();
-			comboPatternBag.pop_back();
-			lastComboPatternIndex = chosenIdx;
-
-			activeComboSequence = kPatterns[chosenIdx];
-			activeComboPatternName = kPatternNames[chosenIdx];
-			comboIndex = 0;
-		}
-
 		BossBlackBoard(Actor* owner)
 			: CombatBlackBoard(owner)
 		{
+			hasMultiParryStagger = true;
 		}
 
 		nlohmann::json Serialize() override

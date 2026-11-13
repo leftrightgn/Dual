@@ -127,29 +127,19 @@ namespace HEIN
 
 			if (m_actorManager)
 			{
-				for (const auto& [id, actor] : m_actorManager->GetAllActors())
+				for (auto* bb : m_actorManager->GetActiveComponents<CombatBlackBoard>())
 				{
-					if (!actor || !actor->IsActive() || actor->GetID() == m_owner->GetID())
-					{
-						continue;
-					}
+					if (!bb) continue;
+					Actor* actor = bb->GetOwner();
+					if (!actor || !actor->IsActive() || actor->GetID() == m_owner->GetID()) continue;
+					if (wave.hitActors.find(actor->GetID()) != wave.hitActors.end()) continue;
 
-					// Skip targets already processed for this specific shockwave
-					if (wave.hitActors.find(actor->GetID()) != wave.hitActors.end())
-					{
-						continue;
-					}
+					if (!IsTargetValid(actor, wave.targetFilter)) continue;
 
-					if (!IsTargetValid(actor.get(), wave.targetFilter))
-					{
-						continue;
-					}
-
-					EvaluateShockwaveHit(wave, actor.get(), deltaTime);
+					EvaluateShockwaveHit(wave, actor, deltaTime);
 				}
 			}
 		}
-
 		m_shockwaves.erase(
 			std::remove_if(m_shockwaves.begin(), m_shockwaves.end(),
 				[](const ShockwaveInstance& w) { return w.isFinished; }),

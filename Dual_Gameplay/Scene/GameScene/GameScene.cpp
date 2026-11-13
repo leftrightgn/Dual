@@ -141,20 +141,13 @@ namespace
 
                 }
 
-                if (auto* pbb = actor->GetComponent<HEIN::PlayerBlackBoard>())
-
+                if (auto* bb = actor->GetComponent<HEIN::CombatBlackBoard>())
                 {
-
-                    actor->RemoveComponent(pbb);
-
-                    if (!actor->GetComponent<HEIN::CombatBlackBoard>())
-
-                    {
-
-                        actor->AddComponent<HEIN::CombatBlackBoard>();
-
-                    }
-
+                    bb->hasGuardCapability = false;
+                    bb->useStamina = false;
+                    bb->isBlockBroken = false;
+                    bb->currentBlockStamina = bb->maxBlockStamina;
+                    bb->currentStamina = bb->maxStamina;
                 }
 
                 // Restore weapon child owner tag
@@ -872,106 +865,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
     HEIN::CameraController* camera = GetActiveCameraController(gameContext);
     HEIN::Actor* player = GetPlayerActor();
 
-    // Editor vs. Fullscreen Gameplay Focus Management:
-    // When editor UI (inspector, hierarchy, docks) is visible:
-    // Never change or capture the mouse on click; keep mouse visible desktop arrow in absolute mode.
-    // When editor UI is closed via F3 (only gameplay):
-    // Hide cursor and capture mouse in relative mode for full player and camera control.
-    if (gameContext.isEditorApplication)
-    {
-        bool isEditorUIVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
-        if (isEditorUIVisible)
-        {
-            m_isGameViewFocused = false;
-        }
-        else
-        {
-            m_isPlaying = true;
-            m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
-        }
-    }
-    else
-    {
-        m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
-    }
-
-    gameContext.isGameViewFocused = m_isGameViewFocused;
-
-    // Intro Cutscene Input: allow player to skip intro cutscene with Space, Enter, or Escape
-    if (m_flowState == GameFlowState::Intro)
-    {
-#if HEIN_WITH_EDITOR
-        bool skipIntro = ImGui::IsKeyPressed(ImGuiKey_Space) || ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Escape) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess);
-#else
-        bool skipIntro = HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Escape);
-#endif
-        if (skipIntro)
-        {
-            ChangeFlowState(GameFlowState::Gameplay, gameContext);
-        }
-    }
-
-    bool focusJustAcquired = (m_isGameViewFocused && !m_wasGameViewFocused);
-    m_wasGameViewFocused = m_isGameViewFocused;
-
-    if (focusJustAcquired && gameContext.inputManager != nullptr)
-    {
-        gameContext.inputManager->ResetMouseDelta();
-    }
-
-    // Cursor Visibility, Confinement & Mouse Mode Management:
-    // When Game View is focused: Cursor is hidden and mouse operates in relative mode (raw deltas).
-    // When Game View is NOT focused (or in menus/editor): Cursor is visible and mouse operates in absolute mode.
-    if (!m_isGameViewFocused)
-    {
-        ::ClipCursor(nullptr);
-#if HEIN_WITH_EDITOR
-        ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
-        ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
-#endif
-        ::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
-        try
-    {
-        DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-    }
-    catch (...)
-    {
-    }
-        while (ShowCursor(TRUE) < 0);
-    }
-    else
-    {
-#if HEIN_WITH_EDITOR
-        ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
-        ImGui::SetMouseCursor(ImGuiMouseCursor_None);
-#endif
-        ::SetCursor(nullptr);
-        DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_RELATIVE);
-        while (ShowCursor(FALSE) >= 0);
-
-        HWND hWnd = gameContext.deviceResources.GetWindow();
-        if (hWnd != nullptr && ::GetForegroundWindow() == hWnd)
-        {
-            const D3D11_VIEWPORT& gameVp = gameContext.gameViewport;
-            if (gameVp.Width > 10.0f && gameVp.Height > 10.0f)
-            {
-                POINT ptTopLeft = { static_cast<LONG>(gameVp.TopLeftX), static_cast<LONG>(gameVp.TopLeftY) };
-                POINT ptBottomRight = { static_cast<LONG>(gameVp.TopLeftX + gameVp.Width), static_cast<LONG>(gameVp.TopLeftY + gameVp.Height) };
-                ::ClientToScreen(hWnd, &ptTopLeft);
-                ::ClientToScreen(hWnd, &ptBottomRight);
-                RECT clipRect = { ptTopLeft.x, ptTopLeft.y, ptBottomRight.x, ptBottomRight.y };
-                ::ClipCursor(&clipRect);
-            }
-            else
-            {
-                ::ClipCursor(nullptr);
-            }
-        }
-    }
+    UpdateViewportCursorAndFocus(gameContext);
 
     // Camera Input Processing
     if (!isSceneViewOnly && camera != nullptr)
@@ -1008,7 +902,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         }
         else
 #endif
-        if (m_flowState == GameFlowState::Intro || m_flowState == GameFlowState::Victory || m_flowState == GameFlowState::GameOver || m_isVictory || !m_isGameViewFocused || focusJustAcquired)
+        if (m_flowState == GameFlowState::Intro || m_flowState == GameFlowState::Victory || m_flowState == GameFlowState::GameOver || m_isVictory || !m_isGameViewFocused || m_focusJustAcquired)
         {
             HEIN::CameraInputState cameraInput;
             cameraInput.mouseX = 0.0f;
@@ -1171,150 +1065,193 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         }
     }
 
-    // Ghost Possession System (Press Q when near an unoccupied vessel)
+    UpdateGhostPossessionSystem(gameContext);
+}
 
+void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
+{
+    // Editor vs. Fullscreen Gameplay Focus Management:
+    // When editor UI (inspector, hierarchy, docks) is visible:
+    // Never change or capture the mouse on click; keep mouse visible desktop arrow in absolute mode.
+    // When editor UI is closed via F3 (only gameplay):
+    // Hide cursor and capture mouse in relative mode for full player and camera control.
+    if (gameContext.isEditorApplication)
+    {
+        bool isEditorUIVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
+        if (isEditorUIVisible)
+        {
+            m_isGameViewFocused = false;
+        }
+        else
+        {
+            m_isPlaying = true;
+            m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
+        }
+    }
+    else
+    {
+        m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
+    }
+
+    gameContext.isGameViewFocused = m_isGameViewFocused;
+
+    // Intro Cutscene Input: allow player to skip intro cutscene with Space, Enter, or Escape
+    if (m_flowState == GameFlowState::Intro)
+    {
+#if HEIN_WITH_EDITOR
+        bool skipIntro = ImGui::IsKeyPressed(ImGuiKey_Space) || ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
+            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess);
+#else
+        bool skipIntro = HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
+            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess) ||
+            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Escape);
+#endif
+        if (skipIntro)
+        {
+            ChangeFlowState(GameFlowState::Gameplay, gameContext);
+        }
+    }
+
+    m_focusJustAcquired = (m_isGameViewFocused && !m_wasGameViewFocused);
+    m_wasGameViewFocused = m_isGameViewFocused;
+
+    if (m_focusJustAcquired && gameContext.inputManager != nullptr)
+    {
+        gameContext.inputManager->ResetMouseDelta();
+    }
+
+    // Cursor Visibility, Confinement & Mouse Mode Management:
+    // When Game View is focused: Cursor is hidden and mouse operates in relative mode (raw deltas).
+    // When Game View is NOT focused (or in menus/editor): Cursor is visible and mouse operates in absolute mode.
+    if (!m_isGameViewFocused)
+    {
+        ::ClipCursor(nullptr);
+#if HEIN_WITH_EDITOR
+        ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
+#endif
+        ::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
+        try
+        {
+            DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
+        }
+        catch (...)
+        {
+        }
+        while (ShowCursor(TRUE) < 0);
+    }
+    else
+    {
+#if HEIN_WITH_EDITOR
+        ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+        ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+#endif
+        ::SetCursor(nullptr);
+        DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_RELATIVE);
+        while (ShowCursor(FALSE) >= 0);
+
+        HWND hWnd = gameContext.deviceResources.GetWindow();
+        if (hWnd != nullptr && ::GetForegroundWindow() == hWnd)
+        {
+            const D3D11_VIEWPORT& gameVp = gameContext.gameViewport;
+            if (gameVp.Width > 10.0f && gameVp.Height > 10.0f)
+            {
+                POINT ptTopLeft = { static_cast<LONG>(gameVp.TopLeftX), static_cast<LONG>(gameVp.TopLeftY) };
+                POINT ptBottomRight = { static_cast<LONG>(gameVp.TopLeftX + gameVp.Width), static_cast<LONG>(gameVp.TopLeftY + gameVp.Height) };
+                ::ClientToScreen(hWnd, &ptTopLeft);
+                ::ClientToScreen(hWnd, &ptBottomRight);
+                RECT clipRect = { ptTopLeft.x, ptTopLeft.y, ptBottomRight.x, ptBottomRight.y };
+                ::ClipCursor(&clipRect);
+            }
+            else
+            {
+                ::ClipCursor(nullptr);
+            }
+        }
+    }
+}
+
+void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
+{
+    // Ghost Possession System (Press Q when near an unoccupied vessel)
     m_targetVesselID = HEIN::INVALID_ACTOR_ID;
+    HEIN::Actor* player = GetPlayerActor();
 
     if (m_isGhost && m_isPlaying && player != nullptr)
-
     {
-
         auto* ghostTrans = player->GetComponent<HEIN::TransformComponent>();
-
         if (ghostTrans != nullptr)
-
         {
-
             DirectX::SimpleMath::Vector3 ghostPos = ghostTrans->GetPosition();
-
             float closestDistSq = FLT_MAX;
-
             HEIN::Actor* closestVessel = nullptr;
 
-            for (const auto& pair : m_actorManager.GetAllActors())
-
+            for (HEIN::PossessableComponent* possessable : m_actorManager.GetActiveComponents<HEIN::PossessableComponent>())
             {
-
-                HEIN::Actor* actor = pair.second.get();
-
+                if (!possessable || possessable->IsOccupied()) continue;
+                HEIN::Actor* actor = possessable->GetOwner();
                 if (!actor || actor == player) continue;
 
-                auto* possessable = actor->GetComponent<HEIN::PossessableComponent>();
-
-                if (possessable != nullptr && !possessable->IsOccupied())
-
+                auto* trans = actor->GetComponent<HEIN::TransformComponent>();
+                if (trans != nullptr)
                 {
-
-                    auto* trans = actor->GetComponent<HEIN::TransformComponent>();
-
-                    if (trans != nullptr)
-
+                    float distSq = DirectX::SimpleMath::Vector3::DistanceSquared(ghostPos, trans->GetPosition());
+                    float radius = possessable->GetPossessRadius();
+                    if (distSq <= radius * radius && distSq < closestDistSq)
                     {
-
-                        float distSq = DirectX::SimpleMath::Vector3::DistanceSquared(ghostPos, trans->GetPosition());
-
-                        float radius = possessable->GetPossessRadius();
-
-                        if (distSq <= radius * radius && distSq < closestDistSq)
-
-                        {
-
-                            closestDistSq = distSq;
-
-                            closestVessel = actor;
-
-                        }
-
+                        closestDistSq = distSq;
+                        closestVessel = actor;
                     }
-
                 }
-
             }
 
             if (closestVessel != nullptr)
-
             {
-
                 m_targetVesselID = closestVessel->GetID();
-
                 if (HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess))
-
                 {
-
                     // Deactivate and hide Ghost Actor (preserve in memory so it can return if the possessed vessel dies)
-
                     player->SetActive(false);
-
                     player->SetVisible(false);
-
+                    m_actorManager.InvalidateComponentCache();
                     if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
-
                     {
-
                         rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
                         rb->SetKinematic(true);
-
                     }
-
                     if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
-
                     {
-
                         bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-
                         bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
-
                     }
-
                     if (auto* model = player->GetComponent<HEIN::SkinnedModelComponent>())
-
                     {
-
                         model->SetVisible(false);
-
                     }
 
                     // Possess the Vessel
-
                     HEIN::ActorFactory::PossessVessel(closestVessel, m_actorManager, &gameContext);
-
                     m_playerID = closestVessel->GetID();
-
                     m_isGhost = false;
-
                     m_isDying = false;
-
                     m_deathFreezeTimer = 0.0f;
-
                     m_targetVesselID = HEIN::INVALID_ACTOR_ID;
 
                     // Re-hook Camera to newly possessed vessel
-
-                    if (camera != nullptr)
-
+                    if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
                     {
-
                         SetupCameraModes(gameContext, camera, closestVessel->GetComponent<HEIN::SkinnedModelComponent>());
-
                     }
 
                     // Re-hook Boss AI targeting
-
                     if (HEIN::Actor* enemy = GetEnemyActor())
-
                     {
-
                         HEIN::ActorFactory::SetupEnemyAI(enemy, &m_actorManager, m_playerID);
-
                     }
-
                 }
-
             }
-
         }
-
     }
 
     // Update PossessPrompt UI visibility only during active gameplay simulation
@@ -1340,7 +1277,79 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
             }
         }
     }
+}
 
+void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float deltaTime)
+{
+    // Update EncounterTriggerComponent states (AI wake-up delay and unfreeze synchronization)
+    for (HEIN::EncounterTriggerComponent* enc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
+    {
+        if (enc != nullptr)
+        {
+            enc->UpdateEncounter(deltaTime, gameContext);
+        }
+    }
+
+    // Hybrid Mode: evaluate actors with EncounterTriggerComponent (supports Boss1, Boss2, etc.)
+    HEIN::Actor* player = GetPlayerActor();
+    HEIN::TransformComponent* pTrans = (player && !m_isGhost && player->GetActorType() != HEIN::ActorType::Ghost)
+        ? player->GetComponent<HEIN::TransformComponent>()
+        : nullptr;
+
+    if (pTrans != nullptr)
+    {
+        for (HEIN::EncounterTriggerComponent* enc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
+        {
+            if (enc != nullptr && enc->IsEnabled() && !enc->HasTriggered())
+            {
+                if (enc->CheckAndTrigger(gameContext, pTrans->GetPosition()))
+                {
+                    if (HEIN::Actor* owner = enc->GetOwner())
+                    {
+                        m_activeEncounterActorID = owner->GetID();
+                    }
+                    m_flowState = GameFlowState::Intro;
+                    m_flowTimer = 0.0f;
+                    m_hasPlayedIntro = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Check proximity Lock-On transition for active/engaged encounters
+    if (pTrans != nullptr)
+    {
+        if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
+        {
+            if (camera->GetCurrentCameraType() != HEIN::CameraType::LockOn)
+            {
+                for (HEIN::EncounterTriggerComponent* enc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
+                {
+                    if (!enc || !enc->IsProximityLockOnEnabled()) continue;
+                    HEIN::Actor* actor = enc->GetOwner();
+                    if (!actor || actor == player) continue;
+
+                    if (auto* eTrans = actor->GetComponent<HEIN::TransformComponent>())
+                    {
+                        DirectX::SimpleMath::Vector3 diff = pTrans->GetPosition() - eTrans->GetPosition();
+                        diff.y = 0.0f;
+                        float lockDist = enc->GetLockOnDistance();
+                        if (diff.LengthSquared() <= lockDist * lockDist)
+                        {
+                            camera->RequestSwitch(HEIN::CameraType::LockOn);
+                            camera->ApplyRequest();
+                            if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
+                            {
+                                lockOn->SetTargetID(actor->GetID());
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime)
@@ -1392,92 +1401,10 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
         }
         else if (m_flowState == GameFlowState::Gameplay)
         {
-            // - Update EncounterTriggerComponent states (AI wake-up delay and unfreeze synchronization)
-            for (const auto& [id, actor] : m_actorManager.GetAllActors())
-            {
-                if (!actor || !actor->IsActive()) continue;
-                if (auto* enc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
-                {
-                    enc->UpdateEncounter(deltaTime, gameContext);
-                }
-            }
-
-            // - Hybrid Mode: evaluate actors with EncounterTriggerComponent (supports Boss1, Boss2, etc.)
-            bool triggeredEncounter = false;
-            if (auto* player = GetPlayerActor())
-            {
-                if (!m_isGhost && player->GetActorType() != HEIN::ActorType::Ghost)
-                {
-                    if (auto* pTrans = player->GetComponent<HEIN::TransformComponent>())
-                    {
-                        for (const auto& [id, actor] : m_actorManager.GetAllActors())
-                        {
-                            if (!actor || !actor->IsActive()) continue;
-                            if (auto* enc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
-                            {
-                                if (enc->IsEnabled() && !enc->HasTriggered())
-                                {
-                                    if (enc->CheckAndTrigger(gameContext, pTrans->GetPosition()))
-                                    {
-                                        m_activeEncounterActorID = id;
-                                        m_flowState = GameFlowState::Intro;
-                                        m_flowTimer = 0.0f;
-                                        m_hasPlayedIntro = true;
-                                        triggeredEncounter = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // - Check proximity Lock-On transition for active/engaged encounters
-            if (auto* player = GetPlayerActor())
-            {
-                if (!m_isGhost && player->GetActorType() != HEIN::ActorType::Ghost)
-                {
-                    if (auto* pTrans = player->GetComponent<HEIN::TransformComponent>())
-                    {
-                        if (auto* camera = GetActiveCameraController(gameContext))
-                        {
-                            if (camera->GetCurrentCameraType() != HEIN::CameraType::LockOn)
-                            {
-                                for (const auto& [id, actor] : m_actorManager.GetAllActors())
-                                {
-                                    if (!actor || !actor->IsActive() || actor.get() == player) continue;
-                                    if (auto* enc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
-                                    {
-                                        if (enc->IsProximityLockOnEnabled())
-                                        {
-                                            if (auto* eTrans = actor->GetComponent<HEIN::TransformComponent>())
-                                            {
-                                                DirectX::SimpleMath::Vector3 diff = pTrans->GetPosition() - eTrans->GetPosition();
-                                                diff.y = 0.0f;
-                                                float lockDist = enc->GetLockOnDistance();
-                                                if (diff.LengthSquared() <= lockDist * lockDist)
-                                                {
-                                                    camera->RequestSwitch(HEIN::CameraType::LockOn);
-                                                    camera->ApplyRequest();
-                                                    if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
-                                                    {
-                                                        lockOn->SetTargetID(id);
-                                                    }
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            UpdateEncounterTriggersAndLockOn(gameContext, deltaTime);
 
             // - Fallback to central GameFlowStateMachineComponent if no EncounterTriggerComponent triggered
-            if (!triggeredEncounter && !m_hasPlayedIntro && !m_isGhost)
+            if (!m_hasPlayedIntro && !m_isGhost)
             {
                 if (auto* player = GetPlayerActor())
                 {
@@ -3570,16 +3497,14 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
         }
 
-        // Ensure runtime components exist for earlier saves and strip any shadowing base CombatBlackBoard
-        for (auto* bb : player->GetComponents<HEIN::CombatBlackBoard>())
+        // Ensure unified CombatBlackBoard exists with guard capability enabled
+        auto* pbb = player->GetComponent<HEIN::CombatBlackBoard>();
+        if (!pbb)
         {
-            if (dynamic_cast<HEIN::PlayerBlackBoard*>(bb) == nullptr)
-            {
-                player->RemoveComponent(bb);
-            }
+            pbb = player->AddComponent<HEIN::PlayerBlackBoard>();
         }
-        if (!player->GetComponent<HEIN::PlayerBlackBoard>())
-            player->AddComponent<HEIN::PlayerBlackBoard>();
+        pbb->hasGuardCapability = true;
+        pbb->useStamina = true;
 
         if (!player->GetComponent<HEIN::PlayerInputComponent>())
 
@@ -3658,15 +3583,13 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
         }
 
-        auto* bb = enemy->GetComponent<HEIN::BossBlackBoard>();
-
-        if (!bb)
-
+        auto* baseBB = enemy->GetComponent<HEIN::CombatBlackBoard>();
+        if (!baseBB)
         {
-
-            bb = enemy->AddComponent<HEIN::BossBlackBoard>();
-
+            baseBB = enemy->AddComponent<HEIN::BossBlackBoard>();
         }
+        baseBB->hasMultiParryStagger = true;
+        auto* bb = baseBB->AsBoss();
 
         if (bb)
 

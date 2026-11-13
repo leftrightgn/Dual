@@ -59,7 +59,7 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 {
 	if (m_owner)
 	{
-		m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
+		if (!m_blackboard) m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
 		if (!m_transform) m_transform = m_owner->GetComponent<HEIN::TransformComponent>();
 	}
 	if (!m_transform || !m_blackboard) return;

@@ -82,12 +82,15 @@ HEIN::CombatStateMachineComponent::~CombatStateMachineComponent()
 
 void HEIN::CombatStateMachineComponent::Start()
 {
+    m_blackboard = m_owner ? m_owner->GetComponent<CombatBlackBoard>() : nullptr;
+    m_health = m_owner ? m_owner->GetComponent<HealthComponent>() : nullptr;
+    m_tracking = m_owner ? m_owner->GetComponent<TargetTrackingComponent>() : nullptr;
+
     if (Messenger* msg = Messenger::GetInstance())
     {
         msg->Register(m_owner->GetID(), this);
     }
 
-    // Ensure the default state animation is applied now that SkinnedModelComponent has loaded its animations
     std::string startState = m_defaultStateName;
     if (startState.empty() || !m_states.contains(startState))
     {
@@ -109,9 +112,8 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
         ? m_owner->GetUnscaledDeltaTime()
         : deltaTime;
 
-    // Automatic death transition for any actor when health component reaches zero
-    auto* health = m_owner ? m_owner->GetComponent<HealthComponent>() : nullptr;
-    if (health && health->isDead() && m_currentStateName != "Death" && m_states.contains("Death"))
+    if (!m_health && m_owner) m_health = m_owner->GetComponent<HealthComponent>();
+    if (m_health && m_health->isDead() && m_currentStateName != "Death" && m_states.contains("Death"))
     {
         m_messageBuffer.clear();
         ChangeState("Death", 0.15f);
@@ -120,7 +122,6 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
     }
 
     ApplyPendingState();
-    // Tick input buffer on unscaled real time so inputs pressed during Hitstop or Wind-Up Pause are never dropped
     ProcessBuffer(rawDt);
 
     if (m_pendingState != nullptr)
@@ -140,9 +141,10 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
 
     Messenger::GetInstance()->Notify(m_owner->GetID(), IsWeaponHitboxActive() ? Message::SET_WEAPON_ACTIVE : Message::SET_WEAPON_INACTIVE);
 
-    HEIN::CombatBlackBoard* blackboard = m_owner->GetComponent<CombatBlackBoard>();
-    HEIN::PlayerBlackBoard* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
-    HEIN::BossBlackBoard* bossBB = m_owner->GetComponent<BossBlackBoard>();
+    if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
+    HEIN::CombatBlackBoard* blackboard = m_blackboard;
+    HEIN::PlayerBlackBoard* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
+    HEIN::BossBlackBoard* bossBB = blackboard ? blackboard->AsBoss() : nullptr;
 
     if (bossBB)
     {
@@ -265,13 +267,30 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
             }
         }
 
+        if (blackboard->useMana)
+        {
+            if (blackboard->manaRegenTimer > 0.0f)
+            {
+                blackboard->manaRegenTimer = std::max(0.0f, blackboard->manaRegenTimer - deltaTime);
+            }
+
+            if (blackboard->manaRegenTimer <= 0.0f && blackboard->currentMana < blackboard->maxMana)
+            {
+                blackboard->currentMana = std::min(
+                    blackboard->maxMana,
+                    blackboard->currentMana + blackboard->manaRecoveryRate * deltaTime
+                );
+            }
+        }
+
         if (blackboard->dodgeCooldownTimer > 0.0f)
         {
             blackboard->dodgeCooldownTimer -= deltaTime;
             if (blackboard->dodgeCooldownTimer < 0.0f) blackboard->dodgeCooldownTimer = 0.0f;
         }
 
-        HEIN::TargetTrackingComponent* tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>();
+        if (!m_tracking && m_owner) m_tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>();
+        HEIN::TargetTrackingComponent* tracking = m_tracking;
         if (tracking)
         {
             tracking->SetLockedOn(blackboard->isLockedOn);
@@ -410,10 +429,10 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
 
     if (messageID == Message::ATTACK_HIT_CONFIRMED)
     {
-        HEIN::CombatBlackBoard* blackboard = m_owner->GetComponent<CombatBlackBoard>();
-        if (blackboard)
+        if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
+        if (m_blackboard)
         {
-            blackboard->lastAttackHit = true;
+            m_blackboard->lastAttackHit = true;
         }
         if (m_currentState != nullptr)
         {
@@ -424,8 +443,8 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
 
     if (messageID == Message::HIT_STUN)
     {
-        auto* health = m_owner->GetComponent<HealthComponent>();
-        if (health && health->isDead()) return;
+        if (!m_health && m_owner) m_health = m_owner->GetComponent<HealthComponent>();
+        if (m_health && m_health->isDead()) return;
 
         // Try transitioning via current state's transitions first if defined
         if (m_currentState != nullptr && m_currentState->HandleMessage(m_owner, this, messageID))
@@ -452,27 +471,25 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         messageID == Message::PLAYER_ACTION_DODGE ||
         messageID == Message::PLAYER_ACTION_JUMP)
     {
+        if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
+        HEIN::CombatBlackBoard* blackboard = m_blackboard;
+        HEIN::PlayerBlackBoard* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
+
         if (messageID == Message::PLAYER_ACTION_ATTACK)
         {
-            HEIN::PlayerBlackBoard* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
             if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
         }
         if (messageID == Message::PLAYER_ACTION_DODGE)
         {
-            HEIN::CombatBlackBoard* blackboard = m_owner->GetComponent<CombatBlackBoard>();
-            HEIN::PlayerBlackBoard* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
             if (blackboard && blackboard->dodgeCooldownTimer > 0.0f) return;
             if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
         }
         if (messageID == Message::PLAYER_ACTION_BLOCK)
         {
-            HEIN::PlayerBlackBoard* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
             if (playerBB && (playerBB->isBlockBroken || playerBB->currentBlockStamina <= 0.0f)) return;
         }
         if (messageID == Message::PLAYER_ACTION_JUMP)
         {
-            HEIN::CombatBlackBoard* blackboard = m_owner->GetComponent<CombatBlackBoard>();
-            HEIN::PlayerBlackBoard* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
             if (blackboard && (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping)) return;
             if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
         }
@@ -499,8 +516,9 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
         currentMessage == Message::PLAYER_ACTION_DODGE ||
         currentMessage == Message::PLAYER_ACTION_JUMP)
     {
-        auto* blackboard = m_owner->GetComponent<CombatBlackBoard>();
-        auto* playerBB = m_owner->GetComponent<PlayerBlackBoard>();
+        if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
+        auto* blackboard = m_blackboard;
+        auto* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
         if (currentMessage == Message::PLAYER_ACTION_DODGE && blackboard && blackboard->dodgeCooldownTimer > 0.0f)
         {
             m_messageBuffer.clear();
