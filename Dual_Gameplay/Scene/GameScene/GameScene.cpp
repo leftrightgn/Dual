@@ -609,6 +609,9 @@ void GameScene::Render(GameContext& gameContext)
 
     gameContext.isEditorMode = (!m_isPlaying || isEditorVisible);
 
+    // Dispatch single-pass GPU compute skinning once before shadows, depth pre-pass, and main 3D draw
+    m_actorManager.DispatchSkinningAll(gameContext);
+
     // Shadow Map Depth Generation Pass
 
     RenderShadowPhase(gameContext, context);
@@ -962,10 +965,43 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
                     if (camera->GetCurrentCameraType() == HEIN::CameraType::LockOn)
                     {
                         camera->RequestSwitch(HEIN::CameraType::Spring);
+                        camera->ApplyRequest();
                     }
                     else if (!m_isGhost && (!player || player->GetActorType() != HEIN::ActorType::Ghost))
                     {
-                        camera->RequestSwitch(HEIN::CameraType::LockOn);
+                        DirectX::SimpleMath::Vector3 camPos = camera->GetPosition();
+                        DirectX::SimpleMath::Vector3 camForward = DirectX::SimpleMath::Vector3::Transform(
+                            DirectX::SimpleMath::Vector3::Forward,
+                            camera->GetRotation()
+                        );
+                        HEIN::ActorID bestTarget = HEIN::LockOnCameraMode::FindBestLockOnTarget(
+                            &m_actorManager,
+                            player ? player->GetID() : HEIN::INVALID_ACTOR_ID,
+                            camPos,
+                            camForward,
+                            260.0f
+                        );
+                        if (bestTarget != HEIN::INVALID_ACTOR_ID)
+                        {
+                            camera->RequestSwitch(HEIN::CameraType::LockOn);
+                            camera->ApplyRequest();
+                            if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
+                            {
+                                lockOn->SetTargetID(bestTarget);
+                            }
+                        }
+                        else
+                        {
+                            if (camera->GetCurrentCameraType() != HEIN::CameraType::Spring)
+                            {
+                                camera->RequestSwitch(HEIN::CameraType::Spring);
+                                camera->ApplyRequest();
+                            }
+                            if (auto* springCam = dynamic_cast<HEIN::SpringCameraMode*>(camera->GetCurrentCameraMode()))
+                            {
+                                springCam->RecenterBehindActor();
+                            }
+                        }
                     }
                 }
                 else
@@ -987,43 +1023,6 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         if (auto* inputComp = player->GetComponent<HEIN::PlayerInputComponent>())
         {
             inputComp->ProcessInput(gameContext);
-        }
-
-        // If player attacks, auto-engage Lock-On camera targeting nearby encounter or enemy actor
-        if (!m_isGhost && player->GetActorType() != HEIN::ActorType::Ghost && HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Attack))
-        {
-            if (camera != nullptr)
-            {
-                if (camera->GetCurrentCameraType() != HEIN::CameraType::LockOn)
-                {
-                    if (auto* pTrans = player->GetComponent<HEIN::TransformComponent>())
-                    {
-                        for (const auto& [id, actor] : m_actorManager.GetAllActors())
-                        {
-                            if (!actor || !actor->IsActive() || actor.get() == player) continue;
-                            if (auto* hp = actor->GetComponent<HEIN::HealthComponent>())
-                            {
-                                if (hp->isDead()) continue;
-                            }
-                            if (auto* eTrans = actor->GetComponent<HEIN::TransformComponent>())
-                            {
-                                DirectX::SimpleMath::Vector3 diff = pTrans->GetPosition() - eTrans->GetPosition();
-                                diff.y = 0.0f;
-                                if (diff.LengthSquared() <= 3600.0f) // 60 meters
-                                {
-                                    camera->RequestSwitch(HEIN::CameraType::LockOn);
-                                    camera->ApplyRequest();
-                                    if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
-                                    {
-                                        lockOn->SetTargetID(id);
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
     else if (m_isPlaying && player != nullptr && gameContext.isEditorApplication && !m_isGameViewFocused)
@@ -1312,40 +1311,6 @@ void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float
                     m_flowTimer = 0.0f;
                     m_hasPlayedIntro = true;
                     break;
-                }
-            }
-        }
-    }
-
-    // Check proximity Lock-On transition for active/engaged encounters
-    if (pTrans != nullptr)
-    {
-        if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
-        {
-            if (camera->GetCurrentCameraType() != HEIN::CameraType::LockOn)
-            {
-                for (HEIN::EncounterTriggerComponent* enc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
-                {
-                    if (!enc || !enc->IsProximityLockOnEnabled()) continue;
-                    HEIN::Actor* actor = enc->GetOwner();
-                    if (!actor || actor == player) continue;
-
-                    if (auto* eTrans = actor->GetComponent<HEIN::TransformComponent>())
-                    {
-                        DirectX::SimpleMath::Vector3 diff = pTrans->GetPosition() - eTrans->GetPosition();
-                        diff.y = 0.0f;
-                        float lockDist = enc->GetLockOnDistance();
-                        if (diff.LengthSquared() <= lockDist * lockDist)
-                        {
-                            camera->RequestSwitch(HEIN::CameraType::LockOn);
-                            camera->ApplyRequest();
-                            if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
-                            {
-                                lockOn->SetTargetID(actor->GetID());
-                            }
-                            break;
-                        }
-                    }
                 }
             }
         }
@@ -4340,7 +4305,9 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
         {
             auto* player = GetPlayerActor();
             const bool isGhostPlayer = (m_isGhost || (player && player->GetActorType() == HEIN::ActorType::Ghost));
-            if (!isGhostPlayer && m_activeEncounterActorID != HEIN::INVALID_ACTOR_ID && m_actorManager.GetActor(m_activeEncounterActorID) != nullptr)
+            auto* activeEnc = GetActiveEncounterComponent();
+            const bool lockOnEnd = (activeEnc != nullptr && activeEnc->IsLockOnOnEndEnabled());
+            if (lockOnEnd && !isGhostPlayer && m_activeEncounterActorID != HEIN::INVALID_ACTOR_ID && m_actorManager.GetActor(m_activeEncounterActorID) != nullptr)
             {
                 if (camera->GetCurrentCameraType() != HEIN::CameraType::LockOn)
                 {
@@ -4357,6 +4324,11 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
                 if (camera->GetCurrentCameraType() != HEIN::CameraType::Spring)
                 {
                     camera->RequestSwitch(HEIN::CameraType::Spring);
+                    camera->ApplyRequest();
+                }
+                if (auto* springCam = dynamic_cast<HEIN::SpringCameraMode*>(camera->GetCurrentCameraMode()))
+                {
+                    springCam->RecenterBehindActor();
                 }
             }
             camera->UpdateMouseMode();

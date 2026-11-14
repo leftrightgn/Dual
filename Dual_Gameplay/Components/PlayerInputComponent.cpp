@@ -4,6 +4,8 @@
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Camera/CameraController.h"
+#include "../../External/Engine/Camera/LockOnCameraMode.h"
+#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -81,6 +83,29 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 			cameraController != nullptr && cameraController->GetCurrentCameraType() == HEIN::CameraType::LockOn)
 		{
 			isCameraLocked = true;
+			if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(cameraController->GetCurrentCameraMode()))
+			{
+				HEIN::ActorID lockedId = lockOn->GetTargetID();
+				m_blackboard->lockedTargetID = lockedId;
+				if (auto* tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>())
+				{
+					tracking->SetLockedOn(true);
+					tracking->SetTargetID(lockedId);
+				}
+			}
+		}
+		else
+		{
+			m_blackboard->lockedTargetID = HEIN::INVALID_ACTOR_ID;
+			m_blackboard->dirToTarget = DirectX::SimpleMath::Vector3::Zero;
+			if (m_owner)
+			{
+				if (auto* tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>())
+				{
+					tracking->SetLockedOn(false);
+					tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
+				}
+			}
 		}
 		m_blackboard->isLockedOn = isCameraLocked;
 

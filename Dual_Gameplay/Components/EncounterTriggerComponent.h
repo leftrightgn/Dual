@@ -22,8 +22,8 @@ namespace HEIN
 		std::string m_introAnimName = "Idle";
 		std::string m_encounterBgmCue = "BGM_Arena";
 
-		bool m_enableLockOnOnEnd = true;
-		bool m_enableProximityLockOn = true;
+		bool m_enableLockOnOnEnd = false;
+		bool m_enableProximityLockOn = false;
 		float m_lockOnDistance = 45.0f;
 
 		bool m_isWakingUp = false;
