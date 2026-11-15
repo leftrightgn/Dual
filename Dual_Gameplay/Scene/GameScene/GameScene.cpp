@@ -6,6 +6,7 @@
 #include "GameScene.h"
 #include "Components/PlayerInputComponent.h"
 #include "Components/CombatStateMachineComponent.h"
+#include "Components/ProjectileEmitterComponent.h"
 #include "Components/ShockwaveEmitterComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/BehaviourTreeComponent.h"
@@ -1129,14 +1130,21 @@ void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
 #if HEIN_WITH_EDITOR
         ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
         ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
+        const bool skipRedundantEditorSetMode = gameContext.isEditorApplication &&
+            (DirectX::Mouse::Get().GetState().positionMode == DirectX::Mouse::MODE_ABSOLUTE);
+#else
+        constexpr bool skipRedundantEditorSetMode = false;
 #endif
         ::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
-        try
+        if (!skipRedundantEditorSetMode)
         {
-            DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-        }
-        catch (...)
-        {
+            try
+            {
+                DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
+            }
+            catch (...)
+            {
+            }
         }
         while (ShowCursor(TRUE) < 0);
     }
@@ -1173,16 +1181,16 @@ void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
 
 void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
 {
-    // Ghost Possession System (Press Q when near an unoccupied vessel)
+    // Vessel Possession System (Press Q when near an unoccupied vessel as Ghost or while occupying another vessel)
     m_targetVesselID = HEIN::INVALID_ACTOR_ID;
     HEIN::Actor* player = GetPlayerActor();
 
-    if (m_isGhost && m_isPlaying && player != nullptr)
+    if (m_isPlaying && player != nullptr && !m_isDying)
     {
-        auto* ghostTrans = player->GetComponent<HEIN::TransformComponent>();
-        if (ghostTrans != nullptr)
+        auto* playerTrans = player->GetComponent<HEIN::TransformComponent>();
+        if (playerTrans != nullptr)
         {
-            DirectX::SimpleMath::Vector3 ghostPos = ghostTrans->GetPosition();
+            DirectX::SimpleMath::Vector3 playerPos = playerTrans->GetPosition();
             float closestDistSq = FLT_MAX;
             HEIN::Actor* closestVessel = nullptr;
 
@@ -1195,7 +1203,7 @@ void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
                 auto* trans = actor->GetComponent<HEIN::TransformComponent>();
                 if (trans != nullptr)
                 {
-                    float distSq = DirectX::SimpleMath::Vector3::DistanceSquared(ghostPos, trans->GetPosition());
+                    float distSq = DirectX::SimpleMath::Vector3::DistanceSquared(playerPos, trans->GetPosition());
                     float radius = possessable->GetPossessRadius();
                     if (distSq <= radius * radius && distSq < closestDistSq)
                     {
@@ -1210,26 +1218,34 @@ void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
                 m_targetVesselID = closestVessel->GetID();
                 if (HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess))
                 {
-                    // Deactivate and hide Ghost Actor (preserve in memory so it can return if the possessed vessel dies)
-                    player->SetActive(false);
-                    player->SetVisible(false);
-                    m_actorManager.InvalidateComponentCache();
-                    if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
+                    if (m_isGhost)
                     {
-                        rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-                        rb->SetKinematic(true);
+                        // Deactivate and hide Ghost Actor (preserve in memory so it can return if the possessed vessel dies)
+                        player->SetActive(false);
+                        player->SetVisible(false);
+                        m_actorManager.InvalidateComponentCache();
+                        if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
+                        {
+                            rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+                            rb->SetKinematic(true);
+                        }
+                        if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
+                        {
+                            bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+                            bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+                        }
+                        if (auto* model = player->GetComponent<HEIN::SkinnedModelComponent>())
+                        {
+                            model->SetVisible(false);
+                        }
                     }
-                    if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
+                    else
                     {
-                        bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-                        bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
-                    }
-                    if (auto* model = player->GetComponent<HEIN::SkinnedModelComponent>())
-                    {
-                        model->SetVisible(false);
+                        // Swap directly from the current vessel to another nearby vessel
+                        HEIN::ActorFactory::ReleaseVessel(player, m_actorManager);
                     }
 
-                    // Possess the Vessel
+                    // Possess the Target Vessel
                     HEIN::ActorFactory::PossessVessel(closestVessel, m_actorManager, &gameContext);
                     m_playerID = closestVessel->GetID();
                     m_isGhost = false;
@@ -1268,7 +1284,7 @@ void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
         }
         if (promptActor)
         {
-            bool canPossess = (m_isGhost && m_targetVesselID != HEIN::INVALID_ACTOR_ID);
+            bool canPossess = (m_targetVesselID != HEIN::INVALID_ACTOR_ID && !m_isDying);
             promptActor->SetVisible(canPossess);
             if (auto* ui = promptActor->GetComponent<HEIN::UIButtonComponent>())
             {
@@ -3462,14 +3478,21 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
         }
 
-        // Ensure unified CombatBlackBoard exists with guard capability enabled
+        // Ensure unified CombatBlackBoard exists; preserve mana/ranged archetypes when configured
         auto* pbb = player->GetComponent<HEIN::CombatBlackBoard>();
         if (!pbb)
         {
             pbb = player->AddComponent<HEIN::PlayerBlackBoard>();
         }
-        pbb->hasGuardCapability = true;
-        pbb->useStamina = true;
+        if (!pbb->useMana)
+        {
+            pbb->hasGuardCapability = true;
+            pbb->useStamina = true;
+        }
+        else if (!player->GetComponent<HEIN::ProjectileEmitterComponent>())
+        {
+            player->AddComponent<HEIN::ProjectileEmitterComponent>(&m_actorManager);
+        }
 
         if (!player->GetComponent<HEIN::PlayerInputComponent>())
 
@@ -3932,6 +3955,12 @@ void GameScene::TriggerVictory(GameContext& gameContext)
         {
 
             camera->RequestSwitch(HEIN::CameraType::Spring);
+#if HEIN_WITH_EDITOR
+            if (gameContext.isEditorApplication)
+            {
+                camera->ApplyRequest();
+            }
+#endif
 
         }
 
@@ -3959,6 +3988,11 @@ void GameScene::TriggerVictory(GameContext& gameContext)
 
     // Restore mouse cursor to absolute mode and ensure it is visible for UI interaction
 #if HEIN_WITH_EDITOR
+    if (gameContext.isEditorApplication)
+    {
+        m_isGameViewFocused = false;
+        gameContext.isGameViewFocused = false;
+    }
     ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
     ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
 #endif
@@ -4357,23 +4391,27 @@ void GameScene::TriggerGameOver(GameContext& gameContext)
 {
 
     // Disengage camera lock-on so camera smoothly returns to spring mode
-
     if (auto* camera = GetActiveCameraController(gameContext))
-
     {
-
         if (camera->GetCurrentCameraType() == HEIN::CameraType::LockOn)
-
         {
-
             camera->RequestSwitch(HEIN::CameraType::Spring);
-
+#if HEIN_WITH_EDITOR
+            if (gameContext.isEditorApplication)
+            {
+                camera->ApplyRequest();
+            }
+#endif
         }
-
     }
 
     // Restore mouse cursor to absolute mode and ensure it is visible for UI interaction
 #if HEIN_WITH_EDITOR
+    if (gameContext.isEditorApplication)
+    {
+        m_isGameViewFocused = false;
+        gameContext.isGameViewFocused = false;
+    }
     ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
     ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
 #endif
@@ -4388,7 +4426,6 @@ void GameScene::TriggerGameOver(GameContext& gameContext)
     while (ShowCursor(TRUE) < 0);
 
     // Resolve font path from discovered assets
-
     std::wstring defaultFontPath = L"";
 
     const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();

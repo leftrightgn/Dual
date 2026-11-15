@@ -45,6 +45,7 @@ void HEIN::PlayerInputComponent::Start()
 
 void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 {
+	if (!m_owner || (m_owner->GetActorType() != HEIN::ActorType::Player && m_owner->GetActorType() != HEIN::ActorType::Ghost)) return;
 	if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
 	if (m_actorManager == nullptr || m_blackboard == nullptr) return;
 	HEIN::CameraController* cameraController = gameContext.mainCamera;
@@ -117,6 +118,7 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 
 void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 {
+	if (!m_owner || (m_owner->GetActorType() != HEIN::ActorType::Player && m_owner->GetActorType() != HEIN::ActorType::Ghost)) return;
 	if (messageID == Message::PLAYER_TOGGLE_MODEL)
 	{
 		if (m_owner != nullptr)

@@ -32,6 +32,11 @@ namespace HEIN
 			ActorManager& actorManager,
 			GameContext* gameContext = nullptr
 		);
+
+		static void ReleaseVessel(
+			Actor* vessel,
+			ActorManager& actorManager
+		);
 	};
 
 }

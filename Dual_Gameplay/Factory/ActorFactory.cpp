@@ -21,6 +21,7 @@
 #include "Components/CombatStateMachineComponent.h"
 #include "Components/PlayerInputComponent.h"
 #include "Components/PossessableComponent.h"
+#include "Components/ProjectileEmitterComponent.h"
 #include "Components/ShockwaveEmitterComponent.h"
 #include "Components/GameFlowStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
@@ -95,15 +96,27 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<PlayerBlackBoard>("PlayerBlackBoard");
     ComponentFactory::RegisterComponent<BossBlackBoard>("BossBlackBoard");
     ComponentFactory::RegisterComponent<PossessableComponent>("PossessableComponent");
+    ComponentFactory::RegisterComponent<ProjectileEmitterComponent>("ProjectileEmitterComponent");
     ComponentFactory::RegisterComponent<ShockwaveEmitterComponent>("ShockwaveEmitterComponent");
     ComponentFactory::RegisterComponent<GameFlowStateMachineComponent>("GameFlowStateMachineComponent");
     ComponentFactory::RegisterComponent<EncounterTriggerComponent>("EncounterTriggerComponent");
 
-    // UI pulls Stamina (and legacy Block / Dodge) from PlayerBlackBoard or CombatBlackBoard
+    // UI pulls Stamina and Mana from PlayerBlackBoard or CombatBlackBoard
     GaugeComponent::SetExternalSyncHandler([](Actor* target, GaugeType type, float& outCurrent, float& outMax) -> bool {
         if (!target) return false;
         auto* playerBB = target->GetComponent<PlayerBlackBoard>();
         auto* bb = target->GetComponent<CombatBlackBoard>();
+
+        if (type == GaugeType::Custom)
+        {
+            if (bb && bb->useMana)
+            {
+                outCurrent = std::max(0.0f, bb->currentMana);
+                outMax = bb->maxMana;
+                return true;
+            }
+            return false;
+        }
 
         if (type == GaugeType::Stamina || type == GaugeType::Block || type == GaugeType::Dodge)
         {
@@ -115,8 +128,16 @@ void HEIN::ActorFactory::RegisterGameComponents()
             }
             else if (bb)
             {
-                outCurrent = std::max(0.0f, bb->currentStamina);
-                outMax = bb->maxStamina;
+                if (bb->useMana && !bb->hasGuardCapability && !bb->useStamina)
+                {
+                    outCurrent = std::max(0.0f, bb->currentMana);
+                    outMax = bb->maxMana;
+                }
+                else
+                {
+                    outCurrent = std::max(0.0f, bb->currentStamina);
+                    outMax = bb->maxStamina;
+                }
                 return true;
             }
             return false;
@@ -552,10 +573,23 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
 {
     if (!enemyActor || !actorManager) return;
 
-    if (!enemyActor->GetComponent<HEIN::CombatBlackBoard>())
+    auto* enemyBB = enemyActor->GetComponent<HEIN::CombatBlackBoard>();
+    if (!enemyBB)
     {
-        enemyActor->AddComponent<HEIN::CombatBlackBoard>();
+        enemyBB = enemyActor->AddComponent<HEIN::CombatBlackBoard>();
     }
+    const float preferredRange = (enemyBB && enemyBB->preferredCombatRange > 1.0f)
+        ? enemyBB->preferredCombatRange
+        : GameConstants::BossAI::ChaseArrivalDistance;
+    const float maxAtkRange = (enemyBB && enemyBB->maxAttackRange > 1.0f)
+        ? enemyBB->maxAttackRange
+        : GameConstants::BossAI::ComboAttackDistance;
+    const float heavyRange = std::max(
+        maxAtkRange,
+        maxAtkRange * (GameConstants::BossAI::HeavyAttackDistance / GameConstants::BossAI::ComboAttackDistance));
+    const float guardBreakRange = std::min(heavyRange, GameConstants::BossAI::CloseGuardBreakDistance);
+    const float strafeRange = std::max(preferredRange + 10.0f, GameConstants::BossAI::StrafeDistance);
+
     if (!enemyActor->GetComponent<HEIN::TargetTrackingComponent>())
     {
         enemyActor->AddComponent<HEIN::TargetTrackingComponent>(actorManager, HEIN::ActorType::Player);
@@ -595,34 +629,34 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
 
     // Shield-Crush Heavy Attack (If player is blocking in close range)
     std::unique_ptr<HEIN::BTSequence> p2GuardBreak = std::make_unique<HEIN::BTSequence>();
-    p2GuardBreak->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::CloseGuardBreakDistance));
+    p2GuardBreak->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, guardBreakRange));
     p2GuardBreak->AddChild(std::make_unique<HEIN::BTCheckTargetStance>(CombatStance::Blocking));
     p2GuardBreak->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p2GuardBreak->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2GuardBreakCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, GameConstants::BossAI::CloseGuardBreakDistance, true, GameConstants::BossAI::Phase2AttackPacingCooldown)));
+    p2GuardBreak->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2GuardBreakCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, guardBreakRange, true, GameConstants::BossAI::Phase2AttackPacingCooldown)));
     phase2Combat->AddChild(std::move(p2GuardBreak));
 
     // Heavy Attack Ground Slam Mix-Up
     std::unique_ptr<HEIN::BTSequence> p2Heavy = std::make_unique<HEIN::BTSequence>();
-    p2Heavy->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::HeavyAttackDistance));
+    p2Heavy->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, heavyRange));
     p2Heavy->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p2Heavy->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2HeavyCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, GameConstants::BossAI::HeavyAttackDistance, true, GameConstants::BossAI::Phase2AttackPacingCooldown)));
+    p2Heavy->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2HeavyCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, heavyRange, true, GameConstants::BossAI::Phase2AttackPacingCooldown)));
     phase2Combat->AddChild(std::move(p2Heavy));
 
-    // Relentless 3-Hit Combo Chain (6 Permutations: 123, 132, 213, 231, 312, 321)
+    // Relentless 3-Hit Combo Chain
     std::unique_ptr<HEIN::BTSequence> p2Combo = std::make_unique<HEIN::BTSequence>();
-    p2Combo->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::ComboAttackDistance));
+    p2Combo->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, maxAtkRange));
     p2Combo->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p2Combo->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2ComboCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::ComboAttackDuration, GameConstants::BossAI::ComboAttackDistance, false, GameConstants::BossAI::Phase2AttackPacingCooldown)));
+    p2Combo->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P2ComboCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::ComboAttackDuration, maxAtkRange, false, GameConstants::BossAI::Phase2AttackPacingCooldown)));
     phase2Combat->AddChild(std::move(p2Combo));
 
-    // Tactical Strafe & Repositioning in close range during attack pacing cooldown
+    // Tactical Strafe & Repositioning at preferred combat distance during pacing cooldown
     std::unique_ptr<HEIN::BTSequence> p2Strafe = std::make_unique<HEIN::BTSequence>();
-    p2Strafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::StrafeDistance));
-    p2Strafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(GameConstants::BossAI::Phase2StrafeSpeed, GameConstants::BossAI::StrafeOrbitRadius, GameConstants::BossAI::Phase2StrafeDuration, true));
+    p2Strafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, strafeRange));
+    p2Strafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(GameConstants::BossAI::Phase2StrafeSpeed, preferredRange, GameConstants::BossAI::Phase2StrafeDuration, true));
     phase2Combat->AddChild(std::move(p2Strafe));
 
-    // Fast gap closer (chase speed increased to 130.0f)
-    phase2Combat->AddChild(std::make_unique<HEIN::BTChaseNode>(GameConstants::BossAI::ChaseArrivalDistance, GameConstants::BossAI::Phase2ChaseSpeed, true));
+    // Gap closer stops at archetype's preferredCombatRange
+    phase2Combat->AddChild(std::make_unique<HEIN::BTChaseNode>(preferredRange, GameConstants::BossAI::Phase2ChaseSpeed, true));
 
     phase2Branch->AddChild(std::move(phase2Combat));
     aiBrain->AddChild(std::move(phase2Branch));
@@ -637,34 +671,34 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
 
     // Shield-Crush Heavy Attack (Punish player turtling behind guard)
     std::unique_ptr<HEIN::BTSequence> p1GuardBreak = std::make_unique<HEIN::BTSequence>();
-    p1GuardBreak->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::CloseGuardBreakDistance));
+    p1GuardBreak->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, guardBreakRange));
     p1GuardBreak->AddChild(std::make_unique<HEIN::BTCheckTargetStance>(CombatStance::Blocking));
     p1GuardBreak->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p1GuardBreak->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1GuardBreakCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, GameConstants::BossAI::CloseGuardBreakDistance, true, GameConstants::BossAI::Phase1AttackPacingCooldown)));
+    p1GuardBreak->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1GuardBreakCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, guardBreakRange, true, GameConstants::BossAI::Phase1AttackPacingCooldown)));
     phase1Combat->AddChild(std::move(p1GuardBreak));
 
-    // Heavy Attack Ground Slam Mix-Up (Elden Ring Shockwave Stomp every ~3.0s)
+    // Heavy Attack Ground Slam / Special Attack Mix-Up
     std::unique_ptr<HEIN::BTSequence> p1Heavy = std::make_unique<HEIN::BTSequence>();
-    p1Heavy->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::HeavyAttackDistance));
+    p1Heavy->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, heavyRange));
     p1Heavy->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p1Heavy->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1HeavyCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, GameConstants::BossAI::HeavyAttackDistance, true, GameConstants::BossAI::Phase1AttackPacingCooldown)));
+    p1Heavy->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1HeavyCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::HeavyAttackDuration, heavyRange, true, GameConstants::BossAI::Phase1AttackPacingCooldown)));
     phase1Combat->AddChild(std::move(p1Heavy));
 
-    // 3-Hit Combo Strike (6 Permutations: 123, 132, 213, 231, 312, 321)
+    // Primary Attack / Combo Strike
     std::unique_ptr<HEIN::BTSequence> p1Combo = std::make_unique<HEIN::BTSequence>();
-    p1Combo->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::ComboAttackDistance));
+    p1Combo->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, maxAtkRange));
     p1Combo->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
-    p1Combo->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1ComboCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::ComboAttackDuration, GameConstants::BossAI::ComboAttackDistance, false, GameConstants::BossAI::Phase1AttackPacingCooldown)));
+    p1Combo->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::P1ComboCooldown, std::make_unique<HEIN::BTAttackNode>(GameConstants::BossAI::ComboAttackDuration, maxAtkRange, false, GameConstants::BossAI::Phase1AttackPacingCooldown)));
     phase1Combat->AddChild(std::move(p1Combo));
 
-    // Tactical Strafe & Repositioning in close range during attack pacing cooldown
+    // Tactical Strafe & Repositioning at preferred combat distance during pacing cooldown
     std::unique_ptr<HEIN::BTSequence> p1Strafe = std::make_unique<HEIN::BTSequence>();
-    p1Strafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, GameConstants::BossAI::StrafeDistance));
-    p1Strafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(GameConstants::BossAI::Phase1StrafeSpeed, GameConstants::BossAI::StrafeOrbitRadius, GameConstants::BossAI::Phase1StrafeDuration, true));
+    p1Strafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, strafeRange));
+    p1Strafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(GameConstants::BossAI::Phase1StrafeSpeed, preferredRange, GameConstants::BossAI::Phase1StrafeDuration, true));
     phase1Combat->AddChild(std::move(p1Strafe));
 
-    // Deliberate pursuit (chase speed increased to 85.0f)
-    phase1Combat->AddChild(std::make_unique<HEIN::BTChaseNode>(GameConstants::BossAI::ChaseArrivalDistance, GameConstants::BossAI::Phase1ChaseSpeed, true));
+    // Deliberate pursuit stops at archetype's preferredCombatRange
+    phase1Combat->AddChild(std::make_unique<HEIN::BTChaseNode>(preferredRange, GameConstants::BossAI::Phase1ChaseSpeed, true));
 
     phase1Branch->AddChild(std::move(phase1Combat));
     aiBrain->AddChild(std::move(phase1Branch));
@@ -726,7 +760,7 @@ void HEIN::ActorFactory::PossessVessel(
     {
         vessel->AddComponent<HEIN::PlayerInputComponent>(&actorManager);
     }
-    // Enable player guard capability on existing CombatBlackBoard without deleting or reallocating memory
+    // Preserve archetype configuration on existing CombatBlackBoard; fallback only when unconfigured
     HEIN::CombatBlackBoard* bb = vessel->GetComponent<HEIN::CombatBlackBoard>();
     if (!bb)
     {
@@ -734,11 +768,21 @@ void HEIN::ActorFactory::PossessVessel(
     }
     if (bb)
     {
-        bb->hasGuardCapability = true;
-        bb->useStamina = true;
+        const bool isLegacyUnconfigured = (!bb->useMana && !bb->useStamina && !bb->hasGuardCapability);
+        if (isLegacyUnconfigured)
+        {
+            bb->hasGuardCapability = true;
+            bb->useStamina = true;
+        }
         bb->isBlockBroken = false;
         bb->currentBlockStamina = bb->maxBlockStamina;
-        bb->currentStamina = bb->maxBlockStamina;
+        bb->currentStamina = bb->maxStamina;
+        bb->currentMana = bb->maxMana;
+
+        if (bb->useMana && !vessel->GetComponent<HEIN::ProjectileEmitterComponent>())
+        {
+            vessel->AddComponent<HEIN::ProjectileEmitterComponent>(&actorManager);
+        }
     }
     if (!vessel->GetComponent<HEIN::CharacterMovementComponent>())
     {
@@ -817,5 +861,89 @@ void HEIN::ActorFactory::PossessVessel(
     }
 
     vessel->Start();
+}
+
+void HEIN::ActorFactory::ReleaseVessel(
+    Actor* vessel,
+    ActorManager& actorManager
+)
+{
+    if (!vessel) return;
+
+    vessel->SetActorType(HEIN::ActorType::Default);
+    vessel->SetTag(L"Vessel");
+
+    if (auto* health = vessel->GetComponent<HEIN::HealthComponent>())
+    {
+        health->SetGameplayInvincible(true);
+    }
+
+    if (auto* gauge = vessel->GetComponent<HEIN::GaugeComponent>())
+    {
+        gauge->SetVisible(false);
+    }
+
+    if (auto* procAnim = vessel->GetComponent<HEIN::ProceduralAnimationComponent>())
+    {
+        procAnim->SetEnabled(false);
+    }
+
+    if (auto* bb = vessel->GetComponent<HEIN::CombatBlackBoard>())
+    {
+        bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->lookIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+        bb->isAttacking = false;
+        bb->isJumping = false;
+        bb->isLockedOn = false;
+        bb->lockedTargetID = HEIN::INVALID_ACTOR_ID;
+    }
+
+    if (auto* tracking = vessel->GetComponent<HEIN::TargetTrackingComponent>())
+    {
+        tracking->SetLockedOn(false);
+        tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
+    }
+
+    if (auto* rb = vessel->GetComponent<HEIN::RigidBodyComponent>())
+    {
+        rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+        rb->SetKinematic(true);
+    }
+
+    if (auto* cm = vessel->GetComponent<HEIN::CharacterMovementComponent>())
+    {
+        cm->ClearImpulse();
+    }
+
+    if (auto* sm = vessel->GetComponent<HEIN::CombatStateMachineComponent>())
+    {
+        sm->ChangeState("Idle", 0.1f);
+        sm->ApplyPendingState();
+    }
+
+    if (auto* model = vessel->GetComponent<HEIN::SkinnedModelComponent>())
+    {
+        model->ChangeAnimation("Idle");
+    }
+
+    for (ActorID childID : vessel->GetChildren())
+    {
+        if (Actor* child = actorManager.GetActor(childID))
+        {
+            if (auto* damageDealer = child->GetComponent<HEIN::DamageDealerComponent>())
+            {
+                damageDealer->SetActive(false);
+            }
+        }
+    }
+
+    if (auto* possessable = vessel->GetComponent<HEIN::PossessableComponent>())
+    {
+        possessable->SetOccupied(false);
+    }
+
+    actorManager.InvalidateComponentCache();
 }
 } // namespace HEIN

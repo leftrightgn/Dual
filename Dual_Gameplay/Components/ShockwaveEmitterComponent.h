@@ -112,6 +112,7 @@ namespace HEIN
 
 		void Clear();
 		bool HasActiveShockwaves() const { return !m_shockwaves.empty(); }
+		bool HasWorldSpaceDynamicDraw() const override { return HasActiveShockwaves(); }
 		const std::vector<ShockwaveInstance>& GetActiveShockwaves() const { return m_shockwaves; }
 
 		void Update(float deltaTime) override;

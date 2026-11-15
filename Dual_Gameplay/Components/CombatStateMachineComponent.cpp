@@ -6,6 +6,7 @@
 #include "States/CombatStates.h"
 #include "States/ICombatState.h"
 #include "../../External/Engine/Entities/Actor.h"
+#include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Components/ColliderComponent/ColliderComponent.h"
 #include "../../External/Engine/Components/DamageDealerComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
@@ -58,6 +59,8 @@ namespace HEIN
         case StateEffectType::CameraShake: return "CameraShake";
         case StateEffectType::SoundCue: return "SoundCue";
         case StateEffectType::VFX: return "VFX";
+        case StateEffectType::Projectile: return "Projectile";
+        case StateEffectType::ResetWeaponSwing: return "ResetWeaponSwing";
         default: return "Shockwave";
         }
     }
@@ -67,6 +70,8 @@ namespace HEIN
         if (str == "CameraShake") return StateEffectType::CameraShake;
         if (str == "SoundCue") return StateEffectType::SoundCue;
         if (str == "VFX") return StateEffectType::VFX;
+        if (str == "Projectile") return StateEffectType::Projectile;
+        if (str == "ResetWeaponSwing") return StateEffectType::ResetWeaponSwing;
         return StateEffectType::Shockwave;
     }
 
@@ -137,6 +142,25 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
     if (m_pendingState != nullptr)
     {
         ApplyPendingState();
+    }
+
+    const StateConfig* activeCfg = GetCurrentStateConfig();
+    const std::string activeSlot = activeCfg ? activeCfg->activeWeaponSlot : std::string();
+    if (m_owner)
+    {
+        if (ActorManager* mgr = m_owner->GetActorManager())
+        {
+            for (ActorID childID : m_owner->GetChildren())
+            {
+                if (Actor* child = mgr->GetActor(childID))
+                {
+                    if (auto* dd = child->GetComponent<DamageDealerComponent>())
+                    {
+                        dd->SetActiveSlotFilter(activeSlot);
+                    }
+                }
+            }
+        }
     }
 
     Messenger::GetInstance()->Notify(m_owner->GetID(), IsWeaponHitboxActive() ? Message::SET_WEAPON_ACTIVE : Message::SET_WEAPON_INACTIVE);
@@ -483,6 +507,7 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         {
             if (blackboard && blackboard->dodgeCooldownTimer > 0.0f) return;
             if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
+            if (!playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
         if (messageID == Message::PLAYER_ACTION_BLOCK)
         {
@@ -492,6 +517,7 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         {
             if (blackboard && (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping)) return;
             if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
+            if (!playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
 
         m_messageBuffer.clear();
@@ -531,6 +557,12 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
             return;
         }
         if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken))
+        {
+            m_messageBuffer.clear();
+            return;
+        }
+        if ((currentMessage == Message::PLAYER_ACTION_DODGE || currentMessage == Message::PLAYER_ACTION_JUMP) &&
+            !playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())
         {
             m_messageBuffer.clear();
             return;
@@ -692,8 +724,10 @@ bool HEIN::CombatStateMachineComponent::SaveToConfigFile(const std::string& path
         stateJson["hitboxEnd"] = cfg.hitboxEnd;
         stateJson["combatStateType"] = CombatStateTypeToString(cfg.stateTypeEnum);
         stateJson["staminaCost"] = cfg.staminaCost;
+        stateJson["manaCost"] = cfg.manaCost;
         stateJson["staminaRegenDelay"] = cfg.staminaRegenDelay;
         stateJson["staminaDamage"] = cfg.staminaDamage;
+        stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
         stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
         stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
         stateJson["colliderModifiers"] = nlohmann::json::array();
@@ -730,6 +764,22 @@ bool HEIN::CombatStateMachineComponent::SaveToConfigFile(const std::string& path
             {
                 effJson["shakeIntensity"] = eff.shakeIntensity;
                 effJson["shakeDuration"] = eff.shakeDuration;
+            }
+            else if (eff.type == StateEffectType::Projectile)
+            {
+                effJson["projectileSpeed"] = eff.projectileSpeed;
+                effJson["projectileRadius"] = eff.projectileRadius;
+                effJson["projectileDamage"] = eff.projectileDamage;
+                effJson["projectileKnockback"] = eff.projectileKnockback;
+                effJson["projectileLifetime"] = eff.projectileLifetime;
+                effJson["projectileGravityScale"] = eff.projectileGravityScale;
+                effJson["projectileHomingTurnRate"] = eff.projectileHomingTurnRate;
+                effJson["projectileExplosionRadius"] = eff.projectileExplosionRadius;
+                effJson["projectileCount"] = eff.projectileCount;
+                effJson["projectileSpreadAngle"] = eff.projectileSpreadAngle;
+                effJson["projectileSocket"] = eff.projectileSocket;
+                effJson["projectileColor"] = { eff.projectileColor.x, eff.projectileColor.y, eff.projectileColor.z, eff.projectileColor.w };
+                effJson["assetKey"] = eff.assetKey;
             }
             else
             {
@@ -810,8 +860,10 @@ nlohmann::json HEIN::CombatStateMachineComponent::Serialize()
         stateJson["hitboxEnd"] = cfg.hitboxEnd;
         stateJson["combatStateType"] = CombatStateTypeToString(cfg.stateTypeEnum);
         stateJson["staminaCost"] = cfg.staminaCost;
+        stateJson["manaCost"] = cfg.manaCost;
         stateJson["staminaRegenDelay"] = cfg.staminaRegenDelay;
         stateJson["staminaDamage"] = cfg.staminaDamage;
+        stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
         stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
         stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
 
@@ -834,6 +886,22 @@ nlohmann::json HEIN::CombatStateMachineComponent::Serialize()
             {
                 effJson["shakeIntensity"] = eff.shakeIntensity;
                 effJson["shakeDuration"] = eff.shakeDuration;
+            }
+            else if (eff.type == StateEffectType::Projectile)
+            {
+                effJson["projectileSpeed"] = eff.projectileSpeed;
+                effJson["projectileRadius"] = eff.projectileRadius;
+                effJson["projectileDamage"] = eff.projectileDamage;
+                effJson["projectileKnockback"] = eff.projectileKnockback;
+                effJson["projectileLifetime"] = eff.projectileLifetime;
+                effJson["projectileGravityScale"] = eff.projectileGravityScale;
+                effJson["projectileHomingTurnRate"] = eff.projectileHomingTurnRate;
+                effJson["projectileExplosionRadius"] = eff.projectileExplosionRadius;
+                effJson["projectileCount"] = eff.projectileCount;
+                effJson["projectileSpreadAngle"] = eff.projectileSpreadAngle;
+                effJson["projectileSocket"] = eff.projectileSocket;
+                effJson["projectileColor"] = { eff.projectileColor.x, eff.projectileColor.y, eff.projectileColor.z, eff.projectileColor.w };
+                effJson["assetKey"] = eff.assetKey;
             }
             else
             {
@@ -991,8 +1059,10 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             }
 
             if (stateJson.contains("staminaCost")) cfg.staminaCost = stateJson["staminaCost"].get<float>();
+            if (stateJson.contains("manaCost")) cfg.manaCost = stateJson["manaCost"].get<float>();
             if (stateJson.contains("staminaRegenDelay")) cfg.staminaRegenDelay = stateJson["staminaRegenDelay"].get<float>();
             if (stateJson.contains("staminaDamage")) cfg.staminaDamage = stateJson["staminaDamage"].get<float>();
+            if (stateJson.contains("activeWeaponSlot") && stateJson["activeWeaponSlot"].is_string()) cfg.activeWeaponSlot = stateJson["activeWeaponSlot"].get<std::string>();
             if (stateJson.contains("comboPermutationStep")) cfg.comboPermutationStep = stateJson["comboPermutationStep"].get<int>();
             if (stateJson.contains("enterImpulse") && stateJson["enterImpulse"].is_array() && stateJson["enterImpulse"].size() == 3)
             {
@@ -1047,6 +1117,30 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                     {
                         eff.shakeIntensity = effJson.value("shakeIntensity", 0.5f);
                         eff.shakeDuration = effJson.value("shakeDuration", 0.3f);
+                    }
+                    else if (eff.type == StateEffectType::Projectile)
+                    {
+                        eff.projectileSpeed = effJson.value("projectileSpeed", 120.0f);
+                        eff.projectileRadius = effJson.value("projectileRadius", 2.0f);
+                        eff.projectileDamage = effJson.value("projectileDamage", 18.0f);
+                        eff.projectileKnockback = effJson.value("projectileKnockback", 12.0f);
+                        eff.projectileLifetime = effJson.value("projectileLifetime", 3.0f);
+                        eff.projectileGravityScale = effJson.value("projectileGravityScale", 0.0f);
+                        eff.projectileHomingTurnRate = effJson.value("projectileHomingTurnRate", 3.5f);
+                        eff.projectileExplosionRadius = effJson.value("projectileExplosionRadius", 0.0f);
+                        eff.projectileCount = effJson.value("projectileCount", 1);
+                        eff.projectileSpreadAngle = effJson.value("projectileSpreadAngle", 15.0f);
+                        eff.projectileSocket = effJson.value("projectileSocket", "");
+                        if (effJson.contains("projectileColor") && effJson["projectileColor"].is_array() && effJson["projectileColor"].size() == 4)
+                        {
+                            eff.projectileColor = DirectX::SimpleMath::Vector4(
+                                effJson["projectileColor"][0].get<float>(),
+                                effJson["projectileColor"][1].get<float>(),
+                                effJson["projectileColor"][2].get<float>(),
+                                effJson["projectileColor"][3].get<float>()
+                            );
+                        }
+                        eff.assetKey = effJson.value("assetKey", "");
                     }
                     else
                     {
@@ -1234,6 +1328,23 @@ void HEIN::CombatStateMachineComponent::RenderNodeGraph()
     }
 }
 
+static bool RenderStateResourceAndSlotControls(StateConfig& cfg)
+{
+    bool changed = false;
+    if (ImGui::DragFloat("Stamina Cost", &cfg.staminaCost, 0.5f, 0.0f, 200.0f, "%.1f (0 = Free)")) changed = true;
+    if (ImGui::DragFloat("Mana Cost", &cfg.manaCost, 0.5f, 0.0f, 200.0f, "%.1f (0 = Free)")) changed = true;
+    if (ImGui::DragFloat("Stamina Regen Delay (-1 = Base Default)", &cfg.staminaRegenDelay, 0.05f, -1.0f, 5.0f, "%.2f s")) changed = true;
+
+    char slotBuf[64] = { 0 };
+    strncpy_s(slotBuf, cfg.activeWeaponSlot.c_str(), sizeof(slotBuf) - 1);
+    if (ImGui::InputText("Active Weapon Slot (Empty = All)", slotBuf, sizeof(slotBuf)))
+    {
+        cfg.activeWeaponSlot = slotBuf;
+        changed = true;
+    }
+    return changed;
+}
+
 void HEIN::CombatStateMachineComponent::RenderStateDetailsWindow()
 {
     ImGui::SetNextWindowSize(ImVec2(500, 650), ImGuiCond_FirstUseEver);
@@ -1332,8 +1443,7 @@ void HEIN::CombatStateMachineComponent::RenderStateDetailsWindow()
             cfg.isDeath = cfg.IsDeathState();
             configChanged = true;
         }
-        if (ImGui::DragFloat("Stamina Cost", &cfg.staminaCost, 0.5f, 0.0f, 200.0f, "%.1f (0 = Free)")) configChanged = true;
-        if (ImGui::DragFloat("Stamina Regen Delay (-1 = Base Default)", &cfg.staminaRegenDelay, 0.05f, -1.0f, 5.0f, "%.2f s")) configChanged = true;
+        if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
 
         if (cfg.isAttack)
         {
@@ -1552,8 +1662,7 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 cfg.isDeath = cfg.IsDeathState();
                 configChanged = true;
             }
-            if (ImGui::DragFloat("Stamina Cost", &cfg.staminaCost, 0.5f, 0.0f, 200.0f, "%.1f (0 = Free)")) configChanged = true;
-            if (ImGui::DragFloat("Stamina Regen Delay (-1 = Base Default)", &cfg.staminaRegenDelay, 0.05f, -1.0f, 5.0f, "%.2f s")) configChanged = true;
+            if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
 
             if (cfg.isAttack)
             {
@@ -1611,6 +1720,24 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                     }
                 }
                 cfg.effects.push_back(newSound);
+                configChanged = true;
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("+ Add Projectile Effect"))
+            {
+                StateEffectConfig newProj;
+                newProj.type = StateEffectType::Projectile;
+                newProj.triggerTime = (cfg.hitboxStart > 0.0f) ? cfg.hitboxStart : 0.2f;
+                cfg.effects.push_back(newProj);
+                configChanged = true;
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("+ Add Reset Swing"))
+            {
+                StateEffectConfig newReset;
+                newReset.type = StateEffectType::ResetWeaponSwing;
+                newReset.triggerTime = (cfg.hitboxStart > 0.0f) ? cfg.hitboxStart : 0.2f;
+                cfg.effects.push_back(newReset);
                 configChanged = true;
             }
 
@@ -1692,6 +1819,40 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         {
                             soundComp->PlayCueOrFallbackPath(eff.assetKey, AudioBus::CombatSFX, 1.0f);
                         }
+                    }
+                }
+                else if (eff.type == StateEffectType::Projectile)
+                {
+                    if (ImGui::DragFloat("Projectile Speed", &eff.projectileSpeed, 1.0f, 5.0f, 500.0f, "%.1f")) configChanged = true;
+                    if (ImGui::DragFloat("Projectile Radius", &eff.projectileRadius, 0.1f, 0.2f, 20.0f, "%.2f")) configChanged = true;
+                    if (ImGui::DragFloat("Projectile Damage", &eff.projectileDamage, 1.0f, 0.0f, 500.0f, "%.0f")) configChanged = true;
+                    if (ImGui::DragFloat("Projectile Knockback", &eff.projectileKnockback, 0.5f, 0.0f, 100.0f, "%.1f")) configChanged = true;
+                    if (ImGui::DragFloat("Projectile Lifetime", &eff.projectileLifetime, 0.1f, 0.1f, 15.0f, "%.2f s")) configChanged = true;
+                    if (ImGui::DragFloat("Gravity Scale", &eff.projectileGravityScale, 0.05f, 0.0f, 5.0f, "%.2f")) configChanged = true;
+                    if (ImGui::DragFloat("Homing Turn Rate", &eff.projectileHomingTurnRate, 0.1f, 0.0f, 20.0f, "%.2f rad/s")) configChanged = true;
+                    if (ImGui::DragFloat("Explosion Radius", &eff.projectileExplosionRadius, 0.5f, 0.0f, 50.0f, "%.1f")) configChanged = true;
+                    if (ImGui::SliderInt("Projectile Count", &eff.projectileCount, 1, 12)) configChanged = true;
+                    if (eff.projectileCount > 1)
+                    {
+                        if (ImGui::DragFloat("Spread Angle (deg)", &eff.projectileSpreadAngle, 0.5f, 0.0f, 180.0f, "%.1f")) configChanged = true;
+                    }
+                    char projSocketBuf[64] = { 0 };
+                    strncpy_s(projSocketBuf, eff.projectileSocket.c_str(), sizeof(projSocketBuf) - 1);
+                    if (ImGui::InputText("Spawn Socket Override", projSocketBuf, sizeof(projSocketBuf)))
+                    {
+                        eff.projectileSocket = projSocketBuf;
+                        configChanged = true;
+                    }
+                    if (ImGui::ColorEdit4("Projectile Color", &eff.projectileColor.x)) configChanged = true;
+                }
+                else if (eff.type == StateEffectType::ResetWeaponSwing)
+                {
+                    char slotResetBuf[64] = { 0 };
+                    strncpy_s(slotResetBuf, eff.assetKey.c_str(), sizeof(slotResetBuf) - 1);
+                    if (ImGui::InputText("Target Slot (Empty = Active/All)", slotResetBuf, sizeof(slotResetBuf)))
+                    {
+                        eff.assetKey = slotResetBuf;
+                        configChanged = true;
                     }
                 }
                 ImGui::PopID();

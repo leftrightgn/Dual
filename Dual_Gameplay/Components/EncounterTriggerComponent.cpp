@@ -9,6 +9,7 @@
 #include "../../External/Engine/Camera/CinematicMode.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
@@ -20,6 +21,18 @@
 
 namespace HEIN
 {
+namespace
+{
+	void SetGameplayInvincibleState(Actor* owner, bool invincible)
+	{
+		if (!owner) return;
+		if (auto* health = owner->GetComponent<HealthComponent>())
+		{
+			health->SetGameplayInvincible(invincible);
+		}
+	}
+}
+
 HEIN::EncounterTriggerComponent::EncounterTriggerComponent(Actor* owner)
 	: IComponent(owner)
 	, m_enabled(true)
@@ -38,13 +51,14 @@ HEIN::EncounterTriggerComponent::EncounterTriggerComponent(Actor* owner)
 
 void HEIN::EncounterTriggerComponent::Start()
 {
-	// - Hold owner AI paused at spawn if encounter has not yet triggered
-	if (m_freezeOnTrigger && !m_hasTriggered && GetOwner())
+	// - Hold owner AI paused and invincible at spawn if encounter has not yet triggered
+	if (m_enabled && m_freezeOnTrigger && !m_hasTriggered && GetOwner())
 	{
 		if (auto* bt = GetOwner()->GetComponent<BehaviourTreeComponent>())
 		{
 			bt->SetPaused(true);
 		}
+		SetGameplayInvincibleState(GetOwner(), true);
 	}
 }
 
@@ -238,6 +252,7 @@ void HEIN::EncounterTriggerComponent::UpdateEncounter(float deltaTime, GameConte
 		if (!cameraBlending && m_wakeTimer >= m_aiWakeDelay)
 		{
 			m_isWakingUp = false;
+
 			if (m_freezeOnTrigger)
 			{
 				UnfreezeEncounterActors(gameContext);
@@ -245,12 +260,13 @@ void HEIN::EncounterTriggerComponent::UpdateEncounter(float deltaTime, GameConte
 		}
 		else
 		{
-			if (GetOwner())
+			if (m_freezeOnTrigger && GetOwner())
 			{
 				if (auto* bt = GetOwner()->GetComponent<BehaviourTreeComponent>())
 				{
 					bt->SetPaused(true);
 				}
+				SetGameplayInvincibleState(GetOwner(), true);
 			}
 		}
 	}
@@ -272,12 +288,13 @@ void HEIN::EncounterTriggerComponent::ResetEncounter()
 	m_wakeTimer = 0.0f;
 	m_encounterTimer = 0.0f;
 
-	if (m_freezeOnTrigger && GetOwner())
+	if (m_enabled && m_freezeOnTrigger && GetOwner())
 	{
 		if (auto* bt = GetOwner()->GetComponent<BehaviourTreeComponent>())
 		{
 			bt->SetPaused(true);
 		}
+		SetGameplayInvincibleState(GetOwner(), true);
 	}
 }
 
@@ -290,6 +307,7 @@ void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameCon
 		{
 			bt->SetPaused(true);
 		}
+		SetGameplayInvincibleState(GetOwner(), true);
 
 		if (auto* bb = GetOwner()->GetComponent<BossBlackBoard>())
 		{
@@ -376,6 +394,7 @@ void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gam
 		{
 			bt->SetPaused(false);
 		}
+		SetGameplayInvincibleState(GetOwner(), false);
 
 		if (auto* model = GetOwner()->GetComponent<SkinnedModelComponent>())
 		{

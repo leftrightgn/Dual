@@ -103,6 +103,7 @@ bool IsFreezeOnTrigger() const { return m_freezeOnTrigger; }
 		void SetLockOnDistance(float dist) { m_lockOnDistance = dist; }
 
 		bool IsWakingUp() const { return m_isWakingUp; }
+		bool IsEncounterDormant() const { return m_enabled && m_freezeOnTrigger && (!m_hasTriggered || m_isPlayingCutscene || m_isWakingUp); }
 		float GetAIWakeDelay() const { return m_aiWakeDelay; }
 		void SetAIWakeDelay(float delay) { m_aiWakeDelay = delay; }
 	};

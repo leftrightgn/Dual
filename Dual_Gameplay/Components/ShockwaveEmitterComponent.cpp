@@ -114,6 +114,11 @@ namespace HEIN
 
 	void ShockwaveEmitterComponent::Update(float deltaTime)
 	{
+		if (!m_actorManager && m_owner)
+		{
+			m_actorManager = m_owner->GetActorManager();
+		}
+
 		for (auto& wave : m_shockwaves)
 		{
 			wave.lifetime += deltaTime;

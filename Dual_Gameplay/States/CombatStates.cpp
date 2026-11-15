@@ -6,12 +6,18 @@
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
+#include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
+#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
+#include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "Components/CombatStateMachineComponent.h"
 #include "Components/CharacterMovementComponent.h"
+#include "Components/EncounterTriggerComponent.h"
+#include "Components/ProjectileEmitterComponent.h"
 #include "Components/ShockwaveEmitterComponent.h"
+#include <algorithm>
 #include <cmath>
 
 namespace HEIN
@@ -209,6 +215,11 @@ m_triggeredEffects.assign(m_config->effects.size(), false);
             blackboard->ConsumeStamina(m_config->staminaCost, m_config->staminaRegenDelay);
         }
 
+        if (blackboard->useMana && m_config->manaCost > 0.0f)
+        {
+            blackboard->ConsumeMana(m_config->manaCost, m_config->staminaRegenDelay);
+        }
+
         blackboard->currentSpeed = m_config->moveSpeed;
         blackboard->currentTurnSpeed = m_config->turnSpeed;
 
@@ -373,6 +384,176 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                             effect.isGroundOnly
                         );
                     }
+                }
+                else if (effect.type == StateEffectType::Projectile)
+                {
+                    auto* emitter = owner->GetComponent<ProjectileEmitterComponent>();
+                    if (!emitter)
+                    {
+                        emitter = owner->AddComponent<ProjectileEmitterComponent>(owner->GetActorManager());
+                    }
+
+                    DirectX::SimpleMath::Vector3 ownerPos = DirectX::SimpleMath::Vector3::Zero;
+                    DirectX::SimpleMath::Vector3 forward = DirectX::SimpleMath::Vector3::UnitZ;
+                    DirectX::SimpleMath::Matrix worldMat = DirectX::SimpleMath::Matrix::Identity;
+                    if (auto* tr = owner->GetComponent<TransformComponent>())
+                    {
+                        ownerPos = tr->GetPosition();
+                        forward = tr->GetForward();
+                        worldMat = tr->GetWorldMatrix();
+                    }
+                    forward.y = 0.0f;
+                    if (forward.LengthSquared() > 1e-4f) forward.Normalize();
+                    else forward = DirectX::SimpleMath::Vector3::UnitZ;
+
+                    DirectX::SimpleMath::Vector3 spawnOrigin = ownerPos + DirectX::SimpleMath::Vector3(0.0f, 10.0f, 0.0f) + forward * 4.0f;
+                    const std::string& socketName = !effect.projectileSocket.empty()
+                        ? effect.projectileSocket
+                        : (blackboard ? blackboard->projectileSocket : std::string());
+                    if (!socketName.empty())
+                    {
+                        std::wstring wSocket = HEIN::StringUtils::ToWString(socketName);
+                        bool resolvedSocket = false;
+                        if (auto* sockComp = owner->GetComponent<SocketComponent>())
+                        {
+                            if (sockComp->HasSocket(wSocket))
+                            {
+                                spawnOrigin = sockComp->GetSocketWorldMatrix(wSocket).Translation();
+                                resolvedSocket = true;
+                            }
+                        }
+                        if (!resolvedSocket)
+                        {
+                            if (auto* skelModel = owner->GetComponent<SkinnedModelComponent>())
+                            {
+                                if (skelModel->GetBoneIndex(wSocket) >= 0)
+                                {
+                                    spawnOrigin = skelModel->GetBoneWorldPosition(wSocket.c_str(), worldMat);
+                                }
+                            }
+                        }
+                    }
+
+                    float maxAimDist = (blackboard && blackboard->maxAttackRange > 1.0f)
+                        ? blackboard->maxAttackRange
+                        : 120.0f;
+                    const float projReach = (effect.projectileSpeed > 1.0f && effect.projectileLifetime > 0.05f)
+                        ? (effect.projectileSpeed * effect.projectileLifetime)
+                        : maxAimDist;
+                    maxAimDist = std::min(maxAimDist, projReach);
+                    const float maxAimDistSq = maxAimDist * maxAimDist;
+
+                    auto isValidProjectileTarget = [&](Actor* cand, float& outDistSq) -> bool
+                    {
+                        if (!cand || !cand->IsActive() || cand == owner) return false;
+                        if (owner->GetActorType() == ActorType::Player && cand->GetActorType() != ActorType::Enemy) return false;
+                        if (owner->GetActorType() == ActorType::Enemy && cand->GetActorType() != ActorType::Player) return false;
+                        auto* candHealth = cand->GetComponent<HealthComponent>();
+                        if (!candHealth || candHealth->isDead() || candHealth->IsInvincible()) return false;
+                        if (const auto* enc = cand->GetComponent<EncounterTriggerComponent>())
+                        {
+                            if (enc->IsEncounterDormant()) return false;
+                        }
+                        auto* candTr = cand->GetComponent<TransformComponent>();
+                        if (!candTr) return false;
+                        outDistSq = (candTr->GetPosition() - ownerPos).LengthSquared();
+                        return outDistSq <= maxAimDistSq;
+                    };
+
+                    Actor* targetActor = nullptr;
+                    if (ActorManager* mgr = owner->GetActorManager())
+                    {
+                        ActorID tid = INVALID_ACTOR_ID;
+                        if (auto* tracking = owner->GetComponent<TargetTrackingComponent>())
+                        {
+                            if (tracking->IsLockedOn()) tid = tracking->GetTargetID();
+                        }
+                        if (tid == INVALID_ACTOR_ID && blackboard && blackboard->lockedTargetID != INVALID_ACTOR_ID)
+                        {
+                            tid = blackboard->lockedTargetID;
+                        }
+                        if (tid != INVALID_ACTOR_ID)
+                        {
+                            targetActor = mgr->GetActor(tid);
+                            float lockedDistSq = 0.0f;
+                            if (!isValidProjectileTarget(targetActor, lockedDistSq))
+                            {
+                                targetActor = nullptr;
+                            }
+                        }
+                        if (!targetActor)
+                        {
+                            float bestDistSq = maxAimDistSq;
+                            for (auto* candBB : mgr->GetActiveComponents<CombatBlackBoard>())
+                            {
+                                if (!candBB) continue;
+                                Actor* cand = candBB->GetOwner();
+                                float dSq = 0.0f;
+                                if (!isValidProjectileTarget(cand, dSq)) continue;
+                                auto* candTr = cand->GetComponent<TransformComponent>();
+                                if (!candTr) continue;
+
+                                if (dSq < bestDistSq)
+                                {
+                                    DirectX::SimpleMath::Vector3 flatTo = candTr->GetPosition() - ownerPos;
+                                    flatTo.y = 0.0f;
+                                    if (flatTo.LengthSquared() > 1e-4f)
+                                    {
+                                        flatTo.Normalize();
+                                        if (flatTo.Dot(forward) > 0.25f)
+                                        {
+                                            bestDistSq = dSq;
+                                            targetActor = cand;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    DirectX::SimpleMath::Vector3 aimDir = forward;
+                    if (targetActor)
+                    {
+                        if (auto* targetTr = targetActor->GetComponent<TransformComponent>())
+                        {
+                            DirectX::SimpleMath::Vector3 targetCenter = targetTr->GetPosition() + DirectX::SimpleMath::Vector3(0.0f, 9.0f, 0.0f);
+                            DirectX::SimpleMath::Vector3 toTarget = targetCenter - spawnOrigin;
+                            if (toTarget.LengthSquared() > 1e-4f)
+                            {
+                                toTarget.Normalize();
+                                aimDir = toTarget;
+                            }
+                        }
+                    }
+
+                    ProjectileParams params;
+                    params.origin = spawnOrigin;
+                    params.direction = aimDir;
+                    params.speed = effect.projectileSpeed;
+                    params.gravityScale = effect.projectileGravityScale;
+                    params.homingTurnRate = effect.projectileHomingTurnRate;
+                    params.radius = effect.projectileRadius;
+                    params.damage = effect.projectileDamage;
+                    params.knockbackForce = effect.projectileKnockback;
+                    params.maxLifetime = effect.projectileLifetime;
+                    params.explosionRadius = effect.projectileExplosionRadius;
+                    params.color = DirectX::SimpleMath::Color(
+                        effect.projectileColor.x,
+                        effect.projectileColor.y,
+                        effect.projectileColor.z,
+                        effect.projectileColor.w
+                    );
+                    if (!effect.assetKey.empty())
+                    {
+                        params.impactSoundCue = effect.assetKey;
+                    }
+                    params.targetActor = targetActor;
+
+                    emitter->EmitProjectileBurst(params, std::max(1, effect.projectileCount), effect.projectileSpreadAngle);
+                }
+                else if (effect.type == StateEffectType::ResetWeaponSwing)
+                {
+                    Messenger::GetInstance()->Notify(owner->GetID(), Message::RESET_WEAPON_SWING);
                 }
                 else if (effect.type == StateEffectType::SoundCue)
                 {
@@ -842,6 +1023,18 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
         if (t.requireHit && (!blackboard || !blackboard->lastAttackHit))
         {
             return false;
+        }
+
+        if (const StateConfig* targetCfg = stateMachine->GetStateConfig(t.targetState))
+        {
+            if (targetCfg->manaCost > 0.0f && blackboard && blackboard->useMana && !blackboard->HasAvailableMana(targetCfg->manaCost))
+            {
+                return false;
+            }
+            if (targetCfg->staminaCost > 0.0f && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())
+            {
+                return false;
+            }
         }
 
         // If the transition has exit time and cannot interrupt early:

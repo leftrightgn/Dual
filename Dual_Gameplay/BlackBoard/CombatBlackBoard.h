@@ -94,6 +94,8 @@ namespace HEIN
 		bool hasSetSpawnPosition = false;
 		DirectX::SimpleMath::Vector3 spawnPosition = DirectX::SimpleMath::Vector3::Zero;
 		float aggroRange = 80.0f;
+		float preferredCombatRange = 25.0f;
+		float maxAttackRange = 28.0f;
 
 		// Global AI Timers
 		float actionCooldownTimer = 0.0f;
@@ -235,16 +237,19 @@ namespace HEIN
 			baseStaminaRegenTimer = (regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay;
 		}
 
-		bool HasAvailableMana(float cost = 0.0f) const
+		bool HasAvailableMana(float cost = 0.0f) const noexcept
 		{
-			return !useMana || currentMana >= cost;
+			if (!useMana || cost <= 0.0f) return true;
+			return currentMana >= cost;
 		}
 
-		void ConsumeMana(float cost, float regenDelay = -1.0f)
+		bool ConsumeMana(float cost, float regenDelay = -1.0f) noexcept
 		{
-			if (!useMana || cost <= 0.0f) return;
+			if (!useMana || cost <= 0.0f) return true;
+			if (currentMana < cost) return false;
 			currentMana = std::max(0.0f, currentMana - cost);
 			manaRegenTimer = (regenDelay >= 0.0f) ? regenDelay : manaRegenDelay;
+			return true;
 		}
 
 		nlohmann::json Serialize() override
@@ -255,6 +260,8 @@ namespace HEIN
 			data["CurrentSpeed"] = currentSpeed;
 			data["CurrentTurnSpeed"] = currentTurnSpeed;
 			data["AggroRange"] = aggroRange;
+			data["PreferredCombatRange"] = preferredCombatRange;
+			data["MaxAttackRange"] = maxAttackRange;
 			data["SpawnPosition"] = nlohmann::json::array({ spawnPosition.x, spawnPosition.y, spawnPosition.z });
 			data["HasSetSpawnPosition"] = hasSetSpawnPosition;
 			data["UseStamina"] = useStamina;
@@ -280,6 +287,8 @@ namespace HEIN
 			if (data.contains("CurrentSpeed")) currentSpeed = data["CurrentSpeed"];
 			if (data.contains("CurrentTurnSpeed")) currentTurnSpeed = data["CurrentTurnSpeed"];
 			if (data.contains("AggroRange")) aggroRange = data["AggroRange"];
+			if (data.contains("PreferredCombatRange")) preferredCombatRange = data["PreferredCombatRange"];
+			if (data.contains("MaxAttackRange")) maxAttackRange = data["MaxAttackRange"];
 			if (data.contains("HasSetSpawnPosition")) hasSetSpawnPosition = data["HasSetSpawnPosition"];
 			if (data.contains("SpawnPosition") && data["SpawnPosition"].is_array() && data["SpawnPosition"].size() == 3)
 			{
@@ -317,6 +326,8 @@ namespace HEIN
 				ImGui::DragFloat("Speed", &currentSpeed, 0.5f, 0.0f, 200.0f);
 				ImGui::DragFloat("Turn Speed", &currentTurnSpeed, 0.1f, 0.0f, 50.0f);
 				ImGui::DragFloat("Aggro Range", &aggroRange, 1.0f, 10.0f, 300.0f);
+				ImGui::DragFloat("Preferred Combat Range", &preferredCombatRange, 1.0f, 5.0f, 300.0f);
+				ImGui::DragFloat("Max Attack Range", &maxAttackRange, 1.0f, 5.0f, 400.0f);
 				ImGui::DragFloat3("Spawn Position", &spawnPosition.x, 0.1f);
 				ImGui::Checkbox("Is Grounded", &isGrounded);
 				ImGui::Checkbox("Is Attacking", &isAttacking);

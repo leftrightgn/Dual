@@ -43,7 +43,9 @@ namespace HEIN
 		Shockwave = 0,
 		CameraShake = 1,
 		SoundCue = 2,
-		VFX = 3
+		VFX = 3,
+		Projectile = 4,
+		ResetWeaponSwing = 5
 	};
 
 	struct StateEffectConfig
@@ -57,6 +59,20 @@ namespace HEIN
 		float knockbackForce = 35.0f;
 		float forwardOffset = 18.0f;
 		bool isGroundOnly = true;
+
+		// Projectile / Ranged Spell properties
+		float projectileSpeed = 120.0f;
+		float projectileRadius = 2.0f;
+		float projectileDamage = 18.0f;
+		float projectileKnockback = 12.0f;
+		float projectileLifetime = 3.0f;
+		float projectileGravityScale = 0.0f;
+		float projectileHomingTurnRate = 3.5f;
+		float projectileExplosionRadius = 0.0f;
+		int projectileCount = 1;
+		float projectileSpreadAngle = 15.0f;
+		std::string projectileSocket = "";
+		DirectX::SimpleMath::Vector4 projectileColor = DirectX::SimpleMath::Vector4(0.25f, 0.7f, 1.0f, 1.0f);
 
 		// Camera Shake properties
 		float shakeIntensity = 0.5f;
@@ -151,8 +167,10 @@ namespace HEIN
 		// --- Data-Driven Combat System Refactoring ---
 		CombatStateType stateTypeEnum = CombatStateType::Normal;
 		float staminaCost = 0.0f;
+		float manaCost = 0.0f;
 		float staminaRegenDelay = -1.0f;
 		float staminaDamage = 20.0f;
+		std::string activeWeaponSlot = "";
 		int comboPermutationStep = -1;
 		std::vector<StateEffectConfig> effects;
 		DirectX::SimpleMath::Vector3 enterImpulse = DirectX::SimpleMath::Vector3::Zero;
