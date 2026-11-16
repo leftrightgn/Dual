@@ -19,6 +19,7 @@
 #endif
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 
 namespace HEIN
 {
@@ -35,6 +36,164 @@ namespace
 		float t = (lenSq > 1e-6f) ? std::clamp((pt - segA).Dot(ab) / lenSq, 0.0f, 1.0f) : 0.0f;
 		outClosest = segA + ab * t;
 		return DirectX::SimpleMath::Vector3::DistanceSquared(pt, outClosest);
+	}
+
+	struct ProceduralBoulderGPUResources
+	{
+		ID3D11Device* device = nullptr;
+		Microsoft::WRL::ComPtr<ID3D11Buffer> vb;
+		Microsoft::WRL::ComPtr<ID3D11Buffer> ib;
+		Microsoft::WRL::ComPtr<ID3D11InputLayout> inputLayout;
+		std::unique_ptr<DirectX::BasicEffect> effect;
+		UINT indexCount = 0;
+		std::unordered_map<std::string, std::unique_ptr<DirectX::Model>> customModels;
+	};
+
+	ProceduralBoulderGPUResources& GetProjectileGPUResources(ID3D11Device* device)
+	{
+		static ProceduralBoulderGPUResources s_res;
+		if (!device || s_res.device == device)
+		{
+			return s_res;
+		}
+
+		s_res.device = device;
+		s_res.vb.Reset();
+		s_res.ib.Reset();
+		s_res.inputLayout.Reset();
+		s_res.customModels.clear();
+
+		s_res.effect = std::make_unique<DirectX::BasicEffect>(device);
+		s_res.effect->SetVertexColorEnabled(true);
+		s_res.effect->EnableDefaultLighting();
+		s_res.effect->SetAmbientLightColor(DirectX::XMVectorSet(0.28f, 0.16f, 0.12f, 1.0f));
+		s_res.effect->SetDiffuseColor(DirectX::XMVectorSet(0.95f, 0.90f, 0.85f, 1.0f));
+
+		void const* shaderByteCode = nullptr;
+		size_t byteCodeLength = 0;
+		s_res.effect->GetVertexShaderBytecode(&shaderByteCode, &byteCodeLength);
+		device->CreateInputLayout(
+			DirectX::VertexPositionNormalColor::InputElements,
+			DirectX::VertexPositionNormalColor::InputElementCount,
+			shaderByteCode,
+			byteCodeLength,
+			s_res.inputLayout.GetAddressOf()
+		);
+
+		// Build subdivided displaced icosphere with outward CW winding for LH D3D11 front faces
+		const float t = (1.0f + std::sqrt(5.0f)) * 0.5f;
+		std::vector<DirectX::SimpleMath::Vector3> unitVerts = {
+			{-1,  t,  0}, { 1,  t,  0}, {-1, -t,  0}, { 1, -t,  0},
+			{ 0, -1,  t}, { 0,  1,  t}, { 0, -1, -t}, { 0,  1, -t},
+			{ t,  0, -1}, { t,  0,  1}, {-t,  0, -1}, {-t,  0,  1}
+		};
+		for (auto& v : unitVerts) v.Normalize();
+
+		struct TriIndices { uint32_t a, b, c; };
+		std::vector<TriIndices> tris = {
+			{0,11,5}, {0,5,1}, {0,1,7}, {0,7,10}, {0,10,11},
+			{1,5,9}, {5,11,4}, {11,10,2}, {10,7,6}, {7,1,8},
+			{3,9,4}, {3,4,2}, {3,2,6}, {3,6,8}, {3,8,9},
+			{4,9,5}, {2,4,11}, {6,2,10}, {8,6,7}, {9,8,1}
+		};
+
+		std::unordered_map<uint64_t, uint32_t> midpointCache;
+		auto getMidpoint = [&](uint32_t i0, uint32_t i1) -> uint32_t
+		{
+			uint32_t lo = std::min(i0, i1);
+			uint32_t hi = std::max(i0, i1);
+			uint64_t key = (static_cast<uint64_t>(lo) << 32) | hi;
+			auto it = midpointCache.find(key);
+			if (it != midpointCache.end()) return it->second;
+
+			DirectX::SimpleMath::Vector3 mid = (unitVerts[lo] + unitVerts[hi]) * 0.5f;
+			mid.Normalize();
+			uint32_t newIdx = static_cast<uint32_t>(unitVerts.size());
+			unitVerts.push_back(mid);
+			midpointCache[key] = newIdx;
+			return newIdx;
+		};
+
+		for (int sub = 0; sub < 2; ++sub)
+		{
+			std::vector<TriIndices> nextTris;
+			nextTris.reserve(tris.size() * 4);
+			for (const auto& tri : tris)
+			{
+				uint32_t ab = getMidpoint(tri.a, tri.b);
+				uint32_t bc = getMidpoint(tri.b, tri.c);
+				uint32_t ca = getMidpoint(tri.c, tri.a);
+				nextTris.push_back({ tri.a, ab, ca });
+				nextTris.push_back({ tri.b, bc, ab });
+				nextTris.push_back({ tri.c, ca, bc });
+				nextTris.push_back({ ab, bc, ca });
+			}
+			tris = std::move(nextTris);
+		}
+
+		auto displaceRock = [](const DirectX::SimpleMath::Vector3& n) -> std::pair<DirectX::SimpleMath::Vector3, DirectX::SimpleMath::Vector4>
+		{
+			const float wave = 0.22f * std::sin(n.x * 3.7f + 0.4f) * std::cos(n.y * 4.1f - 0.3f)
+				+ 0.14f * std::cos(n.z * 5.3f + n.x * 2.7f)
+				+ 0.08f * std::sin((n.x + n.y + n.z) * 7.1f);
+			const float radius = std::clamp(1.0f + wave, 0.72f, 1.28f);
+			const float crackHeat = std::clamp((1.02f - radius) / 0.28f, 0.0f, 1.0f);
+			DirectX::SimpleMath::Vector4 col(
+				0.18f + crackHeat * 0.82f,
+				0.14f + crackHeat * 0.28f,
+				0.13f - crackHeat * 0.08f,
+				1.0f
+			);
+			return { n * radius, col };
+		};
+
+		std::vector<DirectX::VertexPositionNormalColor> vertices;
+		std::vector<uint32_t> indices;
+		vertices.reserve(tris.size() * 3);
+		indices.reserve(tris.size() * 3);
+
+		for (const auto& tri : tris)
+		{
+			auto d0 = displaceRock(unitVerts[tri.a]);
+			auto d1 = displaceRock(unitVerts[tri.b]);
+			auto d2 = displaceRock(unitVerts[tri.c]);
+
+			DirectX::SimpleMath::Vector3 centroid = (d0.first + d1.first + d2.first) / 3.0f;
+			DirectX::SimpleMath::Vector3 normal = (d1.first - d0.first).Cross(d2.first - d0.first);
+			if (normal.Dot(centroid) < 0.0f)
+			{
+				std::swap(d1, d2);
+				normal = -normal;
+			}
+			if (normal.LengthSquared() > 1e-6f) normal.Normalize();
+			else normal = centroid;
+
+			uint32_t base = static_cast<uint32_t>(vertices.size());
+			vertices.push_back(DirectX::VertexPositionNormalColor(d0.first, normal, d0.second));
+			vertices.push_back(DirectX::VertexPositionNormalColor(d1.first, normal, d1.second));
+			vertices.push_back(DirectX::VertexPositionNormalColor(d2.first, normal, d2.second));
+			indices.push_back(base + 0);
+			indices.push_back(base + 1);
+			indices.push_back(base + 2);
+		}
+
+		s_res.indexCount = static_cast<UINT>(indices.size());
+
+		D3D11_BUFFER_DESC vbd = {};
+		vbd.ByteWidth = static_cast<UINT>(sizeof(DirectX::VertexPositionNormalColor) * vertices.size());
+		vbd.Usage = D3D11_USAGE_IMMUTABLE;
+		vbd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+		D3D11_SUBRESOURCE_DATA vsd = { vertices.data(), 0, 0 };
+		device->CreateBuffer(&vbd, &vsd, s_res.vb.GetAddressOf());
+
+		D3D11_BUFFER_DESC ibd = {};
+		ibd.ByteWidth = static_cast<UINT>(sizeof(uint32_t) * indices.size());
+		ibd.Usage = D3D11_USAGE_IMMUTABLE;
+		ibd.BindFlags = D3D11_BIND_INDEX_BUFFER;
+		D3D11_SUBRESOURCE_DATA isd = { indices.data(), 0, 0 };
+		device->CreateBuffer(&ibd, &isd, s_res.ib.GetAddressOf());
+
+		return s_res;
 	}
 }
 
@@ -64,6 +223,7 @@ void ProjectileEmitterComponent::Clear()
 	{
 		proj.active = false;
 	}
+	m_pendingBarrageSpawns.clear();
 	m_nextCursor = 0;
 }
 
@@ -115,7 +275,7 @@ void ProjectileEmitterComponent::EmitProjectile(const ProjectileParams& params)
 	slot.knockbackForce = params.knockbackForce;
 	slot.lifetime = 0.0f;
 	slot.maxLifetime = (params.maxLifetime > 0.05f) ? params.maxLifetime : 3.0f;
-	if (m_owner)
+	if (!params.explodeOnGroundContact && m_owner)
 	{
 		if (const auto* bb = m_owner->GetComponent<CombatBlackBoard>())
 		{
@@ -127,9 +287,21 @@ void ProjectileEmitterComponent::EmitProjectile(const ProjectileParams& params)
 	}
 	slot.explosionRadius = params.explosionRadius;
 	slot.trailEmitAccumulator = 0.0f;
+	slot.flightParticleInterval = (params.flightParticleInterval > 0.005f) ? params.flightParticleInterval : 0.045f;
 	slot.color = params.color;
 	slot.impactParticleEffect = params.impactParticleEffect;
 	slot.impactSoundCue = params.impactSoundCue;
+	slot.modelPath = params.modelPath;
+	slot.modelScale = (params.modelScale > 0.05f) ? params.modelScale : 1.0f;
+	slot.rotationEulerRad = DirectX::SimpleMath::Vector3::Zero;
+	slot.spinAxisSpeedRad = DirectX::SimpleMath::Vector3(
+		DirectX::XMConvertToRadians(params.spinAxisSpeedDeg.x),
+		DirectX::XMConvertToRadians(params.spinAxisSpeedDeg.y),
+		DirectX::XMConvertToRadians(params.spinAxisSpeedDeg.z)
+	);
+	slot.flightParticleCue = params.flightParticleCue;
+	slot.impactParticleCue = !params.impactParticleCue.empty() ? params.impactParticleCue : std::string("OnDamage");
+	slot.explodeOnGroundContact = params.explodeOnGroundContact;
 	slot.targetActorID = params.targetActor ? params.targetActor->GetID() : INVALID_ACTOR_ID;
 	slot.active = true;
 }
@@ -162,6 +334,105 @@ void ProjectileEmitterComponent::EmitProjectileBurst(const ProjectileParams& bas
 		ProjectileParams p = baseParams;
 		p.direction = DirectX::SimpleMath::Vector3::TransformNormal(baseDir, rotMat);
 		EmitProjectile(p);
+	}
+}
+
+void ProjectileEmitterComponent::EmitSkyBarrage(
+	const ProjectileParams& baseParams,
+	int count,
+	float delayStepSec,
+	float skyHeight,
+	float scatterRadius,
+	float skyBackOffset)
+{
+	ResolveActorManager();
+	const int clampedCount = std::clamp(count, 1, 16);
+
+	DirectX::SimpleMath::Vector3 ownerPos = baseParams.origin;
+	DirectX::SimpleMath::Vector3 flatFwd = baseParams.direction;
+	if (m_owner)
+	{
+		if (auto* tr = m_owner->GetComponent<TransformComponent>())
+		{
+			ownerPos = tr->GetPosition();
+			if (flatFwd.LengthSquared() < 1e-4f) flatFwd = tr->GetForward();
+		}
+	}
+	flatFwd.y = 0.0f;
+	if (flatFwd.LengthSquared() > 1e-4f) flatFwd.Normalize();
+	else flatFwd = DirectX::SimpleMath::Vector3::UnitZ;
+
+	float maxAimRange = 65.0f;
+	if (m_owner)
+	{
+		if (const auto* bb = m_owner->GetComponent<CombatBlackBoard>())
+		{
+			if (bb->maxAttackRange > 1.0f) maxAimRange = bb->maxAttackRange;
+		}
+	}
+
+	DirectX::SimpleMath::Vector3 strikeCenter = ownerPos + flatFwd * std::min(36.0f, maxAimRange * 0.65f);
+	if (baseParams.targetActor)
+	{
+		if (auto* targetTr = baseParams.targetActor->GetComponent<TransformComponent>())
+		{
+			DirectX::SimpleMath::Vector3 toTarget = targetTr->GetPosition() - ownerPos;
+			toTarget.y = 0.0f;
+			const float dist = toTarget.Length();
+			if (dist > 0.01f)
+			{
+				toTarget /= dist;
+				strikeCenter = ownerPos + toTarget * std::min(dist, maxAimRange);
+			}
+			else
+			{
+				strikeCenter = targetTr->GetPosition();
+			}
+		}
+	}
+	strikeCenter.y = 0.0f;
+
+	for (int i = 0; i < clampedCount; ++i)
+	{
+		const float angle = (clampedCount > 1)
+			? (DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(clampedCount)) + 0.35f
+			: 0.0f;
+		const float ringDist = (i == 0 && clampedCount > 2) ? (scatterRadius * 0.20f) : (scatterRadius * (0.65f + 0.35f * ((i % 2) ? 1.0f : 0.7f)));
+		const float ox = std::cos(angle) * ringDist;
+		const float oz = std::sin(angle) * ringDist;
+
+		DirectX::SimpleMath::Vector3 impactSpot = strikeCenter + DirectX::SimpleMath::Vector3(ox, 0.0f, oz);
+		DirectX::SimpleMath::Vector3 spawnSkyPos = strikeCenter
+			+ DirectX::SimpleMath::Vector3(ox * 1.25f, std::max(12.0f, skyHeight + static_cast<float>(i % 3) * 4.0f), oz * 1.25f)
+			- flatFwd * skyBackOffset;
+
+		DirectX::SimpleMath::Vector3 dir = impactSpot - spawnSkyPos;
+		if (dir.LengthSquared() > 1e-4f) dir.Normalize();
+		else dir = DirectX::SimpleMath::Vector3(0.0f, -1.0f, 0.25f);
+
+		ProjectileParams p = baseParams;
+		p.origin = spawnSkyPos;
+		p.direction = dir;
+		p.explodeOnGroundContact = true;
+
+		if (delayStepSec <= 0.001f || i == 0)
+		{
+			if (!p.portalParticleCue.empty() && m_owner)
+			{
+				if (auto* pc = m_owner->GetComponent<ParticleComponent>())
+				{
+					pc->EmitCue(p.portalParticleCue, spawnSkyPos, DirectX::SimpleMath::Vector3::UnitY, 1.0f);
+				}
+			}
+			EmitProjectile(p);
+		}
+		else
+		{
+			PendingBarrageSpawn pending;
+			pending.params = p;
+			pending.delayRemaining = delayStepSec * static_cast<float>(i);
+			m_pendingBarrageSpawns.push_back(pending);
+		}
 	}
 }
 
@@ -452,6 +723,23 @@ void ProjectileEmitterComponent::DetonateProjectile(
 	{
 		ApplyHitToTarget(proj, directTarget, impactPoint, dir, 1.0f);
 	}
+	else if (m_owner && !proj.impactSoundCue.empty())
+	{
+		if (auto* soundComp = m_owner->GetComponent<SoundComponent>())
+		{
+			soundComp->PlayCueOrFallbackPath(proj.impactSoundCue, AudioBus::CombatSFX, 1.0f);
+		}
+	}
+
+	if (!proj.impactParticleCue.empty())
+	{
+		ParticleComponent* vfxComp = m_owner ? m_owner->GetComponent<ParticleComponent>() : nullptr;
+		if (!vfxComp && directTarget) vfxComp = directTarget->GetComponent<ParticleComponent>();
+		if (vfxComp)
+		{
+			vfxComp->EmitCue(proj.impactParticleCue, impactPoint, DirectX::SimpleMath::Vector3::UnitY, 1.25f);
+		}
+	}
 
 	if (proj.explosionRadius > 0.0f && m_actorManager)
 	{
@@ -487,6 +775,27 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 {
 	ResolveActorManager();
 	if (deltaTime <= 0.0f) return;
+
+	ParticleComponent* ownerVFX = m_owner ? m_owner->GetComponent<ParticleComponent>() : nullptr;
+
+	for (size_t i = 0; i < m_pendingBarrageSpawns.size(); )
+	{
+		m_pendingBarrageSpawns[i].delayRemaining -= deltaTime;
+		if (m_pendingBarrageSpawns[i].delayRemaining <= 0.0f)
+		{
+			ProjectileParams spawnParams = m_pendingBarrageSpawns[i].params;
+			m_pendingBarrageSpawns.erase(m_pendingBarrageSpawns.begin() + static_cast<ptrdiff_t>(i));
+			if (ownerVFX && !spawnParams.portalParticleCue.empty())
+			{
+				ownerVFX->EmitCue(spawnParams.portalParticleCue, spawnParams.origin, DirectX::SimpleMath::Vector3::UnitY, 1.0f);
+			}
+			EmitProjectile(spawnParams);
+		}
+		else
+		{
+			++i;
+		}
+	}
 
 	for (auto& proj : m_projectiles)
 	{
@@ -544,8 +853,29 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 			proj.velocity.y -= 98.0f * proj.gravityScale * deltaTime;
 		}
 
+		proj.rotationEulerRad += proj.spinAxisSpeedRad * deltaTime;
 		proj.prevPosition = proj.position;
 		proj.position += proj.velocity * deltaTime;
+
+		if (ownerVFX && !proj.flightParticleCue.empty())
+		{
+			proj.trailEmitAccumulator += deltaTime;
+			const float interval = (proj.flightParticleInterval > 0.005f) ? proj.flightParticleInterval : 0.045f;
+			if (proj.trailEmitAccumulator >= interval)
+			{
+				proj.trailEmitAccumulator = std::fmod(proj.trailEmitAccumulator, interval);
+				DirectX::SimpleMath::Vector3 trailDir = -proj.velocity;
+				if (trailDir.LengthSquared() < 1e-4f) trailDir = DirectX::SimpleMath::Vector3::UnitY;
+				ownerVFX->EmitCue(proj.flightParticleCue, proj.position, trailDir, std::clamp(proj.radius * 0.45f, 0.7f, 2.0f));
+			}
+		}
+
+		if (proj.explodeOnGroundContact && proj.position.y <= std::max(0.5f, proj.radius * 0.45f))
+		{
+			DirectX::SimpleMath::Vector3 groundHit(proj.position.x, 0.25f, proj.position.z);
+			DetonateProjectile(proj, nullptr, groundHit);
+			continue;
+		}
 
 		Actor* directTarget = nullptr;
 		DirectX::SimpleMath::Vector3 hitPoint = proj.position;
@@ -559,19 +889,137 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 void ProjectileEmitterComponent::Draw(
 	GameContext& gameContext,
 	const DirectX::SimpleMath::Matrix& /*world*/,
-	const DirectX::SimpleMath::Matrix& /*view*/,
-	const DirectX::SimpleMath::Matrix& /*proj*/
+	const DirectX::SimpleMath::Matrix& view,
+	const DirectX::SimpleMath::Matrix& proj
 )
 {
-	if (!gameContext.debugCollisionRenderer) return;
-
-	for (const auto& proj : m_projectiles)
+	for (const auto& p : m_projectiles)
 	{
-		if (proj.active)
+		if (!p.active) continue;
+
+		if (!p.modelPath.empty())
 		{
-			DrawProjectileOrb(gameContext, proj);
+			DrawProjectile3DMesh(gameContext, p, view, proj);
+		}
+		else if (gameContext.debugCollisionRenderer)
+		{
+			DrawProjectileOrb(gameContext, p);
 		}
 	}
+}
+
+void ProjectileEmitterComponent::DrawProjectile3DMesh(
+	GameContext& gameContext,
+	const ActiveProjectile& proj,
+	const DirectX::SimpleMath::Matrix& view,
+	const DirectX::SimpleMath::Matrix& projMat) const
+{
+	ID3D11Device* device = gameContext.deviceResources.GetD3DDevice();
+	ID3D11DeviceContext* context = gameContext.deviceResources.GetD3DDeviceContext();
+	if (!device || !context) return;
+
+	auto& res = GetProjectileGPUResources(device);
+
+	const float meshScale = std::max(0.25f, proj.radius * proj.modelScale);
+	const DirectX::SimpleMath::Matrix worldMat =
+		DirectX::SimpleMath::Matrix::CreateScale(meshScale)
+		* DirectX::SimpleMath::Matrix::CreateFromYawPitchRoll(proj.rotationEulerRad.y, proj.rotationEulerRad.x, proj.rotationEulerRad.z)
+		* DirectX::SimpleMath::Matrix::CreateTranslation(proj.position);
+
+	ID3D11DepthStencilState* prevDSS = nullptr;
+	UINT prevStencilRef = 0;
+	ID3D11BlendState* prevBS = nullptr;
+	FLOAT prevBlendFactor[4] = {};
+	UINT prevSampleMask = 0xFFFFFFFF;
+	ID3D11RasterizerState* prevRS = nullptr;
+	context->OMGetDepthStencilState(&prevDSS, &prevStencilRef);
+	context->OMGetBlendState(&prevBS, prevBlendFactor, &prevSampleMask);
+	context->RSGetState(&prevRS);
+
+	context->OMSetDepthStencilState(gameContext.commonStates.DepthDefault(), 0);
+	context->OMSetBlendState(gameContext.commonStates.Opaque(), nullptr, 0xFFFFFFFF);
+	context->RSSetState(gameContext.commonStates.CullCounterClockwise());
+
+	auto restoreRenderStates = [&]()
+	{
+		context->OMSetDepthStencilState(prevDSS, prevStencilRef);
+		context->OMSetBlendState(prevBS, prevBlendFactor, prevSampleMask);
+		context->RSSetState(prevRS);
+		if (prevDSS) prevDSS->Release();
+		if (prevBS) prevBS->Release();
+		if (prevRS) prevRS->Release();
+	};
+
+	if (proj.modelPath.rfind("procedural:", 0) != 0)
+	{
+		auto it = res.customModels.find(proj.modelPath);
+		if (it == res.customModels.end())
+		{
+			std::wstring wPath = HEIN::StringUtils::ToWString(proj.modelPath);
+			std::vector<std::wstring> candidates = { wPath, L"Dual/" + wPath, L"../Dual/" + wPath };
+			std::unique_ptr<DirectX::Model> loaded;
+			DirectX::EffectFactory fxFactory(device);
+			for (const auto& cand : candidates)
+			{
+				if (!std::filesystem::exists(cand)) continue;
+				try
+				{
+					const auto parentDir = std::filesystem::path(cand).parent_path();
+					if (!parentDir.empty())
+					{
+						fxFactory.SetDirectory(parentDir.c_str());
+					}
+					if (cand.size() >= 4 && _wcsicmp(cand.c_str() + cand.size() - 4, L".cmo") == 0)
+					{
+						loaded = DirectX::Model::CreateFromCMO(device, cand.c_str(), fxFactory);
+					}
+					else
+					{
+						loaded = DirectX::Model::CreateFromSDKMESH(device, cand.c_str(), fxFactory);
+					}
+					if (loaded) break;
+				}
+				catch (...)
+				{
+				}
+			}
+			it = res.customModels.emplace(proj.modelPath, std::move(loaded)).first;
+		}
+
+		if (it != res.customModels.end() && it->second)
+		{
+			it->second->Draw(context, gameContext.commonStates, worldMat, view, projMat);
+			restoreRenderStates();
+			return;
+		}
+	}
+
+	if (!res.vb || !res.ib || !res.inputLayout || !res.effect || res.indexCount == 0)
+	{
+		restoreRenderStates();
+		if (gameContext.debugCollisionRenderer) DrawProjectileOrb(gameContext, proj);
+		return;
+	}
+
+	res.effect->SetWorld(worldMat);
+	res.effect->SetView(view);
+	res.effect->SetProjection(projMat);
+	res.effect->SetEmissiveColor(DirectX::XMVectorSet(
+		proj.color.x * 0.35f,
+		proj.color.y * 0.16f,
+		proj.color.z * 0.05f,
+		1.0f
+	));
+	res.effect->Apply(context);
+
+	context->IASetInputLayout(res.inputLayout.Get());
+	UINT stride = sizeof(DirectX::VertexPositionNormalColor);
+	UINT offset = 0;
+	context->IASetVertexBuffers(0, 1, res.vb.GetAddressOf(), &stride, &offset);
+	context->IASetIndexBuffer(res.ib.Get(), DXGI_FORMAT_R32_UINT, 0);
+	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	context->DrawIndexed(res.indexCount, 0, 0);
+	restoreRenderStates();
 }
 
 void ProjectileEmitterComponent::DrawProjectileOrb(GameContext& gameContext, const ActiveProjectile& proj) const

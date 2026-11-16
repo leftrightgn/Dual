@@ -5,6 +5,7 @@
 #include "BlackBoard/BossBlackBoard.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
+#include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -125,7 +126,8 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             blackboard->consecutiveHitsTaken = 0;
         }
 
-m_triggeredEffects.assign(m_config->effects.size(), false);
+        m_triggeredEffects.assign(m_config->effects.size(), false);
+        m_effectRepeatTimers.assign(m_config->effects.size(), 0.0f);
         bool isBlockState = m_config->IsBlockState();
         bool isDodgeState = m_config->IsDodgeState();
         bool isJumpState = m_config->IsJumpState();
@@ -365,13 +367,58 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         {
             m_triggeredEffects.resize(m_config->effects.size(), false);
         }
+        if (m_effectRepeatTimers.size() != m_config->effects.size())
+        {
+            m_effectRepeatTimers.resize(m_config->effects.size(), 0.0f);
+        }
         for (size_t idx = 0; idx < m_config->effects.size(); ++idx)
         {
             const auto& effect = m_config->effects[idx];
-            if (m_timer >= effect.triggerTime && !m_triggeredEffects[idx])
+            bool shouldTrigger = (m_timer >= effect.triggerTime && !m_triggeredEffects[idx]);
+            if (!shouldTrigger && m_triggeredEffects[idx] && effect.type == StateEffectType::VFX && effect.vfxRepeatInterval > 0.05f)
+            {
+                m_effectRepeatTimers[idx] += deltaTime;
+                if (m_effectRepeatTimers[idx] >= effect.vfxRepeatInterval)
+                {
+                    m_effectRepeatTimers[idx] = std::fmod(m_effectRepeatTimers[idx], effect.vfxRepeatInterval);
+                    shouldTrigger = true;
+                }
+            }
+            if (shouldTrigger)
             {
                 m_triggeredEffects[idx] = true;
-                if (effect.type == StateEffectType::Shockwave)
+                if (effect.type == StateEffectType::VFX)
+                {
+                    ParticleComponent* pc = owner->GetComponent<ParticleComponent>();
+                    if (!pc && owner->GetActorManager())
+                    {
+                        for (ActorID childID : owner->GetChildren())
+                        {
+                            if (Actor* child = owner->GetActorManager()->GetActor(childID))
+                            {
+                                pc = child->GetComponent<ParticleComponent>();
+                                if (pc) break;
+                            }
+                        }
+                    }
+                    if (pc)
+                    {
+                        const std::string cueName = !effect.assetKey.empty() ? effect.assetKey : std::string("OnDamage");
+                        const float intensity = (effect.vfxIntensity > 0.05f) ? effect.vfxIntensity : 1.0f;
+                        if (effect.vfxFollowOwner)
+                        {
+                            pc->EmitCueFollowingActor(cueName, effect.vfxLocalOffset, effect.vfxUseOwnerForward, intensity, effect.vfxLocalRotationDeg);
+                        }
+                        else
+                        {
+                            DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                            DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                            HEIN::ParticleComponent::ResolveActorEmitTransform(owner, effect.vfxLocalOffset, effect.vfxUseOwnerForward, emitPos, emitDir);
+                            pc->EmitCue(cueName, emitPos, emitDir, intensity, effect.vfxLocalRotationDeg);
+                        }
+                    }
+                }
+                else if (effect.type == StateEffectType::Shockwave)
                 {
                     if (auto* emitter = owner->GetComponent<ShockwaveEmitterComponent>())
                     {
@@ -547,9 +594,31 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     {
                         params.impactSoundCue = effect.assetKey;
                     }
+                    params.modelPath = effect.projectileModelPath;
+                    params.modelScale = effect.projectileModelScale;
+                    params.spinAxisSpeedDeg = effect.projectileSpinAxisSpeedDeg;
+                    params.flightParticleCue = effect.projectileFlightVFXCue;
+                    params.flightParticleInterval = effect.projectileFlightVFXInterval;
+                    params.impactParticleCue = !effect.projectileImpactVFXCue.empty() ? effect.projectileImpactVFXCue : std::string("OnDamage");
+                    params.portalParticleCue = effect.projectilePortalVFXCue;
+                    params.explodeOnGroundContact = effect.projectileExplodeOnGround || effect.projectileSkyBarrage;
                     params.targetActor = targetActor;
 
-                    emitter->EmitProjectileBurst(params, std::max(1, effect.projectileCount), effect.projectileSpreadAngle);
+                    if (effect.projectileSkyBarrage)
+                    {
+                        emitter->EmitSkyBarrage(
+                            params,
+                            std::max(1, effect.projectileCount),
+                            effect.projectileBarrageDelayStep,
+                            effect.projectileBarrageHeight,
+                            effect.projectileBarrageScatterRadius,
+                            effect.projectileBarrageBackOffset
+                        );
+                    }
+                    else
+                    {
+                        emitter->EmitProjectileBurst(params, std::max(1, effect.projectileCount), effect.projectileSpreadAngle);
+                    }
                 }
                 else if (effect.type == StateEffectType::ResetWeaponSwing)
                 {
@@ -1025,10 +1094,24 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
             return false;
         }
 
+        // Dynamic quick-slot spell override for any actor configured with spellLoadout (Mage, Necromancer, etc.)
+        if (!m_config->isAttack && blackboard && !blackboard->spellLoadout.empty() &&
+            (eventName == "OnAttack" || eventName == "OnForwardAttack" || eventName == "OnBackAttack"))
+        {
+            if (const SpellSlotEntry* activeSpell = blackboard->GetActiveSpell())
+            {
+                if (!activeSpell->targetStateName.empty())
+                {
+                    t.targetState = activeSpell->targetStateName;
+                }
+            }
+        }
+
         if (const StateConfig* targetCfg = stateMachine->GetStateConfig(t.targetState))
         {
             if (targetCfg->manaCost > 0.0f && blackboard && blackboard->useMana && !blackboard->HasAvailableMana(targetCfg->manaCost))
             {
+                blackboard->insufficientManaFlashTimer = 0.55f;
                 return false;
             }
             if (targetCfg->staminaCost > 0.0f && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())

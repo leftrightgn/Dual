@@ -48,7 +48,7 @@
                     "canInterrupt": false,
                     "hasExitTime": false,
                     "requireHit": false,
-                    "targetState": "CastArcaneNova",
+                    "targetState": "Block",
                     "triggerEvent": "OnBlock",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
@@ -147,7 +147,7 @@
                     "canInterrupt": true,
                     "hasExitTime": false,
                     "requireHit": false,
-                    "targetState": "CastArcaneNova",
+                    "targetState": "Block",
                     "triggerEvent": "OnBlock",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
@@ -201,8 +201,18 @@
             "comboWindowStarts": [],
             "effects": [
                 {
+                    "assetKey": "CastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.0,
+                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": false
+                },
+                {
                     "assetKey": "Slash1",
-                    "triggerTime": 0.18,
+                    "triggerTime": 0.22,
                     "type": "SoundCue"
                 },
                 {
@@ -214,18 +224,18 @@
                     "projectileGravityScale": 0.0,
                     "projectileHomingTurnRate": 4.0,
                     "projectileKnockback": 12.0,
-                    "projectileLifetime": 0.72,
+                    "projectileLifetime": 0.90,
                     "projectileRadius": 2.2,
                     "projectileSocket": "",
                     "projectileSpeed": 120.0,
                     "projectileSpreadAngle": 0.0,
-                    "triggerTime": 0.22,
+                    "triggerTime": 0.28,
                     "type": "Projectile"
                 }
             ],
             "enterImpulse": [ 0.0, 0.0, 0.0 ],
-            "hitboxEnd": 0.45,
-            "hitboxStart": 0.22,
+            "hitboxEnd": 0.50,
+            "hitboxStart": 0.28,
             "hitstopFrames": 0,
             "invincibilityEnd": 0.0,
             "invincibilityStart": 0.0,
@@ -241,7 +251,7 @@
             "staminaCost": 0.0,
             "staminaDamage": 10.0,
             "staminaRegenDelay": -1.0,
-            "stateDuration": 0.78,
+            "stateDuration": 0.85,
             "strikeSpeedMultiplier": 1.35,
             "transitions": {
                 "Exit": {
@@ -261,17 +271,17 @@
                     "requireHit": false,
                     "targetState": "CastBolt2",
                     "triggerEvent": "OnAttack",
-                    "windowEnd": 0.78,
-                    "windowStart": 0.45
+                    "windowEnd": 0.85,
+                    "windowStart": 0.48
                 },
                 "OnBlock": {
                     "blendDuration": 0.12,
                     "canInterrupt": true,
                     "hasExitTime": false,
                     "requireHit": false,
-                    "targetState": "CastArcaneNova",
+                    "targetState": "Block",
                     "triggerEvent": "OnBlock",
-                    "windowEnd": 0.78,
+                    "windowEnd": 0.85,
                     "windowStart": 0.48
                 },
                 "OnDodge": {
@@ -281,7 +291,7 @@
                     "requireHit": false,
                     "targetState": "Dodge",
                     "triggerEvent": "OnDodge",
-                    "windowEnd": 0.78,
+                    "windowEnd": 0.85,
                     "windowStart": 0.35
                 },
                 "OnJump": {
@@ -313,8 +323,18 @@
             "comboWindowStarts": [],
             "effects": [
                 {
+                    "assetKey": "CastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.0,
+                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": false
+                },
+                {
                     "assetKey": "Slash2",
-                    "triggerTime": 0.20,
+                    "triggerTime": 0.24,
                     "type": "SoundCue"
                 },
                 {
@@ -326,18 +346,18 @@
                     "projectileGravityScale": 0.0,
                     "projectileHomingTurnRate": 4.5,
                     "projectileKnockback": 15.0,
-                    "projectileLifetime": 0.70,
+                    "projectileLifetime": 0.90,
                     "projectileRadius": 2.4,
                     "projectileSocket": "",
                     "projectileSpeed": 130.0,
                     "projectileSpreadAngle": 0.0,
-                    "triggerTime": 0.24,
+                    "triggerTime": 0.28,
                     "type": "Projectile"
                 }
             ],
             "enterImpulse": [ 0.0, 0.0, 0.0 ],
-            "hitboxEnd": 0.50,
-            "hitboxStart": 0.24,
+            "hitboxEnd": 0.54,
+            "hitboxStart": 0.28,
             "hitstopFrames": 0,
             "invincibilityEnd": 0.0,
             "invincibilityStart": 0.0,
@@ -353,7 +373,7 @@
             "staminaCost": 0.0,
             "staminaDamage": 12.0,
             "staminaRegenDelay": -1.0,
-            "stateDuration": 0.85,
+            "stateDuration": 0.88,
             "strikeSpeedMultiplier": 1.35,
             "transitions": {
                 "Exit": {
@@ -373,7 +393,7 @@
                     "requireHit": false,
                     "targetState": "CastBoltFan3",
                     "triggerEvent": "OnAttack",
-                    "windowEnd": 0.85,
+                    "windowEnd": 0.88,
                     "windowStart": 0.50
                 },
                 "OnBlock": {
@@ -381,9 +401,9 @@
                     "canInterrupt": true,
                     "hasExitTime": false,
                     "requireHit": false,
-                    "targetState": "CastArcaneNova",
+                    "targetState": "Block",
                     "triggerEvent": "OnBlock",
-                    "windowEnd": 0.85,
+                    "windowEnd": 0.88,
                     "windowStart": 0.50
                 },
                 "OnDodge": {
@@ -393,7 +413,7 @@
                     "requireHit": false,
                     "targetState": "Dodge",
                     "triggerEvent": "OnDodge",
-                    "windowEnd": 0.85,
+                    "windowEnd": 0.88,
                     "windowStart": 0.38
                 },
                 "OnJump": {
@@ -425,8 +445,18 @@
             "comboWindowStarts": [],
             "effects": [
                 {
+                    "assetKey": "CastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.0,
+                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": false
+                },
+                {
                     "assetKey": "Slash3",
-                    "triggerTime": 0.32,
+                    "triggerTime": 0.30,
                     "type": "SoundCue"
                 },
                 {
@@ -438,24 +468,24 @@
                     "projectileGravityScale": 0.0,
                     "projectileHomingTurnRate": 3.5,
                     "projectileKnockback": 18.0,
-                    "projectileLifetime": 0.68,
+                    "projectileLifetime": 0.85,
                     "projectileRadius": 2.5,
                     "projectileSocket": "",
                     "projectileSpeed": 125.0,
                     "projectileSpreadAngle": 26.0,
-                    "triggerTime": 0.35,
+                    "triggerTime": 0.36,
                     "type": "Projectile"
                 },
                 {
                     "shakeDuration": 0.18,
                     "shakeIntensity": 0.25,
-                    "triggerTime": 0.35,
+                    "triggerTime": 0.36,
                     "type": "CameraShake"
                 }
             ],
             "enterImpulse": [ 0.0, 0.0, 0.0 ],
             "hitboxEnd": 0.65,
-            "hitboxStart": 0.35,
+            "hitboxStart": 0.36,
             "hitstopFrames": 0,
             "invincibilityEnd": 0.0,
             "invincibilityStart": 0.0,
@@ -464,7 +494,7 @@
             "isGuardCounter": false,
             "isLooping": false,
             "lockMovementDirection": false,
-            "manaCost": 24.0,
+            "manaCost": 22.0,
             "moveSpeed": 10.0,
             "name": "CastBoltFan3",
             "secondaryAnimationName": "",
@@ -493,6 +523,16 @@
                     "triggerEvent": "OnAttack",
                     "windowEnd": 1.05,
                     "windowStart": 0.72
+                },
+                "OnBlock": {
+                    "blendDuration": 0.12,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Block",
+                    "triggerEvent": "OnBlock",
+                    "windowEnd": 1.05,
+                    "windowStart": 0.65
                 },
                 "OnDodge": {
                     "blendDuration": 0.1,
@@ -533,8 +573,18 @@
             "comboWindowStarts": [],
             "effects": [
                 {
+                    "assetKey": "CastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.2,
+                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": false
+                },
+                {
                     "assetKey": "Guard_Block",
-                    "triggerTime": 0.12,
+                    "triggerTime": 0.16,
                     "type": "SoundCue"
                 },
                 {
@@ -544,7 +594,7 @@
                     "isGroundOnly": false,
                     "knockbackForce": 45.0,
                     "radius": 28.0,
-                    "triggerTime": 0.28,
+                    "triggerTime": 0.30,
                     "type": "Shockwave"
                 },
                 {
@@ -556,24 +606,24 @@
                     "projectileGravityScale": 0.0,
                     "projectileHomingTurnRate": 2.0,
                     "projectileKnockback": 14.0,
-                    "projectileLifetime": 0.55,
+                    "projectileLifetime": 0.65,
                     "projectileRadius": 2.0,
                     "projectileSocket": "",
                     "projectileSpeed": 95.0,
                     "projectileSpreadAngle": 288.0,
-                    "triggerTime": 0.28,
+                    "triggerTime": 0.30,
                     "type": "Projectile"
                 },
                 {
                     "shakeDuration": 0.28,
                     "shakeIntensity": 0.45,
-                    "triggerTime": 0.28,
+                    "triggerTime": 0.30,
                     "type": "CameraShake"
                 }
             ],
             "enterImpulse": [ 0.0, 0.0, 0.0 ],
-            "hitboxEnd": 0.55,
-            "hitboxStart": 0.28,
+            "hitboxEnd": 0.58,
+            "hitboxStart": 0.30,
             "hitstopFrames": 0,
             "invincibilityEnd": 0.0,
             "invincibilityStart": 0.0,
@@ -582,14 +632,14 @@
             "isGuardCounter": false,
             "isLooping": false,
             "lockMovementDirection": false,
-            "manaCost": 30.0,
+            "manaCost": 28.0,
             "moveSpeed": 4.0,
             "name": "CastArcaneNova",
             "secondaryAnimationName": "",
             "staminaCost": 0.0,
             "staminaDamage": 30.0,
             "staminaRegenDelay": -1.0,
-            "stateDuration": 0.90,
+            "stateDuration": 0.92,
             "strikeSpeedMultiplier": 1.15,
             "transitions": {
                 "Exit": {
@@ -609,7 +659,7 @@
                     "requireHit": false,
                     "targetState": "Dodge",
                     "triggerEvent": "OnDodge",
-                    "windowEnd": 0.90,
+                    "windowEnd": 0.92,
                     "windowStart": 0.45
                 }
             },
@@ -617,6 +667,212 @@
             "type": "DataDriven",
             "windupPauseDuration": 0.0,
             "windupPauseStart": 0.16,
+            "windupTimeScale": 0.0
+        },
+        {
+            "animationName": "Block",
+            "colliderModifiers": [],
+            "combatStateType": "Block",
+            "comboAnimationNames": [],
+            "comboBlendDurations": [],
+            "comboEndTimes": [],
+            "comboExitBlendDuration": 0.25,
+            "comboPermutationStep": -1,
+            "comboWindowStarts": [],
+            "effects": [
+                {
+                    "assetKey": "OnBlock",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.0,
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
+                    "vfxRepeatInterval": 0.45,
+                    "vfxUseOwnerForward": true
+                },
+                {
+                    "assetKey": "Guard_Block",
+                    "triggerTime": 0.05,
+                    "type": "SoundCue"
+                }
+            ],
+            "enterImpulse": [ 0.0, 0.0, 0.0 ],
+            "hitboxEnd": 0.0,
+            "hitboxStart": 0.0,
+            "hitstopFrames": 4,
+            "invincibilityEnd": 0.0,
+            "invincibilityStart": 0.0,
+            "isAttack": false,
+            "isBlock": true,
+            "isGuardCounter": false,
+            "isLooping": true,
+            "lockMovementDirection": false,
+            "manaCost": 0.0,
+            "moveSpeed": 8.0,
+            "name": "Block",
+            "secondaryAnimationName": "",
+            "staminaCost": 0.0,
+            "staminaDamage": 15.0,
+            "staminaRegenDelay": -1.0,
+            "stateDuration": 1.0,
+            "strikeSpeedMultiplier": 1.15,
+            "transitions": {
+                "OnAttack": {
+                    "blendDuration": 0.15,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "CastBolt1",
+                    "triggerEvent": "OnAttack",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                },
+                "OnDodge": {
+                    "blendDuration": 0.1,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Dodge",
+                    "triggerEvent": "OnDodge",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                },
+                "OnStop": {
+                    "blendDuration": 0.15,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Idle",
+                    "triggerEvent": "OnStop",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                },
+                "OnStopBlock": {
+                    "blendDuration": 0.15,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Idle",
+                    "triggerEvent": "OnStopBlock",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                }
+            },
+            "turnSpeed": 12.0,
+            "type": "Block",
+            "windupPauseDuration": 0.0,
+            "windupPauseStart": 0.15,
+            "windupTimeScale": 0.0
+        },
+        {
+            "animationName": "Slash3",
+            "colliderModifiers": [],
+            "combatStateType": "ComboFinisher",
+            "comboAnimationNames": [],
+            "comboBlendDurations": [],
+            "comboEndTimes": [],
+            "comboExitBlendDuration": 0.3,
+            "comboPermutationStep": -1,
+            "comboWindowStarts": [],
+            "effects": [
+                {
+                    "assetKey": "MeteorCastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.0,
+                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": false
+                },
+                {
+                    "assetKey": "Slash3",
+                    "triggerTime": 0.46,
+                    "type": "SoundCue"
+                },
+                {
+                    "assetKey": "",
+                    "projectileBarrageBackOffset": 10.0,
+                    "projectileBarrageDelayStep": 0.18,
+                    "projectileBarrageHeight": 55.0,
+                    "projectileBarrageScatterRadius": 16.0,
+                    "projectileColor": [ 1.0, 0.42, 0.08, 1.0 ],
+                    "projectileCount": 5,
+                    "projectileDamage": 38.0,
+                    "projectileExplodeOnGround": true,
+                    "projectileExplosionRadius": 24.0,
+                    "projectileFlightVFXCue": "MeteorTrail",
+                    "projectileFlightVFXInterval": 0.05,
+                    "projectileGravityScale": 1.4,
+                    "projectileHomingTurnRate": 0.0,
+                    "projectileImpactVFXCue": "MeteorImpact",
+                    "projectileKnockback": 28.0,
+                    "projectileLifetime": 3.5,
+                    "projectileModelPath": "procedural:boulder",
+                    "projectileModelScale": 1.9,
+                    "projectilePortalVFXCue": "MeteorPortal",
+                    "projectileRadius": 3.5,
+                    "projectileSkyBarrage": true,
+                    "projectileSocket": "",
+                    "projectileSpeed": 72.0,
+                    "projectileSpinAxisSpeedDeg": [ 165.0, 225.0, 95.0 ],
+                    "projectileSpreadAngle": 0.0,
+                    "triggerTime": 0.50,
+                    "type": "Projectile"
+                },
+                {
+                    "shakeDuration": 0.35,
+                    "shakeIntensity": 0.55,
+                    "triggerTime": 0.50,
+                    "type": "CameraShake"
+                }
+            ],
+            "enterImpulse": [ 0.0, 0.0, 0.0 ],
+            "hitboxEnd": 0.95,
+            "hitboxStart": 0.50,
+            "hitstopFrames": 0,
+            "invincibilityEnd": 0.0,
+            "invincibilityStart": 0.0,
+            "isAttack": true,
+            "isBlock": false,
+            "isGuardCounter": false,
+            "isLooping": false,
+            "lockMovementDirection": false,
+            "manaCost": 45.0,
+            "moveSpeed": 2.0,
+            "name": "CastMeteorShower",
+            "secondaryAnimationName": "",
+            "staminaCost": 0.0,
+            "staminaDamage": 35.0,
+            "staminaRegenDelay": -1.0,
+            "stateDuration": 1.35,
+            "strikeSpeedMultiplier": 1.0,
+            "transitions": {
+                "Exit": {
+                    "blendDuration": 0.3,
+                    "canInterrupt": false,
+                    "hasExitTime": true,
+                    "requireHit": false,
+                    "targetState": "Idle",
+                    "triggerEvent": "",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                },
+                "OnDodge": {
+                    "blendDuration": 0.1,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Dodge",
+                    "triggerEvent": "OnDodge",
+                    "windowEnd": 1.35,
+                    "windowStart": 0.75
+                }
+            },
+            "turnSpeed": 10.0,
+            "type": "DataDriven",
+            "windupPauseDuration": 0.22,
+            "windupPauseStart": 0.22,
             "windupTimeScale": 0.0
         },
         {

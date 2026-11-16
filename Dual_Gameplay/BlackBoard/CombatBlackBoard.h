@@ -32,6 +32,15 @@ namespace HEIN
 		Jumping
 	};
 
+	struct SpellSlotEntry
+	{
+		std::string displayName = "Arcane Bolt";
+		std::string targetStateName = "Attack1";
+		std::string iconStyle = "Bolt";
+		float manaCost = 15.0f;
+		DirectX::SimpleMath::Vector4 accentColor = DirectX::SimpleMath::Vector4(0.30f, 0.80f, 1.0f, 1.0f);
+	};
+
 	/**
 	 * @brief Unified, composable CombatBlackBoard holding locomotion intents, combat stats,
 	 * guard/deflect posture, ranged/spell mana & charge state, and AI combo/stagger data
@@ -168,6 +177,11 @@ namespace HEIN
 		std::vector<int> comboPatternBag;
 		int lastComboPatternIndex = -1;
 
+		// Generic Spell / Ability Loadout (Data-Driven Elden Ring Style Quick Slots)
+		std::vector<SpellSlotEntry> spellLoadout;
+		int activeSpellIndex = 0;
+		float insufficientManaFlashTimer = 0.0f;
+
 		CombatBlackBoard(Actor* owner)
 			: IComponent(owner)
 		{
@@ -175,7 +189,48 @@ namespace HEIN
 
 		virtual ~CombatBlackBoard() = default;
 
-		void Update(float /*deltaTime*/) override {}
+		void Update(float deltaTime) override
+		{
+			if (insufficientManaFlashTimer > 0.0f)
+			{
+				insufficientManaFlashTimer = std::max(0.0f, insufficientManaFlashTimer - deltaTime);
+			}
+		}
+
+		const SpellSlotEntry* GetActiveSpell() const noexcept
+		{
+			if (spellLoadout.empty()) return nullptr;
+			const int idx = std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1);
+			return &spellLoadout[static_cast<size_t>(idx)];
+		}
+
+		const SpellSlotEntry* GetNextSpell() const noexcept
+		{
+			if (spellLoadout.empty()) return nullptr;
+			const int nextIdx = (std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1) + 1)
+				% static_cast<int>(spellLoadout.size());
+			return &spellLoadout[static_cast<size_t>(nextIdx)];
+		}
+
+		void CycleActiveSpell() noexcept
+		{
+			if (spellLoadout.empty()) return;
+			activeSpellIndex = (activeSpellIndex + 1) % static_cast<int>(spellLoadout.size());
+		}
+
+		void ResetSpellSlot() noexcept
+		{
+			activeSpellIndex = 0;
+		}
+
+		void SelectSpellSlot(int slotIndex) noexcept
+		{
+			if (spellLoadout.empty()) return;
+			if (slotIndex >= 0 && slotIndex < static_cast<int>(spellLoadout.size()))
+			{
+				activeSpellIndex = slotIndex;
+			}
+		}
 
 		void RollNextBossComboPattern()
 		{
@@ -276,6 +331,19 @@ namespace HEIN
 			data["ManaRegenDelay"] = manaRegenDelay;
 			data["MaxChargeTime"] = maxChargeTime;
 			data["ProjectileSocket"] = projectileSocket;
+			data["ActiveSpellIndex"] = activeSpellIndex;
+			nlohmann::json loadoutArr = nlohmann::json::array();
+			for (const auto& entry : spellLoadout)
+			{
+				nlohmann::json item;
+				item["DisplayName"] = entry.displayName;
+				item["TargetStateName"] = entry.targetStateName;
+				item["IconStyle"] = entry.iconStyle;
+				item["ManaCost"] = entry.manaCost;
+				item["AccentColor"] = { entry.accentColor.x, entry.accentColor.y, entry.accentColor.z, entry.accentColor.w };
+				loadoutArr.push_back(item);
+			}
+			data["SpellLoadout"] = loadoutArr;
 			return data;
 		}
 
@@ -306,6 +374,37 @@ namespace HEIN
 			if (data.contains("ManaRegenDelay")) manaRegenDelay = data["ManaRegenDelay"];
 			if (data.contains("MaxChargeTime")) maxChargeTime = data["MaxChargeTime"];
 			if (data.contains("ProjectileSocket")) projectileSocket = data["ProjectileSocket"];
+			if (data.contains("ActiveSpellIndex") && data["ActiveSpellIndex"].is_number())
+			{
+				activeSpellIndex = data["ActiveSpellIndex"].get<int>();
+			}
+			if (data.contains("SpellLoadout") && data["SpellLoadout"].is_array())
+			{
+				spellLoadout.clear();
+				for (const auto& item : data["SpellLoadout"])
+				{
+					if (!item.is_object()) continue;
+					SpellSlotEntry entry;
+					entry.displayName = item.value("DisplayName", std::string("Spell"));
+					entry.targetStateName = item.value("TargetStateName", std::string("Attack1"));
+					entry.iconStyle = item.value("IconStyle", std::string("Bolt"));
+					entry.manaCost = item.value("ManaCost", 0.0f);
+					if (item.contains("AccentColor") && item["AccentColor"].is_array() && item["AccentColor"].size() >= 4)
+					{
+						entry.accentColor = DirectX::SimpleMath::Vector4(
+							item["AccentColor"][0].get<float>(),
+							item["AccentColor"][1].get<float>(),
+							item["AccentColor"][2].get<float>(),
+							item["AccentColor"][3].get<float>()
+						);
+					}
+					spellLoadout.push_back(entry);
+				}
+				if (!spellLoadout.empty())
+				{
+					activeSpellIndex = std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1);
+				}
+			}
 		}
 
 #if HEIN_WITH_EDITOR
@@ -353,6 +452,72 @@ namespace HEIN
 					{
 						projectileSocket = socketBuf;
 					}
+				}
+
+				if (ImGui::TreeNode("Spell Loadout (Quick Slots)"))
+				{
+					if (!spellLoadout.empty())
+					{
+						ImGui::SliderInt("Active Spell Index", &activeSpellIndex, 0, static_cast<int>(spellLoadout.size() - 1));
+					}
+					if (ImGui::Button("+ Add Spell Slot"))
+					{
+						spellLoadout.push_back(SpellSlotEntry());
+					}
+					for (size_t i = 0; i < spellLoadout.size(); ++i)
+					{
+						ImGui::PushID(static_cast<int>(i));
+						auto& s = spellLoadout[i];
+						if (ImGui::TreeNode((s.displayName + " -> " + s.targetStateName + "###Spell_" + std::to_string(i)).c_str()))
+						{
+							char nameBuf[64] = {};
+							sprintf_s(nameBuf, "%s", s.displayName.c_str());
+							if (ImGui::InputText("Display Name", nameBuf, sizeof(nameBuf))) s.displayName = nameBuf;
+
+							char stateBuf[64] = {};
+							sprintf_s(stateBuf, "%s", s.targetStateName.c_str());
+							if (ImGui::InputText("Target State", stateBuf, sizeof(stateBuf))) s.targetStateName = stateBuf;
+
+							const char* kIconStyles[] = { "Bolt", "Fan", "Barrier", "Meteor" };
+							int styleIdx = 0;
+							for (int k = 0; k < 4; ++k)
+							{
+								if (s.iconStyle == kIconStyles[k]) { styleIdx = k; break; }
+							}
+							if (ImGui::Combo("Icon Style", &styleIdx, kIconStyles, 4)) s.iconStyle = kIconStyles[styleIdx];
+
+							ImGui::DragFloat("Mana Cost", &s.manaCost, 0.5f, 0.0f, 300.0f);
+							ImGui::ColorEdit4("Accent Color", &s.accentColor.x);
+
+							if (i > 0 && ImGui::SmallButton("Up"))
+							{
+								std::swap(spellLoadout[i], spellLoadout[i - 1]);
+								ImGui::TreePop();
+								ImGui::PopID();
+								break;
+							}
+							ImGui::SameLine();
+							if (i + 1 < spellLoadout.size() && ImGui::SmallButton("Down"))
+							{
+								std::swap(spellLoadout[i], spellLoadout[i + 1]);
+								ImGui::TreePop();
+								ImGui::PopID();
+								break;
+							}
+							ImGui::SameLine();
+							if (ImGui::SmallButton("Delete"))
+							{
+								spellLoadout.erase(spellLoadout.begin() + static_cast<ptrdiff_t>(i));
+								activeSpellIndex = spellLoadout.empty() ? 0 : std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size() - 1));
+								ImGui::TreePop();
+								ImGui::PopID();
+								break;
+							}
+							ImGui::TreePop();
+						}
+						ImGui::PopID();
+					}
+					ImGui::TreePop();
 				}
 			}
 		}

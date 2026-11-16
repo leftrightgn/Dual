@@ -73,6 +73,27 @@ namespace HEIN
 		float projectileSpreadAngle = 15.0f;
 		std::string projectileSocket = "";
 		DirectX::SimpleMath::Vector4 projectileColor = DirectX::SimpleMath::Vector4(0.25f, 0.7f, 1.0f, 1.0f);
+		std::string projectileModelPath = "";
+		float projectileModelScale = 1.0f;
+		DirectX::SimpleMath::Vector3 projectileSpinAxisSpeedDeg = DirectX::SimpleMath::Vector3::Zero;
+		std::string projectileFlightVFXCue = "";
+		float projectileFlightVFXInterval = 0.045f;
+		std::string projectileImpactVFXCue = "OnDamage";
+		std::string projectilePortalVFXCue = "";
+		bool projectileExplodeOnGround = false;
+		bool projectileSkyBarrage = false;
+		float projectileBarrageDelayStep = 0.16f;
+		float projectileBarrageHeight = 52.0f;
+		float projectileBarrageScatterRadius = 18.0f;
+		float projectileBarrageBackOffset = 16.0f;
+
+		// VFX Cue trigger properties
+		bool vfxFollowOwner = false;
+		bool vfxUseOwnerForward = false;
+		float vfxRepeatInterval = 0.0f;
+		float vfxIntensity = 1.0f;
+		DirectX::SimpleMath::Vector3 vfxLocalOffset = DirectX::SimpleMath::Vector3::Zero;
+		DirectX::SimpleMath::Vector3 vfxLocalRotationDeg = DirectX::SimpleMath::Vector3::Zero;
 
 		// Camera Shake properties
 		float shakeIntensity = 0.5f;
@@ -254,6 +275,7 @@ namespace HEIN
 		bool m_isWeaponHitboxActive = false;
 		bool m_hasSpawnedShockwave = false;
 		std::vector<bool> m_triggeredEffects;
+		std::vector<float> m_effectRepeatTimers;
 
 		bool m_hasQueuedTransition = false;
 		TransitionData m_queuedTransition;

@@ -4864,13 +4864,14 @@
                 },
                 {
                     "Data": {
+                        "ActiveSpellIndex": 0,
                         "AggroRange": 110.0,
                         "CurrentHealth": 90.0,
                         "CurrentMana": 120.0,
                         "CurrentSpeed": 0.0,
                         "CurrentStamina": 100.0,
                         "CurrentTurnSpeed": 12.0,
-                        "HasGuardCapability": false,
+                        "HasGuardCapability": true,
                         "HasSetSpawnPosition": false,
                         "ManaRecoveryRate": 18.0,
                         "ManaRegenDelay": 0.6,
@@ -4884,6 +4885,36 @@
                             0.0,
                             0.0,
                             0.0
+                        ],
+                        "SpellLoadout": [
+                            {
+                                "AccentColor": [ 0.30, 0.85, 1.0, 1.0 ],
+                                "DisplayName": "Arcane Bolt",
+                                "IconStyle": "Bolt",
+                                "ManaCost": 12.0,
+                                "TargetStateName": "CastBolt1"
+                            },
+                            {
+                                "AccentColor": [ 0.65, 0.48, 1.0, 1.0 ],
+                                "DisplayName": "Glintstone Fan",
+                                "IconStyle": "Fan",
+                                "ManaCost": 22.0,
+                                "TargetStateName": "CastBoltFan3"
+                            },
+                            {
+                                "AccentColor": [ 0.42, 0.68, 1.0, 1.0 ],
+                                "DisplayName": "Arcane Nova",
+                                "IconStyle": "Barrier",
+                                "ManaCost": 28.0,
+                                "TargetStateName": "CastArcaneNova"
+                            },
+                            {
+                                "AccentColor": [ 1.0, 0.48, 0.14, 1.0 ],
+                                "DisplayName": "Meteor Shower",
+                                "IconStyle": "Meteor",
+                                "ManaCost": 45.0,
+                                "TargetStateName": "CastMeteorShower"
+                            }
                         ],
                         "UseMana": true,
                         "UseStamina": true
@@ -5100,6 +5131,14 @@
                         "ParryClashCue": "Clash_Parry"
                     },
                     "Type": "SoundComponent"
+                },
+                {
+                    "Data": {
+                        "AssetPath": "Resources/Data/VFX/Mage_SpellVFX.json",
+                        "HasCustomOffsets": false,
+                        "Type": "ParticleComponent"
+                    },
+                    "Type": "ParticleComponent"
                 }
             ],
             "EnableFrustumCulling": true,

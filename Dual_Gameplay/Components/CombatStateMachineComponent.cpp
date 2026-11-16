@@ -10,7 +10,9 @@
 #include "../../External/Engine/Components/ColliderComponent/ColliderComponent.h"
 #include "../../External/Engine/Components/DamageDealerComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
+#include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
+#include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
 #if HEIN_WITH_EDITOR
@@ -73,6 +75,71 @@ namespace HEIN
         if (str == "Projectile") return StateEffectType::Projectile;
         if (str == "ResetWeaponSwing") return StateEffectType::ResetWeaponSwing;
         return StateEffectType::Shockwave;
+    }
+
+    static nlohmann::json SerializeStateEffectConfig(const StateEffectConfig& eff)
+    {
+        nlohmann::json effJson;
+        effJson["type"] = StateEffectTypeToString(eff.type);
+        effJson["triggerTime"] = eff.triggerTime;
+        if (eff.type == StateEffectType::Shockwave)
+        {
+            effJson["radius"] = eff.radius;
+            effJson["duration"] = eff.duration;
+            effJson["damage"] = eff.damage;
+            effJson["knockbackForce"] = eff.knockbackForce;
+            effJson["forwardOffset"] = eff.forwardOffset;
+            effJson["isGroundOnly"] = eff.isGroundOnly;
+        }
+        else if (eff.type == StateEffectType::CameraShake)
+        {
+            effJson["shakeIntensity"] = eff.shakeIntensity;
+            effJson["shakeDuration"] = eff.shakeDuration;
+        }
+        else if (eff.type == StateEffectType::VFX)
+        {
+            effJson["assetKey"] = eff.assetKey;
+            effJson["vfxFollowOwner"] = eff.vfxFollowOwner;
+            effJson["vfxUseOwnerForward"] = eff.vfxUseOwnerForward;
+            effJson["vfxRepeatInterval"] = eff.vfxRepeatInterval;
+            effJson["vfxIntensity"] = eff.vfxIntensity;
+            effJson["vfxLocalOffset"] = { eff.vfxLocalOffset.x, eff.vfxLocalOffset.y, eff.vfxLocalOffset.z };
+            effJson["vfxLocalRotationDeg"] = { eff.vfxLocalRotationDeg.x, eff.vfxLocalRotationDeg.y, eff.vfxLocalRotationDeg.z };
+        }
+        else if (eff.type == StateEffectType::Projectile)
+        {
+            effJson["projectileSpeed"] = eff.projectileSpeed;
+            effJson["projectileRadius"] = eff.projectileRadius;
+            effJson["projectileDamage"] = eff.projectileDamage;
+            effJson["projectileKnockback"] = eff.projectileKnockback;
+            effJson["projectileLifetime"] = eff.projectileLifetime;
+            effJson["projectileGravityScale"] = eff.projectileGravityScale;
+            effJson["projectileHomingTurnRate"] = eff.projectileHomingTurnRate;
+            effJson["projectileExplosionRadius"] = eff.projectileExplosionRadius;
+            effJson["projectileCount"] = eff.projectileCount;
+            effJson["projectileSpreadAngle"] = eff.projectileSpreadAngle;
+            effJson["projectileSocket"] = eff.projectileSocket;
+            effJson["projectileColor"] = { eff.projectileColor.x, eff.projectileColor.y, eff.projectileColor.z, eff.projectileColor.w };
+            effJson["assetKey"] = eff.assetKey;
+            effJson["projectileModelPath"] = eff.projectileModelPath;
+            effJson["projectileModelScale"] = eff.projectileModelScale;
+            effJson["projectileSpinAxisSpeedDeg"] = { eff.projectileSpinAxisSpeedDeg.x, eff.projectileSpinAxisSpeedDeg.y, eff.projectileSpinAxisSpeedDeg.z };
+            effJson["projectileFlightVFXCue"] = eff.projectileFlightVFXCue;
+            effJson["projectileFlightVFXInterval"] = eff.projectileFlightVFXInterval;
+            effJson["projectileImpactVFXCue"] = eff.projectileImpactVFXCue;
+            effJson["projectilePortalVFXCue"] = eff.projectilePortalVFXCue;
+            effJson["projectileExplodeOnGround"] = eff.projectileExplodeOnGround;
+            effJson["projectileSkyBarrage"] = eff.projectileSkyBarrage;
+            effJson["projectileBarrageDelayStep"] = eff.projectileBarrageDelayStep;
+            effJson["projectileBarrageHeight"] = eff.projectileBarrageHeight;
+            effJson["projectileBarrageScatterRadius"] = eff.projectileBarrageScatterRadius;
+            effJson["projectileBarrageBackOffset"] = eff.projectileBarrageBackOffset;
+        }
+        else
+        {
+            effJson["assetKey"] = eff.assetKey;
+        }
+        return effJson;
     }
 
 CombatStateMachineComponent::CombatStateMachineComponent(Actor* owner) : IComponent(owner) {}
@@ -748,44 +815,7 @@ bool HEIN::CombatStateMachineComponent::SaveToConfigFile(const std::string& path
         stateJson["effects"] = nlohmann::json::array();
         for (const auto& eff : cfg.effects)
         {
-            nlohmann::json effJson;
-            effJson["type"] = StateEffectTypeToString(eff.type);
-            effJson["triggerTime"] = eff.triggerTime;
-            if (eff.type == StateEffectType::Shockwave)
-            {
-                effJson["radius"] = eff.radius;
-                effJson["duration"] = eff.duration;
-                effJson["damage"] = eff.damage;
-                effJson["knockbackForce"] = eff.knockbackForce;
-                effJson["forwardOffset"] = eff.forwardOffset;
-                effJson["isGroundOnly"] = eff.isGroundOnly;
-            }
-            else if (eff.type == StateEffectType::CameraShake)
-            {
-                effJson["shakeIntensity"] = eff.shakeIntensity;
-                effJson["shakeDuration"] = eff.shakeDuration;
-            }
-            else if (eff.type == StateEffectType::Projectile)
-            {
-                effJson["projectileSpeed"] = eff.projectileSpeed;
-                effJson["projectileRadius"] = eff.projectileRadius;
-                effJson["projectileDamage"] = eff.projectileDamage;
-                effJson["projectileKnockback"] = eff.projectileKnockback;
-                effJson["projectileLifetime"] = eff.projectileLifetime;
-                effJson["projectileGravityScale"] = eff.projectileGravityScale;
-                effJson["projectileHomingTurnRate"] = eff.projectileHomingTurnRate;
-                effJson["projectileExplosionRadius"] = eff.projectileExplosionRadius;
-                effJson["projectileCount"] = eff.projectileCount;
-                effJson["projectileSpreadAngle"] = eff.projectileSpreadAngle;
-                effJson["projectileSocket"] = eff.projectileSocket;
-                effJson["projectileColor"] = { eff.projectileColor.x, eff.projectileColor.y, eff.projectileColor.z, eff.projectileColor.w };
-                effJson["assetKey"] = eff.assetKey;
-            }
-            else
-            {
-                effJson["assetKey"] = eff.assetKey;
-            }
-            stateJson["effects"].push_back(effJson);
+            stateJson["effects"].push_back(SerializeStateEffectConfig(eff));
         }
 
         stateJson["transitions"] = nlohmann::json::object();
@@ -870,44 +900,7 @@ nlohmann::json HEIN::CombatStateMachineComponent::Serialize()
         stateJson["effects"] = nlohmann::json::array();
         for (const auto& eff : cfg.effects)
         {
-            nlohmann::json effJson;
-            effJson["type"] = StateEffectTypeToString(eff.type);
-            effJson["triggerTime"] = eff.triggerTime;
-            if (eff.type == StateEffectType::Shockwave)
-            {
-                effJson["radius"] = eff.radius;
-                effJson["duration"] = eff.duration;
-                effJson["damage"] = eff.damage;
-                effJson["knockbackForce"] = eff.knockbackForce;
-                effJson["forwardOffset"] = eff.forwardOffset;
-                effJson["isGroundOnly"] = eff.isGroundOnly;
-            }
-            else if (eff.type == StateEffectType::CameraShake)
-            {
-                effJson["shakeIntensity"] = eff.shakeIntensity;
-                effJson["shakeDuration"] = eff.shakeDuration;
-            }
-            else if (eff.type == StateEffectType::Projectile)
-            {
-                effJson["projectileSpeed"] = eff.projectileSpeed;
-                effJson["projectileRadius"] = eff.projectileRadius;
-                effJson["projectileDamage"] = eff.projectileDamage;
-                effJson["projectileKnockback"] = eff.projectileKnockback;
-                effJson["projectileLifetime"] = eff.projectileLifetime;
-                effJson["projectileGravityScale"] = eff.projectileGravityScale;
-                effJson["projectileHomingTurnRate"] = eff.projectileHomingTurnRate;
-                effJson["projectileExplosionRadius"] = eff.projectileExplosionRadius;
-                effJson["projectileCount"] = eff.projectileCount;
-                effJson["projectileSpreadAngle"] = eff.projectileSpreadAngle;
-                effJson["projectileSocket"] = eff.projectileSocket;
-                effJson["projectileColor"] = { eff.projectileColor.x, eff.projectileColor.y, eff.projectileColor.z, eff.projectileColor.w };
-                effJson["assetKey"] = eff.assetKey;
-            }
-            else
-            {
-                effJson["assetKey"] = eff.assetKey;
-            }
-            stateJson["effects"].push_back(effJson);
+            stateJson["effects"].push_back(SerializeStateEffectConfig(eff));
         }
 
         stateJson["transitions"] = nlohmann::json::object();
@@ -1118,6 +1111,26 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                         eff.shakeIntensity = effJson.value("shakeIntensity", 0.5f);
                         eff.shakeDuration = effJson.value("shakeDuration", 0.3f);
                     }
+                    else if (eff.type == StateEffectType::VFX)
+                    {
+                        eff.assetKey = effJson.value("assetKey", eff.assetKey);
+                        eff.vfxFollowOwner = effJson.value("vfxFollowOwner", eff.vfxFollowOwner);
+                        eff.vfxUseOwnerForward = effJson.value("vfxUseOwnerForward", eff.vfxUseOwnerForward);
+                        eff.vfxRepeatInterval = effJson.value("vfxRepeatInterval", eff.vfxRepeatInterval);
+                        eff.vfxIntensity = effJson.value("vfxIntensity", eff.vfxIntensity);
+                        if (effJson.contains("vfxLocalOffset") && effJson["vfxLocalOffset"].is_array() && effJson["vfxLocalOffset"].size() == 3)
+                        {
+                            eff.vfxLocalOffset.x = effJson["vfxLocalOffset"][0].get<float>();
+                            eff.vfxLocalOffset.y = effJson["vfxLocalOffset"][1].get<float>();
+                            eff.vfxLocalOffset.z = effJson["vfxLocalOffset"][2].get<float>();
+                        }
+                        if (effJson.contains("vfxLocalRotationDeg") && effJson["vfxLocalRotationDeg"].is_array() && effJson["vfxLocalRotationDeg"].size() == 3)
+                        {
+                            eff.vfxLocalRotationDeg.x = effJson["vfxLocalRotationDeg"][0].get<float>();
+                            eff.vfxLocalRotationDeg.y = effJson["vfxLocalRotationDeg"][1].get<float>();
+                            eff.vfxLocalRotationDeg.z = effJson["vfxLocalRotationDeg"][2].get<float>();
+                        }
+                    }
                     else if (eff.type == StateEffectType::Projectile)
                     {
                         eff.projectileSpeed = effJson.value("projectileSpeed", 120.0f);
@@ -1141,6 +1154,24 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                             );
                         }
                         eff.assetKey = effJson.value("assetKey", "");
+                        eff.projectileModelPath = effJson.value("projectileModelPath", eff.projectileModelPath);
+                        eff.projectileModelScale = effJson.value("projectileModelScale", eff.projectileModelScale);
+                        if (effJson.contains("projectileSpinAxisSpeedDeg") && effJson["projectileSpinAxisSpeedDeg"].is_array() && effJson["projectileSpinAxisSpeedDeg"].size() == 3)
+                        {
+                            eff.projectileSpinAxisSpeedDeg.x = effJson["projectileSpinAxisSpeedDeg"][0].get<float>();
+                            eff.projectileSpinAxisSpeedDeg.y = effJson["projectileSpinAxisSpeedDeg"][1].get<float>();
+                            eff.projectileSpinAxisSpeedDeg.z = effJson["projectileSpinAxisSpeedDeg"][2].get<float>();
+                        }
+                        eff.projectileFlightVFXCue = effJson.value("projectileFlightVFXCue", eff.projectileFlightVFXCue);
+                        eff.projectileFlightVFXInterval = effJson.value("projectileFlightVFXInterval", eff.projectileFlightVFXInterval);
+                        eff.projectileImpactVFXCue = effJson.value("projectileImpactVFXCue", eff.projectileImpactVFXCue);
+                        eff.projectilePortalVFXCue = effJson.value("projectilePortalVFXCue", eff.projectilePortalVFXCue);
+                        eff.projectileExplodeOnGround = effJson.value("projectileExplodeOnGround", eff.projectileExplodeOnGround);
+                        eff.projectileSkyBarrage = effJson.value("projectileSkyBarrage", eff.projectileSkyBarrage);
+                        eff.projectileBarrageDelayStep = effJson.value("projectileBarrageDelayStep", eff.projectileBarrageDelayStep);
+                        eff.projectileBarrageHeight = effJson.value("projectileBarrageHeight", eff.projectileBarrageHeight);
+                        eff.projectileBarrageScatterRadius = effJson.value("projectileBarrageScatterRadius", eff.projectileBarrageScatterRadius);
+                        eff.projectileBarrageBackOffset = effJson.value("projectileBarrageBackOffset", eff.projectileBarrageBackOffset);
                     }
                     else
                     {
@@ -1723,6 +1754,30 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 configChanged = true;
             }
             ImGui::SameLine();
+            if (ImGui::Button("+ Add VFX Effect"))
+            {
+                StateEffectConfig newVFX;
+                newVFX.type = StateEffectType::VFX;
+                newVFX.triggerTime = (cfg.hitboxStart > 0.0f) ? cfg.hitboxStart : 0.0f;
+                newVFX.assetKey = "CastSigil";
+                if (m_owner)
+                {
+                    if (auto* pc = m_owner->GetComponent<ParticleComponent>())
+                    {
+                        for (const auto& slot : pc->GetEmitters())
+                        {
+                            if (!slot.triggerCue.empty())
+                            {
+                                newVFX.assetKey = slot.triggerCue;
+                                break;
+                            }
+                        }
+                    }
+                }
+                cfg.effects.push_back(newVFX);
+                configChanged = true;
+            }
+            ImGui::SameLine();
             if (ImGui::Button("+ Add Projectile Effect"))
             {
                 StateEffectConfig newProj;
@@ -1821,6 +1876,76 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         }
                     }
                 }
+                else if (eff.type == StateEffectType::VFX)
+                {
+                    ParticleComponent* particleComp = m_owner ? m_owner->GetComponent<ParticleComponent>() : nullptr;
+                    if (!particleComp)
+                    {
+                        ImGui::TextDisabled("No ParticleComponent on this Actor yet.");
+                    }
+                    else
+                    {
+                        std::vector<std::string> uniqueCues;
+                        for (const auto& slot : particleComp->GetEmitters())
+                        {
+                            if (!slot.triggerCue.empty() &&
+                                std::find(uniqueCues.begin(), uniqueCues.end(), slot.triggerCue) == uniqueCues.end())
+                            {
+                                uniqueCues.push_back(slot.triggerCue);
+                            }
+                        }
+                        if (!uniqueCues.empty())
+                        {
+                            if (ImGui::BeginCombo("Particle Cue", eff.assetKey.empty() ? "<Select Cue>" : eff.assetKey.c_str()))
+                            {
+                                for (const auto& cueName : uniqueCues)
+                                {
+                                    bool isSel = (eff.assetKey == cueName);
+                                    if (ImGui::Selectable(cueName.c_str(), isSel))
+                                    {
+                                        eff.assetKey = cueName;
+                                        configChanged = true;
+                                    }
+                                    if (isSel) ImGui::SetItemDefaultFocus();
+                                }
+                                ImGui::EndCombo();
+                            }
+                        }
+                    }
+
+                    char vfxCueBuf[128] = { 0 };
+                    strncpy_s(vfxCueBuf, eff.assetKey.c_str(), sizeof(vfxCueBuf) - 1);
+                    if (ImGui::InputText("VFX Cue Key", vfxCueBuf, sizeof(vfxCueBuf)))
+                    {
+                        eff.assetKey = vfxCueBuf;
+                        configChanged = true;
+                    }
+                    if (particleComp)
+                    {
+                        ImGui::SameLine();
+                        if (ImGui::SmallButton("Test Emit"))
+                        {
+                            if (eff.vfxFollowOwner)
+                            {
+                                particleComp->EmitCueFollowingActor(eff.assetKey, eff.vfxLocalOffset, eff.vfxUseOwnerForward, eff.vfxIntensity, eff.vfxLocalRotationDeg);
+                            }
+                            else
+                            {
+                                DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                                DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                                HEIN::ParticleComponent::ResolveActorEmitTransform(m_owner, eff.vfxLocalOffset, eff.vfxUseOwnerForward, emitPos, emitDir);
+                                particleComp->EmitCue(eff.assetKey, emitPos, emitDir, eff.vfxIntensity, eff.vfxLocalRotationDeg);
+                            }
+                        }
+                    }
+
+                    if (ImGui::Checkbox("Follow Owner Transform", &eff.vfxFollowOwner)) configChanged = true;
+                    if (ImGui::Checkbox("Use Owner Forward (Plane/Shield)", &eff.vfxUseOwnerForward)) configChanged = true;
+                    if (ImGui::DragFloat("Repeat Interval (0 = One-Shot)", &eff.vfxRepeatInterval, 0.02f, 0.0f, 5.0f, "%.2f s")) configChanged = true;
+                    if (ImGui::DragFloat("VFX Intensity", &eff.vfxIntensity, 0.05f, 0.1f, 10.0f, "%.2f")) configChanged = true;
+                    if (ImGui::DragFloat3("Local Offset", &eff.vfxLocalOffset.x, 0.1f, -20.0f, 20.0f, "%.2f")) configChanged = true;
+                    if (ImGui::DragFloat3("Local Rotation (deg)", &eff.vfxLocalRotationDeg.x, 1.0f, -180.0f, 180.0f, "%.1f deg")) configChanged = true;
+                }
                 else if (eff.type == StateEffectType::Projectile)
                 {
                     if (ImGui::DragFloat("Projectile Speed", &eff.projectileSpeed, 1.0f, 5.0f, 500.0f, "%.1f")) configChanged = true;
@@ -1844,6 +1969,63 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         configChanged = true;
                     }
                     if (ImGui::ColorEdit4("Projectile Color", &eff.projectileColor.x)) configChanged = true;
+
+                    char projModelBuf[260] = { 0 };
+                    strncpy_s(projModelBuf, eff.projectileModelPath.c_str(), sizeof(projModelBuf) - 1);
+                    if (ImGui::InputText("3D Model Path (or procedural:boulder)", projModelBuf, sizeof(projModelBuf)))
+                    {
+                        eff.projectileModelPath = projModelBuf;
+                        configChanged = true;
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("Boulder"))
+                    {
+                        eff.projectileModelPath = "procedural:boulder";
+                        configChanged = true;
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("Clear##ProjModel"))
+                    {
+                        eff.projectileModelPath.clear();
+                        configChanged = true;
+                    }
+                    if (ImGui::DragFloat("Model Scale", &eff.projectileModelScale, 0.05f, 0.05f, 10.0f, "%.2f")) configChanged = true;
+                    if (ImGui::DragFloat3("Spin Speed (deg/s)", &eff.projectileSpinAxisSpeedDeg.x, 5.0f, -720.0f, 720.0f, "%.0f")) configChanged = true;
+
+                    char flightCueBuf[128] = { 0 };
+                    strncpy_s(flightCueBuf, eff.projectileFlightVFXCue.c_str(), sizeof(flightCueBuf) - 1);
+                    if (ImGui::InputText("Flight VFX Cue", flightCueBuf, sizeof(flightCueBuf)))
+                    {
+                        eff.projectileFlightVFXCue = flightCueBuf;
+                        configChanged = true;
+                    }
+                    if (ImGui::DragFloat("Flight VFX Interval", &eff.projectileFlightVFXInterval, 0.01f, 0.01f, 1.0f, "%.2f s")) configChanged = true;
+
+                    char impactCueBuf[128] = { 0 };
+                    strncpy_s(impactCueBuf, eff.projectileImpactVFXCue.c_str(), sizeof(impactCueBuf) - 1);
+                    if (ImGui::InputText("Impact VFX Cue", impactCueBuf, sizeof(impactCueBuf)))
+                    {
+                        eff.projectileImpactVFXCue = impactCueBuf;
+                        configChanged = true;
+                    }
+
+                    char portalCueBuf[128] = { 0 };
+                    strncpy_s(portalCueBuf, eff.projectilePortalVFXCue.c_str(), sizeof(portalCueBuf) - 1);
+                    if (ImGui::InputText("Portal VFX Cue", portalCueBuf, sizeof(portalCueBuf)))
+                    {
+                        eff.projectilePortalVFXCue = portalCueBuf;
+                        configChanged = true;
+                    }
+
+                    if (ImGui::Checkbox("Explode On Ground Contact", &eff.projectileExplodeOnGround)) configChanged = true;
+                    if (ImGui::Checkbox("Sky Barrage (Staggered Rain)", &eff.projectileSkyBarrage)) configChanged = true;
+                    if (eff.projectileSkyBarrage)
+                    {
+                        if (ImGui::DragFloat("Barrage Delay Step", &eff.projectileBarrageDelayStep, 0.02f, 0.0f, 1.0f, "%.2f s")) configChanged = true;
+                        if (ImGui::DragFloat("Barrage Spawn Height", &eff.projectileBarrageHeight, 0.5f, 5.0f, 100.0f, "%.1f m")) configChanged = true;
+                        if (ImGui::DragFloat("Barrage Scatter Radius", &eff.projectileBarrageScatterRadius, 0.5f, 0.0f, 40.0f, "%.1f m")) configChanged = true;
+                        if (ImGui::DragFloat("Barrage Back Offset", &eff.projectileBarrageBackOffset, 0.5f, -20.0f, 40.0f, "%.1f m")) configChanged = true;
+                    }
                 }
                 else if (eff.type == StateEffectType::ResetWeaponSwing)
                 {

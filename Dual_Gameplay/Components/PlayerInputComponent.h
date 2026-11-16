@@ -64,6 +64,12 @@ namespace HEIN
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 
+		void Draw2D(GameContext& gameContext) override;
+
 		std::string GetComponentName() const override { return "PlayerInputComponent"; }
+
+	private:
+		struct SpellHUDResources;
+		std::unique_ptr<SpellHUDResources> m_spellHud;
 	};
 }
