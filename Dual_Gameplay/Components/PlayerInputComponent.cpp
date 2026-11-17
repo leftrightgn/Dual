@@ -134,6 +134,15 @@ namespace HEIN
 						}
 						AccumulateGlow(sigil, std::abs(rad - 0.36f), 0.008f, 0.022f, 0.85f);
 					}
+					else if (style == "Fireball")
+					{
+						const float orbD = std::hypot(u - 0.48f, v - 0.52f);
+						AccumulateGlow(sigil, orbD, 0.13f, 0.09f, 1.0f);
+						AccumulateGlow(sigil, std::abs(orbD - 0.24f), 0.012f, 0.025f, 0.85f);
+						AccumulateGlow(sigil, DistToSegment(u, v, 0.48f, 0.34f, 0.22f, 0.18f), 0.016f, 0.032f, 0.90f);
+						AccumulateGlow(sigil, DistToSegment(u, v, 0.60f, 0.44f, 0.78f, 0.26f), 0.014f, 0.028f, 0.85f);
+						AccumulateGlow(sigil, DistToSegment(u, v, 0.36f, 0.56f, 0.18f, 0.40f), 0.014f, 0.028f, 0.85f);
+					}
 					else if (style == "Meteor")
 					{
 						AccumulateGlow(sigil, DistToSegment(u, v, 0.78f, 0.20f, 0.34f, 0.64f), 0.026f, 0.055f, 0.95f);
@@ -368,7 +377,6 @@ void HEIN::PlayerInputComponent::Draw2D(GameContext& gameContext)
 	}
 
 	const SpellSlotEntry* active = bb->GetActiveSpell();
-	const SpellSlotEntry* next = bb->GetNextSpell();
 	if (!active)
 	{
 		return;
@@ -416,7 +424,7 @@ void HEIN::PlayerInputComponent::Draw2D(GameContext& gameContext)
 		}
 		m_spellHud->whiteTex = CreateSolidWhiteSRV(device);
 		m_spellHud->crestTextures.clear();
-		for (const char* styleName : { "Bolt", "Fan", "Barrier", "Meteor" })
+		for (const char* styleName : { "Bolt", "Fan", "Barrier", "Fireball", "Meteor" })
 		{
 			m_spellHud->crestTextures[styleName] = CreateProceduralCrestSRV(device, styleName);
 		}
@@ -489,107 +497,107 @@ void HEIN::PlayerInputComponent::Draw2D(GameContext& gameContext)
 		return ws;
 	};
 
-	const float baseX = 56.0f * scaleX;
+	const float baseX = 48.0f * scaleX;
 	const float baseY = 542.0f * scaleY;
-	const float slotSize = 82.0f * uiScale;
+	const float slotSize = 74.0f * uiScale;
+	const float slotGap = 10.0f * uiScale;
 	const float pad = 6.0f * uiScale;
 	const float borderPx = std::max(1.5f, 2.2f * uiScale);
+	const int activeIdx = std::clamp(bb->activeSpellIndex, 0, static_cast<int>(bb->spellLoadout.size()) - 1);
 
 	context->OMSetDepthStencilState(gameContext.commonStates.DepthNone(), 0);
 	m_spellHud->spriteBatch->Begin(DirectX::SpriteSortMode_Deferred, gameContext.commonStates.NonPremultiplied());
 
-	const DirectX::SimpleMath::Vector4 bgFill(0.05f, 0.05f, 0.08f, 0.88f);
-	drawBox(baseX, baseY, slotSize, slotSize, borderPx, bgFill, frameColor);
-	const DirectX::SimpleMath::Vector4 innerBevel(frameColor.x * 0.55f, frameColor.y * 0.55f, frameColor.z * 0.55f, 0.50f);
-	drawBox(baseX + borderPx * 1.5f, baseY + borderPx * 1.5f, slotSize - borderPx * 3.0f, slotSize - borderPx * 3.0f, 1.0f,
-		DirectX::SimpleMath::Vector4(0.0f, 0.0f, 0.0f, 0.0f), innerBevel);
-
-	if (ID3D11ShaderResourceView* activeCrest = getCrestSRV(active->iconStyle))
+	const auto drawText = [&](const wchar_t* text, float x, float y, float fontScale, const DirectX::SimpleMath::Vector4& col)
 	{
-		DirectX::SimpleMath::Vector4 crestTint = active->accentColor;
-		if (isFlashingRed)
-		{
-			crestTint = DirectX::SimpleMath::Vector4(1.0f, 0.32f, 0.28f, 0.95f);
-		}
-		else if (!canAfford)
-		{
-			crestTint.x *= 0.42f;
-			crestTint.y *= 0.42f;
-			crestTint.z *= 0.42f;
-			crestTint.w *= 0.65f;
-		}
-		m_spellHud->spriteBatch->Draw(
-			activeCrest,
-			toRect(baseX + pad, baseY + pad, slotSize - pad * 2.0f, slotSize - pad * 2.0f),
-			nullptr,
-			crestTint);
-	}
-
-	const float nextX = baseX + slotSize + 10.0f * uiScale;
-	const float nextY = baseY + 2.0f * uiScale;
-	const float nextSize = 46.0f * uiScale;
-	if (bb->spellLoadout.size() > 1 && next)
-	{
-		drawBox(nextX, nextY, nextSize, nextSize, std::max(1.0f, borderPx * 0.7f),
-			DirectX::SimpleMath::Vector4(0.05f, 0.05f, 0.08f, 0.78f),
-			DirectX::SimpleMath::Vector4(0.56f, 0.48f, 0.28f, 0.80f));
-		if (ID3D11ShaderResourceView* nextCrest = getCrestSRV(next->iconStyle))
-		{
-			const float nPad = 4.0f * uiScale;
-			DirectX::SimpleMath::Vector4 nextTint = next->accentColor;
-			nextTint.w *= 0.80f;
-			m_spellHud->spriteBatch->Draw(
-				nextCrest,
-				toRect(nextX + nPad, nextY + nPad, nextSize - nPad * 2.0f, nextSize - nPad * 2.0f),
-				nullptr,
-				nextTint);
-		}
-	}
-
-	if (m_spellHud->font)
-	{
+		if (!m_spellHud->font) return;
 		const DirectX::SimpleMath::Vector4 shadowCol(0.0f, 0.0f, 0.0f, 0.90f);
 		const float shadowOff = std::max(1.0f, 1.5f * uiScale);
-		const auto drawText = [&](const wchar_t* text, float x, float y, float fontScale, const DirectX::SimpleMath::Vector4& col)
+		m_spellHud->font->DrawString(
+			m_spellHud->spriteBatch.get(), text,
+			DirectX::SimpleMath::Vector2(x + shadowOff, y + shadowOff),
+			shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, fontScale);
+		m_spellHud->font->DrawString(
+			m_spellHud->spriteBatch.get(), text,
+			DirectX::SimpleMath::Vector2(x, y),
+			col, 0.0f, DirectX::SimpleMath::Vector2::Zero, fontScale);
+	};
+
+	const DirectX::SimpleMath::Vector4 bgFill(0.05f, 0.05f, 0.08f, 0.88f);
+	for (size_t i = 0; i < bb->spellLoadout.size(); ++i)
+	{
+		const SpellSlotEntry& entry = bb->spellLoadout[i];
+		const bool isSelected = (static_cast<int>(i) == activeIdx);
+		const bool slotCanAfford = bb->HasAvailableMana(entry.manaCost);
+		const float sx = baseX + static_cast<float>(i) * (slotSize + slotGap);
+		const float sy = isSelected ? (baseY - 6.0f * uiScale) : baseY;
+
+		DirectX::SimpleMath::Vector4 slotBorder = isSelected
+			? frameColor
+			: DirectX::SimpleMath::Vector4(0.42f, 0.36f, 0.24f, 0.78f);
+		drawBox(sx, sy, slotSize, slotSize, isSelected ? borderPx : std::max(1.0f, borderPx * 0.7f), bgFill, slotBorder);
+
+		if (isSelected)
 		{
-			m_spellHud->font->DrawString(
-				m_spellHud->spriteBatch.get(), text,
-				DirectX::SimpleMath::Vector2(x + shadowOff, y + shadowOff),
-				shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, fontScale);
-			m_spellHud->font->DrawString(
-				m_spellHud->spriteBatch.get(), text,
-				DirectX::SimpleMath::Vector2(x, y),
-				col, 0.0f, DirectX::SimpleMath::Vector2::Zero, fontScale);
-		};
+			const DirectX::SimpleMath::Vector4 innerBevel(slotBorder.x * 0.55f, slotBorder.y * 0.55f, slotBorder.z * 0.55f, 0.50f);
+			drawBox(sx + borderPx * 1.5f, sy + borderPx * 1.5f, slotSize - borderPx * 3.0f, slotSize - borderPx * 3.0f, 1.0f,
+				DirectX::SimpleMath::Vector4(0.0f, 0.0f, 0.0f, 0.0f), innerBevel);
+		}
+
+		if (ID3D11ShaderResourceView* crest = getCrestSRV(entry.iconStyle))
+		{
+			DirectX::SimpleMath::Vector4 crestTint = entry.accentColor;
+			if (isSelected && isFlashingRed)
+			{
+				crestTint = DirectX::SimpleMath::Vector4(1.0f, 0.32f, 0.28f, 0.95f);
+			}
+			else if (!slotCanAfford)
+			{
+				crestTint.x *= 0.42f;
+				crestTint.y *= 0.42f;
+				crestTint.z *= 0.42f;
+				crestTint.w *= 0.65f;
+			}
+			else if (!isSelected)
+			{
+				crestTint.w *= 0.78f;
+			}
+			m_spellHud->spriteBatch->Draw(
+				crest,
+				toRect(sx + pad, sy + pad, slotSize - pad * 2.0f, slotSize - pad * 2.0f),
+				nullptr,
+				crestTint);
+		}
+
+		wchar_t slotKeyBuf[16];
+		swprintf_s(slotKeyBuf, L"[%zu]", i + 1);
+		drawText(slotKeyBuf, sx + slotSize - 24.0f * uiScale, sy + slotSize - 20.0f * uiScale, 0.46f * uiScale,
+			isSelected ? DirectX::SimpleMath::Vector4(0.98f, 0.88f, 0.48f, 1.0f) : DirectX::SimpleMath::Vector4(0.75f, 0.72f, 0.64f, 0.85f));
 
 		wchar_t costBuf[32];
-		if (active->manaCost > 0.0f)
+		if (entry.manaCost > 0.0f)
 		{
-			swprintf_s(costBuf, L"%.0f FP", active->manaCost);
+			swprintf_s(costBuf, L"%.0f", entry.manaCost);
 		}
 		else
 		{
 			swprintf_s(costBuf, L"FREE");
 		}
-		const DirectX::SimpleMath::Vector4 costCol = isFlashingRed
+		const DirectX::SimpleMath::Vector4 costCol = (isSelected && isFlashingRed)
 			? DirectX::SimpleMath::Vector4(1.0f, 0.30f, 0.26f, 1.0f)
-			: (canAfford ? DirectX::SimpleMath::Vector4(0.45f, 0.88f, 1.0f, 0.98f)
+			: (slotCanAfford ? DirectX::SimpleMath::Vector4(0.45f, 0.88f, 1.0f, 0.98f)
 				: DirectX::SimpleMath::Vector4(0.95f, 0.42f, 0.38f, 0.95f));
-		drawText(costBuf, baseX + 5.0f * uiScale, baseY + 3.0f * uiScale, 0.56f * uiScale, costCol);
-
-		const int clampedIdx = std::clamp(bb->activeSpellIndex, 0, static_cast<int>(bb->spellLoadout.size()) - 1) + 1;
-		wchar_t idxBuf[32];
-		swprintf_s(idxBuf, L"[%d/%d]", clampedIdx, static_cast<int>(bb->spellLoadout.size()));
-		drawText(idxBuf, nextX, nextY + nextSize + 4.0f * uiScale, 0.56f * uiScale,
-			DirectX::SimpleMath::Vector4(0.86f, 0.78f, 0.54f, 0.95f));
-
-		const std::wstring wName = toWide(active->displayName);
-		drawText(wName.c_str(), baseX, baseY + slotSize + 6.0f * uiScale, 0.72f * uiScale,
-			DirectX::SimpleMath::Vector4(0.96f, 0.92f, 0.80f, 0.98f));
-
-		drawText(L"[R] Cycle (Hold: 1)   [1-4] Slot", baseX, baseY + slotSize + 28.0f * uiScale, 0.48f * uiScale,
-			DirectX::SimpleMath::Vector4(0.76f, 0.70f, 0.56f, 0.86f));
+		drawText(costBuf, sx + 5.0f * uiScale, sy + 3.0f * uiScale, 0.50f * uiScale, costCol);
 	}
+
+	const std::wstring wName = toWide(active->displayName);
+	drawText(wName.c_str(), baseX, baseY + slotSize + 6.0f * uiScale, 0.72f * uiScale,
+		DirectX::SimpleMath::Vector4(0.96f, 0.92f, 0.80f, 0.98f));
+
+	wchar_t hintBuf[64];
+	swprintf_s(hintBuf, L"[C] Switch Spell (Hold: 1)   [1-%zu] Select", bb->spellLoadout.size());
+	drawText(hintBuf, baseX, baseY + slotSize + 28.0f * uiScale, 0.48f * uiScale,
+		DirectX::SimpleMath::Vector4(0.76f, 0.70f, 0.56f, 0.86f));
 
 	m_spellHud->spriteBatch->End();
 	context->OMSetDepthStencilState(gameContext.commonStates.DepthDefault(), 0);

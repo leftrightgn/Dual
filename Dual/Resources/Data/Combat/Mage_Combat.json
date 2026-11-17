@@ -206,9 +206,9 @@
                     "type": "VFX",
                     "vfxFollowOwner": true,
                     "vfxIntensity": 1.0,
-                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
                     "vfxRepeatInterval": 0.0,
-                    "vfxUseOwnerForward": false
+                    "vfxUseOwnerForward": true
                 },
                 {
                     "assetKey": "Slash1",
@@ -221,8 +221,12 @@
                     "projectileCount": 1,
                     "projectileDamage": 22.0,
                     "projectileExplosionRadius": 0.0,
+                    "projectileFlightVFXCue": "ArcaneBoltTrail",
+                    "projectileFlightVFXInterval": 0.025,
                     "projectileGravityScale": 0.0,
+                    "projectileHeadVFXCue": "ArcaneBoltHead",
                     "projectileHomingTurnRate": 4.0,
+                    "projectileImpactVFXCue": "ArcaneBoltImpact",
                     "projectileKnockback": 12.0,
                     "projectileLifetime": 0.90,
                     "projectileRadius": 2.2,
@@ -328,9 +332,9 @@
                     "type": "VFX",
                     "vfxFollowOwner": true,
                     "vfxIntensity": 1.0,
-                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
                     "vfxRepeatInterval": 0.0,
-                    "vfxUseOwnerForward": false
+                    "vfxUseOwnerForward": true
                 },
                 {
                     "assetKey": "Slash2",
@@ -343,8 +347,12 @@
                     "projectileCount": 1,
                     "projectileDamage": 26.0,
                     "projectileExplosionRadius": 0.0,
+                    "projectileFlightVFXCue": "ArcaneBoltTrail",
+                    "projectileFlightVFXInterval": 0.025,
                     "projectileGravityScale": 0.0,
+                    "projectileHeadVFXCue": "ArcaneBoltHead",
                     "projectileHomingTurnRate": 4.5,
+                    "projectileImpactVFXCue": "ArcaneBoltImpact",
                     "projectileKnockback": 15.0,
                     "projectileLifetime": 0.90,
                     "projectileRadius": 2.4,
@@ -450,9 +458,9 @@
                     "type": "VFX",
                     "vfxFollowOwner": true,
                     "vfxIntensity": 1.0,
-                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
                     "vfxRepeatInterval": 0.0,
-                    "vfxUseOwnerForward": false
+                    "vfxUseOwnerForward": true
                 },
                 {
                     "assetKey": "Slash3",
@@ -465,8 +473,12 @@
                     "projectileCount": 3,
                     "projectileDamage": 20.0,
                     "projectileExplosionRadius": 8.0,
+                    "projectileFlightVFXCue": "ArcaneBoltTrail",
+                    "projectileFlightVFXInterval": 0.025,
                     "projectileGravityScale": 0.0,
+                    "projectileHeadVFXCue": "ArcaneBoltHead",
                     "projectileHomingTurnRate": 3.5,
+                    "projectileImpactVFXCue": "ArcaneBoltImpact",
                     "projectileKnockback": 18.0,
                     "projectileLifetime": 0.85,
                     "projectileRadius": 2.5,
@@ -578,9 +590,9 @@
                     "type": "VFX",
                     "vfxFollowOwner": true,
                     "vfxIntensity": 1.2,
-                    "vfxLocalOffset": [ 0.0, 0.0, 0.0 ],
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
                     "vfxRepeatInterval": 0.0,
-                    "vfxUseOwnerForward": false
+                    "vfxUseOwnerForward": true
                 },
                 {
                     "assetKey": "Guard_Block",
@@ -603,8 +615,12 @@
                     "projectileCount": 5,
                     "projectileDamage": 16.0,
                     "projectileExplosionRadius": 5.0,
+                    "projectileFlightVFXCue": "ArcaneBoltTrail",
+                    "projectileFlightVFXInterval": 0.025,
                     "projectileGravityScale": 0.0,
+                    "projectileHeadVFXCue": "ArcaneBoltHead",
                     "projectileHomingTurnRate": 2.0,
+                    "projectileImpactVFXCue": "ArcaneBoltImpact",
                     "projectileKnockback": 14.0,
                     "projectileLifetime": 0.65,
                     "projectileRadius": 2.0,
@@ -667,6 +683,108 @@
             "type": "DataDriven",
             "windupPauseDuration": 0.0,
             "windupPauseStart": 0.16,
+            "windupTimeScale": 0.0
+        },
+        {
+            "animationName": "Slash3",
+            "colliderModifiers": [],
+            "combatStateType": "ComboFinisher",
+            "comboAnimationNames": [],
+            "comboBlendDurations": [],
+            "comboEndTimes": [],
+            "comboExitBlendDuration": 0.28,
+            "comboPermutationStep": -1,
+            "comboWindowStarts": [],
+            "effects": [
+                {
+                    "assetKey": "FireCastSigil",
+                    "triggerTime": 0.0,
+                    "type": "VFX",
+                    "vfxFollowOwner": true,
+                    "vfxIntensity": 1.1,
+                    "vfxLocalOffset": [ 0.0, 9.5, 6.5 ],
+                    "vfxRepeatInterval": 0.0,
+                    "vfxUseOwnerForward": true
+                },
+                {
+                    "assetKey": "Slash3",
+                    "triggerTime": 0.30,
+                    "type": "SoundCue"
+                },
+                {
+                    "assetKey": "",
+                    "projectileColor": [ 1.0, 0.45, 0.10, 1.0 ],
+                    "projectileCount": 1,
+                    "projectileDamage": 36.0,
+                    "projectileExplosionRadius": 14.0,
+                    "projectileFlightVFXCue": "FireballTrail",
+                    "projectileFlightVFXInterval": 0.025,
+                    "projectileGravityScale": 0.0,
+                    "projectileHeadVFXCue": "FireballHead",
+                    "projectileHomingTurnRate": 3.0,
+                    "projectileImpactVFXCue": "FireballImpact",
+                    "projectileKnockback": 24.0,
+                    "projectileLifetime": 1.15,
+                    "projectileRadius": 3.0,
+                    "projectileSocket": "",
+                    "projectileSpeed": 95.0,
+                    "projectileSpreadAngle": 0.0,
+                    "triggerTime": 0.36,
+                    "type": "Projectile"
+                },
+                {
+                    "shakeDuration": 0.24,
+                    "shakeIntensity": 0.35,
+                    "triggerTime": 0.36,
+                    "type": "CameraShake"
+                }
+            ],
+            "enterImpulse": [ 0.0, 0.0, 0.0 ],
+            "hitboxEnd": 0.65,
+            "hitboxStart": 0.36,
+            "hitstopFrames": 0,
+            "invincibilityEnd": 0.0,
+            "invincibilityStart": 0.0,
+            "isAttack": true,
+            "isBlock": false,
+            "isGuardCounter": false,
+            "isLooping": false,
+            "lockMovementDirection": false,
+            "manaCost": 25.0,
+            "moveSpeed": 8.0,
+            "name": "CastFireball",
+            "secondaryAnimationName": "",
+            "staminaCost": 0.0,
+            "staminaDamage": 24.0,
+            "staminaRegenDelay": -1.0,
+            "stateDuration": 1.05,
+            "strikeSpeedMultiplier": 1.15,
+            "transitions": {
+                "Exit": {
+                    "blendDuration": 0.28,
+                    "canInterrupt": false,
+                    "hasExitTime": true,
+                    "requireHit": false,
+                    "targetState": "Idle",
+                    "triggerEvent": "",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.0
+                },
+                "OnDodge": {
+                    "blendDuration": 0.1,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Dodge",
+                    "triggerEvent": "OnDodge",
+                    "windowEnd": 1.05,
+                    "windowStart": 0.55
+                }
+            },
+            "turnSpeed": 12.0,
+            "type": "DataDriven",
+            "windupPauseDuration": 0.10,
+            "windupPauseStart": 0.22,
             "windupTimeScale": 0.0
         },
         {

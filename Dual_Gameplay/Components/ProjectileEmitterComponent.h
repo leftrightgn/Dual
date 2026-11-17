@@ -30,10 +30,13 @@ struct ProjectileParams {
     std::string modelPath = "";
     float modelScale = 1.0f;
     DirectX::SimpleMath::Vector3 spinAxisSpeedDeg = DirectX::SimpleMath::Vector3::Zero;
+    std::string headParticleCue = "";
     std::string flightParticleCue = "";
     float flightParticleInterval = 0.045f;
     std::string impactParticleCue = "OnDamage";
     std::string portalParticleCue = "";
+    std::string vfxAssetPath = "";
+    bool overrideVFXColor = false;
     bool explodeOnGroundContact = false;
     Actor* targetActor = nullptr;
 };
@@ -59,8 +62,11 @@ struct ActiveProjectile {
     std::string impactParticleEffect = "HitSpark";
     std::string impactSoundCue = "Clash_Parry";
     std::string modelPath = "";
+    std::string headParticleCue = "";
     std::string flightParticleCue = "";
     std::string impactParticleCue = "OnDamage";
+    std::string vfxAssetPath = "";
+    bool overrideVFXColor = false;
     bool explodeOnGroundContact = false;
     ActorID targetActorID = INVALID_ACTOR_ID;
     bool active = false;
@@ -85,6 +91,14 @@ private:
     float m_defaultRadius = 2.0f;
     float m_defaultHomingRate = 3.5f;
     DirectX::SimpleMath::Color m_defaultColor = DirectX::SimpleMath::Color(0.25f, 0.7f, 1.0f, 1.0f);
+    std::string m_defaultHeadVFXCue;
+    std::string m_defaultFlightVFXCue;
+    float m_defaultFlightVFXInterval = 0.045f;
+    std::string m_defaultImpactVFXCue = "OnDamage";
+    std::string m_defaultPortalVFXCue;
+    std::string m_defaultVFXAssetPath;
+    bool m_defaultOverrideVFXColor = false;
+    bool m_drawDebugWireframe = false;
 
 public:
     ProjectileEmitterComponent(Actor* owner, ActorManager* actorManager = nullptr);
@@ -106,6 +120,7 @@ public:
     bool HasWorldSpaceDynamicDraw() const override { return HasActiveProjectiles() || !m_pendingBarrageSpawns.empty(); }
     void Start() override;
     void Update(float deltaTime) override;
+    void LateUpdate(float deltaTime) override;
     void Draw(GameContext& gameContext, const DirectX::SimpleMath::Matrix& world, const DirectX::SimpleMath::Matrix& view, const DirectX::SimpleMath::Matrix& proj) override;
     std::string GetComponentName() const override { return "ProjectileEmitterComponent"; }
     nlohmann::json Serialize() override;

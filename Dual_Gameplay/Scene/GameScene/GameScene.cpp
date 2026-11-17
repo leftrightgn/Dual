@@ -2369,14 +2369,17 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
         gameContext.showColliders = true;
     }
 
-    // Draw all 3D active entities into HDR target with Early-Z
-    m_actorManager.Draw3D(gameContext, view, m_proj);
+    // Draw all opaque 3D active entities into HDR target with Early-Z
+    m_actorManager.DrawOpaque3D(gameContext, view, m_proj);
 
     // Draw Skybox AFTER opaque geometry so hardware Early-Z skips occluded pixels
     if (m_skybox)
     {
         m_skybox->Draw(gameContext, view, m_proj);
     }
+
+    // Draw all transparent 3D active entities after the skybox
+    m_actorManager.DrawTransparent3D(gameContext, view, m_proj);
 
     // Execute Post-Process pipeline onto final backbuffer RTV
     context->ClearRenderTargetView(rtv, clearColor);

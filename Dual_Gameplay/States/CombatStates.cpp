@@ -403,18 +403,37 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     }
                     if (pc)
                     {
-                        const std::string cueName = !effect.assetKey.empty() ? effect.assetKey : std::string("OnDamage");
+                        const DirectX::SimpleMath::Vector4* tintPtr = effect.vfxOverrideColor ? &effect.vfxColorTint : nullptr;
                         const float intensity = (effect.vfxIntensity > 0.05f) ? effect.vfxIntensity : 1.0f;
-                        if (effect.vfxFollowOwner)
+                        if (!effect.vfxAssetPath.empty())
                         {
-                            pc->EmitCueFollowingActor(cueName, effect.vfxLocalOffset, effect.vfxUseOwnerForward, intensity, effect.vfxLocalRotationDeg);
+                            const std::string cueName = effect.assetKey;
+                            if (effect.vfxFollowOwner)
+                            {
+                                pc->EmitAssetCueFollowingActor(effect.vfxAssetPath, cueName, effect.vfxLocalOffset, effect.vfxUseOwnerForward, intensity, effect.vfxLocalRotationDeg, tintPtr);
+                            }
+                            else
+                            {
+                                DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                                DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                                HEIN::ParticleComponent::ResolveActorEmitTransform(owner, effect.vfxLocalOffset, effect.vfxUseOwnerForward, emitPos, emitDir);
+                                pc->EmitAssetCue(effect.vfxAssetPath, cueName, emitPos, emitDir, intensity, effect.vfxLocalRotationDeg, tintPtr);
+                            }
                         }
                         else
                         {
-                            DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
-                            DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
-                            HEIN::ParticleComponent::ResolveActorEmitTransform(owner, effect.vfxLocalOffset, effect.vfxUseOwnerForward, emitPos, emitDir);
-                            pc->EmitCue(cueName, emitPos, emitDir, intensity, effect.vfxLocalRotationDeg);
+                            const std::string cueName = !effect.assetKey.empty() ? effect.assetKey : std::string("OnDamage");
+                            if (effect.vfxFollowOwner)
+                            {
+                                pc->EmitCueFollowingActor(cueName, effect.vfxLocalOffset, effect.vfxUseOwnerForward, intensity, effect.vfxLocalRotationDeg, tintPtr);
+                            }
+                            else
+                            {
+                                DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                                DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                                HEIN::ParticleComponent::ResolveActorEmitTransform(owner, effect.vfxLocalOffset, effect.vfxUseOwnerForward, emitPos, emitDir);
+                                pc->EmitCue(cueName, emitPos, emitDir, intensity, effect.vfxLocalRotationDeg, tintPtr);
+                            }
                         }
                     }
                 }
@@ -597,10 +616,13 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     params.modelPath = effect.projectileModelPath;
                     params.modelScale = effect.projectileModelScale;
                     params.spinAxisSpeedDeg = effect.projectileSpinAxisSpeedDeg;
+                    params.headParticleCue = effect.projectileHeadVFXCue;
                     params.flightParticleCue = effect.projectileFlightVFXCue;
                     params.flightParticleInterval = effect.projectileFlightVFXInterval;
                     params.impactParticleCue = !effect.projectileImpactVFXCue.empty() ? effect.projectileImpactVFXCue : std::string("OnDamage");
                     params.portalParticleCue = effect.projectilePortalVFXCue;
+                    params.vfxAssetPath = effect.projectileVFXAssetPath;
+                    params.overrideVFXColor = effect.projectileOverrideVFXColor;
                     params.explodeOnGroundContact = effect.projectileExplodeOnGround || effect.projectileSkyBarrage;
                     params.targetActor = targetActor;
 

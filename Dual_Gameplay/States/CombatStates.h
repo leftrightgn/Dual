@@ -76,6 +76,7 @@ namespace HEIN
 		std::string projectileModelPath = "";
 		float projectileModelScale = 1.0f;
 		DirectX::SimpleMath::Vector3 projectileSpinAxisSpeedDeg = DirectX::SimpleMath::Vector3::Zero;
+		std::string projectileHeadVFXCue = "";
 		std::string projectileFlightVFXCue = "";
 		float projectileFlightVFXInterval = 0.045f;
 		std::string projectileImpactVFXCue = "OnDamage";
@@ -86,8 +87,13 @@ namespace HEIN
 		float projectileBarrageHeight = 52.0f;
 		float projectileBarrageScatterRadius = 18.0f;
 		float projectileBarrageBackOffset = 16.0f;
+		std::string projectileVFXAssetPath = "";
+		bool projectileOverrideVFXColor = false;
 
 		// VFX Cue trigger properties
+		std::string vfxAssetPath = "";
+		bool vfxOverrideColor = false;
+		DirectX::SimpleMath::Vector4 vfxColorTint = DirectX::SimpleMath::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 		bool vfxFollowOwner = false;
 		bool vfxUseOwnerForward = false;
 		float vfxRepeatInterval = 0.0f;

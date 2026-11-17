@@ -99,6 +99,9 @@ namespace HEIN
         else if (eff.type == StateEffectType::VFX)
         {
             effJson["assetKey"] = eff.assetKey;
+            effJson["vfxAssetPath"] = eff.vfxAssetPath;
+            effJson["vfxOverrideColor"] = eff.vfxOverrideColor;
+            effJson["vfxColorTint"] = { eff.vfxColorTint.x, eff.vfxColorTint.y, eff.vfxColorTint.z, eff.vfxColorTint.w };
             effJson["vfxFollowOwner"] = eff.vfxFollowOwner;
             effJson["vfxUseOwnerForward"] = eff.vfxUseOwnerForward;
             effJson["vfxRepeatInterval"] = eff.vfxRepeatInterval;
@@ -124,6 +127,9 @@ namespace HEIN
             effJson["projectileModelPath"] = eff.projectileModelPath;
             effJson["projectileModelScale"] = eff.projectileModelScale;
             effJson["projectileSpinAxisSpeedDeg"] = { eff.projectileSpinAxisSpeedDeg.x, eff.projectileSpinAxisSpeedDeg.y, eff.projectileSpinAxisSpeedDeg.z };
+            effJson["projectileVFXAssetPath"] = eff.projectileVFXAssetPath;
+            effJson["projectileOverrideVFXColor"] = eff.projectileOverrideVFXColor;
+            effJson["projectileHeadVFXCue"] = eff.projectileHeadVFXCue;
             effJson["projectileFlightVFXCue"] = eff.projectileFlightVFXCue;
             effJson["projectileFlightVFXInterval"] = eff.projectileFlightVFXInterval;
             effJson["projectileImpactVFXCue"] = eff.projectileImpactVFXCue;
@@ -1114,6 +1120,17 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                     else if (eff.type == StateEffectType::VFX)
                     {
                         eff.assetKey = effJson.value("assetKey", eff.assetKey);
+                        eff.vfxAssetPath = effJson.value("vfxAssetPath", eff.vfxAssetPath);
+                        eff.vfxOverrideColor = effJson.value("vfxOverrideColor", eff.vfxOverrideColor);
+                        if (effJson.contains("vfxColorTint") && effJson["vfxColorTint"].is_array() && effJson["vfxColorTint"].size() == 4)
+                        {
+                            eff.vfxColorTint = DirectX::SimpleMath::Vector4(
+                                effJson["vfxColorTint"][0].get<float>(),
+                                effJson["vfxColorTint"][1].get<float>(),
+                                effJson["vfxColorTint"][2].get<float>(),
+                                effJson["vfxColorTint"][3].get<float>()
+                            );
+                        }
                         eff.vfxFollowOwner = effJson.value("vfxFollowOwner", eff.vfxFollowOwner);
                         eff.vfxUseOwnerForward = effJson.value("vfxUseOwnerForward", eff.vfxUseOwnerForward);
                         eff.vfxRepeatInterval = effJson.value("vfxRepeatInterval", eff.vfxRepeatInterval);
@@ -1162,6 +1179,9 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                             eff.projectileSpinAxisSpeedDeg.y = effJson["projectileSpinAxisSpeedDeg"][1].get<float>();
                             eff.projectileSpinAxisSpeedDeg.z = effJson["projectileSpinAxisSpeedDeg"][2].get<float>();
                         }
+                        eff.projectileHeadVFXCue = effJson.value("projectileHeadVFXCue", eff.projectileHeadVFXCue);
+                        eff.projectileVFXAssetPath = effJson.value("projectileVFXAssetPath", eff.projectileVFXAssetPath);
+                        eff.projectileOverrideVFXColor = effJson.value("projectileOverrideVFXColor", eff.projectileOverrideVFXColor);
                         eff.projectileFlightVFXCue = effJson.value("projectileFlightVFXCue", eff.projectileFlightVFXCue);
                         eff.projectileFlightVFXInterval = effJson.value("projectileFlightVFXInterval", eff.projectileFlightVFXInterval);
                         eff.projectileImpactVFXCue = effJson.value("projectileImpactVFXCue", eff.projectileImpactVFXCue);
@@ -1879,13 +1899,44 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 else if (eff.type == StateEffectType::VFX)
                 {
                     ParticleComponent* particleComp = m_owner ? m_owner->GetComponent<ParticleComponent>() : nullptr;
-                    if (!particleComp)
+                    const std::vector<std::string> availableAssets = ParticleComponent::ListAvailableVFXAssets();
+                    const char* assetPreview = eff.vfxAssetPath.empty() ? "<Actor ParticleComponent>" : eff.vfxAssetPath.c_str();
+                    if (ImGui::BeginCombo("VFX Asset", assetPreview))
                     {
-                        ImGui::TextDisabled("No ParticleComponent on this Actor yet.");
+                        const bool isActorDefault = eff.vfxAssetPath.empty();
+                        if (ImGui::Selectable("<Actor ParticleComponent>", isActorDefault))
+                        {
+                            eff.vfxAssetPath.clear();
+                            configChanged = true;
+                        }
+                        if (isActorDefault) ImGui::SetItemDefaultFocus();
+
+                        for (const auto& assetPath : availableAssets)
+                        {
+                            const bool isSel = (eff.vfxAssetPath == assetPath);
+                            if (ImGui::Selectable(assetPath.c_str(), isSel))
+                            {
+                                eff.vfxAssetPath = assetPath;
+                                const auto assetCues = ParticleComponent::GetCueNamesInAsset(assetPath);
+                                if (!assetCues.empty() &&
+                                    std::find(assetCues.begin(), assetCues.end(), eff.assetKey) == assetCues.end())
+                                {
+                                    eff.assetKey = (assetCues.size() == 1) ? assetCues[0] : "";
+                                }
+                                configChanged = true;
+                            }
+                            if (isSel) ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
                     }
-                    else
+
+                    std::vector<std::string> uniqueCues;
+                    if (!eff.vfxAssetPath.empty())
                     {
-                        std::vector<std::string> uniqueCues;
+                        uniqueCues = ParticleComponent::GetCueNamesInAsset(eff.vfxAssetPath);
+                    }
+                    else if (particleComp)
+                    {
                         for (const auto& slot : particleComp->GetEmitters())
                         {
                             if (!slot.triggerCue.empty() &&
@@ -1894,22 +1945,36 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                                 uniqueCues.push_back(slot.triggerCue);
                             }
                         }
-                        if (!uniqueCues.empty())
+                    }
+
+                    const char* cuePreview = eff.assetKey.empty()
+                        ? (eff.vfxAssetPath.empty() ? "<Select Cue>" : "<All Slots in Asset>")
+                        : eff.assetKey.c_str();
+                    if (!uniqueCues.empty() || !eff.vfxAssetPath.empty())
+                    {
+                        if (ImGui::BeginCombo("Particle Cue", cuePreview))
                         {
-                            if (ImGui::BeginCombo("Particle Cue", eff.assetKey.empty() ? "<Select Cue>" : eff.assetKey.c_str()))
+                            if (!eff.vfxAssetPath.empty())
                             {
-                                for (const auto& cueName : uniqueCues)
+                                const bool allSel = eff.assetKey.empty();
+                                if (ImGui::Selectable("<All Slots in Asset>", allSel))
                                 {
-                                    bool isSel = (eff.assetKey == cueName);
-                                    if (ImGui::Selectable(cueName.c_str(), isSel))
-                                    {
-                                        eff.assetKey = cueName;
-                                        configChanged = true;
-                                    }
-                                    if (isSel) ImGui::SetItemDefaultFocus();
+                                    eff.assetKey.clear();
+                                    configChanged = true;
                                 }
-                                ImGui::EndCombo();
+                                if (allSel) ImGui::SetItemDefaultFocus();
                             }
+                            for (const auto& cueName : uniqueCues)
+                            {
+                                bool isSel = (eff.assetKey == cueName);
+                                if (ImGui::Selectable(cueName.c_str(), isSel))
+                                {
+                                    eff.assetKey = cueName;
+                                    configChanged = true;
+                                }
+                                if (isSel) ImGui::SetItemDefaultFocus();
+                            }
+                            ImGui::EndCombo();
                         }
                     }
 
@@ -1920,25 +1985,52 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         eff.assetKey = vfxCueBuf;
                         configChanged = true;
                     }
-                    if (particleComp)
+                    if (!particleComp)
+                    {
+                        ImGui::TextDisabled("No ParticleComponent on this Actor yet.");
+                    }
+                    else
                     {
                         ImGui::SameLine();
                         if (ImGui::SmallButton("Test Emit"))
                         {
-                            if (eff.vfxFollowOwner)
+                            const DirectX::SimpleMath::Vector4* tintPtr = eff.vfxOverrideColor ? &eff.vfxColorTint : nullptr;
+                            if (!eff.vfxAssetPath.empty())
                             {
-                                particleComp->EmitCueFollowingActor(eff.assetKey, eff.vfxLocalOffset, eff.vfxUseOwnerForward, eff.vfxIntensity, eff.vfxLocalRotationDeg);
+                                if (eff.vfxFollowOwner)
+                                {
+                                    particleComp->EmitAssetCueFollowingActor(eff.vfxAssetPath, eff.assetKey, eff.vfxLocalOffset, eff.vfxUseOwnerForward, eff.vfxIntensity, eff.vfxLocalRotationDeg, tintPtr);
+                                }
+                                else
+                                {
+                                    DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                                    DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                                    HEIN::ParticleComponent::ResolveActorEmitTransform(m_owner, eff.vfxLocalOffset, eff.vfxUseOwnerForward, emitPos, emitDir);
+                                    particleComp->EmitAssetCue(eff.vfxAssetPath, eff.assetKey, emitPos, emitDir, eff.vfxIntensity, eff.vfxLocalRotationDeg, tintPtr);
+                                }
                             }
                             else
                             {
-                                DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
-                                DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
-                                HEIN::ParticleComponent::ResolveActorEmitTransform(m_owner, eff.vfxLocalOffset, eff.vfxUseOwnerForward, emitPos, emitDir);
-                                particleComp->EmitCue(eff.assetKey, emitPos, emitDir, eff.vfxIntensity, eff.vfxLocalRotationDeg);
+                                if (eff.vfxFollowOwner)
+                                {
+                                    particleComp->EmitCueFollowingActor(eff.assetKey, eff.vfxLocalOffset, eff.vfxUseOwnerForward, eff.vfxIntensity, eff.vfxLocalRotationDeg, tintPtr);
+                                }
+                                else
+                                {
+                                    DirectX::SimpleMath::Vector3 emitPos = DirectX::SimpleMath::Vector3::Zero;
+                                    DirectX::SimpleMath::Vector3 emitDir = DirectX::SimpleMath::Vector3::UnitY;
+                                    HEIN::ParticleComponent::ResolveActorEmitTransform(m_owner, eff.vfxLocalOffset, eff.vfxUseOwnerForward, emitPos, emitDir);
+                                    particleComp->EmitCue(eff.assetKey, emitPos, emitDir, eff.vfxIntensity, eff.vfxLocalRotationDeg, tintPtr);
+                                }
                             }
                         }
                     }
 
+                    if (ImGui::Checkbox("Override Color", &eff.vfxOverrideColor)) configChanged = true;
+                    if (eff.vfxOverrideColor)
+                    {
+                        if (ImGui::ColorEdit4("Color Tint", &eff.vfxColorTint.x)) configChanged = true;
+                    }
                     if (ImGui::Checkbox("Follow Owner Transform", &eff.vfxFollowOwner)) configChanged = true;
                     if (ImGui::Checkbox("Use Owner Forward (Plane/Shield)", &eff.vfxUseOwnerForward)) configChanged = true;
                     if (ImGui::DragFloat("Repeat Interval (0 = One-Shot)", &eff.vfxRepeatInterval, 0.02f, 0.0f, 5.0f, "%.2f s")) configChanged = true;
@@ -1991,6 +2083,53 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                     }
                     if (ImGui::DragFloat("Model Scale", &eff.projectileModelScale, 0.05f, 0.05f, 10.0f, "%.2f")) configChanged = true;
                     if (ImGui::DragFloat3("Spin Speed (deg/s)", &eff.projectileSpinAxisSpeedDeg.x, 5.0f, -720.0f, 720.0f, "%.0f")) configChanged = true;
+
+                    const std::vector<std::string> projVfxAssets = ParticleComponent::ListAvailableVFXAssets();
+                    const char* projAssetPreview = eff.projectileVFXAssetPath.empty() ? "<Actor ParticleComponent>" : eff.projectileVFXAssetPath.c_str();
+                    if (ImGui::BeginCombo("Projectile VFX Asset", projAssetPreview))
+                    {
+                        const bool isActorDefault = eff.projectileVFXAssetPath.empty();
+                        if (ImGui::Selectable("<Actor ParticleComponent>", isActorDefault))
+                        {
+                            eff.projectileVFXAssetPath.clear();
+                            configChanged = true;
+                        }
+                        if (isActorDefault) ImGui::SetItemDefaultFocus();
+                        for (const auto& assetPath : projVfxAssets)
+                        {
+                            const bool isSel = (eff.projectileVFXAssetPath == assetPath);
+                            if (ImGui::Selectable(assetPath.c_str(), isSel))
+                            {
+                                eff.projectileVFXAssetPath = assetPath;
+                                configChanged = true;
+                            }
+                            if (isSel) ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
+                    }
+                    if (!eff.projectileVFXAssetPath.empty())
+                    {
+                        const auto assetCues = ParticleComponent::GetCueNamesInAsset(eff.projectileVFXAssetPath);
+                        if (!assetCues.empty())
+                        {
+                            std::string cueSummary = "Asset Cues: ";
+                            for (size_t c = 0; c < assetCues.size(); ++c)
+                            {
+                                if (c > 0) cueSummary += ", ";
+                                cueSummary += assetCues[c];
+                            }
+                            ImGui::TextDisabled("%s", cueSummary.c_str());
+                        }
+                    }
+                    if (ImGui::Checkbox("Tint Projectile VFX by Projectile Color", &eff.projectileOverrideVFXColor)) configChanged = true;
+
+                    char headCueBuf[128] = { 0 };
+                    strncpy_s(headCueBuf, eff.projectileHeadVFXCue.c_str(), sizeof(headCueBuf) - 1);
+                    if (ImGui::InputText("Head VFX Cue", headCueBuf, sizeof(headCueBuf)))
+                    {
+                        eff.projectileHeadVFXCue = headCueBuf;
+                        configChanged = true;
+                    }
 
                     char flightCueBuf[128] = { 0 };
                     strncpy_s(flightCueBuf, eff.projectileFlightVFXCue.c_str(), sizeof(flightCueBuf) - 1);

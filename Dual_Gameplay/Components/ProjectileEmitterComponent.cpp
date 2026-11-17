@@ -25,6 +25,29 @@ namespace HEIN
 {
 namespace
 {
+	void EmitProjectileParticleCue(
+		ParticleComponent* pc,
+		const std::string& assetPath,
+		const std::string& cueName,
+		const DirectX::SimpleMath::Vector3& pos,
+		const DirectX::SimpleMath::Vector3& dir,
+		float intensity,
+		bool overrideColor,
+		const DirectX::SimpleMath::Color& color)
+	{
+		if (!pc || cueName.empty()) return;
+		const DirectX::SimpleMath::Vector4 tintVec(color.R(), color.G(), color.B(), color.A());
+		const DirectX::SimpleMath::Vector4* tintPtr = overrideColor ? &tintVec : nullptr;
+		if (!assetPath.empty())
+		{
+			pc->EmitAssetCue(assetPath, cueName, pos, dir, intensity, DirectX::SimpleMath::Vector3::Zero, tintPtr);
+		}
+		else
+		{
+			pc->EmitCue(cueName, pos, dir, intensity, DirectX::SimpleMath::Vector3::Zero, tintPtr);
+		}
+	}
+
 	float DistanceSqPointToSegment(
 		const DirectX::SimpleMath::Vector3& pt,
 		const DirectX::SimpleMath::Vector3& segA,
@@ -225,6 +248,13 @@ void ProjectileEmitterComponent::Clear()
 	}
 	m_pendingBarrageSpawns.clear();
 	m_nextCursor = 0;
+	if (m_owner)
+	{
+		if (auto* ownerVFX = m_owner->GetComponent<ParticleComponent>())
+		{
+			ownerVFX->ClearAdHocCueInstances();
+		}
+	}
 }
 
 bool ProjectileEmitterComponent::HasActiveProjectiles() const
@@ -287,7 +317,9 @@ void ProjectileEmitterComponent::EmitProjectile(const ProjectileParams& params)
 	}
 	slot.explosionRadius = params.explosionRadius;
 	slot.trailEmitAccumulator = 0.0f;
-	slot.flightParticleInterval = (params.flightParticleInterval > 0.005f) ? params.flightParticleInterval : 0.045f;
+	slot.flightParticleInterval = (params.flightParticleInterval > 0.005f)
+		? params.flightParticleInterval
+		: ((m_defaultFlightVFXInterval > 0.005f) ? m_defaultFlightVFXInterval : 0.045f);
 	slot.color = params.color;
 	slot.impactParticleEffect = params.impactParticleEffect;
 	slot.impactSoundCue = params.impactSoundCue;
@@ -299,11 +331,35 @@ void ProjectileEmitterComponent::EmitProjectile(const ProjectileParams& params)
 		DirectX::XMConvertToRadians(params.spinAxisSpeedDeg.y),
 		DirectX::XMConvertToRadians(params.spinAxisSpeedDeg.z)
 	);
-	slot.flightParticleCue = params.flightParticleCue;
-	slot.impactParticleCue = !params.impactParticleCue.empty() ? params.impactParticleCue : std::string("OnDamage");
+	slot.headParticleCue = !params.headParticleCue.empty() ? params.headParticleCue : m_defaultHeadVFXCue;
+	slot.flightParticleCue = !params.flightParticleCue.empty() ? params.flightParticleCue : m_defaultFlightVFXCue;
+	slot.impactParticleCue = !params.impactParticleCue.empty()
+		? params.impactParticleCue
+		: (!m_defaultImpactVFXCue.empty() ? m_defaultImpactVFXCue : std::string("OnDamage"));
+	slot.vfxAssetPath = !params.vfxAssetPath.empty() ? params.vfxAssetPath : m_defaultVFXAssetPath;
+	slot.overrideVFXColor = params.overrideVFXColor || m_defaultOverrideVFXColor;
 	slot.explodeOnGroundContact = params.explodeOnGroundContact;
 	slot.targetActorID = params.targetActor ? params.targetActor->GetID() : INVALID_ACTOR_ID;
 	slot.active = true;
+
+	if (m_owner && !slot.flightParticleCue.empty())
+	{
+		if (auto* ownerVFX = m_owner->GetComponent<ParticleComponent>())
+		{
+			DirectX::SimpleMath::Vector3 trailDir = -dir;
+			if (trailDir.LengthSquared() < 1e-4f) trailDir = DirectX::SimpleMath::Vector3::UnitY;
+			EmitProjectileParticleCue(
+				ownerVFX,
+				slot.vfxAssetPath,
+				slot.flightParticleCue,
+				slot.position,
+				trailDir,
+				std::clamp(slot.radius * 0.45f, 0.7f, 2.0f),
+				slot.overrideVFXColor,
+				slot.color
+			);
+		}
+	}
 }
 void ProjectileEmitterComponent::EmitProjectileBurst(const ProjectileParams& baseParams, int count, float spreadAngleDeg)
 {
@@ -414,6 +470,10 @@ void ProjectileEmitterComponent::EmitSkyBarrage(
 		p.origin = spawnSkyPos;
 		p.direction = dir;
 		p.explodeOnGroundContact = true;
+		if (p.portalParticleCue.empty())
+		{
+			p.portalParticleCue = m_defaultPortalVFXCue;
+		}
 
 		if (delayStepSec <= 0.001f || i == 0)
 		{
@@ -421,7 +481,9 @@ void ProjectileEmitterComponent::EmitSkyBarrage(
 			{
 				if (auto* pc = m_owner->GetComponent<ParticleComponent>())
 				{
-					pc->EmitCue(p.portalParticleCue, spawnSkyPos, DirectX::SimpleMath::Vector3::UnitY, 1.0f);
+					const std::string& portalAsset = !p.vfxAssetPath.empty() ? p.vfxAssetPath : m_defaultVFXAssetPath;
+					const bool tintPortal = p.overrideVFXColor || m_defaultOverrideVFXColor;
+					EmitProjectileParticleCue(pc, portalAsset, p.portalParticleCue, spawnSkyPos, DirectX::SimpleMath::Vector3::UnitY, 1.0f, tintPortal, p.color);
 				}
 			}
 			EmitProjectile(p);
@@ -737,7 +799,7 @@ void ProjectileEmitterComponent::DetonateProjectile(
 		if (!vfxComp && directTarget) vfxComp = directTarget->GetComponent<ParticleComponent>();
 		if (vfxComp)
 		{
-			vfxComp->EmitCue(proj.impactParticleCue, impactPoint, DirectX::SimpleMath::Vector3::UnitY, 1.25f);
+			EmitProjectileParticleCue(vfxComp, proj.vfxAssetPath, proj.impactParticleCue, impactPoint, DirectX::SimpleMath::Vector3::UnitY, 1.25f, proj.overrideVFXColor, proj.color);
 		}
 	}
 
@@ -787,7 +849,9 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 			m_pendingBarrageSpawns.erase(m_pendingBarrageSpawns.begin() + static_cast<ptrdiff_t>(i));
 			if (ownerVFX && !spawnParams.portalParticleCue.empty())
 			{
-				ownerVFX->EmitCue(spawnParams.portalParticleCue, spawnParams.origin, DirectX::SimpleMath::Vector3::UnitY, 1.0f);
+				const std::string& portalAsset = !spawnParams.vfxAssetPath.empty() ? spawnParams.vfxAssetPath : m_defaultVFXAssetPath;
+				const bool tintPortal = spawnParams.overrideVFXColor || m_defaultOverrideVFXColor;
+				EmitProjectileParticleCue(ownerVFX, portalAsset, spawnParams.portalParticleCue, spawnParams.origin, DirectX::SimpleMath::Vector3::UnitY, 1.0f, tintPortal, spawnParams.color);
 			}
 			EmitProjectile(spawnParams);
 		}
@@ -866,7 +930,16 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 				proj.trailEmitAccumulator = std::fmod(proj.trailEmitAccumulator, interval);
 				DirectX::SimpleMath::Vector3 trailDir = -proj.velocity;
 				if (trailDir.LengthSquared() < 1e-4f) trailDir = DirectX::SimpleMath::Vector3::UnitY;
-				ownerVFX->EmitCue(proj.flightParticleCue, proj.position, trailDir, std::clamp(proj.radius * 0.45f, 0.7f, 2.0f));
+				EmitProjectileParticleCue(
+					ownerVFX,
+					proj.vfxAssetPath,
+					proj.flightParticleCue,
+					proj.position,
+					trailDir,
+					std::clamp(proj.radius * 0.45f, 0.7f, 2.0f),
+					proj.overrideVFXColor,
+					proj.color
+				);
 			}
 		}
 
@@ -886,6 +959,65 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 	}
 }
 
+void ProjectileEmitterComponent::LateUpdate(float /*deltaTime*/)
+{
+	ParticleComponent* ownerVFX = m_owner ? m_owner->GetComponent<ParticleComponent>() : nullptr;
+	if (!ownerVFX) return;
+
+	ownerVFX->ClearAdHocCueInstances();
+	struct HeadBatchGroup
+	{
+		std::string assetPath;
+		std::string cueName;
+		bool overrideColor = false;
+		DirectX::SimpleMath::Vector4 color = DirectX::SimpleMath::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+		std::vector<ParticleComponent::AdHocParticleInstance> instances;
+	};
+	std::vector<HeadBatchGroup> headBatches;
+	for (size_t i = 0; i < m_projectiles.size(); ++i)
+	{
+		const auto& proj = m_projectiles[i];
+		if (!proj.active || proj.headParticleCue.empty()) continue;
+
+		ParticleComponent::AdHocParticleInstance inst;
+		inst.position   = proj.position;
+		inst.velocity   = proj.velocity;
+		inst.sizeScale  = std::max(0.5f, proj.radius * 0.5f);
+		inst.elapsedAge = proj.lifetime;
+		inst.randomSeed = static_cast<float>(i) / static_cast<float>(MAX_PROJECTILES);
+
+		const DirectX::SimpleMath::Vector4 tintVec(proj.color.R(), proj.color.G(), proj.color.B(), proj.color.A());
+		HeadBatchGroup* targetBatch = nullptr;
+		for (auto& batch : headBatches)
+		{
+			if (batch.assetPath == proj.vfxAssetPath &&
+				batch.cueName == proj.headParticleCue &&
+				batch.overrideColor == proj.overrideVFXColor &&
+				(!batch.overrideColor || batch.color == tintVec))
+			{
+				targetBatch = &batch;
+				break;
+			}
+		}
+		if (!targetBatch)
+		{
+			HeadBatchGroup newBatch;
+			newBatch.assetPath = proj.vfxAssetPath;
+			newBatch.cueName = proj.headParticleCue;
+			newBatch.overrideColor = proj.overrideVFXColor;
+			newBatch.color = tintVec;
+			headBatches.push_back(std::move(newBatch));
+			targetBatch = &headBatches.back();
+		}
+		targetBatch->instances.push_back(inst);
+	}
+	for (const auto& batch : headBatches)
+	{
+		const DirectX::SimpleMath::Vector4* tintPtr = batch.overrideColor ? &batch.color : nullptr;
+		ownerVFX->SetAdHocCueInstances(batch.cueName, batch.instances, batch.assetPath, tintPtr);
+	}
+}
+
 void ProjectileEmitterComponent::Draw(
 	GameContext& gameContext,
 	const DirectX::SimpleMath::Matrix& /*world*/,
@@ -901,7 +1033,7 @@ void ProjectileEmitterComponent::Draw(
 		{
 			DrawProjectile3DMesh(gameContext, p, view, proj);
 		}
-		else if (gameContext.debugCollisionRenderer)
+		else if (gameContext.debugCollisionRenderer && (gameContext.showColliders || m_drawDebugWireframe || (p.headParticleCue.empty() && p.flightParticleCue.empty())))
 		{
 			DrawProjectileOrb(gameContext, p);
 		}
@@ -1006,8 +1138,8 @@ void ProjectileEmitterComponent::DrawProjectile3DMesh(
 	res.effect->SetProjection(projMat);
 	res.effect->SetEmissiveColor(DirectX::XMVectorSet(
 		proj.color.x * 0.35f,
-		proj.color.y * 0.16f,
-		proj.color.z * 0.05f,
+		proj.color.y * 0.35f,
+		proj.color.z * 0.35f,
 		1.0f
 	));
 	res.effect->Apply(context);
@@ -1089,6 +1221,14 @@ nlohmann::json ProjectileEmitterComponent::Serialize()
 	data["DefaultRadius"] = m_defaultRadius;
 	data["DefaultHomingRate"] = m_defaultHomingRate;
 	data["DefaultColor"] = { m_defaultColor.x, m_defaultColor.y, m_defaultColor.z, m_defaultColor.w };
+	data["DefaultHeadVFXCue"] = m_defaultHeadVFXCue;
+	data["DefaultFlightVFXCue"] = m_defaultFlightVFXCue;
+	data["DefaultFlightVFXInterval"] = m_defaultFlightVFXInterval;
+	data["DefaultImpactVFXCue"] = m_defaultImpactVFXCue;
+	data["DefaultPortalVFXCue"] = m_defaultPortalVFXCue;
+	data["DefaultVFXAssetPath"] = m_defaultVFXAssetPath;
+	data["DefaultOverrideVFXColor"] = m_defaultOverrideVFXColor;
+	data["DrawDebugWireframe"] = m_drawDebugWireframe;
 	return data;
 }
 
@@ -1108,6 +1248,22 @@ void ProjectileEmitterComponent::Deserialize(const nlohmann::json& data)
 			data["DefaultColor"][3].get<float>()
 		);
 	}
+	if (data.contains("DefaultHeadVFXCue") && data["DefaultHeadVFXCue"].is_string())
+		m_defaultHeadVFXCue = data["DefaultHeadVFXCue"].get<std::string>();
+	if (data.contains("DefaultFlightVFXCue") && data["DefaultFlightVFXCue"].is_string())
+		m_defaultFlightVFXCue = data["DefaultFlightVFXCue"].get<std::string>();
+	if (data.contains("DefaultFlightVFXInterval") && data["DefaultFlightVFXInterval"].is_number())
+		m_defaultFlightVFXInterval = data["DefaultFlightVFXInterval"].get<float>();
+	if (data.contains("DefaultImpactVFXCue") && data["DefaultImpactVFXCue"].is_string())
+		m_defaultImpactVFXCue = data["DefaultImpactVFXCue"].get<std::string>();
+	if (data.contains("DefaultPortalVFXCue") && data["DefaultPortalVFXCue"].is_string())
+		m_defaultPortalVFXCue = data["DefaultPortalVFXCue"].get<std::string>();
+	if (data.contains("DefaultVFXAssetPath") && data["DefaultVFXAssetPath"].is_string())
+		m_defaultVFXAssetPath = data["DefaultVFXAssetPath"].get<std::string>();
+	if (data.contains("DefaultOverrideVFXColor") && data["DefaultOverrideVFXColor"].is_boolean())
+		m_defaultOverrideVFXColor = data["DefaultOverrideVFXColor"].get<bool>();
+	if (data.contains("DrawDebugWireframe") && data["DrawDebugWireframe"].is_boolean())
+		m_drawDebugWireframe = data["DrawDebugWireframe"].get<bool>();
 }
 
 #if HEIN_WITH_EDITOR
@@ -1126,6 +1282,24 @@ void ProjectileEmitterComponent::OnInspectorGUI(GameContext& /*gameContext*/)
 		ImGui::DragFloat("Default Radius", &m_defaultRadius, 0.1f, 0.2f, 20.0f);
 		ImGui::DragFloat("Default Homing Rate", &m_defaultHomingRate, 0.1f, 0.0f, 20.0f);
 		ImGui::ColorEdit4("Default Color", &m_defaultColor.x);
+
+		auto editCueInput = [](const char* label, std::string& dst)
+		{
+			char buf[128] = {};
+			strncpy_s(buf, dst.c_str(), sizeof(buf) - 1);
+			if (ImGui::InputText(label, buf, sizeof(buf)))
+			{
+				dst = buf;
+			}
+		};
+		editCueInput("Default Head VFX Cue", m_defaultHeadVFXCue);
+		editCueInput("Default Flight VFX Cue", m_defaultFlightVFXCue);
+		ImGui::DragFloat("Default Flight VFX Interval", &m_defaultFlightVFXInterval, 0.005f, 0.01f, 0.5f, "%.3fs");
+		editCueInput("Default Impact VFX Cue", m_defaultImpactVFXCue);
+		editCueInput("Default Portal VFX Cue", m_defaultPortalVFXCue);
+		editCueInput("Default VFX Asset Path", m_defaultVFXAssetPath);
+		ImGui::Checkbox("Override VFX Color From Default Color", &m_defaultOverrideVFXColor);
+		ImGui::Checkbox("Draw Debug Wireframe", &m_drawDebugWireframe);
 
 		if (ImGui::Button("Fire Test Bolt"))
 		{

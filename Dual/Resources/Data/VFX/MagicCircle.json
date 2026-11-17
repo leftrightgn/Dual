@@ -1,0 +1,332 @@
+{
+    "AssetType": "VFXAsset",
+    "Version": 2,
+    "ImpactHeightOffset": 8.5,
+    "Emitters": [
+        {
+            "SlotName": "MagicCircle_OuterRing",
+            "TriggerCue": "Default",
+            "ShaderName": "Particle_PS",
+            "CustomTexturePath": "",
+            "BlendMode": 1,
+            "Shape": 3,
+            "OrientationMode": 3,
+            "AttachToOwner": true,
+            "Enabled": true,
+            "Looping": false,
+            "StartDelay": 0.0,
+            "LockShapeRadius": true,
+            "ScaleInPortion": 0.14,
+            "FadeOutStart": 0.72,
+            "RotationSpeedDeg": 32.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "BurstCount": 1,
+            "SpreadCone": 0.0,
+            "SpawnRadius": 0.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "SpeedMin": 0.0,
+            "SpeedMax": 0.0,
+            "RadialVelocity": 0.0,
+            "VortexOrbitSpeed": 0.0,
+            "LifetimeMin": 1.25,
+            "LifetimeMax": 1.25,
+            "SizeStart": 7.6,
+            "SizeEnd": 7.6,
+            "Gravity": 0.0,
+            "Drag": 0.0,
+            "Turbulence": 0.0,
+            "StretchFactor": 0.0,
+            "ProceduralStyle": 3,
+            "StartColor": [
+                0.18,
+                0.72,
+                1.0,
+                0.95
+            ],
+            "UseMidColor": true,
+            "MidColor": [
+                0.55,
+                0.95,
+                1.0,
+                0.95
+            ],
+            "EndColor": [
+                0.1,
+                0.45,
+                1.0,
+                0.0
+            ],
+            "ShaderParams": [
+                2.4,
+                2.5,
+                0.08,
+                3.0
+            ]
+        },
+        {
+            "SlotName": "MagicCircle_InnerHex",
+            "TriggerCue": "Default",
+            "ShaderName": "Particle_PS",
+            "CustomTexturePath": "",
+            "BlendMode": 1,
+            "Shape": 3,
+            "OrientationMode": 3,
+            "AttachToOwner": true,
+            "Enabled": true,
+            "Looping": false,
+            "StartDelay": 0.07,
+            "LockShapeRadius": true,
+            "ScaleInPortion": 0.14,
+            "FadeOutStart": 0.72,
+            "RotationSpeedDeg": -48.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "BurstCount": 1,
+            "SpreadCone": 0.0,
+            "SpawnRadius": 0.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.06
+            ],
+            "SpeedMin": 0.0,
+            "SpeedMax": 0.0,
+            "RadialVelocity": 0.0,
+            "VortexOrbitSpeed": 0.0,
+            "LifetimeMin": 1.18,
+            "LifetimeMax": 1.18,
+            "SizeStart": 5.8,
+            "SizeEnd": 5.8,
+            "Gravity": 0.0,
+            "Drag": 0.0,
+            "Turbulence": 0.0,
+            "StretchFactor": 0.0,
+            "ProceduralStyle": 10,
+            "StartColor": [
+                0.25,
+                0.8,
+                1.0,
+                0.95
+            ],
+            "UseMidColor": true,
+            "MidColor": [
+                0.65,
+                0.98,
+                1.0,
+                0.95
+            ],
+            "EndColor": [
+                0.1,
+                0.45,
+                1.0,
+                0.0
+            ],
+            "ShaderParams": [
+                2.2,
+                2.2,
+                0.05,
+                10.0
+            ]
+        },
+        {
+            "SlotName": "MagicCircle_TriangleSigil",
+            "TriggerCue": "Default",
+            "ShaderName": "Particle_PS",
+            "CustomTexturePath": "",
+            "BlendMode": 1,
+            "Shape": 3,
+            "OrientationMode": 3,
+            "AttachToOwner": true,
+            "Enabled": true,
+            "Looping": false,
+            "StartDelay": 0.14,
+            "LockShapeRadius": true,
+            "ScaleInPortion": 0.14,
+            "FadeOutStart": 0.72,
+            "RotationSpeedDeg": 72.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "BurstCount": 1,
+            "SpreadCone": 0.0,
+            "SpawnRadius": 0.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.12
+            ],
+            "SpeedMin": 0.0,
+            "SpeedMax": 0.0,
+            "RadialVelocity": 0.0,
+            "VortexOrbitSpeed": 0.0,
+            "LifetimeMin": 1.11,
+            "LifetimeMax": 1.11,
+            "SizeStart": 4.3,
+            "SizeEnd": 4.3,
+            "Gravity": 0.0,
+            "Drag": 0.0,
+            "Turbulence": 0.0,
+            "StretchFactor": 0.0,
+            "ProceduralStyle": 11,
+            "StartColor": [
+                0.35,
+                0.88,
+                1.0,
+                0.95
+            ],
+            "UseMidColor": true,
+            "MidColor": [
+                0.75,
+                0.98,
+                1.0,
+                0.95
+            ],
+            "EndColor": [
+                0.15,
+                0.5,
+                1.0,
+                0.0
+            ],
+            "ShaderParams": [
+                2.6,
+                2.0,
+                0.04,
+                11.0
+            ]
+        },
+        {
+            "SlotName": "MagicCircle_CoreStar",
+            "TriggerCue": "Default",
+            "ShaderName": "Particle_PS",
+            "CustomTexturePath": "",
+            "BlendMode": 1,
+            "Shape": 3,
+            "OrientationMode": 3,
+            "AttachToOwner": true,
+            "Enabled": true,
+            "Looping": false,
+            "StartDelay": 0.21,
+            "LockShapeRadius": true,
+            "ScaleInPortion": 0.14,
+            "FadeOutStart": 0.72,
+            "RotationSpeedDeg": -110.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "BurstCount": 1,
+            "SpreadCone": 0.0,
+            "SpawnRadius": 0.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.18
+            ],
+            "SpeedMin": 0.0,
+            "SpeedMax": 0.0,
+            "RadialVelocity": 0.0,
+            "VortexOrbitSpeed": 0.0,
+            "LifetimeMin": 1.04,
+            "LifetimeMax": 1.04,
+            "SizeStart": 2.8,
+            "SizeEnd": 3.4,
+            "Gravity": 0.0,
+            "Drag": 0.0,
+            "Turbulence": 0.0,
+            "StretchFactor": 0.0,
+            "ProceduralStyle": 8,
+            "StartColor": [
+                0.65,
+                0.95,
+                1.0,
+                1.0
+            ],
+            "UseMidColor": true,
+            "MidColor": [
+                0.85,
+                0.98,
+                1.0,
+                0.95
+            ],
+            "EndColor": [
+                0.2,
+                0.6,
+                1.0,
+                0.0
+            ],
+            "ShaderParams": [
+                3.2,
+                1.8,
+                0.25,
+                8.0
+            ]
+        },
+        {
+            "SlotName": "MagicCircle_RisingWisps",
+            "TriggerCue": "Default",
+            "ShaderName": "Particle_PS",
+            "CustomTexturePath": "",
+            "BlendMode": 1,
+            "Shape": 4,
+            "OrientationMode": 0,
+            "AttachToOwner": true,
+            "Enabled": true,
+            "Looping": false,
+            "StartDelay": 0.08,
+            "LockShapeRadius": false,
+            "ScaleInPortion": 0.1,
+            "FadeOutStart": 0.55,
+            "RotationSpeedDeg": 0.0,
+            "RandomInitialRotation": true,
+            "RateOverTime": 0.0,
+            "BurstCount": 28,
+            "SpreadCone": 0.6,
+            "SpawnRadius": 3.2,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.1
+            ],
+            "SpeedMin": 2.5,
+            "SpeedMax": 5.5,
+            "RadialVelocity": 0.0,
+            "VortexOrbitSpeed": 2.2,
+            "LifetimeMin": 0.7,
+            "LifetimeMax": 1.15,
+            "SizeStart": 0.75,
+            "SizeEnd": 0.14,
+            "Gravity": -2.5,
+            "Drag": 1.1,
+            "Turbulence": 0.25,
+            "StretchFactor": 0.0,
+            "ProceduralStyle": 2,
+            "StartColor": [
+                0.45,
+                0.92,
+                1.0,
+                0.92
+            ],
+            "UseMidColor": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "EndColor": [
+                0.15,
+                0.4,
+                1.0,
+                0.0
+            ],
+            "ShaderParams": [
+                2.8,
+                2.0,
+                0.6,
+                2.0
+            ]
+        }
+    ]
+}
