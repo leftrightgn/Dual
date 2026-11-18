@@ -2417,6 +2417,95 @@
                 1.0,
                 0.0
             ],
+            "FadeOutStart": 0.9800000190734863,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 1.0,
+            "LifetimeMin": 1.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": true,
+            "Looping": false,
+            "MidColor": [
+                0.25,
+                0.75,
+                1.0,
+                0.8999999761581421
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 8,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": true,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 204.0,
+            "ScaleInPortion": 0.0,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                3.200000047683716,
+                10.0,
+                0.44999998807907104,
+                8.0
+            ],
+            "Shape": 0,
+            "SizeEnd": 2.0199999809265137,
+            "SizeStart": 2.0199999809265137,
+            "SlotName": "ArcaneBoltHead_Star",
+            "SpawnRadius": 0.0,
+            "SpeedMax": 0.0,
+            "SpeedMin": 0.0,
+            "SpreadCone": 0.0,
+            "StartColor": [
+                0.03238009661436081,
+                0.013264128938317299,
+                0.3382353186607361,
+                0.949999988079071
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.0,
+            "TriggerCue": "ArcaneBoltHead",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": false,
+            "BlendMode": 1,
+            "BurstCount": 1,
+            "CustomTexturePath": "",
+            "Drag": 0.0,
+            "Enabled": true,
+            "EndColor": [
+                0.10000000149011612,
+                0.44999998807907104,
+                1.0,
+                0.0
+            ],
             "FadeOutStart": 0.949999988079071,
             "Gravity": 0.0,
             "ImageAlphaMode": 0,
@@ -2474,9 +2563,9 @@
                 8.0
             ],
             "Shape": 0,
-            "SizeEnd": 1.1399999856948853,
-            "SizeStart": 1.7999999523162842,
-            "SlotName": "ArcaneBoltHead_Star",
+            "SizeEnd": 1.4199999570846558,
+            "SizeStart": 2.7200000286102295,
+            "SlotName": "ArcaneBoltHead_Star2",
             "SpawnRadius": 0.0,
             "SpeedMax": 0.0,
             "SpeedMin": 0.0,
@@ -3292,6 +3381,95 @@
             "StretchFactor": 0.05000000074505806,
             "TriggerCue": "FireballImpact",
             "UseMidColor": true,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": false,
+            "BlendMode": 1,
+            "BurstCount": 1,
+            "CustomTexturePath": "",
+            "Drag": 0.0,
+            "Enabled": true,
+            "EndColor": [
+                0.8500000238418579,
+                0.15000000596046448,
+                0.029999999329447746,
+                0.0
+            ],
+            "FadeOutStart": 0.949999988079071,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 1.0,
+            "LifetimeMin": 1.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                0.47999998927116394,
+                0.10000000149011612,
+                0.949999988079071
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 2,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 140.0,
+            "ScaleInPortion": 0.0,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                3.5999999046325684,
+                2.200000047683716,
+                0.2800000011920929,
+                2.0
+            ],
+            "Shape": 0,
+            "SizeEnd": 3.799999952316284,
+            "SizeStart": 3.799999952316284,
+            "SlotName": "MeteorHead_Corona",
+            "SpawnRadius": 0.0,
+            "SpeedMax": 0.0,
+            "SpeedMin": 0.0,
+            "SpreadCone": 0.0,
+            "StartColor": [
+                1.0,
+                0.7799999713897705,
+                0.23999999463558197,
+                0.9800000190734863
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.0,
+            "TriggerCue": "MeteorHead",
+            "UseMidColor": false,
             "VortexOrbitSpeed": 0.0
         }
     ],

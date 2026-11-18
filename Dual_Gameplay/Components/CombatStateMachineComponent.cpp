@@ -139,7 +139,8 @@ namespace HEIN
             effJson["projectileBarrageDelayStep"] = eff.projectileBarrageDelayStep;
             effJson["projectileBarrageHeight"] = eff.projectileBarrageHeight;
             effJson["projectileBarrageScatterRadius"] = eff.projectileBarrageScatterRadius;
-            effJson["projectileBarrageBackOffset"] = eff.projectileBarrageBackOffset;
+            effJson["projectileBarrageForwardDist"] = eff.projectileBarrageForwardDist;
+            effJson["projectileBarrageAngleDeg"] = eff.projectileBarrageAngleDeg;
         }
         else
         {
@@ -1191,7 +1192,8 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                         eff.projectileBarrageDelayStep = effJson.value("projectileBarrageDelayStep", eff.projectileBarrageDelayStep);
                         eff.projectileBarrageHeight = effJson.value("projectileBarrageHeight", eff.projectileBarrageHeight);
                         eff.projectileBarrageScatterRadius = effJson.value("projectileBarrageScatterRadius", eff.projectileBarrageScatterRadius);
-                        eff.projectileBarrageBackOffset = effJson.value("projectileBarrageBackOffset", eff.projectileBarrageBackOffset);
+                        eff.projectileBarrageForwardDist = effJson.value("projectileBarrageForwardDist", eff.projectileBarrageForwardDist);
+                        eff.projectileBarrageAngleDeg = effJson.value("projectileBarrageAngleDeg", eff.projectileBarrageAngleDeg);
                     }
                     else
                     {
@@ -2162,8 +2164,9 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                     {
                         if (ImGui::DragFloat("Barrage Delay Step", &eff.projectileBarrageDelayStep, 0.02f, 0.0f, 1.0f, "%.2f s")) configChanged = true;
                         if (ImGui::DragFloat("Barrage Spawn Height", &eff.projectileBarrageHeight, 0.5f, 5.0f, 100.0f, "%.1f m")) configChanged = true;
+                        if (ImGui::DragFloat("Barrage Forward Dist", &eff.projectileBarrageForwardDist, 0.5f, -100.0f, 100.0f, "%.1f m")) configChanged = true;
+                        if (ImGui::DragFloat("Barrage Fall Angle", &eff.projectileBarrageAngleDeg, 0.5f, 5.0f, 90.0f, "%.1f deg")) configChanged = true;
                         if (ImGui::DragFloat("Barrage Scatter Radius", &eff.projectileBarrageScatterRadius, 0.5f, 0.0f, 40.0f, "%.1f m")) configChanged = true;
-                        if (ImGui::DragFloat("Barrage Back Offset", &eff.projectileBarrageBackOffset, 0.5f, -20.0f, 40.0f, "%.1f m")) configChanged = true;
                     }
                 }
                 else if (eff.type == StateEffectType::ResetWeaponSwing)

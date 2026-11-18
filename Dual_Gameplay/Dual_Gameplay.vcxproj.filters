@@ -104,6 +104,9 @@
     <ClCompile Include="BehaviourTree\BTReturnToSpawnNode.cpp">
       <Filter>BehaviourTree</Filter>
     </ClCompile>
+    <ClCompile Include="Components\ProjectileEmitterComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -196,5 +199,11 @@
     <ClInclude Include="BehaviourTree\BTReturnToSpawnNode.h">
       <Filter>BehaviourTree</Filter>
     </ClInclude>
+    <ClInclude Include="Components\ProjectileEmitterComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
 </Project>

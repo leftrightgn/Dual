@@ -38,6 +38,7 @@ struct ProjectileParams {
     std::string vfxAssetPath = "";
     bool overrideVFXColor = false;
     bool explodeOnGroundContact = false;
+    float groundY = 0.0f;
     Actor* targetActor = nullptr;
 };
 
@@ -68,6 +69,7 @@ struct ActiveProjectile {
     std::string vfxAssetPath = "";
     bool overrideVFXColor = false;
     bool explodeOnGroundContact = false;
+    float groundY = 0.0f;
     ActorID targetActorID = INVALID_ACTOR_ID;
     bool active = false;
 };
@@ -113,7 +115,8 @@ public:
         float delayStepSec,
         float skyHeight,
         float scatterRadius,
-        float skyBackOffset = 16.0f
+        float forwardDist = 8.0f,
+        float fallAngleDeg = 48.0f
     );
     void Clear();
     bool HasActiveProjectiles() const;

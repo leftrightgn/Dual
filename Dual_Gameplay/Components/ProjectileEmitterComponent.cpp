@@ -339,6 +339,7 @@ void ProjectileEmitterComponent::EmitProjectile(const ProjectileParams& params)
 	slot.vfxAssetPath = !params.vfxAssetPath.empty() ? params.vfxAssetPath : m_defaultVFXAssetPath;
 	slot.overrideVFXColor = params.overrideVFXColor || m_defaultOverrideVFXColor;
 	slot.explodeOnGroundContact = params.explodeOnGroundContact;
+	slot.groundY = params.groundY;
 	slot.targetActorID = params.targetActor ? params.targetActor->GetID() : INVALID_ACTOR_ID;
 	slot.active = true;
 
@@ -399,18 +400,21 @@ void ProjectileEmitterComponent::EmitSkyBarrage(
 	float delayStepSec,
 	float skyHeight,
 	float scatterRadius,
-	float skyBackOffset)
+	float forwardDist,
+	float fallAngleDeg)
 {
 	ResolveActorManager();
 	const int clampedCount = std::clamp(count, 1, 16);
 
 	DirectX::SimpleMath::Vector3 ownerPos = baseParams.origin;
 	DirectX::SimpleMath::Vector3 flatFwd = baseParams.direction;
+	float groundY = baseParams.groundY;
 	if (m_owner)
 	{
 		if (auto* tr = m_owner->GetComponent<TransformComponent>())
 		{
 			ownerPos = tr->GetPosition();
+			groundY = ownerPos.y;
 			if (flatFwd.LengthSquared() < 1e-4f) flatFwd = tr->GetForward();
 		}
 	}
@@ -418,35 +422,35 @@ void ProjectileEmitterComponent::EmitSkyBarrage(
 	if (flatFwd.LengthSquared() > 1e-4f) flatFwd.Normalize();
 	else flatFwd = DirectX::SimpleMath::Vector3::UnitZ;
 
-	float maxAimRange = 65.0f;
-	if (m_owner)
-	{
-		if (const auto* bb = m_owner->GetComponent<CombatBlackBoard>())
-		{
-			if (bb->maxAttackRange > 1.0f) maxAimRange = bb->maxAttackRange;
-		}
-	}
-
-	DirectX::SimpleMath::Vector3 strikeCenter = ownerPos + flatFwd * std::min(36.0f, maxAimRange * 0.65f);
+	// Aim horizontally toward locked target if present, otherwise caster facing direction
+	DirectX::SimpleMath::Vector3 aimFwd = flatFwd;
 	if (baseParams.targetActor)
 	{
 		if (auto* targetTr = baseParams.targetActor->GetComponent<TransformComponent>())
 		{
-			DirectX::SimpleMath::Vector3 toTarget = targetTr->GetPosition() - ownerPos;
+			const DirectX::SimpleMath::Vector3 targetPos = targetTr->GetPosition();
+			groundY = targetPos.y;
+			DirectX::SimpleMath::Vector3 toTarget = targetPos - ownerPos;
 			toTarget.y = 0.0f;
-			const float dist = toTarget.Length();
-			if (dist > 0.01f)
+			if (toTarget.LengthSquared() > 1e-4f)
 			{
-				toTarget /= dist;
-				strikeCenter = ownerPos + toTarget * std::min(dist, maxAimRange);
-			}
-			else
-			{
-				strikeCenter = targetTr->GetPosition();
+				toTarget.Normalize();
+				aimFwd = toTarget;
 			}
 		}
 	}
-	strikeCenter.y = 0.0f;
+
+	// Anchor portal spawn center directly using Forward Distance from caster
+	const float clampedForwardDist = std::clamp(forwardDist, -100.0f, 100.0f);
+	DirectX::SimpleMath::Vector3 portalCenter = ownerPos + aimFwd * clampedForwardDist;
+	portalCenter.y = groundY;
+
+	const float clampedAngleDeg = std::clamp(fallAngleDeg > 0.0f ? fallAngleDeg : 48.0f, 5.0f, 90.0f);
+	const float angleRad = DirectX::XMConvertToRadians(clampedAngleDeg);
+	DirectX::SimpleMath::Vector3 shotDir =
+		aimFwd * std::cos(angleRad) - DirectX::SimpleMath::Vector3::UnitY * std::sin(angleRad);
+	if (shotDir.LengthSquared() > 1e-4f) shotDir.Normalize();
+	else shotDir = -DirectX::SimpleMath::Vector3::UnitY;
 
 	for (int i = 0; i < clampedCount; ++i)
 	{
@@ -457,19 +461,14 @@ void ProjectileEmitterComponent::EmitSkyBarrage(
 		const float ox = std::cos(angle) * ringDist;
 		const float oz = std::sin(angle) * ringDist;
 
-		DirectX::SimpleMath::Vector3 impactSpot = strikeCenter + DirectX::SimpleMath::Vector3(ox, 0.0f, oz);
-		DirectX::SimpleMath::Vector3 spawnSkyPos = strikeCenter
-			+ DirectX::SimpleMath::Vector3(ox * 1.25f, std::max(12.0f, skyHeight + static_cast<float>(i % 3) * 4.0f), oz * 1.25f)
-			- flatFwd * skyBackOffset;
-
-		DirectX::SimpleMath::Vector3 dir = impactSpot - spawnSkyPos;
-		if (dir.LengthSquared() > 1e-4f) dir.Normalize();
-		else dir = DirectX::SimpleMath::Vector3(0.0f, -1.0f, 0.25f);
+		const float spawnHeight = std::max(1.0f, skyHeight + static_cast<float>(i % 3) * 3.5f);
+		DirectX::SimpleMath::Vector3 spawnSkyPos = portalCenter + DirectX::SimpleMath::Vector3(ox, spawnHeight, oz);
 
 		ProjectileParams p = baseParams;
 		p.origin = spawnSkyPos;
-		p.direction = dir;
+		p.direction = shotDir;
 		p.explodeOnGroundContact = true;
+		p.groundY = groundY;
 		if (p.portalParticleCue.empty())
 		{
 			p.portalParticleCue = m_defaultPortalVFXCue;
@@ -943,9 +942,9 @@ void ProjectileEmitterComponent::Update(float deltaTime)
 			}
 		}
 
-		if (proj.explodeOnGroundContact && proj.position.y <= std::max(0.5f, proj.radius * 0.45f))
+		if (proj.explodeOnGroundContact && proj.position.y <= proj.groundY + std::max(0.5f, proj.radius * 0.45f))
 		{
-			DirectX::SimpleMath::Vector3 groundHit(proj.position.x, 0.25f, proj.position.z);
+			DirectX::SimpleMath::Vector3 groundHit(proj.position.x, proj.groundY + 0.25f, proj.position.z);
 			DetonateProjectile(proj, nullptr, groundHit);
 			continue;
 		}

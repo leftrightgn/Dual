@@ -624,6 +624,14 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     params.vfxAssetPath = effect.projectileVFXAssetPath;
                     params.overrideVFXColor = effect.projectileOverrideVFXColor;
                     params.explodeOnGroundContact = effect.projectileExplodeOnGround || effect.projectileSkyBarrage;
+                    params.groundY = ownerPos.y;
+                    if (targetActor)
+                    {
+                        if (auto* targetTr = targetActor->GetComponent<TransformComponent>())
+                        {
+                            params.groundY = targetTr->GetPosition().y;
+                        }
+                    }
                     params.targetActor = targetActor;
 
                     if (effect.projectileSkyBarrage)
@@ -634,7 +642,8 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                             effect.projectileBarrageDelayStep,
                             effect.projectileBarrageHeight,
                             effect.projectileBarrageScatterRadius,
-                            effect.projectileBarrageBackOffset
+                            effect.projectileBarrageForwardDist,
+                            effect.projectileBarrageAngleDeg
                         );
                     }
                     else

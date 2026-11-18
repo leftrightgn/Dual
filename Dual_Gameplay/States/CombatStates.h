@@ -84,9 +84,10 @@ namespace HEIN
 		bool projectileExplodeOnGround = false;
 		bool projectileSkyBarrage = false;
 		float projectileBarrageDelayStep = 0.16f;
-		float projectileBarrageHeight = 52.0f;
-		float projectileBarrageScatterRadius = 18.0f;
-		float projectileBarrageBackOffset = 16.0f;
+		float projectileBarrageHeight = 28.0f;
+		float projectileBarrageScatterRadius = 12.0f;
+		float projectileBarrageForwardDist = 8.0f;
+		float projectileBarrageAngleDeg = 48.0f;
 		std::string projectileVFXAssetPath = "";
 		bool projectileOverrideVFXColor = false;
 
