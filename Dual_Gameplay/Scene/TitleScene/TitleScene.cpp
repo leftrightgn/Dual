@@ -4,6 +4,7 @@
 //--------------------------------------------------------------------------------------
 #include "pch.h"
 #include "TitleScene.h"
+#include "../SceneFileHelper.h"
 #include "Factory/ActorFactory.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/DebugCameraMode.h"
@@ -15,46 +16,14 @@
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "../../External/Engine/System/AudioSystem.h"
+#include "../../External/Engine/System/SceneRenderer.h"
 #include "../../External/Engine/Factory/ComponentFactory.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #include "../../External/Engine/ImGui/imgui.h"
 #include "../../External/Engine/ImGui/ImGuizmo.h"
 #include "../../External/Engine/Scene/SceneManager.h"
-#include <commdlg.h>
 #include <DirectXMath.h>
-#include <filesystem>
-#include <fstream>
 #include <Windows.h>
-
-namespace
-{
-    // Primary scene configuration path (DOD scene layout, transforms, actor instances)
-    std::string GetTitleSceneDataWritePath()
-    {
-        namespace fs = std::filesystem;
-        std::error_code ec;
-        std::string target = "Resources/Data/TitleScene.json";
-        if (!fs::exists("Resources", ec) && fs::exists("Dual/Resources", ec))
-        {
-            target = "Dual/Resources/Data/TitleScene.json";
-        }
-        fs::create_directories(fs::path(target).parent_path(), ec);
-        return target;
-    }
-
-    std::string GetTitleAutoSaveWritePath()
-    {
-        namespace fs = std::filesystem;
-        std::error_code ec;
-        std::string target = "Resources/Data/TitleAutoSave.json";
-        if (!fs::exists("Resources", ec) && fs::exists("Dual/Resources", ec))
-        {
-            target = "Dual/Resources/Data/TitleAutoSave.json";
-        }
-        fs::create_directories(fs::path(target).parent_path(), ec);
-        return target;
-    }
-}
 
 using namespace DirectX;
 
@@ -62,7 +31,7 @@ namespace HEIN
 {
 void TitleScene::OnEnter(GameContext& gameContext)
 {
-    HEIN::Messenger::ResetTermination();
+    gameContext.messenger = HEIN::Messenger::GetInstance();
     // Initialize Core Pipeline & Shadow System
     m_shadowSystem.Initialize(gameContext.deviceResources.GetD3DDevice(), GameConstants::Shadow::DefaultMapWidth, GameConstants::Shadow::DefaultMapHeight);
 
@@ -90,7 +59,8 @@ void TitleScene::OnEnter(GameContext& gameContext)
 
     // Auto-load last saved title scene changes if available
     bool hasAutoSave = false;
-    std::vector<std::string> candidates = {
+    nlohmann::json j;
+    const std::vector<std::string> candidates = {
         "Resources/Data/TitleScene.json",
         "Dual/Resources/Data/TitleScene.json",
         "../Dual/Resources/Data/TitleScene.json",
@@ -98,41 +68,19 @@ void TitleScene::OnEnter(GameContext& gameContext)
         "Dual/Resources/Data/TitleAutoSave.json",
         "../Dual/Resources/Data/TitleAutoSave.json"
     };
-
-    std::ifstream autoSaveFile;
-    for (const auto& path : candidates)
+    if (SceneFileHelper::LoadJSONFromCandidates(candidates, j) && j.contains("Actors") && !j["Actors"].empty())
     {
-        autoSaveFile.open(path);
-        if (autoSaveFile.is_open())
+        m_actorManager.ClearAllActors();
+        m_actorManager.Deserialize(j);
+        m_actorManager.InitializeAfterDeserialize(gameContext);
+        for (const auto& pair : m_actorManager.GetAllActors())
         {
-            break;
-        }
-    }
-    if (autoSaveFile.is_open())
-    {
-        try
-        {
-            nlohmann::json j;
-            autoSaveFile >> j;
-            if (j.contains("Actors") && !j["Actors"].empty())
+            if (pair.second)
             {
-                m_actorManager.ClearAllActors();
-                m_actorManager.Deserialize(j);
-                m_actorManager.InitializeAfterDeserialize(gameContext);
-                for (const auto& pair : m_actorManager.GetAllActors())
-                {
-                    if (pair.second)
-                    {
-                        pair.second->Start();
-                    }
-                }
-                hasAutoSave = true;
+                pair.second->Start();
             }
         }
-        catch (...)
-        {
-            hasAutoSave = false;
-        }
+        hasAutoSave = true;
     }
 
     if (!hasAutoSave)
@@ -374,19 +322,14 @@ void TitleScene::UnloadEditor(GameContext& gameContext)
 
 void TitleScene::SaveScene(GameContext& /*gameContext*/)
 {
-    nlohmann::json j = m_actorManager.Serialize();
-    std::string serializedStr = j.dump(4);
-
-    std::ofstream primaryFile(GetTitleSceneDataWritePath());
-    if (primaryFile.is_open())
-    {
-        primaryFile << serializedStr;
-    }
-    std::ofstream autoSave(GetTitleAutoSaveWritePath());
-    if (autoSave.is_open())
-    {
-        autoSave << serializedStr;
-    }
+    const std::string serializedStr = m_actorManager.Serialize().dump(4);
+    SceneFileHelper::WriteTextToPaths(
+        serializedStr,
+        {
+            SceneFileHelper::ResolveDataWritePath("TitleScene.json"),
+            SceneFileHelper::ResolveDataWritePath("TitleAutoSave.json")
+        }
+    );
 }
 
 void TitleScene::OnExit(GameContext& gameContext)
@@ -476,55 +419,40 @@ void TitleScene::Update(GameContext& gameContext)
         }
         else if (uiAction == HEIN::EditorAction::LoadPressed)
         {
-            WCHAR szFile[260] = { 0 };
-            OPENFILENAMEW ofn = { 0 };
-            ofn.lStructSize = sizeof(ofn);
-            ofn.hwndOwner = gameContext.deviceResources.GetWindow();
-            ofn.lpstrFile = szFile;
-            ofn.nMaxFile = sizeof(szFile) / sizeof(WCHAR);
-            ofn.lpstrFilter = L"JSON Files\0*.json\0Scene Files\0*.Scene\0All Files\0*.*\0";
-            ofn.nFilterIndex = 1;
-            ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
-
-            if (GetOpenFileNameW(&ofn) == TRUE)
+            nlohmann::json j;
+            if (SceneFileHelper::OpenJSONFileDialog(gameContext.deviceResources.GetWindow(), j))
             {
-                std::ifstream file(szFile);
-                if (file.is_open())
+                m_actorManager.ClearAllActors();
+                m_actorManager.Deserialize(j);
+                m_actorManager.InitializeAfterDeserialize(gameContext);
+                for (const auto& pair : m_actorManager.GetAllActors())
                 {
-                    nlohmann::json j;
-                    file >> j;
-                    m_actorManager.ClearAllActors();
-                    m_actorManager.Deserialize(j);
-                    m_actorManager.InitializeAfterDeserialize(gameContext);
-                    for (const auto& pair : m_actorManager.GetAllActors())
+                    if (pair.second)
                     {
-                        if (pair.second)
-                        {
-                            pair.second->Start();
-                        }
+                        pair.second->Start();
                     }
-
-                    auto startAct = m_actorManager.GetActorByName(L"StartButton");
-                    if (startAct) { m_startButtonID = startAct->GetID(); m_startButton = startAct->GetComponent<HEIN::UIButtonComponent>(); }
-                    auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
-                    if (exitAct) { m_exitButtonID = exitAct->GetID(); m_exitButton = exitAct->GetComponent<HEIN::UIButtonComponent>(); }
-                    auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
-                    if (camAct)
-                    {
-                        m_cameraID = camAct->GetID();
-                        m_cameraController = camAct->GetComponent<HEIN::CameraController>();
-                        if (m_cameraController)
-                        {
-                            m_cameraController->RegisterCamera(
-                                HEIN::CameraType::Debug,
-                                []() { return std::make_unique<HEIN::DebugCameraMode>(); }
-                            );
-                            m_cameraController->SetFirstCamera(HEIN::CameraType::Debug);
-                            gameContext.mainCamera = m_cameraController;
-                        }
-                    }
-                    m_isPlaying = false;
                 }
+
+                auto startAct = m_actorManager.GetActorByName(L"StartButton");
+                if (startAct) { m_startButtonID = startAct->GetID(); m_startButton = startAct->GetComponent<HEIN::UIButtonComponent>(); }
+                auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
+                if (exitAct) { m_exitButtonID = exitAct->GetID(); m_exitButton = exitAct->GetComponent<HEIN::UIButtonComponent>(); }
+                auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
+                if (camAct)
+                {
+                    m_cameraID = camAct->GetID();
+                    m_cameraController = camAct->GetComponent<HEIN::CameraController>();
+                    if (m_cameraController)
+                    {
+                        m_cameraController->RegisterCamera(
+                            HEIN::CameraType::Debug,
+                            []() { return std::make_unique<HEIN::DebugCameraMode>(); }
+                        );
+                        m_cameraController->SetFirstCamera(HEIN::CameraType::Debug);
+                        gameContext.mainCamera = m_cameraController;
+                    }
+                }
+                m_isPlaying = false;
             }
         }
         else if (uiAction == HEIN::EditorAction::NewScenePressed)
@@ -540,54 +468,26 @@ void TitleScene::Update(GameContext& gameContext)
         }
         else if (uiAction == HEIN::EditorAction::SavePressed)
         {
-            WCHAR szFile[260] = { 0 };
-            OPENFILENAMEW ofn = { 0 };
-            ofn.lStructSize = sizeof(ofn);
-            ofn.hwndOwner = gameContext.deviceResources.GetWindow();
-            ofn.lpstrFile = szFile;
-            ofn.nMaxFile = sizeof(szFile) / sizeof(WCHAR);
-            ofn.lpstrFilter = L"JSON Files\0*.json\0Scene Files\0*.Scene\0All Files\0*.*\0";
-            ofn.nFilterIndex = 1;
-            ofn.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR;
-            ofn.lpstrDefExt = L"json";
-
-            if (GetSaveFileNameW(&ofn) == TRUE)
-            {
-                nlohmann::json j = m_actorManager.Serialize();
-                std::string serializedStr = j.dump(4);
-
-                std::ofstream file(szFile);
-                if (file.is_open())
+            const std::string serializedStr = m_actorManager.Serialize().dump(4);
+            SceneFileHelper::SaveJSONFileDialog(
+                gameContext.deviceResources.GetWindow(),
+                serializedStr,
                 {
-                    file << serializedStr;
+                    SceneFileHelper::ResolveDataWritePath("TitleScene.json"),
+                    SceneFileHelper::ResolveDataWritePath("TitleAutoSave.json")
                 }
-                std::ofstream primaryFile(GetTitleSceneDataWritePath());
-                if (primaryFile.is_open())
-                {
-                    primaryFile << serializedStr;
-                }
-                std::ofstream autoSave(GetTitleAutoSaveWritePath());
-                if (autoSave.is_open())
-                {
-                    autoSave << serializedStr;
-                }
-            }
+            );
         }
         else if (uiAction == HEIN::EditorAction::AutoSavePressed)
         {
-            nlohmann::json j = m_actorManager.Serialize();
-            std::string serializedStr = j.dump(4);
-
-            std::ofstream primaryFile(GetTitleSceneDataWritePath());
-            if (primaryFile.is_open())
-            {
-                primaryFile << serializedStr;
-            }
-            std::ofstream autoSave(GetTitleAutoSaveWritePath());
-            if (autoSave.is_open())
-            {
-                autoSave << serializedStr;
-            }
+            const std::string serializedStr = m_actorManager.Serialize().dump(4);
+            SceneFileHelper::WriteTextToPaths(
+                serializedStr,
+                {
+                    SceneFileHelper::ResolveDataWritePath("TitleScene.json"),
+                    SceneFileHelper::ResolveDataWritePath("TitleAutoSave.json")
+                }
+            );
         }
         else if (uiAction == HEIN::EditorAction::CreateStagePressed)
         {
@@ -679,66 +579,13 @@ void TitleScene::Update(GameContext& gameContext)
 
 void TitleScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext* context)
 {
-    HEIN::LightComponent* activeLight = nullptr;
-    for (auto& pair : m_actorManager.GetAllActors())
-    {
-        if (!pair.second || !pair.second->IsActive()) continue;
-        activeLight = pair.second->GetComponent<HEIN::LightComponent>();
-        if (activeLight && activeLight->CastsShadows()) break;
-    }
-
-    DirectX::SimpleMath::Vector3 lightDir(0.5f, -1.0f, 0.5f);
-    DirectX::SimpleMath::Matrix lightViewProj = DirectX::SimpleMath::Matrix::Identity;
-
-    if (activeLight)
-    {
-        if (auto* lightOwner = activeLight->GetOwner())
-        {
-            if (auto* lightTransform = lightOwner->GetComponent<HEIN::TransformComponent>())
-            {
-                lightDir = lightTransform->GetForward();
-            }
-        }
-    }
-    lightDir.Normalize();
-
-    if (activeLight == nullptr || activeLight->GetLightType() == HEIN::LightType::Directional)
-    {
-        D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
-        float aspectRatio = (viewport.Height > 0.0f) ? (viewport.Width / viewport.Height) : (16.0f / 9.0f);
-        float fov = (m_cameraController != nullptr) ? m_cameraController->GetFov() : (DirectX::XM_PI / 4.0f);
-        DirectX::SimpleMath::Matrix camView = (m_cameraController != nullptr) ? m_cameraController->GetView() : DirectX::SimpleMath::Matrix::Identity;
-
-        float maxShadowDist = (activeLight && activeLight->GetRange() > 10.0f) ? activeLight->GetRange() : 750.0f;
-        lightViewProj = m_shadowSystem.CalculateCameraFittedLightViewProj(lightDir, camView, fov, aspectRatio, maxShadowDist);
-    }
-    else
-    {
-        DirectX::SimpleMath::Vector3 lightPos = DirectX::SimpleMath::Vector3::Zero;
-        float projSize = activeLight->GetRange();
-        if (auto* lightOwner = activeLight->GetOwner())
-        {
-            if (auto* lightTransform = lightOwner->GetComponent<HEIN::TransformComponent>())
-            {
-                lightPos = lightTransform->GetPosition();
-            }
-        }
-
-        DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::Up;
-        if (std::abs(lightDir.Dot(up)) > 0.999f)
-        {
-            up = DirectX::SimpleMath::Vector3::Right;
-        }
-
-        DirectX::SimpleMath::Matrix viewMat = DirectX::SimpleMath::Matrix::CreateLookAt(lightPos, lightPos + lightDir, up);
-        DirectX::SimpleMath::Matrix projMat = DirectX::SimpleMath::Matrix::CreateOrthographic(projSize, projSize, 0.1f, projSize);
-        lightViewProj = viewMat * projMat;
-    }
-
-    m_shadowSystem.SetLightViewProj(lightViewProj);
-    m_shadowSystem.BindShadowMap(context);
-    m_actorManager.DrawAllShadows(gameContext, lightViewProj);
-    m_shadowSystem.UnbindShadowMap(context);
+    SceneShadowPassDesc shadowDesc;
+    shadowDesc.actorManager = &m_actorManager;
+    shadowDesc.shadowSystem = &m_shadowSystem;
+    shadowDesc.cameraView = (m_cameraController != nullptr) ? m_cameraController->GetView() : DirectX::SimpleMath::Matrix::Identity;
+    shadowDesc.cameraFov = (m_cameraController != nullptr) ? m_cameraController->GetFov() : (DirectX::XM_PI / 4.0f);
+    shadowDesc.skipRenderIfNoCaster = false;
+    SceneRenderer::RenderShadowPass(gameContext, context, shadowDesc);
 }
 
 void TitleScene::Render(GameContext& gameContext)
@@ -785,33 +632,20 @@ void TitleScene::Render(GameContext& gameContext)
         gameContext.showUI = (m_debugDisplay != nullptr) ? m_debugDisplay->GetDebugUI().IsShowUIEnabled() : true;
         gameContext.showColliders = false;
 
-        ID3D11RenderTargetView* rtv = gameContext.deviceResources.GetRenderTargetView();
-        ID3D11DepthStencilView* dsv = gameContext.deviceResources.GetDepthStencilView();
-        context->OMSetRenderTargets(1, &rtv, dsv);
-
-        D3D11_VIEWPORT fullscreen = gameContext.deviceResources.GetScreenViewport();
-        context->RSSetViewports(1, &fullscreen);
-
-        if (m_skybox)
-        {
-            m_skybox->Draw(gameContext, view, m_proj);
-        }
-
-        ID3D11ShaderResourceView* shadowSRV = m_shadowSystem.GetShadowMapSRV();
-        context->PSSetShaderResources(4, 1, &shadowSRV);
-        ID3D11SamplerState* shadowSampler = m_shadowSystem.GetShadowSampler();
-        context->PSSetSamplers(1, 1, &shadowSampler);
-
-        m_actorManager.DrawAll(gameContext, view, m_proj);
-
-        ID3D11ShaderResourceView* nullSRV = nullptr;
-        context->PSSetShaderResources(4, 1, &nullSRV);
-        ID3D11SamplerState* nullSampler = nullptr;
-        context->PSSetSamplers(1, 1, &nullSampler);
-
-        context->RSSetState(gameContext.commonStates.CullCounterClockwise());
-        context->OMSetBlendState(gameContext.commonStates.Opaque(), nullptr, 0xFFFFFFFF);
-        context->OMSetDepthStencilState(gameContext.commonStates.DepthDefault(), 0);
+        SceneMainPassDesc mainDesc;
+        mainDesc.actorManager = &m_actorManager;
+        mainDesc.shadowSystem = &m_shadowSystem;
+        mainDesc.skybox = m_skybox.get();
+        mainDesc.outputRTV = gameContext.deviceResources.GetRenderTargetView();
+        mainDesc.outputDSV = gameContext.deviceResources.GetDepthStencilView();
+        mainDesc.viewport = gameContext.deviceResources.GetScreenViewport();
+        mainDesc.view = view;
+        mainDesc.proj = m_proj;
+        mainDesc.bindOutputTargetWhenNoPostProcess = true;
+        mainDesc.clearOutputRTVBeforePostProcess = false;
+        mainDesc.draw2D = true;
+        mainDesc.flushDebugCollision = false;
+        SceneRenderer::RenderMainPass(gameContext, context, mainDesc);
     }
 }
 }

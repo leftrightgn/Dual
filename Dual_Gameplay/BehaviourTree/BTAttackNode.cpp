@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "BTAttackNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -38,20 +37,19 @@ void BTAttackNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 
 	blackboard->activeNodeName = GetNodeName();
 
-	auto* bossBB = blackboard->AsBoss();
-	if (bossBB && !m_isHeavyAttack)
+	if (blackboard->UsesMultiParryStagger() && !m_isHeavyAttack)
 	{
-		bossBB->RollNextBossComboPattern();
-		blackboard->activeNodeName = "Combo Attack [" + bossBB->activeComboPatternName + "]";
+		blackboard->RollNextBossComboPattern();
+		blackboard->activeNodeName = "Combo Attack [" + blackboard->activeComboPatternName + "]";
 	}
 
 	if (m_isHeavyAttack)
 	{
-		Messenger::GetInstance()->Notify(self->GetID(), Message::ENEMY_ACTION_HEAVY_ATTACK);
+		Messenger::Dispatch(self->GetID(), Message::ENEMY_ACTION_HEAVY_ATTACK);
 	}
 	else
 	{
-		Messenger::GetInstance()->Notify(self->GetID(), Message::PLAYER_ACTION_ATTACK);
+		Messenger::Dispatch(self->GetID(), Message::PLAYER_ACTION_ATTACK);
 	}
 
 	m_isAttacking = true;
@@ -71,8 +69,8 @@ void BTAttackNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 			blackboard->isAttacking = false;
 			blackboard->isLockedOn = false;
 		}
-		Messenger::GetInstance()->Notify(self->GetID(), Message::SET_WEAPON_INACTIVE);
-		Messenger::GetInstance()->Notify(self->GetID(), Message::RESET_WEAPON_SWING);
+		Messenger::Dispatch(self->GetID(), Message::SET_WEAPON_INACTIVE);
+		Messenger::Dispatch(self->GetID(), Message::RESET_WEAPON_SWING);
 	}
 	m_isAttacking = false;
 	m_timer = 0.0f;
@@ -119,14 +117,6 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		return BTNodeState::Failure;
 	}
 
-	if (false)
-	{
-		OnExit(self, manager, targetID);
-		m_isActive = false;
-		m_currentState = BTNodeState::Failure;
-		return BTNodeState::Failure;
-	}
-
 	float rawDt = (self->GetUnscaledDeltaTime() > 0.0f) ? self->GetUnscaledDeltaTime() : deltaTime;
 
 	bool shouldTrackTarget = m_isHeavyAttack
@@ -162,29 +152,31 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 
 	m_timer += rawDt;
 
-	auto* bossBB = blackboard->AsBoss();
-	int currentComboIdx = bossBB ? bossBB->comboIndex : 0;
+	const int currentComboIdx = blackboard->UsesMultiParryStagger() ? blackboard->comboIndex : 0;
 	bool isComplete = false;
-	if (!m_isHeavyAttack && m_timer >= GameConstants::BossAI::EarlySwingMissTimeout && currentComboIdx == 0 && !blackboard->lastAttackHit) { isComplete = true; } else if (false)
+	if (!m_isHeavyAttack && m_timer >= GameConstants::BossAI::EarlySwingMissTimeout && currentComboIdx == 0 && !blackboard->lastAttackHit)
 	{
-		OnExit(self, manager, targetID);
-		m_isActive = false;
-		m_currentState = BTNodeState::Success;
-		return BTNodeState::Success;
+		isComplete = true;
 	}
 
 	if (m_timer > GameConstants::BossAI::AttackStateMinCheckTime && !blackboard->isAttacking &&
 		blackboard->currentStance != HEIN::CombatStance::AttackRelese &&
-		blackboard->currentStance != HEIN::CombatStance::AttackWindup) { isComplete = true; } else if (false)
+		blackboard->currentStance != HEIN::CombatStance::AttackWindup)
 	{
-		OnExit(self, manager, targetID);
-		m_isActive = false;
-		m_currentState = BTNodeState::Success;
-		return BTNodeState::Success;
+		isComplete = true;
 	}
 
-	if (m_timer >= m_attackDuration) { isComplete = true; } if (isComplete) { if (m_postAttackCooldown > 0.0f) blackboard->actionCooldownTimer = m_postAttackCooldown; } if (isComplete)
+	if (m_timer >= m_attackDuration)
 	{
+		isComplete = true;
+	}
+
+	if (isComplete)
+	{
+		if (m_postAttackCooldown > 0.0f)
+		{
+			blackboard->actionCooldownTimer = m_postAttackCooldown;
+		}
 		OnExit(self, manager, targetID);
 		m_isActive = false;
 		m_currentState = BTNodeState::Success;

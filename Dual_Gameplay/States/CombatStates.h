@@ -130,8 +130,14 @@ namespace HEIN
 		/// @brief The primary animation to play during this state.
 		std::string animationName = "Idle";
 		
-		/// @brief An optional secondary animation (e.g. for lower-body movement).
+		/// @brief An optional secondary animation (e.g. for upper-body staff/weapon overlay via SkeletonProfile).
 		std::string secondaryAnimationName = "";
+
+		/// @brief When true alongside secondaryAnimationName, drives base lower-body clips dynamically from locomotion intent.
+		bool useLocomotionBase = false;
+
+		/// @brief Controls whether the secondary upper-body overlay clip loops continuously.
+		bool overlayLoops = true;
 
 		/// @brief The actor's movement speed while in this state.
 		float moveSpeed = 0.0f;
@@ -299,8 +305,8 @@ namespace HEIN
 		std::vector<SavedColliderState> m_savedColliders;
 
 	public:
-		UniversalCombatState(const StateConfig* config);
-		UniversalCombatState(const StateConfig& config);
+		explicit UniversalCombatState(const StateConfig* config);
+		UniversalCombatState(const StateConfig&) = delete;
 
 		void OnEnter(Actor* owner, CombatStateMachineComponent* stateMachine, float blendDuration) override;
 		void Update(Actor* owner, CombatStateMachineComponent* stateMachine, float deltaTime) override;

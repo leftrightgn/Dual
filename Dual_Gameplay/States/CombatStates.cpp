@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "States/CombatStates.h"
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/PlayerBlackBoard.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
@@ -23,16 +21,115 @@
 
 namespace HEIN
 {
+namespace
+{
+int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
+{
+    // Axis indices: Fwd, Bwd, Left, Right
+    if (!owner || !bb || !bb->isLockedOn || bb->dirToTarget.LengthSquared() <= 0.001f)
+    {
+        return 0;
+    }
+
+    auto* tr = owner->GetComponent<TransformComponent>();
+    if (!tr) return 0;
+
+    DirectX::SimpleMath::Vector3 move = bb->moveIntent;
+    move.y = 0.0f;
+    if (move.LengthSquared() <= 0.001f) return 0;
+    move.Normalize();
+
+    DirectX::SimpleMath::Vector3 fwd = tr->GetForward();
+    fwd.y = 0.0f;
+    if (fwd.LengthSquared() > 0.0001f) fwd.Normalize();
+    else fwd = DirectX::SimpleMath::Vector3::Forward;
+
+    DirectX::SimpleMath::Vector3 right = tr->GetRight();
+    right.y = 0.0f;
+    if (right.LengthSquared() > 0.0001f) right.Normalize();
+    else right = DirectX::SimpleMath::Vector3::Right;
+
+    const float fwdDot = move.Dot(fwd);
+    const float rightDot = move.Dot(right);
+    if (std::abs(fwdDot) >= std::abs(rightDot))
+    {
+        return (fwdDot >= 0.0f) ? 0 : 1;
+    }
+    return (rightDot >= 0.0f) ? 3 : 2;
+}
+
+std::string SelectDynamicLocomotionClip(
+    Actor* owner,
+    const CombatBlackBoard* bb,
+    const SkinnedModelComponent* model,
+    const std::string& fallbackClip)
+{
+    if (!model) return fallbackClip;
+    if (!bb || bb->moveIntent.LengthSquared() <= 0.01f)
+    {
+        return model->HasAnimation("Idle") ? std::string("Idle") : fallbackClip;
+    }
+
+    static constexpr const char* kWalkClips[4] = { "Walk_Fwd", "Walk_Bwd", "Walk_Left", "Walk_Right" };
+    static constexpr const char* kRunClips[4] = { "Run_Fwd", "Run_Bwd", "Run_Left", "Run_Right" };
+    const int axis = ResolveLocomotionAxis(owner, bb);
+
+    if (bb->isSprinting)
+    {
+        if (model->HasAnimation(kRunClips[axis])) return kRunClips[axis];
+        if (model->HasAnimation("Run_Fwd")) return "Run_Fwd";
+    }
+    if (model->HasAnimation(kWalkClips[axis])) return kWalkClips[axis];
+    if (model->HasAnimation("Walk_Fwd")) return "Walk_Fwd";
+    if (model->HasAnimation("Walk")) return "Walk";
+    return fallbackClip;
+}
+
+bool TryDirectionalMoveTransition(
+    Actor* owner,
+    CombatStateMachineComponent* stateMachine,
+    const StateConfig* config,
+    const CombatBlackBoard* bb)
+{
+    if (!config || !stateMachine || !bb) return false;
+
+    static constexpr const char* kSprintKeys[4] = { "OnSprintFwd", "OnSprintBwd", "OnSprintLeft", "OnSprintRight" };
+    static constexpr const char* kMoveKeys[4] = { "OnMoveFwd", "OnMoveBwd", "OnMoveLeft", "OnMoveRight" };
+    const int axis = ResolveLocomotionAxis(owner, bb);
+
+    const char* candidates[6] = {};
+    int count = 0;
+    if (bb->isSprinting)
+    {
+        candidates[count++] = kSprintKeys[axis];
+        candidates[count++] = "OnSprint";
+    }
+    candidates[count++] = kMoveKeys[axis];
+    if (axis == 2 || axis == 3)
+    {
+        candidates[count++] = "OnStrafe";
+    }
+    candidates[count++] = "OnMove";
+
+    for (int i = 0; i < count; ++i)
+    {
+        auto it = config->transitions.find(candidates[i]);
+        if (it == config->transitions.end()) continue;
+        const TransitionData& t = it->second;
+        if (t.requireHit || !stateMachine->HasState(t.targetState)) continue;
+        if (t.targetState == config->stateName) return false;
+        stateMachine->ChangeState(t.targetState, t.blendDuration);
+        return true;
+    }
+    return false;
+}
+} // namespace
+
 // ==============================================================================
 // UNIVERSAL DATA-DRIVEN COMBAT STATE
 // ==============================================================================
 HEIN::UniversalCombatState::UniversalCombatState(const StateConfig* config)
     : m_config(config)
-{
-}
-
-HEIN::UniversalCombatState::UniversalCombatState(const StateConfig& config)
-    : m_config(&config)
 {
 }
 
@@ -103,22 +200,20 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         if (m_config->isAttack)
         {
             // One Attack = One Time Damage: clear the weapon's hit registry at the start of every new swing
-            Messenger::GetInstance()->Notify(owner->GetID(), Message::RESET_WEAPON_SWING);
+            Messenger::Dispatch(owner->GetID(), Message::RESET_WEAPON_SWING);
         }
     }
 
     auto* blackboard = owner->GetComponent<CombatBlackBoard>();
-    auto* playerBB = owner->GetComponent<PlayerBlackBoard>();
-    auto* bossBB = owner->GetComponent<BossBlackBoard>();
     if (blackboard)
     {
         // Reset active parry timer and anti-combo consecutive hits counter
-        if (playerBB)
+        if (blackboard->CanGuard())
         {
-            playerBB->blockActiveTimer = 0.0f;
+            blackboard->blockActiveTimer = 0.0f;
             if (m_config->isAttack && !m_config->isGuardCounter && !m_config->isBlock)
             {
-                playerBB->deflectStacks = 0;
+                blackboard->deflectStacks = 0;
             }
         }
         if (m_config->isAttack || m_config->stateName == "Idle" || m_config->moveSpeed <= 0.001f)
@@ -139,12 +234,12 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         if (isBlockState)
         {
             blackboard->currentStance = CombatStance::Blocking;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else if (isStunState)
         {
             blackboard->currentStance = CombatStance::Staggered;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else if (m_config->isAttack)
         {
@@ -153,24 +248,24 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
                 : CombatStance::AttackRelese;
             blackboard->lastAttackHit = false;
 
-            // Sync Boss 3-hit permutation index (123, 132, 213, 231, 312, 321)
-            if (bossBB && (m_config->comboPermutationStep >= 0 || m_config->stateName.find("Combo") == 0))
+            // Sync 3-hit permutation index (123, 132, 213, 231, 312, 321)
+            if (blackboard->UsesMultiParryStagger() && (m_config->comboPermutationStep >= 0 || m_config->stateName.find("Combo") == 0))
             {
-                if (bossBB->activeComboSequence.empty())
+                if (blackboard->activeComboSequence.empty())
                 {
-                    bossBB->RollNextBossComboPattern();
+                    blackboard->RollNextBossComboPattern();
                 }
                 if (m_config->comboPermutationStep >= 0)
                 {
-                    bossBB->comboIndex = m_config->comboPermutationStep;
+                    blackboard->comboIndex = m_config->comboPermutationStep;
                 }
                 else
                 {
-                    for (size_t i = 0; i < bossBB->activeComboSequence.size(); ++i)
+                    for (size_t i = 0; i < blackboard->activeComboSequence.size(); ++i)
                     {
-                        if (bossBB->activeComboSequence[i] == m_config->stateName)
+                        if (blackboard->activeComboSequence[i] == m_config->stateName)
                         {
-                            bossBB->comboIndex = static_cast<int>(i);
+                            blackboard->comboIndex = static_cast<int>(i);
                             break;
                         }
                     }
@@ -180,28 +275,28 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         else if (isJumpState)
         {
             blackboard->currentStance = CombatStance::Jumping;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else if (isDodgeState)
         {
             blackboard->currentStance = CombatStance::Dodging;
             blackboard->dodgeCooldownTimer = blackboard->maxDodgeCooldown;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else if (m_config->stateName == "Strafe")
         {
             blackboard->currentStance = CombatStance::Strafing;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else if (m_config->moveSpeed > 0.0f)
         {
             blackboard->currentStance = CombatStance::Walking;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
         else
         {
             blackboard->currentStance = CombatStance::Idle;
-            if (bossBB) bossBB->comboIndex = 0;
+            if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
 
         if (m_config->enterImpulse.LengthSquared() > 0.0001f)
@@ -258,9 +353,33 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     }
     if (m_actualDuration <= 0.0f) m_actualDuration = 1.0f;
 
-    if (model != nullptr && !m_config->animationName.empty())
+    if (model != nullptr)
     {
-        model->CrossfadeAnimation(m_config->animationName, blendDuration, !m_config->isLooping);
+        const std::string primaryClip = (m_config->useLocomotionBase && blackboard)
+            ? SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName)
+            : m_config->animationName;
+        const bool restartPrimary = m_config->useLocomotionBase ? false : !m_config->isLooping;
+
+        if (!primaryClip.empty())
+        {
+            model->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+        }
+
+        if (!m_config->secondaryAnimationName.empty())
+        {
+            const bool loopOverlay = m_config->useLocomotionBase ? m_config->overlayLoops : m_config->isLooping;
+            model->SetOverlayAnimation(
+                m_config->secondaryAnimationName,
+                blendDuration,
+                loopOverlay,
+                HumanoidBone::Spine,
+                !loopOverlay
+            );
+        }
+        else
+        {
+            model->ClearOverlayAnimation(blendDuration);
+        }
     }
 }
 
@@ -277,8 +396,6 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     m_timer += deltaTime;
 
     auto* blackboard = owner->GetComponent<CombatBlackBoard>();
-    auto* playerBB = owner->GetComponent<PlayerBlackBoard>();
-    auto* bossBB = owner->GetComponent<BossBlackBoard>();
     bool isDodge = (m_config->lockMovementDirection || m_config->invincibilityEnd > 0.0f || m_config->stateName == "Dodge" || m_config->stateType == "Dodge");
     bool isBlock = m_config->IsBlockState();
 
@@ -653,7 +770,7 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                 }
                 else if (effect.type == StateEffectType::ResetWeaponSwing)
                 {
-                    Messenger::GetInstance()->Notify(owner->GetID(), Message::RESET_WEAPON_SWING);
+                    Messenger::Dispatch(owner->GetID(), Message::RESET_WEAPON_SWING);
                 }
                 else if (effect.type == StateEffectType::SoundCue)
                 {
@@ -716,6 +833,18 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         if (m_config->lockMovementDirection || isDodge)
         {
             blackboard->moveIntent = m_lockedDirection;
+        }
+    }
+
+    if (m_config->useLocomotionBase && blackboard && owner)
+    {
+        if (auto* model = owner->GetComponent<SkinnedModelComponent>())
+        {
+            const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName);
+            if (!desiredBase.empty() && model->HasAnimation(desiredBase))
+            {
+                model->CrossfadeAnimation(desiredBase, 0.14f, false);
+            }
         }
     }
 
@@ -782,11 +911,11 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     }
 
     bool isBlockState = m_config->IsBlockState();
-    if (isBlockState && playerBB)
+    if (isBlockState && blackboard && blackboard->CanGuard())
     {
-        playerBB->blockActiveTimer += deltaTime;
+        blackboard->blockActiveTimer += deltaTime;
 
-        if (playerBB->isBlockBroken)
+        if (blackboard->isBlockBroken)
         {
             auto itStop = m_config->transitions.find("OnStop");
             if (itStop != m_config->transitions.end())
@@ -797,17 +926,17 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         }
     }
 
-    // Boss 6-Permutation 3-Hit Combo Continuation:
+    // Combo 6-Permutation 3-Hit Continuation:
     // Only carry on to the 2nd and 3rd combo swings when the current attack lands (lastAttackHit == true).
-    // If the attack misses, let this swing finish and return to Idle so the Boss immediately chases the player.
-    if (bossBB && bossBB->lastAttackHit && m_config->isAttack && m_config->stateName.find("Combo") == 0 && !m_isInWindupPause)
+    // If the attack misses, let this swing finish and return to Idle to chase the target.
+    if (blackboard && blackboard->UsesMultiParryStagger() && blackboard->lastAttackHit && m_config->isAttack && m_config->stateName.find("Combo") == 0 && !m_isInWindupPause)
     {
-        if (bossBB->comboIndex + 1 < static_cast<int>(bossBB->activeComboSequence.size()))
+        if (blackboard->comboIndex + 1 < static_cast<int>(blackboard->activeComboSequence.size()))
         {
             float comboChainTime = m_actualDuration * 0.78f;
             if (m_timer >= comboChainTime)
             {
-                stateMachine->ChangeState(bossBB->activeComboSequence[bossBB->comboIndex + 1], 0.18f);
+                stateMachine->ChangeState(blackboard->activeComboSequence[blackboard->comboIndex + 1], 0.18f);
                 m_hasQueuedTransition = false;
                 return;
             }
@@ -853,12 +982,12 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     // Automatic Exit Time / Timeout transitions for non-looping states (Attacks, Dodge)
     if (!m_config->isLooping && m_timer >= m_actualDuration)
     {
-        // Boss 3-hit permutation fallback at clip end ONLY if the current attack landed (lastAttackHit == true)
-        if (bossBB && bossBB->lastAttackHit && m_config->stateName.find("Combo") == 0 && !bossBB->activeComboSequence.empty())
+        // Combo 3-hit permutation fallback at clip end ONLY if the current attack landed (lastAttackHit == true)
+        if (blackboard && blackboard->UsesMultiParryStagger() && blackboard->lastAttackHit && m_config->stateName.find("Combo") == 0 && !blackboard->activeComboSequence.empty())
         {
-            if (bossBB->comboIndex + 1 < static_cast<int>(bossBB->activeComboSequence.size()))
+            if (blackboard->comboIndex + 1 < static_cast<int>(blackboard->activeComboSequence.size()))
             {
-                stateMachine->ChangeState(bossBB->activeComboSequence[bossBB->comboIndex + 1], 0.18f);
+                stateMachine->ChangeState(blackboard->activeComboSequence[blackboard->comboIndex + 1], 0.18f);
                 return;
             }
         }
@@ -871,7 +1000,7 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
             {
                 if (t.requireHit && (t.hasExitTime || key == "OnNextCombo" || t.triggerEvent == "OnNextCombo"))
                 {
-                    if (bossBB && m_config->stateName.find("Combo") == 0)
+                    if (blackboard && blackboard->UsesMultiParryStagger() && m_config->stateName.find("Combo") == 0)
                     {
                         continue; // Handled by 3-hit permutation logic above
                     }
@@ -881,13 +1010,11 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
             }
         }
 
-        // If moving when animation concludes, prefer OnMove over Idle
+        // If moving when animation concludes, prefer directional movement over Idle
         if (blackboard && (blackboard->localMoveIntent.LengthSquared() > 0.1f || (!isDodge && !isBlock && blackboard->moveIntent.LengthSquared() > 0.1f)))
         {
-            auto itMove = m_config->transitions.find("OnMove");
-            if (itMove != m_config->transitions.end() && !itMove->second.requireHit)
+            if (TryDirectionalMoveTransition(owner, stateMachine, m_config, blackboard))
             {
-                stateMachine->ChangeState(itMove->second.targetState, itMove->second.blendDuration);
                 return;
             }
         }
@@ -914,24 +1041,13 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         {
             if (blackboard->moveIntent.LengthSquared() > 0.1f)
             {
-                if (blackboard->isLockedOn && std::abs(blackboard->localMoveIntent.x) >= std::abs(blackboard->localMoveIntent.z))
+                if (TryDirectionalMoveTransition(owner, stateMachine, m_config, blackboard))
                 {
-                    auto it = m_config->transitions.find("OnStrafe");
-                    if (it != m_config->transitions.end() && stateMachine->HasState(it->second.targetState))
-                    {
-                        stateMachine->ChangeState(it->second.targetState, it->second.blendDuration);
-                        return;
-                    }
-                }
-                auto it = m_config->transitions.find("OnMove");
-                if (it != m_config->transitions.end())
-                {
-                    stateMachine->ChangeState(it->second.targetState, it->second.blendDuration);
                     return;
                 }
             }
         }
-        else // Walk-like
+        else // Walk / Run-like
         {
             if (blackboard->moveIntent.LengthSquared() <= 0.01f)
             {
@@ -949,6 +1065,10 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
             else
             {
                 m_stopDebounceTimer = 0.0f;
+                if (TryDirectionalMoveTransition(owner, stateMachine, m_config, blackboard))
+                {
+                    return;
+                }
             }
         }
     }
@@ -997,10 +1117,10 @@ void HEIN::UniversalCombatState::OnExit(Actor* owner, CombatStateMachineComponen
     {
         if (owner)
         {
-            auto* playerBB = owner->GetComponent<PlayerBlackBoard>();
-            if (playerBB)
+            auto* bb = owner->GetComponent<CombatBlackBoard>();
+            if (bb && bb->CanGuard())
             {
-                playerBB->parryLockoutTimer = 0.35f;
+                bb->parryLockoutTimer = 0.35f;
             }
         }
     }
@@ -1013,19 +1133,17 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
     std::string eventName = "";
     std::string fallbackEventName = "";
 
-    auto* blackboard = owner->GetComponent<CombatBlackBoard>();
-    auto* bossBB = owner->GetComponent<BossBlackBoard>();
+    auto* blackboard = owner ? owner->GetComponent<CombatBlackBoard>() : nullptr;
 
     switch (messageID)
     {
     case Message::PLAYER_ACTION_ATTACK:
     {
-        auto* playerBB = owner ? owner->GetComponent<PlayerBlackBoard>() : nullptr;
-        if (playerBB && playerBB->guardCounterWindowTimer > 0.0f)
+        if (blackboard && blackboard->CanGuard() && blackboard->guardCounterWindowTimer > 0.0f)
         {
             eventName = "OnGuardCounter";
             fallbackEventName = "OnAttack";
-            playerBB->guardCounterWindowTimer = 0.0f;
+            blackboard->guardCounterWindowTimer = 0.0f;
         }
         else if (blackboard && blackboard->localMoveIntent.z > 0.5f)
         {
@@ -1086,28 +1204,28 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
     {
         TransitionData t = rawT;
 
-        // Dynamic Boss 6-Permutation Combo Routing (123, 132, 213, 231, 312, 321)
-        if (bossBB && t.targetState.find("Combo") == 0)
+        // Dynamic 6-Permutation Combo Routing (123, 132, 213, 231, 312, 321)
+        if (blackboard && blackboard->UsesMultiParryStagger() && t.targetState.find("Combo") == 0)
         {
             if (!m_config->isAttack)
             {
                 // Entering combo opener from Idle / Walk / Dodge
-                if (bossBB->activeComboSequence.empty() || bossBB->comboIndex > 0)
+                if (blackboard->activeComboSequence.empty() || blackboard->comboIndex > 0)
                 {
-                    bossBB->RollNextBossComboPattern();
+                    blackboard->RollNextBossComboPattern();
                 }
-                t.targetState = bossBB->activeComboSequence[0];
+                t.targetState = blackboard->activeComboSequence[0];
             }
             else if (m_config->stateName.find("Combo") == 0)
             {
                 // Chaining to next combo swing in sequence
-                if (bossBB->activeComboSequence.empty())
+                if (blackboard->activeComboSequence.empty())
                 {
-                    bossBB->RollNextBossComboPattern();
+                    blackboard->RollNextBossComboPattern();
                 }
-                if (bossBB->comboIndex + 1 < static_cast<int>(bossBB->activeComboSequence.size()))
+                if (blackboard->comboIndex + 1 < static_cast<int>(blackboard->activeComboSequence.size()))
                 {
-                    t.targetState = bossBB->activeComboSequence[bossBB->comboIndex + 1];
+                    t.targetState = blackboard->activeComboSequence[blackboard->comboIndex + 1];
                     t.canInterrupt = false;
                     t.requireHit = true;
                     t.windowStart = m_actualDuration * 0.75f;

@@ -1,6 +1,5 @@
 #pragma once
 #include "CombatBlackBoard.h"
-#include <vector>
 
 namespace HEIN
 {
@@ -16,65 +15,6 @@ namespace HEIN
 		{
 			hasMultiParryStagger = true;
 		}
-
-		nlohmann::json Serialize() override
-		{
-			nlohmann::json data = CombatBlackBoard::Serialize();
-			data["ParriesRequiredForStagger"] = parriesRequiredForStagger;
-			data["Phase2ParriesRequired"] = phase2ParriesRequired;
-			data["Phase2HealthThresholdPct"] = phase2HealthThresholdPct;
-			data["ParryDecayDelay"] = parryDecayDelay;
-			data["HasBeenSeenByPlayer"] = hasBeenSeenByPlayer;
-			return data;
-		}
-
-		void Deserialize(const nlohmann::json& data) override
-		{
-			CombatBlackBoard::Deserialize(data);
-			if (data.contains("ParriesRequiredForStagger")) parriesRequiredForStagger = data["ParriesRequiredForStagger"];
-			if (data.contains("Phase2ParriesRequired")) phase2ParriesRequired = data["Phase2ParriesRequired"];
-			if (data.contains("Phase2HealthThresholdPct")) phase2HealthThresholdPct = data["Phase2HealthThresholdPct"];
-			if (data.contains("ParryDecayDelay")) parryDecayDelay = data["ParryDecayDelay"];
-			if (data.contains("HasBeenSeenByPlayer")) hasBeenSeenByPlayer = data["HasBeenSeenByPlayer"];
-		}
-
-#if HEIN_WITH_EDITOR
-		void OnInspectorGUI(GameContext& /*gameContext*/) override
-		{
-			if (ImGui::CollapsingHeader("BossBlackBoard", ImGuiTreeNodeFlags_DefaultOpen))
-			{
-				ImGui::TextColored(ImVec4(0.3f, 1.0f, 0.4f, 1.0f), "AI Node: %s", activeNodeName.c_str());
-				if (!activeComboSequence.empty())
-				{
-					ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.2f, 1.0f), "Combo Pattern: %s (Step %d/%d)",
-						activeComboPatternName.c_str(),
-						comboIndex + 1,
-						static_cast<int>(activeComboSequence.size()));
-				}
-				ImGui::Separator();
-				ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.2f, 1.0f), "Multi-Parry Stagger Tracking");
-				bool isPhase2 = (maxHealth > 0.0f) ? ((currentHealth / maxHealth) <= phase2HealthThresholdPct) : false;
-				int reqParries = isPhase2 ? phase2ParriesRequired : parriesRequiredForStagger;
-				ImGui::Text("Parry Count: %d / %d (%s)", currentParryCount, reqParries, isPhase2 ? "Phase 2" : "Phase 1");
-				ImGui::DragInt("Parries Required (Phase 1)", &parriesRequiredForStagger, 1, 1, 10);
-				float decayProgress = (parryDecayDelay > 0.0f) ? (parryDecayTimer / parryDecayDelay) : 0.0f;
-				ImGui::ProgressBar(decayProgress, ImVec2(0.0f, 0.0f), "Parry Decay");
-				ImGui::Text("Parry Decay Timer: %.2fs / %.2fs", parryDecayTimer, parryDecayDelay);
-				ImGui::Separator();
-				ImGui::DragFloat("Health", &currentHealth, 0.5f, 0.0f, 1000.0f);
-				ImGui::DragFloat("Speed", &currentSpeed, 0.5f, 0.0f, 200.0f);
-				ImGui::DragFloat("Turn Speed", &currentTurnSpeed, 0.1f, 0.0f, 50.0f);
-				ImGui::DragFloat("Aggro Range", &aggroRange, 1.0f, 10.0f, 300.0f);
-				ImGui::Checkbox("Is Grounded", &isGrounded);
-				ImGui::Checkbox("Is Attacking", &isAttacking);
-				ImGui::Checkbox("Is Leashing", &isLeashing);
-				ImGui::Text("Distance To Target: %.2f", distanceToTarget);
-				ImGui::Text("Velocity: (%.2f, %.2f, %.2f)", currentVelocity.x, currentVelocity.y, currentVelocity.z);
-			}
-		}
-#else
-		void OnInspectorGUI(GameContext& /*gameContext*/) override {}
-#endif
 
 		std::string GetComponentName() const override { return "BossBlackBoard"; }
 	};

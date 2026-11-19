@@ -30,6 +30,12 @@
     <Filter Include="Framework">
       <UniqueIdentifier>{b7c8d9e0-f1a2-4b3c-4d5e-6f7a8b9c0d1e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Combat">
+      <UniqueIdentifier>{c8d9e0f1-a2b3-4c5d-6e7f-8a9b0c1d2e3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems">
+      <UniqueIdentifier>{d9e0f1a2-b3c4-5d6e-7f8a-9b0c1d2e3f4a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -43,6 +49,15 @@
     </ClCompile>
     <ClCompile Include="Factory\ActorFactory.cpp">
       <Filter>Factory</Filter>
+    </ClCompile>
+    <ClCompile Include="Combat\CombatDamageResolver.cpp">
+      <Filter>Combat</Filter>
+    </ClCompile>
+    <ClCompile Include="Systems\PossessionSystem.cpp">
+      <Filter>Systems</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\SceneFileHelper.cpp">
+      <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="States\CombatStates.cpp">
       <Filter>States</Filter>
@@ -107,6 +122,9 @@
     <ClCompile Include="Components\ProjectileEmitterComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
+    <ClCompile Include="Components\SpellSlotHUDComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -123,6 +141,15 @@
     </ClInclude>
     <ClInclude Include="Factory\ActorFactory.h">
       <Filter>Factory</Filter>
+    </ClInclude>
+    <ClInclude Include="Combat\CombatDamageResolver.h">
+      <Filter>Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Systems\PossessionSystem.h">
+      <Filter>Systems</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\SceneFileHelper.h">
+      <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="States\CombatStates.h">
       <Filter>States</Filter>
@@ -200,6 +227,9 @@
       <Filter>BehaviourTree</Filter>
     </ClInclude>
     <ClInclude Include="Components\ProjectileEmitterComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\SpellSlotHUDComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
   </ItemGroup>

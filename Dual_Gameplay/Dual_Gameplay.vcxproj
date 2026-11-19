@@ -124,6 +124,9 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Framework\GameConstants.h" />
+    <ClInclude Include="Combat\CombatDamageResolver.h" />
+    <ClInclude Include="Systems\PossessionSystem.h" />
+    <ClInclude Include="Scene\SceneFileHelper.h" />
     <ClInclude Include="Scene\GameScene\GameScene.h" />
     <ClInclude Include="Scene\TitleScene\TitleScene.h" />
     <ClInclude Include="Factory\ActorFactory.h" />
@@ -137,6 +140,7 @@
     <ClInclude Include="Components\EncounterTriggerComponent.h" />
     <ClInclude Include="Components\ShockwaveEmitterComponent.h" />
     <ClInclude Include="Components\PlayerInputComponent.h" />
+    <ClInclude Include="Components\SpellSlotHUDComponent.h" />
     <ClInclude Include="Components\PossessableComponent.h" />
     <ClInclude Include="Components\ProjectileEmitterComponent.h" />
     <ClInclude Include="Components\BehaviourTreeComponent.h" />
@@ -163,12 +167,16 @@
     <ClCompile Include="Scene\GameScene\GameScene.cpp" />
     <ClCompile Include="Scene\TitleScene\TitleScene.cpp" />
     <ClCompile Include="Factory\ActorFactory.cpp" />
+    <ClCompile Include="Combat\CombatDamageResolver.cpp" />
+    <ClCompile Include="Systems\PossessionSystem.cpp" />
+    <ClCompile Include="Scene\SceneFileHelper.cpp" />
     <ClCompile Include="States\CombatStates.cpp" />
     <ClCompile Include="Components\CombatStateMachineComponent.cpp" />
     <ClCompile Include="Components\GameFlowStateMachineComponent.cpp" />
     <ClCompile Include="Components\EncounterTriggerComponent.cpp" />
     <ClCompile Include="Components\ShockwaveEmitterComponent.cpp" />
     <ClCompile Include="Components\PlayerInputComponent.cpp" />
+    <ClCompile Include="Components\SpellSlotHUDComponent.cpp" />
     <ClCompile Include="Components\PossessableComponent.cpp" />
     <ClCompile Include="Components\ProjectileEmitterComponent.cpp" />
     <ClCompile Include="Components\BehaviourTreeComponent.cpp" />

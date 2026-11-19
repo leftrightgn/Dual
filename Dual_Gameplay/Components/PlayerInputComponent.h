@@ -39,6 +39,9 @@ namespace HEIN
 		/// @brief Represents the processed local movement input vector based on current keys down.
 		DirectX::SimpleMath::Vector3 m_localInput = DirectX::SimpleMath::Vector3::Zero;
 
+		/// @brief Tracks whether sprint input is held for locomotion speed/animation tiering.
+		bool m_isSprinting = false;
+
 	public:
 		PlayerInputComponent(
 			Actor* owner,
@@ -64,12 +67,6 @@ namespace HEIN
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 
-		void Draw2D(GameContext& gameContext) override;
-
 		std::string GetComponentName() const override { return "PlayerInputComponent"; }
-
-	private:
-		struct SpellHUDResources;
-		std::unique_ptr<SpellHUDResources> m_spellHud;
 	};
 }

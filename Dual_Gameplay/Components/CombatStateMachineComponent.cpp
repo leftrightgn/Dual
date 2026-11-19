@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "CombatStateMachineComponent.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/PlayerBlackBoard.h"
 #include "States/CombatStates.h"
 #include "States/ICombatState.h"
 #include "../../External/Engine/Entities/Actor.h"
@@ -149,6 +147,86 @@ namespace HEIN
         return effJson;
     }
 
+    static nlohmann::json SerializeStateConfigToJSON(const StateConfig& cfg)
+    {
+        nlohmann::json stateJson;
+        stateJson["name"] = cfg.stateName;
+        stateJson["type"] = cfg.stateType;
+        stateJson["animationName"] = cfg.animationName;
+        stateJson["secondaryAnimationName"] = cfg.secondaryAnimationName;
+        stateJson["useLocomotionBase"] = cfg.useLocomotionBase;
+        stateJson["overlayLoops"] = cfg.overlayLoops;
+        stateJson["moveSpeed"] = cfg.moveSpeed;
+        stateJson["stateDuration"] = cfg.stateDuration;
+        stateJson["turnSpeed"] = cfg.turnSpeed;
+        stateJson["isLooping"] = cfg.isLooping;
+        stateJson["isAttack"] = cfg.isAttack;
+        stateJson["isBlock"] = cfg.isBlock;
+        stateJson["isGuardCounter"] = cfg.isGuardCounter;
+        stateJson["isDeath"] = cfg.isDeath;
+        stateJson["lockMovementDirection"] = cfg.lockMovementDirection;
+        stateJson["invincibilityStart"] = cfg.invincibilityStart;
+        stateJson["invincibilityEnd"] = cfg.invincibilityEnd;
+        stateJson["windupPauseStart"] = cfg.windupPauseStart;
+        stateJson["windupPauseDuration"] = cfg.windupPauseDuration;
+        stateJson["windupTimeScale"] = cfg.windupTimeScale;
+        stateJson["strikeSpeedMultiplier"] = cfg.strikeSpeedMultiplier;
+        stateJson["hitstopFrames"] = cfg.hitstopFrames;
+        stateJson["hitboxStart"] = cfg.hitboxStart;
+        stateJson["hitboxEnd"] = cfg.hitboxEnd;
+        stateJson["combatStateType"] = CombatStateTypeToString(cfg.stateTypeEnum);
+        stateJson["staminaCost"] = cfg.staminaCost;
+        stateJson["manaCost"] = cfg.manaCost;
+        stateJson["staminaRegenDelay"] = cfg.staminaRegenDelay;
+        stateJson["staminaDamage"] = cfg.staminaDamage;
+        stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
+        stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
+        stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
+
+        stateJson["colliderModifiers"] = nlohmann::json::array();
+        for (const auto& mod : cfg.colliderModifiers)
+        {
+            nlohmann::json modJson;
+            modJson["colliderTag"] = mod.colliderTag;
+            modJson["startTime"] = mod.startTime;
+            modJson["endTime"] = mod.endTime;
+            modJson["enableCollider"] = mod.enableCollider;
+            modJson["followRootMotionY"] = mod.followRootMotionY;
+            modJson["heightScale"] = mod.heightScale;
+            modJson["radiusScale"] = mod.radiusScale;
+            modJson["offsetDelta"] = { mod.offsetDelta.x, mod.offsetDelta.y, mod.offsetDelta.z };
+            stateJson["colliderModifiers"].push_back(modJson);
+        }
+
+        stateJson["effects"] = nlohmann::json::array();
+        for (const auto& eff : cfg.effects)
+        {
+            stateJson["effects"].push_back(SerializeStateEffectConfig(eff));
+        }
+
+        stateJson["transitions"] = nlohmann::json::object();
+        for (const auto& [eventKey, transition] : cfg.transitions)
+        {
+            stateJson["transitions"][eventKey] = {
+                {"targetState", transition.targetState},
+                {"blendDuration", transition.blendDuration},
+                {"triggerEvent", transition.triggerEvent},
+                {"hasExitTime", transition.hasExitTime},
+                {"windowStart", transition.windowStart},
+                {"windowEnd", transition.windowEnd},
+                {"canInterrupt", transition.canInterrupt},
+                {"requireHit", transition.requireHit}
+            };
+        }
+
+        stateJson["comboAnimationNames"] = cfg.comboAnimationNames;
+        stateJson["comboEndTimes"] = cfg.comboEndTimes;
+        stateJson["comboWindowStarts"] = cfg.comboWindowStarts;
+        stateJson["comboBlendDurations"] = cfg.comboBlendDurations;
+        stateJson["comboExitBlendDuration"] = cfg.comboExitBlendDuration;
+        return stateJson;
+    }
+
 CombatStateMachineComponent::CombatStateMachineComponent(Actor* owner) : IComponent(owner) {}
 
 HEIN::CombatStateMachineComponent::~CombatStateMachineComponent()
@@ -219,149 +297,115 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
     }
 
     const StateConfig* activeCfg = GetCurrentStateConfig();
-    const std::string activeSlot = activeCfg ? activeCfg->activeWeaponSlot : std::string();
-    if (m_owner)
+    const std::string& activeSlot = activeCfg ? activeCfg->activeWeaponSlot : std::string();
+    const size_t childCount = m_owner ? m_owner->GetChildren().size() : 0;
+    if (!m_hasSyncedSlotFilter || activeSlot != m_lastSyncedSlotFilter || childCount != m_lastSyncedChildCount)
     {
-        if (ActorManager* mgr = m_owner->GetActorManager())
+        SyncWeaponSlotFilters(activeSlot);
+    }
+
+    const bool hitboxActive = IsWeaponHitboxActive();
+    if (!m_hasNotifiedWeaponState || hitboxActive != m_lastNotifiedWeaponActive)
+    {
+        m_hasNotifiedWeaponState = true;
+        m_lastNotifiedWeaponActive = hitboxActive;
+        if (m_owner)
         {
-            for (ActorID childID : m_owner->GetChildren())
-            {
-                if (Actor* child = mgr->GetActor(childID))
-                {
-                    if (auto* dd = child->GetComponent<DamageDealerComponent>())
-                    {
-                        dd->SetActiveSlotFilter(activeSlot);
-                    }
-                }
-            }
+            Messenger::Dispatch(
+                m_owner->GetID(),
+                hitboxActive ? Message::SET_WEAPON_ACTIVE : Message::SET_WEAPON_INACTIVE
+            );
         }
     }
 
-    Messenger::GetInstance()->Notify(m_owner->GetID(), IsWeaponHitboxActive() ? Message::SET_WEAPON_ACTIVE : Message::SET_WEAPON_INACTIVE);
-
     if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
     HEIN::CombatBlackBoard* blackboard = m_blackboard;
-    HEIN::PlayerBlackBoard* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
-    HEIN::BossBlackBoard* bossBB = blackboard ? blackboard->AsBoss() : nullptr;
 
-    if (bossBB)
+    if (blackboard && blackboard->UsesMultiParryStagger())
     {
-        if (bossBB->parryDecayTimer > 0.0f)
+        if (blackboard->parryDecayTimer > 0.0f)
         {
-            bossBB->parryDecayTimer -= deltaTime;
-            if (bossBB->parryDecayTimer <= 0.0f)
+            blackboard->parryDecayTimer -= deltaTime;
+            if (blackboard->parryDecayTimer <= 0.0f)
             {
-                bossBB->parryDecayTimer = 0.0f;
-                bossBB->currentParryCount = 0;
+                blackboard->parryDecayTimer = 0.0f;
+                blackboard->currentParryCount = 0;
             }
-        }
-
-        // Boss never consumes or depletes stamina (Elden Ring boss design)
-        if (blackboard)
-        {
-            blackboard->currentStamina = 100.0f;
-            blackboard->maxStamina = 100.0f;
         }
     }
 
     if (blackboard)
     {
-        if (playerBB)
+        if (blackboard->useStamina)
         {
-            if (IsBlocking())
+            if (blackboard->CanGuard() && IsBlocking())
             {
-                playerBB->blockActiveTimer += deltaTime;
+                blackboard->blockActiveTimer += deltaTime;
 
-                if (playerBB->blockCooldownTimer <= 0.0f && playerBB->currentBlockStamina < playerBB->maxBlockStamina)
+                if (blackboard->blockCooldownTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
                 {
-                    playerBB->currentBlockStamina += playerBB->blockHeldRecoveryRate * deltaTime;
-                    if (playerBB->currentBlockStamina >= playerBB->maxBlockStamina)
-                    {
-                        playerBB->currentBlockStamina = playerBB->maxBlockStamina;
-                    }
+                    blackboard->currentStamina = std::min(
+                        blackboard->maxStamina,
+                        blackboard->currentStamina + blackboard->blockHeldRecoveryRate * deltaTime
+                    );
                 }
             }
             else
             {
-                playerBB->blockActiveTimer = 0.0f;
+                if (blackboard->CanGuard())
+                {
+                    blackboard->blockActiveTimer = 0.0f;
+                }
 
-                // Do NOT regenerate stamina while actively Dodging, Attacking, or Staggered
-                bool isStaminaRegenLocked = (blackboard->currentStance == CombatStance::Dodging) ||
-                                            (blackboard->currentStance == CombatStance::Jumping) ||
-                                            blackboard->isJumping ||
-                                            IsAttacking() ||
-                                            (blackboard->currentStance == CombatStance::Staggered);
+                // Do NOT regenerate stamina while actively Dodging, Attacking, Jumping, or Staggered
+                const bool isStaminaRegenLocked = (blackboard->currentStance == CombatStance::Dodging) ||
+                                                  (blackboard->currentStance == CombatStance::Jumping) ||
+                                                  blackboard->isJumping ||
+                                                  IsAttacking() ||
+                                                  (blackboard->currentStance == CombatStance::Staggered);
 
                 if (!isStaminaRegenLocked)
                 {
-                    if (playerBB->staminaRegenDelayTimer > 0.0f)
+                    if (blackboard->staminaRegenTimer > 0.0f)
                     {
-                        playerBB->staminaRegenDelayTimer -= deltaTime;
-                        if (playerBB->staminaRegenDelayTimer < 0.0f) playerBB->staminaRegenDelayTimer = 0.0f;
+                        blackboard->staminaRegenTimer = std::max(0.0f, blackboard->staminaRegenTimer - deltaTime);
                     }
 
-                    if (playerBB->staminaRegenDelayTimer <= 0.0f && playerBB->currentBlockStamina < playerBB->maxBlockStamina)
+                    if (blackboard->staminaRegenTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
                     {
-                        playerBB->currentBlockStamina += playerBB->blockRecoveryRate * deltaTime;
+                        blackboard->currentStamina = std::min(
+                            blackboard->maxStamina,
+                            blackboard->currentStamina + blackboard->staminaRecoveryRate * deltaTime
+                        );
 
-                        if (playerBB->currentBlockStamina >= playerBB->maxBlockStamina)
+                        if (blackboard->CanGuard() && blackboard->currentStamina >= 30.0f)
                         {
-                            playerBB->currentBlockStamina = playerBB->maxBlockStamina;
-                        }
-
-                        if (playerBB->currentBlockStamina >= 30.0f)
-                        {
-                            playerBB->isBlockBroken = false;
+                            blackboard->isBlockBroken = false;
                         }
                     }
                 }
             }
-
-            if (playerBB->blockCooldownTimer > 0.0f)
-            {
-                playerBB->blockCooldownTimer -= deltaTime;
-                if (playerBB->blockCooldownTimer < 0.0f) playerBB->blockCooldownTimer = 0.0f;
-            }
-
-            if (playerBB->parryLockoutTimer > 0.0f)
-            {
-                playerBB->parryLockoutTimer -= deltaTime;
-                if (playerBB->parryLockoutTimer < 0.0f) playerBB->parryLockoutTimer = 0.0f;
-            }
-
-            if (playerBB->guardCounterWindowTimer > 0.0f)
-            {
-                playerBB->guardCounterWindowTimer -= deltaTime;
-                if (playerBB->guardCounterWindowTimer < 0.0f) playerBB->guardCounterWindowTimer = 0.0f;
-            }
-
-            // Sync unified stamina with base CombatBlackBoard
-            blackboard->currentStamina = std::max(0.0f, playerBB->currentBlockStamina);
-            blackboard->maxStamina = playerBB->maxBlockStamina;
         }
-        else if (blackboard->useStamina)
+        else
         {
-            bool isStaminaRegenLocked = (blackboard->currentStance == CombatStance::Dodging) ||
-                                        (blackboard->currentStance == CombatStance::Jumping) ||
-                                        blackboard->isJumping ||
-                                        IsAttacking() ||
-                                        (blackboard->currentStance == CombatStance::Staggered);
+            blackboard->currentStamina = blackboard->maxStamina;
+        }
 
-            if (!isStaminaRegenLocked)
+        if (blackboard->CanGuard())
+        {
+            if (blackboard->blockCooldownTimer > 0.0f)
             {
-                if (blackboard->baseStaminaRegenTimer > 0.0f)
-                {
-                    blackboard->baseStaminaRegenTimer -= deltaTime;
-                    if (blackboard->baseStaminaRegenTimer < 0.0f) blackboard->baseStaminaRegenTimer = 0.0f;
-                }
+                blackboard->blockCooldownTimer = std::max(0.0f, blackboard->blockCooldownTimer - deltaTime);
+            }
 
-                if (blackboard->baseStaminaRegenTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
-                {
-                    blackboard->currentStamina = std::min(
-                        blackboard->maxStamina,
-                        blackboard->currentStamina + blackboard->baseStaminaRecoveryRate * deltaTime
-                    );
-                }
+            if (blackboard->parryLockoutTimer > 0.0f)
+            {
+                blackboard->parryLockoutTimer = std::max(0.0f, blackboard->parryLockoutTimer - deltaTime);
+            }
+
+            if (blackboard->guardCounterWindowTimer > 0.0f)
+            {
+                blackboard->guardCounterWindowTimer = std::max(0.0f, blackboard->guardCounterWindowTimer - deltaTime);
             }
         }
 
@@ -467,6 +511,9 @@ void HEIN::CombatStateMachineComponent::ApplyPendingState()
         m_currentState->OnEnter(m_owner, this, m_pendingBlendDuration);
     }
 
+    const StateConfig* activeCfg = GetCurrentStateConfig();
+    SyncWeaponSlotFilters(activeCfg ? activeCfg->activeWeaponSlot : std::string());
+
     if (!previousStateName.empty() && previousStateName != m_currentStateName)
     {
         m_lastTransitionFrom = previousStateName;
@@ -475,10 +522,33 @@ void HEIN::CombatStateMachineComponent::ApplyPendingState()
     }
 }
 
+void HEIN::CombatStateMachineComponent::SyncWeaponSlotFilters(const std::string& activeSlot)
+{
+    m_hasSyncedSlotFilter = true;
+    m_lastSyncedSlotFilter = activeSlot;
+    m_lastSyncedChildCount = m_owner ? m_owner->GetChildren().size() : 0;
+
+    if (!m_owner) return;
+    if (ActorManager* mgr = m_owner->GetActorManager())
+    {
+        for (ActorID childID : m_owner->GetChildren())
+        {
+            if (Actor* child = mgr->GetActor(childID))
+            {
+                if (auto* dd = child->GetComponent<DamageDealerComponent>())
+                {
+                    dd->SetActiveSlotFilter(activeSlot);
+                }
+            }
+        }
+    }
+}
+
 void HEIN::CombatStateMachineComponent::AddState(const StateConfig& config)
 {
     m_stateConfigs[config.stateName] = config;
     m_states[config.stateName] = std::make_unique<UniversalCombatState>(&m_stateConfigs[config.stateName]);
+    InvalidateNodeGraph();
 
     if (m_currentState == nullptr && m_pendingState == nullptr)
     {
@@ -491,6 +561,7 @@ void HEIN::CombatStateMachineComponent::AddState(const std::string& stateName, s
 {
     m_stateConfigs[stateName] = config;
     m_states[stateName] = std::move(state);
+    InvalidateNodeGraph();
 
     if (m_currentState == nullptr && m_pendingState == nullptr)
     {
@@ -504,6 +575,9 @@ void HEIN::CombatStateMachineComponent::RebuildAllStates()
     m_states.clear();
     m_currentState = nullptr;
     m_pendingState = nullptr;
+    m_hasSyncedSlotFilter = false;
+    m_hasNotifiedWeaponState = false;
+    InvalidateNodeGraph();
 
     for (const auto& [name, config] : m_stateConfigs)
     {
@@ -571,27 +645,24 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
     {
         if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
         HEIN::CombatBlackBoard* blackboard = m_blackboard;
-        HEIN::PlayerBlackBoard* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
 
         if (messageID == Message::PLAYER_ACTION_ATTACK)
         {
-            if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
+            if (blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina()) return;
         }
         if (messageID == Message::PLAYER_ACTION_DODGE)
         {
             if (blackboard && blackboard->dodgeCooldownTimer > 0.0f) return;
-            if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
-            if (!playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
+            if (blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
         if (messageID == Message::PLAYER_ACTION_BLOCK)
         {
-            if (playerBB && (playerBB->isBlockBroken || playerBB->currentBlockStamina <= 0.0f)) return;
+            if (blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina()) return;
         }
         if (messageID == Message::PLAYER_ACTION_JUMP)
         {
             if (blackboard && (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping)) return;
-            if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken)) return;
-            if (!playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
+            if (blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
 
         m_messageBuffer.clear();
@@ -618,7 +689,6 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
     {
         if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
         auto* blackboard = m_blackboard;
-        auto* playerBB = blackboard ? blackboard->AsPlayer() : nullptr;
         if (currentMessage == Message::PLAYER_ACTION_DODGE && blackboard && blackboard->dodgeCooldownTimer > 0.0f)
         {
             m_messageBuffer.clear();
@@ -630,13 +700,13 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
             m_messageBuffer.clear();
             return;
         }
-        if (playerBB && (playerBB->currentBlockStamina <= 0.0f || playerBB->isBlockBroken))
+        if (currentMessage == Message::PLAYER_ACTION_ATTACK && blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina())
         {
             m_messageBuffer.clear();
             return;
         }
         if ((currentMessage == Message::PLAYER_ACTION_DODGE || currentMessage == Message::PLAYER_ACTION_JUMP) &&
-            !playerBB && blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())
+            blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())
         {
             m_messageBuffer.clear();
             return;
@@ -681,28 +751,6 @@ bool HEIN::CombatStateMachineComponent::IsGuardCounter() const
 {
     if (m_currentState != nullptr) return m_currentState->IsGuardCounterState();
     return false;
-}
-
-void HEIN::CombatStateMachineComponent::OnTriggerOverLap(const HEIN::TriggerEventPayLoad& payLoad)
-{
-    // Keeping original hit detection payload stub
-    if (payLoad.triggerA->GetOwner() != GetOwner() && payLoad.triggerB->GetOwner() != GetOwner()) return;
-
-    HEIN::ColliderComponent* myHurtBox = nullptr;
-    HEIN::ColliderComponent* enemyHitBox = nullptr;
-
-    if (payLoad.triggerA->GetOwner() == GetOwner())
-    {
-        myHurtBox = payLoad.triggerA;
-        enemyHitBox = payLoad.triggerB;
-    }
-    else
-    {
-        myHurtBox = payLoad.triggerB;
-        enemyHitBox = payLoad.triggerA;
-    }
-
-    if (enemyHitBox->GetColliderTag() == L"SwordHitbox") {}
 }
 
 bool HEIN::CombatStateMachineComponent::LoadFromConfigFile(const std::string& path)
@@ -774,79 +822,7 @@ bool HEIN::CombatStateMachineComponent::SaveToConfigFile(const std::string& path
 
     for (const auto& [name, cfg] : m_stateConfigs)
     {
-        nlohmann::json stateJson;
-        stateJson["name"] = cfg.stateName;
-        stateJson["type"] = cfg.stateType;
-        stateJson["animationName"] = cfg.animationName;
-        stateJson["secondaryAnimationName"] = cfg.secondaryAnimationName;
-        stateJson["moveSpeed"] = cfg.moveSpeed;
-        stateJson["stateDuration"] = cfg.stateDuration;
-        stateJson["turnSpeed"] = cfg.turnSpeed;
-        stateJson["isLooping"] = cfg.isLooping;
-        stateJson["isAttack"] = cfg.isAttack;
-        stateJson["isBlock"] = cfg.isBlock;
-        stateJson["isGuardCounter"] = cfg.isGuardCounter;
-        stateJson["lockMovementDirection"] = cfg.lockMovementDirection;
-        stateJson["invincibilityStart"] = cfg.invincibilityStart;
-        stateJson["invincibilityEnd"] = cfg.invincibilityEnd;
-        stateJson["windupPauseStart"] = cfg.windupPauseStart;
-        stateJson["windupPauseDuration"] = cfg.windupPauseDuration;
-        stateJson["windupTimeScale"] = cfg.windupTimeScale;
-        stateJson["strikeSpeedMultiplier"] = cfg.strikeSpeedMultiplier;
-        stateJson["hitstopFrames"] = cfg.hitstopFrames;
-        stateJson["hitboxStart"] = cfg.hitboxStart;
-        stateJson["hitboxEnd"] = cfg.hitboxEnd;
-        stateJson["combatStateType"] = CombatStateTypeToString(cfg.stateTypeEnum);
-        stateJson["staminaCost"] = cfg.staminaCost;
-        stateJson["manaCost"] = cfg.manaCost;
-        stateJson["staminaRegenDelay"] = cfg.staminaRegenDelay;
-        stateJson["staminaDamage"] = cfg.staminaDamage;
-        stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
-        stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
-        stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
-        stateJson["colliderModifiers"] = nlohmann::json::array();
-        for (const auto& mod : cfg.colliderModifiers)
-        {
-            nlohmann::json modJson;
-            modJson["colliderTag"] = mod.colliderTag;
-            modJson["startTime"] = mod.startTime;
-            modJson["endTime"] = mod.endTime;
-            modJson["enableCollider"] = mod.enableCollider;
-            modJson["followRootMotionY"] = mod.followRootMotionY;
-            modJson["heightScale"] = mod.heightScale;
-            modJson["radiusScale"] = mod.radiusScale;
-            modJson["offsetDelta"] = { mod.offsetDelta.x, mod.offsetDelta.y, mod.offsetDelta.z };
-            stateJson["colliderModifiers"].push_back(modJson);
-        }
-
-        stateJson["effects"] = nlohmann::json::array();
-        for (const auto& eff : cfg.effects)
-        {
-            stateJson["effects"].push_back(SerializeStateEffectConfig(eff));
-        }
-
-        stateJson["transitions"] = nlohmann::json::object();
-        for (const auto& [eventKey, transition] : cfg.transitions)
-        {
-            stateJson["transitions"][eventKey] = {
-                {"targetState", transition.targetState},
-                {"blendDuration", transition.blendDuration},
-                {"triggerEvent", transition.triggerEvent},
-                {"hasExitTime", transition.hasExitTime},
-                {"windowStart", transition.windowStart},
-                {"windowEnd", transition.windowEnd},
-                {"canInterrupt", transition.canInterrupt},
-                {"requireHit", transition.requireHit}
-            };
-        }
-
-        stateJson["comboAnimationNames"] = cfg.comboAnimationNames;
-        stateJson["comboEndTimes"] = cfg.comboEndTimes;
-        stateJson["comboWindowStarts"] = cfg.comboWindowStarts;
-        stateJson["comboBlendDurations"] = cfg.comboBlendDurations;
-        stateJson["comboExitBlendDuration"] = cfg.comboExitBlendDuration;
-
-        data["states"].push_back(stateJson);
+        data["states"].push_back(SerializeStateConfigToJSON(cfg));
     }
 
     file << data.dump(4);
@@ -873,65 +849,7 @@ nlohmann::json HEIN::CombatStateMachineComponent::Serialize()
     data["states"] = nlohmann::json::array();
     for (const auto& [name, cfg] : m_stateConfigs)
     {
-        nlohmann::json stateJson;
-        stateJson["name"] = cfg.stateName;
-        stateJson["type"] = cfg.stateType;
-        stateJson["animationName"] = cfg.animationName;
-        stateJson["secondaryAnimationName"] = cfg.secondaryAnimationName;
-        stateJson["moveSpeed"] = cfg.moveSpeed;
-        stateJson["stateDuration"] = cfg.stateDuration;
-        stateJson["turnSpeed"] = cfg.turnSpeed;
-        stateJson["isLooping"] = cfg.isLooping;
-        stateJson["isAttack"] = cfg.isAttack;
-        stateJson["isBlock"] = cfg.isBlock;
-        stateJson["isGuardCounter"] = cfg.isGuardCounter;
-        stateJson["lockMovementDirection"] = cfg.lockMovementDirection;
-        stateJson["invincibilityStart"] = cfg.invincibilityStart;
-        stateJson["invincibilityEnd"] = cfg.invincibilityEnd;
-        stateJson["windupPauseStart"] = cfg.windupPauseStart;
-        stateJson["windupPauseDuration"] = cfg.windupPauseDuration;
-        stateJson["windupTimeScale"] = cfg.windupTimeScale;
-        stateJson["strikeSpeedMultiplier"] = cfg.strikeSpeedMultiplier;
-        stateJson["hitstopFrames"] = cfg.hitstopFrames;
-        stateJson["hitboxStart"] = cfg.hitboxStart;
-        stateJson["hitboxEnd"] = cfg.hitboxEnd;
-        stateJson["combatStateType"] = CombatStateTypeToString(cfg.stateTypeEnum);
-        stateJson["staminaCost"] = cfg.staminaCost;
-        stateJson["manaCost"] = cfg.manaCost;
-        stateJson["staminaRegenDelay"] = cfg.staminaRegenDelay;
-        stateJson["staminaDamage"] = cfg.staminaDamage;
-        stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
-        stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
-        stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
-
-        stateJson["effects"] = nlohmann::json::array();
-        for (const auto& eff : cfg.effects)
-        {
-            stateJson["effects"].push_back(SerializeStateEffectConfig(eff));
-        }
-
-        stateJson["transitions"] = nlohmann::json::object();
-        for (const auto& [eventKey, transition] : cfg.transitions)
-        {
-            stateJson["transitions"][eventKey] = {
-                {"targetState", transition.targetState},
-                {"blendDuration", transition.blendDuration},
-                {"triggerEvent", transition.triggerEvent},
-                {"hasExitTime", transition.hasExitTime},
-                {"windowStart", transition.windowStart},
-                {"windowEnd", transition.windowEnd},
-                {"canInterrupt", transition.canInterrupt},
-                {"requireHit", transition.requireHit}
-            };
-        }
-
-        stateJson["comboAnimationNames"] = cfg.comboAnimationNames;
-        stateJson["comboEndTimes"] = cfg.comboEndTimes;
-        stateJson["comboWindowStarts"] = cfg.comboWindowStarts;
-        stateJson["comboBlendDurations"] = cfg.comboBlendDurations;
-        stateJson["comboExitBlendDuration"] = cfg.comboExitBlendDuration;
-
-        data["states"].push_back(stateJson);
+        data["states"].push_back(SerializeStateConfigToJSON(cfg));
     }
     return data;
 }
@@ -979,6 +897,8 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             if (stateJson.contains("type")) cfg.stateType = stateJson["type"].get<std::string>();
             if (stateJson.contains("animationName")) cfg.animationName = stateJson["animationName"].get<std::string>();
             if (stateJson.contains("secondaryAnimationName")) cfg.secondaryAnimationName = stateJson["secondaryAnimationName"].get<std::string>();
+            if (stateJson.contains("useLocomotionBase")) cfg.useLocomotionBase = stateJson["useLocomotionBase"].get<bool>();
+            if (stateJson.contains("overlayLoops")) cfg.overlayLoops = stateJson["overlayLoops"].get<bool>();
             if (stateJson.contains("moveSpeed")) cfg.moveSpeed = stateJson["moveSpeed"].get<float>();
             if (stateJson.contains("stateDuration")) cfg.stateDuration = stateJson["stateDuration"].get<float>();
             if (stateJson.contains("turnSpeed")) cfg.turnSpeed = stateJson["turnSpeed"].get<float>();
@@ -993,7 +913,10 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             {
                 cfg.isBlock = true;
                 cfg.isLooping = true;
-                cfg.moveSpeed = 0.0f;
+                if (!stateJson.contains("moveSpeed"))
+                {
+                    cfg.moveSpeed = 0.0f;
+                }
             }
             if (stateJson.contains("isGuardCounter")) cfg.isGuardCounter = stateJson["isGuardCounter"].get<bool>();
             if (stateJson.contains("isDeath")) cfg.isDeath = stateJson["isDeath"].get<bool>();
@@ -1295,12 +1218,16 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
 }
 
 #if HEIN_WITH_EDITOR
-void HEIN::CombatStateMachineComponent::RenderNodeGraph()
+void HEIN::CombatStateMachineComponent::RebuildNodeGraphTopology()
 {
-    GenericGraphDesc graph;
-    graph.graphTitle = "Combat State Machine - Node View";
-    graph.activeNodeName = m_currentStateName;
-    graph.onRenderToolbarExtra = [this]()
+    m_cachedGraphDesc.nodes.clear();
+    m_cachedGraphDesc.links.clear();
+    m_cachedNodeIdToName.clear();
+    m_cachedGraphNodes.clear();
+    m_cachedGraphLinks.clear();
+
+    m_cachedGraphDesc.graphTitle = "Combat State Machine - Node View";
+    m_cachedGraphDesc.onRenderToolbarExtra = [this]()
     {
         if (ImGui::Button("Open State Editor Window"))
         {
@@ -1312,27 +1239,17 @@ void HEIN::CombatStateMachineComponent::RenderNodeGraph()
     int pinId = 1000;
     int linkId = 5000;
 
-    std::unordered_map<int, std::string> nodeIdToName;
     std::unordered_map<std::string, int> stateToInputPin;
     std::unordered_map<std::string, int> transitionToOutputPin;
+    m_cachedGraphDesc.nodes.reserve(m_stateConfigs.size());
+    m_cachedGraphNodes.reserve(m_stateConfigs.size());
 
-    // Build Generic Nodes
+    // Build cached Generic Nodes
     for (const auto& [name, cfg] : m_stateConfigs)
     {
         GenericGraphNode node;
         node.id = nodeId;
         node.title = name;
-        node.isActive = (name == m_currentStateName);
-
-        if (node.isActive && m_currentState)
-        {
-            if (auto* universalState = dynamic_cast<UniversalCombatState*>(m_currentState))
-            {
-                float duration = universalState->GetDuration();
-                float timer = universalState->GetTimer();
-                node.progress = (duration > 0.0f) ? (timer / duration) : 0.0f;
-            }
-        }
 
         char subBuf[128];
         sprintf_s(subBuf, "Anim: %s | Dur: %.2fs | Spd: %.1f", cfg.animationName.c_str(), cfg.stateDuration, cfg.moveSpeed);
@@ -1343,41 +1260,91 @@ void HEIN::CombatStateMachineComponent::RenderNodeGraph()
         stateToInputPin[name] = pinId++;
 
         // Output Pins (Transitions)
+        node.outputPins.reserve(cfg.transitions.size());
         for (const auto& [eventTag, transition] : cfg.transitions)
         {
             node.outputPins.push_back({ pinId, eventTag + " -> " + transition.targetState, false });
-            transitionToOutputPin[name + eventTag] = pinId++;
+            transitionToOutputPin[name + "\n" + eventTag] = pinId++;
         }
 
-        nodeIdToName[nodeId] = name;
-        graph.nodes.push_back(node);
+        m_cachedNodeIdToName[nodeId] = name;
+        m_cachedGraphNodes.push_back({ name, m_cachedGraphDesc.nodes.size() });
+        m_cachedGraphDesc.nodes.push_back(std::move(node));
         nodeId++;
     }
 
-    // Build Generic Links with dynamic chromatic pulse
+    // Build cached Generic Links
     for (const auto& [name, cfg] : m_stateConfigs)
     {
         for (const auto& [eventTag, transition] : cfg.transitions)
         {
-            if (stateToInputPin.find(transition.targetState) != stateToInputPin.end())
+            auto targetIt = stateToInputPin.find(transition.targetState);
+            if (targetIt != stateToInputPin.end())
             {
                 GenericGraphLink link;
                 link.id = linkId++;
-                link.startPinId = transitionToOutputPin[name + eventTag];
-                link.endPinId = stateToInputPin[transition.targetState];
-                link.isPulsing = (m_transitionPulseTimer > 0.0f && name == m_lastTransitionFrom && transition.targetState == m_lastTransitionTo);
-                link.pulseTimer = m_transitionPulseTimer;
-                graph.links.push_back(link);
+                link.startPinId = transitionToOutputPin[name + "\n" + eventTag];
+                link.endPinId = targetIt->second;
+
+                m_cachedGraphLinks.push_back({ name, transition.targetState, m_cachedGraphDesc.links.size() });
+                m_cachedGraphDesc.links.push_back(std::move(link));
             }
         }
     }
+}
+
+void HEIN::CombatStateMachineComponent::UpdateNodeGraphRuntimeState()
+{
+    m_cachedGraphDesc.activeNodeName = m_currentStateName;
+
+    float currentProgress = 0.0f;
+    if (m_currentState)
+    {
+        if (auto* universalState = dynamic_cast<UniversalCombatState*>(m_currentState))
+        {
+            const float duration = universalState->GetDuration();
+            const float timer = universalState->GetTimer();
+            currentProgress = (duration > 0.0f) ? (timer / duration) : 0.0f;
+        }
+    }
+
+    for (const CachedFSMNodeEntry& entry : m_cachedGraphNodes)
+    {
+        GenericGraphNode& node = m_cachedGraphDesc.nodes[entry.graphNodeIndex];
+        node.isActive = (entry.stateName == m_currentStateName);
+        node.progress = node.isActive ? currentProgress : 0.0f;
+    }
+
+    for (const CachedFSMLinkEntry& entry : m_cachedGraphLinks)
+    {
+        GenericGraphLink& link = m_cachedGraphDesc.links[entry.graphLinkIndex];
+        link.isPulsing = (m_transitionPulseTimer > 0.0f &&
+            entry.fromState == m_lastTransitionFrom &&
+            entry.targetState == m_lastTransitionTo);
+        link.pulseTimer = m_transitionPulseTimer;
+    }
+}
+
+void HEIN::CombatStateMachineComponent::RenderNodeGraph()
+{
+    if (m_nodeGraphDirty)
+    {
+        RebuildNodeGraphTopology();
+        m_nodeGraphDirty = false;
+    }
+
+    UpdateNodeGraphRuntimeState();
 
     int selectedNodeId = 0;
-    m_nodeGraphView.Render(graph, &m_showNodeEditor, &selectedNodeId);
+    m_nodeGraphView.Render(m_cachedGraphDesc, &m_showNodeEditor, &selectedNodeId);
 
-    if (selectedNodeId > 0 && nodeIdToName.find(selectedNodeId) != nodeIdToName.end())
+    if (selectedNodeId > 0)
     {
-        m_selectedNodeName = nodeIdToName[selectedNodeId];
+        auto it = m_cachedNodeIdToName.find(selectedNodeId);
+        if (it != m_cachedNodeIdToName.end())
+        {
+            m_selectedNodeName = it->second;
+        }
     }
 }
 
@@ -1463,6 +1430,9 @@ void HEIN::CombatStateMachineComponent::RenderStateDetailsWindow()
             cfg.secondaryAnimationName = secAnimBuf;
             configChanged = true;
         }
+        if (ImGui::Checkbox("Use Locomotion Base", &cfg.useLocomotionBase)) configChanged = true;
+        ImGui::SameLine();
+        if (ImGui::Checkbox("Overlay Loops", &cfg.overlayLoops)) configChanged = true;
 
         if (ImGui::DragFloat("Move Speed", &cfg.moveSpeed, 0.5f, 0.0f, 100.0f)) configChanged = true;
         if (ImGui::DragFloat("State Duration", &cfg.stateDuration, 0.05f, 0.0f, 10.0f)) configChanged = true;
@@ -1584,23 +1554,20 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 m_owner->IsHitstopped() ? "FROZEN" : "Active",
                 m_owner->GetHitstopTimer());
 
-            if (auto* pbb = m_owner->GetComponent<PlayerBlackBoard>())
+            if (auto* bb = m_owner->GetComponent<CombatBlackBoard>(); bb && bb->useStamina)
             {
-                if (ImGui::TreeNodeEx("Player Stamina Tuning", ImGuiTreeNodeFlags_DefaultOpen))
+                if (ImGui::TreeNodeEx("Stamina Tuning", ImGuiTreeNodeFlags_DefaultOpen))
                 {
-                    float stamPct = (pbb->maxBlockStamina > 0.0f) ? (pbb->currentBlockStamina / pbb->maxBlockStamina) : 0.0f;
+                    float stamPct = (bb->maxStamina > 0.0f) ? (bb->currentStamina / bb->maxStamina) : 0.0f;
                     char stamBuf[64];
-                    sprintf_s(stamBuf, "%.1f / %.1f (%.0f%%)", pbb->currentBlockStamina, pbb->maxBlockStamina, stamPct * 100.0f);
+                    sprintf_s(stamBuf, "%.1f / %.1f (%.0f%%)", bb->currentStamina, bb->maxStamina, stamPct * 100.0f);
                     ImGui::ProgressBar(std::clamp(stamPct, 0.0f, 1.0f), ImVec2(-1.0f, 18.0f), stamBuf);
 
-                    if (ImGui::DragFloat("Stamina Recovery Rate (/s)", &pbb->staminaRecoveryRate, 0.5f, 0.0f, 300.0f, "%.1f pts/sec"))
-                    {
-                        pbb->blockRecoveryRate = pbb->staminaRecoveryRate;
-                    }
-                    ImGui::DragFloat("Blocking Recovery Rate (/s)", &pbb->blockHeldRecoveryRate, 0.5f, 0.0f, 150.0f, "%.1f pts/sec");
-                    ImGui::DragFloat("Base Stamina Regen Delay (s)", &pbb->baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
-                    ImGui::DragFloat("Exhaustion Penalty Delay (s)", &pbb->exhaustedRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
-                    ImGui::DragFloat("Max Stamina", &pbb->maxBlockStamina, 1.0f, 10.0f, 1000.0f, "%.0f");
+                    ImGui::DragFloat("Stamina Recovery Rate (/s)", &bb->staminaRecoveryRate, 0.5f, 0.0f, 300.0f, "%.1f pts/sec");
+                    ImGui::DragFloat("Blocking Recovery Rate (/s)", &bb->blockHeldRecoveryRate, 0.5f, 0.0f, 150.0f, "%.1f pts/sec");
+                    ImGui::DragFloat("Base Stamina Regen Delay (s)", &bb->baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
+                    ImGui::DragFloat("Exhaustion Penalty Delay (s)", &bb->exhaustedRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
+                    ImGui::DragFloat("Max Stamina", &bb->maxStamina, 1.0f, 10.0f, 1000.0f, "%.0f");
                     ImGui::TreePop();
                 }
             }
@@ -1682,6 +1649,9 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 cfg.secondaryAnimationName = secAnimBuf;
                 configChanged = true;
             }
+            if (ImGui::Checkbox("Use Locomotion Base", &cfg.useLocomotionBase)) configChanged = true;
+            ImGui::SameLine();
+            if (ImGui::Checkbox("Overlay Loops", &cfg.overlayLoops)) configChanged = true;
 
             if (ImGui::DragFloat("Move Speed", &cfg.moveSpeed, 0.5f, 0.0f, 100.0f)) configChanged = true;
             if (ImGui::DragFloat("State Duration", &cfg.stateDuration, 0.05f, 0.0f, 10.0f)) configChanged = true;

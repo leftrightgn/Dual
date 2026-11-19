@@ -1,6 +1,5 @@
 #include "pch.h"
 #include <functional>
-#include "../Factory/ActorFactory.h"
 #include "BehaviourTreeComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "CombatStateMachineComponent.h"
@@ -27,13 +26,14 @@ void HEIN::BehaviourTreeComponent::Initialize(
 	m_rootNode = std::move(root);
 	m_actorManager = manager;
 	m_targetID = targetID;
+	InvalidateNodeGraph();
 }
 
 void HEIN::BehaviourTreeComponent::EnsureInitialized()
 {
-	if (!m_rootNode && m_owner)
+	if (!m_rootNode && m_owner && s_defaultInitializer)
 	{
-		HEIN::ActorFactory::SetupEnemyAI(m_owner, m_actorManager, m_targetID);
+		s_defaultInitializer(m_owner, m_actorManager, m_targetID);
 	}
 }
 
@@ -229,6 +229,97 @@ void HEIN::BehaviourTreeComponent::OnInspectorGUI(GameContext& /*gamecontext*/) 
 #endif
 
 #if HEIN_WITH_EDITOR
+void HEIN::BehaviourTreeComponent::RebuildNodeGraphTopology()
+{
+	m_cachedGraphDesc.nodes.clear();
+	m_cachedGraphDesc.links.clear();
+	m_cachedNodeEntries.clear();
+	m_cachedGraphDesc.graphTitle = "Behaviour Tree - Visual Node View";
+	m_cachedRootPtr = m_rootNode.get();
+
+	if (!m_rootNode) return;
+
+	int nextNodeId = 1;
+	int nextPinId = 1000;
+	int nextLinkId = 5000;
+
+	std::function<int(const BTNode*, int)> traverseNode = [&](const BTNode* node, int parentOutputPinId) -> int
+	{
+		if (!node) return 0;
+
+		const int currentId = nextNodeId++;
+		GenericGraphNode gNode;
+		gNode.id = currentId;
+		gNode.title = node->GetNodeName();
+		gNode.subtitle = node->GetNodeDetails();
+
+		// Input pin (connects to parent)
+		const int inputPinId = nextPinId++;
+		gNode.inputPins.push_back({ inputPinId, "In", true });
+
+		int incomingLinkIndex = -1;
+		if (parentOutputPinId > 0)
+		{
+			GenericGraphLink link;
+			link.id = nextLinkId++;
+			link.startPinId = parentOutputPinId;
+			link.endPinId = inputPinId;
+			link.isPulsing = false;
+			link.pulseTimer = 0.5f;
+			incomingLinkIndex = static_cast<int>(m_cachedGraphDesc.links.size());
+			m_cachedGraphDesc.links.push_back(std::move(link));
+		}
+
+		// Child output pins
+		const size_t childCount = node->GetChildCount();
+		gNode.outputPins.reserve(childCount);
+		for (size_t i = 0; i < childCount; ++i)
+		{
+			const int outputPinId = nextPinId++;
+			char pinLabel[32];
+			sprintf_s(pinLabel, "[%zu]", i + 1);
+			gNode.outputPins.push_back({ outputPinId, pinLabel, false });
+
+			const BTNode* child = node->GetChild(i);
+			traverseNode(child, outputPinId);
+		}
+
+		const size_t graphNodeIndex = m_cachedGraphDesc.nodes.size();
+		m_cachedGraphDesc.nodes.push_back(std::move(gNode));
+		m_cachedNodeEntries.push_back({ node, graphNodeIndex, incomingLinkIndex });
+		return currentId;
+	};
+
+	traverseNode(m_rootNode.get(), 0);
+}
+
+void HEIN::BehaviourTreeComponent::UpdateNodeGraphRuntimeState()
+{
+	HEIN::CombatBlackBoard* blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
+	if (blackboard)
+	{
+		m_cachedGraphDesc.activeNodeName = blackboard->activeNodeName;
+	}
+	else
+	{
+		m_cachedGraphDesc.activeNodeName.clear();
+	}
+
+	const std::string& activeName = m_cachedGraphDesc.activeNodeName;
+	for (const CachedBTNodeEntry& entry : m_cachedNodeEntries)
+	{
+		GenericGraphNode& gNode = m_cachedGraphDesc.nodes[entry.graphNodeIndex];
+		const bool isRunning = (entry.node->GetState() == BTNodeState::Running) ||
+			(!activeName.empty() && activeName.find(gNode.title) != std::string::npos);
+		gNode.isActive = isRunning;
+
+		if (entry.incomingLinkIndex >= 0)
+		{
+			m_cachedGraphDesc.links[static_cast<size_t>(entry.incomingLinkIndex)].isPulsing = isRunning;
+		}
+	}
+}
+
 void HEIN::BehaviourTreeComponent::RenderNodeGraph()
 {
 	EnsureInitialized();
@@ -242,73 +333,21 @@ void HEIN::BehaviourTreeComponent::RenderNodeGraph()
 			{
 				EnsureInitialized();
 			}
-			ImGui::End();
 		}
+		ImGui::End();
 		return;
 	}
 
-	GenericGraphDesc graph;
-	graph.graphTitle = "Behaviour Tree - Visual Node View";
-
-	HEIN::CombatBlackBoard* blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
-	std::string activeName = blackboard ? blackboard->activeNodeName : "";
-	graph.activeNodeName = activeName;
-
-	int nextNodeId = 1;
-	int nextPinId = 1000;
-	int nextLinkId = 5000;
-
-	std::function<int(const BTNode*, int)> traverseNode = [&](const BTNode* node, int parentOutputPinId) -> int
+	if (m_nodeGraphDirty || m_cachedRootPtr != m_rootNode.get())
 	{
-		if (!node) return 0;
+		RebuildNodeGraphTopology();
+		m_nodeGraphDirty = false;
+	}
 
-		int currentId = nextNodeId++;
-		GenericGraphNode gNode;
-		gNode.id = currentId;
-		gNode.title = node->GetNodeName();
-		gNode.subtitle = node->GetNodeDetails();
-
-		// Highlight currently running node
-		bool isRunning = (node->GetState() == BTNodeState::Running) ||
-		                 (!activeName.empty() && activeName.find(gNode.title) != std::string::npos);
-		gNode.isActive = isRunning;
-
-		// Input pin (connects to parent)
-		int inputPinId = nextPinId++;
-		gNode.inputPins.push_back({ inputPinId, "In", true });
-
-		if (parentOutputPinId > 0)
-		{
-			GenericGraphLink link;
-			link.id = nextLinkId++;
-			link.startPinId = parentOutputPinId;
-			link.endPinId = inputPinId;
-			link.isPulsing = isRunning;
-			link.pulseTimer = 0.5f;
-			graph.links.push_back(link);
-		}
-
-		// Child output pins
-		size_t childCount = node->GetChildCount();
-		for (size_t i = 0; i < childCount; ++i)
-		{
-			int outputPinId = nextPinId++;
-			char pinLabel[32];
-			sprintf_s(pinLabel, "[%zu]", i + 1);
-			gNode.outputPins.push_back({ outputPinId, pinLabel, false });
-
-			const BTNode* child = node->GetChild(i);
-			traverseNode(child, outputPinId);
-		}
-
-		graph.nodes.push_back(gNode);
-		return currentId;
-	};
-
-	traverseNode(m_rootNode.get(), 0);
+	UpdateNodeGraphRuntimeState();
 
 	int selectedNodeId = 0;
-	m_nodeGraphView.Render(graph, &m_showNodeEditor, &selectedNodeId);
+	m_nodeGraphView.Render(m_cachedGraphDesc, &m_showNodeEditor, &selectedNodeId);
 }
 #else
 void HEIN::BehaviourTreeComponent::RenderNodeGraph() {}

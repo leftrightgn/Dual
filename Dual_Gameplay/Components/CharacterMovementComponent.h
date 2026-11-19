@@ -53,6 +53,7 @@ namespace HEIN
 		bool m_cancelMoveOnStagger = true;
 		bool m_autoCrossfadeLocomotion = false;
 		bool m_allowLockOnFacing = true;
+		bool m_strafeWhileLockedOn = true;
 
 	public:
 		CharacterMovementComponent(Actor* owner);
@@ -84,6 +85,9 @@ namespace HEIN
 
 		bool GetAllowLockOnFacing() const { return m_allowLockOnFacing; }
 		void SetAllowLockOnFacing(bool enable) { m_allowLockOnFacing = enable; }
+
+		bool GetStrafeWhileLockedOn() const { return m_strafeWhileLockedOn; }
+		void SetStrafeWhileLockedOn(bool enable) { m_strafeWhileLockedOn = enable; }
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 

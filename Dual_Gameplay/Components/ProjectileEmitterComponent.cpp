@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Components/ProjectileEmitterComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/PlayerBlackBoard.h"
+#include "Combat/CombatDamageResolver.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CombatStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
@@ -13,6 +13,7 @@
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/DebugingTools/DebugCollisionRenderer.h"
 #include "../../External/Engine/Entities/ActorManager.h"
+#include "../../External/Engine/Framework/Game.h"
 #include "../../External/Engine/Message/Messenger.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -70,21 +71,45 @@ namespace
 		std::unique_ptr<DirectX::BasicEffect> effect;
 		UINT indexCount = 0;
 		std::unordered_map<std::string, std::unique_ptr<DirectX::Model>> customModels;
+
+		void Reset()
+		{
+			device = nullptr;
+			vb.Reset();
+			ib.Reset();
+			inputLayout.Reset();
+			effect.reset();
+			indexCount = 0;
+			customModels.clear();
+		}
 	};
+
+	ProceduralBoulderGPUResources& GetProjectileGPUResourcesStorage()
+	{
+		static ProceduralBoulderGPUResources s_res;
+		return s_res;
+	}
 
 	ProceduralBoulderGPUResources& GetProjectileGPUResources(ID3D11Device* device)
 	{
-		static ProceduralBoulderGPUResources s_res;
+		static const bool s_registeredCleanup = []()
+		{
+			Game::RegisterDeviceCleanupCallback([]()
+			{
+				GetProjectileGPUResourcesStorage().Reset();
+			});
+			return true;
+		}();
+		(void)s_registeredCleanup;
+
+		ProceduralBoulderGPUResources& s_res = GetProjectileGPUResourcesStorage();
 		if (!device || s_res.device == device)
 		{
 			return s_res;
 		}
 
+		s_res.Reset();
 		s_res.device = device;
-		s_res.vb.Reset();
-		s_res.ib.Reset();
-		s_res.inputLayout.Reset();
-		s_res.customModels.clear();
 
 		s_res.effect = std::make_unique<DirectX::BasicEffect>(device);
 		s_res.effect->SetVertexColorEnabled(true);
@@ -630,60 +655,6 @@ void ProjectileEmitterComponent::ApplyHitToTarget(
 	auto* health = target->GetComponent<HealthComponent>();
 	if (!health || health->isDead() || health->IsInvincible()) return;
 
-	float finalDamage = proj.damage * damageScale;
-	auto* targetSM = target->GetComponent<CombatStateMachineComponent>();
-	auto* targetPlayerBB = target->GetComponent<PlayerBlackBoard>();
-
-	bool isBlocked = false;
-	bool isParried = false;
-	bool skipHitStun = false;
-	float knockbackScale = damageScale;
-
-	if (targetSM && targetSM->IsBlocking() && targetPlayerBB &&
-		!targetPlayerBB->isBlockBroken && targetPlayerBB->currentBlockStamina > 0.0f)
-	{
-		isBlocked = true;
-		const bool canParry = (targetPlayerBB->blockActiveTimer <= targetPlayerBB->parryActiveWindow &&
-							   targetPlayerBB->parryLockoutTimer <= 0.0f);
-		if (canParry)
-		{
-			isParried = true;
-			finalDamage = 0.0f;
-			knockbackScale = 0.0f;
-			targetPlayerBB->currentBlockStamina = std::min(
-				targetPlayerBB->maxBlockStamina,
-				targetPlayerBB->currentBlockStamina + targetPlayerBB->parryStaminaRestore
-			);
-			targetPlayerBB->guardCounterWindowTimer = targetPlayerBB->guardCounterWindowDuration;
-		}
-		else
-		{
-			float staminaCost = finalDamage * (1.0f - (targetPlayerBB->guardBoost / GameConstants::Combat::GuardPercentDivisor));
-			targetPlayerBB->currentBlockStamina -= std::max(5.0f, staminaCost);
-			if (targetPlayerBB->currentBlockStamina <= 0.0f)
-			{
-				targetPlayerBB->currentBlockStamina = 0.0f;
-				targetPlayerBB->isBlockBroken = true;
-				targetPlayerBB->staminaRegenDelayTimer = targetPlayerBB->guardBreakDelayTimer;
-				finalDamage *= targetPlayerBB->guardBreakChipDamageRatio;
-				isBlocked = false;
-				knockbackScale *= targetPlayerBB->guardBreakPushbackMultiplier;
-			}
-			else
-			{
-				finalDamage *= 0.25f;
-				skipHitStun = true;
-				knockbackScale *= targetPlayerBB->blockPushbackMultiplier;
-				targetPlayerBB->staminaRegenDelayTimer = targetPlayerBB->blockRegenDelay;
-			}
-		}
-	}
-
-	if (finalDamage > 0.0f)
-	{
-		health->ApplyDamage(finalDamage);
-	}
-
 	DirectX::SimpleMath::Vector3 flatDir = impactDir;
 	flatDir.y = 0.0f;
 	if (flatDir.LengthSquared() > 1e-5f)
@@ -698,77 +669,32 @@ void ProjectileEmitterComponent::ApplyHitToTarget(
 		else flatDir = DirectX::SimpleMath::Vector3::UnitZ;
 	}
 
-	DirectX::SimpleMath::Vector3 impulse = flatDir * (proj.knockbackForce * knockbackScale);
-	if (impulse.LengthSquared() > 1e-4f)
-	{
-		if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
-		{
-			moveComp->ApplyImpulse(impulse);
-		}
-		else if (auto* rb = target->GetComponent<RigidBodyComponent>())
-		{
-			rb->SetHorizontalVelocity(rb->GetVelocity() + impulse);
-		}
-	}
+	const float incomingDamage = proj.damage * damageScale;
 
-	if (!isBlocked && !skipHitStun)
-	{
-		if (targetSM)
-		{
-			targetSM->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-		}
-		Messenger::GetInstance()->Notify(target->GetID(), Message::HIT_STUN);
-	}
+	CombatHitRequest request;
+	request.attacker = m_owner;
+	request.victim = target;
+	request.baseDamage = incomingDamage;
+	request.baseStaminaDamage = incomingDamage;
+	request.minGuardStaminaCost = 5.0f;
+	request.knockbackForce = proj.knockbackForce * damageScale;
+	request.hasImpactPoint = true;
+	request.impactPoint = impactPoint;
+	request.hasImpactDir = true;
+	request.impactDir = flatDir;
+	request.respectBlockCooldown = false;
+	request.allowGuard = true;
+	request.allowDeflectAndParry = true;
+	request.applyDamageDirectly = true;
+	request.applyAntiComboBurst = false;
+	request.changeStunStateDirectly = true;
+	request.triggerStunOnUnblocked = true;
+	request.blockedChipMultiplier = 0.25f;
+	request.vfxIntensityOverride = (proj.explosionRadius > 0.0f) ? 1.5f : 1.0f;
+	request.customImpactParticleCue = proj.impactParticleEffect;
+	request.customImpactSoundCue = proj.impactSoundCue;
 
-	if (auto* particle = target->GetComponent<ParticleComponent>())
-	{
-		CombatImpactDesc impact;
-		impact.contactPoint = impactPoint;
-		impact.contactNormal = -flatDir;
-		impact.intensity = (proj.explosionRadius > 0.0f) ? 1.5f : 1.0f;
-		impact.impactType = isParried ? CombatImpactType::Parry : (isBlocked ? CombatImpactType::Block : CombatImpactType::Damage);
-		particle->OnCombatImpact(impact);
-	}
-	else if (m_owner)
-	{
-		if (auto* ownerParticle = m_owner->GetComponent<ParticleComponent>())
-		{
-			if (!proj.impactParticleEffect.empty())
-			{
-				ownerParticle->EmitCue(proj.impactParticleEffect, impactPoint, -flatDir, 1.0f);
-			}
-		}
-	}
-
-	SoundComponent* soundComp = target->GetComponent<SoundComponent>();
-	if (!soundComp && m_owner)
-	{
-		soundComp = m_owner->GetComponent<SoundComponent>();
-	}
-	if (soundComp)
-	{
-		if (isParried)
-		{
-			soundComp->PlayCombatImpact(CombatImpactSoundType::ParryClash, 1.1f);
-		}
-		else if (isBlocked)
-		{
-			soundComp->PlayCombatImpact(CombatImpactSoundType::BlockGuard, 1.0f);
-		}
-		else if (!proj.impactSoundCue.empty())
-		{
-			soundComp->PlayCueOrFallbackPath(proj.impactSoundCue, AudioBus::CombatSFX, 1.0f);
-		}
-	}
-
-	if (m_owner)
-	{
-		if (auto* attBB = m_owner->GetComponent<CombatBlackBoard>())
-		{
-			attBB->lastAttackHit = true;
-		}
-		Messenger::GetInstance()->Notify(m_owner->GetID(), Message::ATTACK_HIT_CONFIRMED);
-	}
+	CombatDamageResolver::ResolveHit(request);
 }
 
 void ProjectileEmitterComponent::DetonateProjectile(

@@ -132,7 +132,7 @@ BTNodeState BTDodgeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 
 	if (!m_hasDodgeStarted)
 	{
-		Messenger::GetInstance()->Notify(self->GetID(), Message::PLAYER_ACTION_DODGE);
+		Messenger::Dispatch(self->GetID(), Message::PLAYER_ACTION_DODGE);
 		if (blackboard->currentStance == CombatStance::Dodging)
 		{
 			m_hasDodgeStarted = true;

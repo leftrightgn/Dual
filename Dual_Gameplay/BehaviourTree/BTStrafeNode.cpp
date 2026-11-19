@@ -29,7 +29,7 @@ void BTStrafeNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 			blackboard->activeNodeName = GetNodeName();
 			blackboard->isLockedOn = true;
 		}
-		Messenger::GetInstance()->Notify(self->GetID(), Message::PLAYER_ENTER_STRAFE);
+		Messenger::Dispatch(self->GetID(), Message::PLAYER_ENTER_STRAFE);
 	}
 }
 
@@ -43,7 +43,7 @@ void BTStrafeNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 		}
-		Messenger::GetInstance()->Notify(self->GetID(), Message::PLAYER_EXIT_STRAFE);
+		Messenger::Dispatch(self->GetID(), Message::PLAYER_EXIT_STRAFE);
 		m_strafeRight = !m_strafeRight;
 	}
 	m_timer = 0.0f;

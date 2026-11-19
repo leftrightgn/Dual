@@ -25,7 +25,7 @@ void BTReturnToSpawnNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manag
 			blackboard->isLockedOn = false;
 			blackboard->isAttacking = false;
 		}
-		Messenger::GetInstance()->Notify(self->GetID(), Message::PLAYER_EXIT_STRAFE);
+		Messenger::Dispatch(self->GetID(), Message::PLAYER_EXIT_STRAFE);
 	}
 }
 

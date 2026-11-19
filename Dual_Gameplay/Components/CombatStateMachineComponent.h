@@ -74,6 +74,13 @@ namespace HEIN
 		HealthComponent* m_health = nullptr;
 		TargetTrackingComponent* m_tracking = nullptr;
 
+		// Edge-triggered sync caches to avoid per-frame child lookups & broadcast spam
+		bool m_hasSyncedSlotFilter = false;
+		std::string m_lastSyncedSlotFilter = "";
+		size_t m_lastSyncedChildCount = 0;
+		bool m_hasNotifiedWeaponState = false;
+		bool m_lastNotifiedWeaponActive = false;
+
 		/**
 		 * @brief Path to the standalone combat configuration asset JSON (e.g. "Resources/Data/Combat/Knight_Combat.json").
 		 * 
@@ -93,6 +100,33 @@ namespace HEIN
 	float m_transitionPulseTimer = 0.0f;
 	GenericNodeGraphView m_nodeGraphView;
 
+#if HEIN_WITH_EDITOR
+	struct CachedFSMNodeEntry
+	{
+		std::string stateName;
+		size_t graphNodeIndex = 0;
+	};
+	struct CachedFSMLinkEntry
+	{
+		std::string fromState;
+		std::string targetState;
+		size_t graphLinkIndex = 0;
+	};
+	GenericGraphDesc m_cachedGraphDesc;
+	std::unordered_map<int, std::string> m_cachedNodeIdToName;
+	std::vector<CachedFSMNodeEntry> m_cachedGraphNodes;
+	std::vector<CachedFSMLinkEntry> m_cachedGraphLinks;
+	bool m_nodeGraphDirty = true;
+
+	void RebuildNodeGraphTopology();
+	void UpdateNodeGraphRuntimeState();
+#endif
+	void InvalidateNodeGraph()
+	{
+#if HEIN_WITH_EDITOR
+		m_nodeGraphDirty = true;
+#endif
+	}
 
 	void RenderNodeGraph();
 	void RenderStateDetailsWindow();
@@ -207,11 +241,7 @@ namespace HEIN
 		 */
 		void DeserializeStatesFromJSON(const nlohmann::json& data);
 
-		/**
-		 * @brief Callback triggered when an overlap event occurs (e.g. hit detection).
-		 * @param payLoad Data containing information about the overlap event.
-		 */
-		void OnTriggerOverLap(const HEIN::TriggerEventPayLoad& payLoad);
+		void SyncWeaponSlotFilters(const std::string& activeSlot);
 
 		void RebuildAllStates();
 

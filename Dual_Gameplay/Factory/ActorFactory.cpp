@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ActorFactory.h"
+#include "Combat/CombatDamageResolver.h"
 #include "BehaviourTree/BTAttackNode.h"
 #include "BehaviourTree/BTChaseNode.h"
 #include "BehaviourTree/BTCheckActionCooldown.h"
@@ -23,6 +24,7 @@
 #include "Components/PossessableComponent.h"
 #include "Components/ProjectileEmitterComponent.h"
 #include "Components/ShockwaveEmitterComponent.h"
+#include "Components/SpellSlotHUDComponent.h"
 #include "Components/GameFlowStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
@@ -92,6 +94,7 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<BehaviourTreeComponent>("BehaviourTreeComponent");
     ComponentFactory::RegisterComponent<CharacterMovementComponent>("CharacterMovementComponent");
     ComponentFactory::RegisterComponent<PlayerInputComponent>("PlayerInputComponent");
+    ComponentFactory::RegisterComponent<SpellSlotHUDComponent>("SpellSlotHUDComponent");
     ComponentFactory::RegisterComponent<CombatBlackBoard>("CombatBlackBoard");
     ComponentFactory::RegisterComponent<PlayerBlackBoard>("PlayerBlackBoard");
     ComponentFactory::RegisterComponent<BossBlackBoard>("BossBlackBoard");
@@ -101,15 +104,17 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<GameFlowStateMachineComponent>("GameFlowStateMachineComponent");
     ComponentFactory::RegisterComponent<EncounterTriggerComponent>("EncounterTriggerComponent");
 
-    // UI pulls Stamina and Mana from PlayerBlackBoard or CombatBlackBoard
+    BehaviourTreeComponent::SetDefaultInitializer(&ActorFactory::SetupEnemyAI);
+
+    // UI pulls Stamina and Mana directly from unified CombatBlackBoard
     GaugeComponent::SetExternalSyncHandler([](Actor* target, GaugeType type, float& outCurrent, float& outMax) -> bool {
         if (!target) return false;
-        auto* playerBB = target->GetComponent<PlayerBlackBoard>();
         auto* bb = target->GetComponent<CombatBlackBoard>();
+        if (!bb) return false;
 
         if (type == GaugeType::Custom)
         {
-            if (bb && bb->useMana)
+            if (bb->useMana)
             {
                 outCurrent = std::max(0.0f, bb->currentMana);
                 outMax = bb->maxMana;
@@ -120,452 +125,24 @@ void HEIN::ActorFactory::RegisterGameComponents()
 
         if (type == GaugeType::Stamina || type == GaugeType::Block || type == GaugeType::Dodge)
         {
-            if (playerBB)
+            if (bb->useMana && !bb->CanGuard() && !bb->useStamina)
             {
-                outCurrent = std::max(0.0f, playerBB->currentBlockStamina);
-                outMax = playerBB->maxBlockStamina;
-                return true;
+                outCurrent = std::max(0.0f, bb->currentMana);
+                outMax = bb->maxMana;
             }
-            else if (bb)
+            else
             {
-                if (bb->useMana && !bb->hasGuardCapability && !bb->useStamina)
-                {
-                    outCurrent = std::max(0.0f, bb->currentMana);
-                    outMax = bb->maxMana;
-                }
-                else
-                {
-                    outCurrent = std::max(0.0f, bb->currentStamina);
-                    outMax = bb->maxStamina;
-                }
-                return true;
+                outCurrent = std::max(0.0f, bb->currentStamina);
+                outMax = bb->maxStamina;
             }
-            return false;
+            return true;
         }
         return false;
     });
 
-    // Intercept damage for blocking states, hit stun, and dynamic physical knockback
+    // Intercept melee hits and route through unified CombatDamageResolver
     DamageSystem::SetDamageInterceptor([](Actor* attacker, Actor* victim, DamageDealerComponent* dealer, float& damage) -> bool {
-        if (!victim) return true;
-        auto* sm = victim->GetComponent<CombatStateMachineComponent>();
-        auto* bb = victim->GetComponent<CombatBlackBoard>();
-        auto* playerBB = victim->GetComponent<PlayerBlackBoard>();
-
-        bool isBlocked = false;
-        bool isParried = false;
-        bool applyDamage = true;
-        bool skipHitStun = false;
-
-        // Block cooldown active: this hit belongs to a swing already blocked.
-        // Ignore it completely (no damage, no stamina cost, no knockback).
-        if (playerBB && playerBB->blockCooldownTimer > 0.0f)
-        {
-            return false;
-        }
-
-        // Data-Driven Attacker State Evaluation (No string matching!)
-        CombatStateMachineComponent* attackerSM = attacker ? attacker->GetComponent<CombatStateMachineComponent>() : nullptr;
-        BossBlackBoard* attackerBossBB = attacker ? attacker->GetComponent<BossBlackBoard>() : nullptr;
-        PlayerBlackBoard* attackerPlayerBB = attacker ? attacker->GetComponent<PlayerBlackBoard>() : nullptr;
-        const StateConfig* attackerConfig = attackerSM ? attackerSM->GetCurrentStateConfig() : nullptr;
-        CombatStateType attackerStateType = attackerConfig ? attackerConfig->stateTypeEnum : CombatStateType::Normal;
-
-        bool isHeavyAttack = (attackerConfig && attackerConfig->staminaDamage >= GameConstants::Combat::HeavyAttackStaminaThreshold);
-        bool isComboFinisher = (attackerStateType == CombatStateType::ComboFinisher) ||
-                               (attackerConfig && attackerConfig->comboPermutationStep >= 3);
-        bool isGuardCounterAttack = (attackerSM && attackerSM->IsGuardCounter()) || (attackerStateType == CombatStateType::GuardCounter);
-
-        float baseStaminaDamage = attackerConfig ? attackerConfig->staminaDamage : GameConstants::Combat::DefaultStaminaDamage;
-
-        // Process Block / Parry (Elden Ring 4 Defensive Tiers)
-        float baseForce = dealer ? dealer->GetKnockbackForce() : GameConstants::Combat::DefaultKnockbackForce;
-        if (baseForce <= 0.0f) baseForce = GameConstants::Combat::DefaultKnockbackForce;
-        float impulseMagnitude = baseForce;
-
-        if (sm && sm->IsBlocking() && playerBB && !playerBB->isBlockBroken && playerBB->currentBlockStamina > 0.0f)
-        {
-            isBlocked = true;
-            playerBB->blockCooldownTimer = playerBB->blockCooldownDuration;
-
-            bool isTierA = (playerBB->blockActiveTimer <= playerBB->parryActiveWindow && playerBB->parryLockoutTimer <= 0.0f);
-            bool isTierB = !isTierA && (
-                (playerBB->blockActiveTimer > playerBB->parryActiveWindow && playerBB->blockActiveTimer <= playerBB->partialParryWindow) ||
-                (playerBB->blockActiveTimer <= playerBB->partialParryWindow && playerBB->parryLockoutTimer > 0.0f)
-            );
-
-            if (isTierA)
-            {
-                // Tier A - Spontaneous Deflect / Perfect Parry
-                applyDamage = false;
-                isParried = true;
-                impulseMagnitude = 0.0f; // Zero pushback
-
-                // Restore stamina from data config
-                playerBB->currentBlockStamina = std::fmin(playerBB->maxBlockStamina, playerBB->currentBlockStamina + playerBB->parryStaminaRestore);
-
-                // Increment deflectStacks (up to maxDeflectStacks) and open guardCounterWindowTimer
-                playerBB->deflectStacks = std::min(playerBB->maxDeflectStacks, playerBB->deflectStacks + 1);
-                playerBB->guardCounterWindowTimer = playerBB->guardCounterWindowDuration;
-
-                if (dealer)
-                {
-                    dealer->SetHitstopFrames(playerBB->parryHitstopFrames);
-                }
-
-                // Multi-Parry Boss Logic (Data-driven HP threshold and required parries)
-                if (attackerBossBB)
-                {
-                    attackerBossBB->currentParryCount++;
-                    attackerBossBB->parryDecayTimer = attackerBossBB->parryDecayDelay;
-
-                    float maxHp = attackerBossBB->maxHealth;
-                    float curHp = attackerBossBB->currentHealth;
-                    if (auto* attackerHealth = attacker->GetComponent<HealthComponent>())
-                    {
-                        maxHp = attackerHealth->GetMaxHealth();
-                        curHp = attackerHealth->GetCurrentHealth();
-                    }
-                    float hpPct = (maxHp > 0.0f) ? (curHp / maxHp) : 1.0f;
-                    int requiredParries = (hpPct <= attackerBossBB->phase2HealthThresholdPct)
-                        ? attackerBossBB->phase2ParriesRequired
-                        : attackerBossBB->parriesRequiredForStagger;
-                    if (attackerBossBB->currentParryCount >= requiredParries)
-                    {
-                        attackerBossBB->currentParryCount = 0;
-                        Messenger::GetInstance()->Notify(attacker->GetID(), Message::HIT_STUN);
-                    }
-                    else
-                    {
-                        // If currentParryCount < requiredParries, Boss continues combo uninterrupted
-                        if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
-                        {
-                            attBB->lastAttackHit = true;
-                        }
-                        Messenger::GetInstance()->Notify(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
-                    }
-                }
-                else if (attacker)
-                {
-                    Messenger::GetInstance()->Notify(attacker->GetID(), Message::HIT_STUN);
-                }
-            }
-            else if (isTierB)
-            {
-                // Tier B - Partial Parry Fallback (Configurable ratios)
-                float partialStaminaCost = baseStaminaDamage * playerBB->partialParryStaminaMultiplier;
-                playerBB->currentBlockStamina -= partialStaminaCost;
-
-                if (playerBB->currentBlockStamina <= 0.0f)
-                {
-                    // Tier D - Guard Break Fallback
-                    playerBB->currentBlockStamina = 0.0f;
-                    playerBB->isBlockBroken = true;
-                    playerBB->guardCounterWindowTimer = 0.0f;
-                    playerBB->deflectStacks = 0;
-                    playerBB->staminaRegenDelayTimer = playerBB->guardBreakDelayTimer;
-
-                    damage = damage * playerBB->guardBreakChipDamageRatio;
-                    applyDamage = true;
-                    skipHitStun = false;
-                    isBlocked = false;
-
-                    if (sm)
-                    {
-                        sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-                    }
-                    Messenger::GetInstance()->Notify(victim->GetID(), Message::HIT_STUN);
-                    impulseMagnitude = baseForce * playerBB->guardBreakPushbackMultiplier;
-                }
-                else
-                {
-                    // Mitigate damage with configurable chip damage ratio
-                    auto* health = victim->GetComponent<HealthComponent>();
-                    if (health)
-                    {
-                        health->ApplyDamage(damage * playerBB->partialParryChipDamageRatio);
-                    }
-                    applyDamage = false;
-                    skipHitStun = true;
-                    impulseMagnitude = baseForce * playerBB->partialParryPushbackMultiplier;
-                    playerBB->guardCounterWindowTimer = 0.0f;
-                    playerBB->staminaRegenDelayTimer = playerBB->partialParryRegenDelay;
-
-                    if (attacker)
-                    {
-                        if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
-                        {
-                            attBB->lastAttackHit = true;
-                        }
-                        Messenger::GetInstance()->Notify(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
-                    }
-                }
-            }
-            else
-            {
-                // Tier C - Standard Guard
-                float staminaLost = baseStaminaDamage * (1.0f - (playerBB->guardBoost / GameConstants::Combat::GuardPercentDivisor));
-                playerBB->currentBlockStamina -= staminaLost;
-
-                if (attacker)
-                {
-                    if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
-                    {
-                        attBB->lastAttackHit = true;
-                    }
-                    Messenger::GetInstance()->Notify(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
-                }
-
-                if (playerBB->currentBlockStamina <= 0.0f)
-                {
-                    // Tier D - Guard Break
-                    playerBB->currentBlockStamina = 0.0f;
-                    playerBB->isBlockBroken = true;
-                    playerBB->guardCounterWindowTimer = 0.0f;
-                    playerBB->deflectStacks = 0;
-                    playerBB->staminaRegenDelayTimer = playerBB->guardBreakDelayTimer;
-
-                    damage = damage * playerBB->guardBreakChipDamageRatio;
-                    applyDamage = true;
-                    skipHitStun = false;
-                    isBlocked = false;
-
-                    if (sm)
-                    {
-                        sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-                    }
-                    Messenger::GetInstance()->Notify(victim->GetID(), Message::HIT_STUN);
-                    impulseMagnitude = baseForce * playerBB->guardBreakPushbackMultiplier;
-                }
-                else
-                {
-                    applyDamage = false;
-                    skipHitStun = true;
-                    playerBB->staminaRegenDelayTimer = playerBB->blockRegenDelay;
-
-                    if (isHeavyAttack)
-                    {
-                        // Heavy slam: heavy pushback, disables Guard Counter
-                        impulseMagnitude = baseForce * playerBB->heavyBlockPushbackMultiplier;
-                        playerBB->guardCounterWindowTimer = 0.0f;
-                    }
-                    else
-                    {
-                        // Normal combo swings: reduced block pushback, open Guard Counter window
-                        impulseMagnitude = baseForce * playerBB->blockPushbackMultiplier;
-                        playerBB->guardCounterWindowTimer = playerBB->guardCounterWindowDuration;
-                    }
-                }
-            }
-
-            if (bb) bb->consecutiveHitsTaken = 0;
-        }
-
-        // Calculate direction from attacker to victim along horizontal ground plane
-        DirectX::SimpleMath::Vector3 dir = DirectX::SimpleMath::Vector3::Zero;
-        auto* victimTrans = victim->GetComponent<TransformComponent>();
-        auto* attackerTrans = attacker ? attacker->GetComponent<TransformComponent>() : nullptr;
-
-        if (victimTrans && attackerTrans)
-        {
-            dir = victimTrans->GetPosition() - attackerTrans->GetPosition();
-            dir.y = 0.0f;
-        }
-
-        if (dir.LengthSquared() > 0.0001f)
-        {
-            dir.Normalize();
-        }
-        else if (attackerTrans)
-        {
-            dir = attackerTrans->GetForward();
-            dir.y = 0.0f;
-            if (dir.LengthSquared() > 0.0001f)
-                dir.Normalize();
-            else
-                dir = DirectX::SimpleMath::Vector3(0.0f, 0.0f, 1.0f);
-        }
-        else
-        {
-            dir = DirectX::SimpleMath::Vector3(0.0f, 0.0f, 1.0f);
-        }
-
-        // Anti-combo enemy burst: if enemy takes 3 consecutive unblocked hits, reset counter, push attacker away with -60.0f radial impulse, and skip hit-stun
-        if (!isBlocked && bb)
-        {
-            bb->consecutiveHitsTaken++;
-            if (bb->consecutiveHitsTaken >= 3)
-            {
-                bb->consecutiveHitsTaken = 0;
-                skipHitStun = true;
-
-                if (attacker)
-                {
-                    DirectX::SimpleMath::Vector3 burstImpulse = -dir * 60.0f;
-                    if (auto* attMoveComp = attacker->GetComponent<CharacterMovementComponent>())
-                    {
-                        attMoveComp->ApplyImpulse(burstImpulse);
-                    }
-                    else if (auto* attRb = attacker->GetComponent<RigidBodyComponent>())
-                    {
-                        attRb->SetHorizontalVelocity(attRb->GetVelocity() + burstImpulse);
-                    }
-                }
-            }
-        }
-
-        // Guard Counter Damage & Stance Bonus (When Player Hits Boss / Enemy)
-        if (isGuardCounterAttack)
-        {
-            if (attackerPlayerBB)
-            {
-                impulseMagnitude *= (1.5f + 0.20f * attackerPlayerBB->deflectStacks);
-                attackerPlayerBB->deflectStacks = 0;
-            }
-            if (dealer)
-            {
-                int gcHitstop = attackerPlayerBB ? attackerPlayerBB->guardCounterHitstopFrames : 9;
-                dealer->SetHitstopFrames(gcHitstop);
-            }
-            Messenger::GetInstance()->Notify(victim->GetID(), Message::HIT_STUN);
-            skipHitStun = false;
-        }
-
-        // Sync per-state Hitstop frames on dealer
-        if (attackerSM && dealer && !isGuardCounterAttack)
-        {
-            int stateHitstop = attackerSM->GetCurrentHitstopFrames();
-            if (isComboFinisher)
-            {
-                int finFreeze = attackerPlayerBB ? attackerPlayerBB->comboFinisherHitstopFrames : 8;
-                stateHitstop = std::max(stateHitstop, finFreeze); // 3rd-hit combo finisher freeze across all 6 permutations
-            }
-            if (isParried)
-            {
-                int parryFreeze = playerBB ? playerBB->parryHitstopFrames : 8;
-                stateHitstop = std::max(stateHitstop, parryFreeze); // Crisp parry freeze
-            }
-            dealer->SetHitstopFrames(stateHitstop);
-        }
-
-        if (!isBlocked && !skipHitStun)
-        {
-            Messenger::GetInstance()->Notify(victim->GetID(), Message::HIT_STUN);
-        }
-
-        if (!isBlocked && !isParried && !isGuardCounterAttack)
-        {
-            if (isHeavyAttack)
-            {
-                impulseMagnitude *= 1.4f; // Heavy attack impact bonus
-            }
-        }
-
-        DirectX::SimpleMath::Vector3 impulse = dir * impulseMagnitude;
-
-        // Grounded physical knockback (purely horizontal along ground plane)
-
-        if (isParried)
-        {
-            impulse = DirectX::SimpleMath::Vector3::Zero;
-        }
-
-        if (auto* moveComp = victim->GetComponent<CharacterMovementComponent>())
-        {
-            moveComp->ApplyImpulse(impulse);
-        }
-        else if (auto* rb = victim->GetComponent<RigidBodyComponent>())
-        {
-            rb->SetHorizontalVelocity(rb->GetVelocity() + impulse);
-        }
-
-        // Trigger 3D Combat Impact VFX via physical collision payload
-        if (auto* particleComp = victim->GetComponent<HEIN::ParticleComponent>())
-        {
-            DirectX::SimpleMath::Vector3 contactPos = (dealer && dealer->GetLastContactPoint() != DirectX::SimpleMath::Vector3::Zero)
-                ? dealer->GetLastContactPoint()
-                : (victimTrans ? (victimTrans->GetPosition() + DirectX::SimpleMath::Vector3(0.0f, particleComp->GetImpactHeightOffset(), 0.0f)) : DirectX::SimpleMath::Vector3::Zero);
-
-            DirectX::SimpleMath::Vector3 impactNormal = (dealer && dealer->GetLastContactNormal() != DirectX::SimpleMath::Vector3::Zero)
-                ? -dealer->GetLastContactNormal()
-                : -dir;
-
-            float vfxIntensity = 1.0f;
-            if (isHeavyAttack || isComboFinisher)
-            {
-                vfxIntensity = 1.45f;
-            }
-            if (isGuardCounterAttack || isParried)
-            {
-                vfxIntensity = 1.65f;
-            }
-
-            HEIN::CombatImpactDesc impact;
-            impact.contactPoint  = contactPos;
-            impact.contactNormal = impactNormal;
-            impact.intensity     = vfxIntensity;
-
-            if (isParried)
-            {
-                impact.impactType = HEIN::CombatImpactType::Parry;
-            }
-            else if (isBlocked)
-            {
-                impact.impactType = (playerBB && playerBB->currentBlockStamina <= 0.0f)
-                    ? HEIN::CombatImpactType::GuardBreak
-                    : HEIN::CombatImpactType::Block;
-            }
-            else
-            {
-                impact.impactType    = HEIN::CombatImpactType::Damage;
-                impact.contactNormal = dir;
-            }
-
-            particleComp->OnCombatImpact(impact);
-        }
-
-        // Dispatch reactive combat impact audio (clash with BGM ducking, shield block, guard break, or flesh hit)
-        SoundComponent* impactSoundComp = victim->GetComponent<SoundComponent>();
-        if (!impactSoundComp && attacker)
-        {
-            impactSoundComp = attacker->GetComponent<SoundComponent>();
-        }
-        if (impactSoundComp)
-        {
-            float audioIntensity = 1.0f;
-            if (isHeavyAttack || isComboFinisher)
-            {
-                audioIntensity = 1.2f;
-            }
-            if (isGuardCounterAttack || isParried)
-            {
-                audioIntensity = 1.3f;
-            }
-
-            if (isParried)
-            {
-                impactSoundComp->PlayCombatImpact(CombatImpactSoundType::ParryClash, audioIntensity);
-            }
-            else if (playerBB && playerBB->isBlockBroken)
-            {
-                impactSoundComp->PlayCombatImpact(CombatImpactSoundType::GuardBreak, audioIntensity);
-            }
-            else if (isBlocked)
-            {
-                impactSoundComp->PlayCombatImpact(CombatImpactSoundType::BlockGuard, audioIntensity);
-            }
-            else if (applyDamage)
-            {
-                impactSoundComp->PlayCombatImpact(
-                    (isHeavyAttack || isComboFinisher || isGuardCounterAttack)
-                        ? CombatImpactSoundType::HeavyHit
-                        : CombatImpactSoundType::FleshHit,
-                    audioIntensity
-                );
-            }
-        }
-
-        return applyDamage;
+        return CombatDamageResolver::ResolveMeleeInterceptor(attacker, victim, dealer, damage);
     });
 }
 
@@ -755,16 +332,20 @@ void HEIN::ActorFactory::PossessVessel(
         procAnim->SetEnabled(true);
     }
 
-    // Ensure PlayerInputComponent exists and is active
+    // Ensure PlayerInputComponent and SpellSlotHUDComponent exist and are active
     if (!vessel->GetComponent<HEIN::PlayerInputComponent>())
     {
         vessel->AddComponent<HEIN::PlayerInputComponent>(&actorManager);
+    }
+    if (!vessel->GetComponent<HEIN::SpellSlotHUDComponent>())
+    {
+        vessel->AddComponent<HEIN::SpellSlotHUDComponent>();
     }
     // Preserve archetype configuration on existing CombatBlackBoard; fallback only when unconfigured
     HEIN::CombatBlackBoard* bb = vessel->GetComponent<HEIN::CombatBlackBoard>();
     if (!bb)
     {
-        bb = vessel->AddComponent<HEIN::PlayerBlackBoard>();
+        bb = vessel->AddComponent<HEIN::CombatBlackBoard>();
     }
     if (bb)
     {
@@ -775,7 +356,6 @@ void HEIN::ActorFactory::PossessVessel(
             bb->useStamina = true;
         }
         bb->isBlockBroken = false;
-        bb->currentBlockStamina = bb->maxBlockStamina;
         bb->currentStamina = bb->maxStamina;
         bb->currentMana = bb->maxMana;
 
@@ -829,6 +409,7 @@ void HEIN::ActorFactory::PossessVessel(
     // Switch to Idle animation
     if (auto* model = vessel->GetComponent<HEIN::SkinnedModelComponent>())
     {
+        model->ClearOverlayAnimation(0.0f);
         model->ChangeAnimation("Idle");
     }
 
@@ -896,6 +477,7 @@ void HEIN::ActorFactory::ReleaseVessel(
         bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
         bb->isAttacking = false;
         bb->isJumping = false;
+        bb->isSprinting = false;
         bb->isLockedOn = false;
         bb->lockedTargetID = HEIN::INVALID_ACTOR_ID;
     }

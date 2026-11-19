@@ -59,6 +59,26 @@ namespace HEIN
 		void FreezeEncounterActors(GameContext& gameContext);
 		void UnfreezeEncounterActors(GameContext& gameContext);
 
+		// - Shared Cinematic Freeze / Debug-Volume Helpers
+		static void FreezeActorForCinematic(
+			Actor* actor,
+			bool pauseAI = false,
+			const std::string& introAnim = "Idle",
+			const std::string& btNodeLabel = "Cinematic (Paused)"
+		);
+		static void UnfreezeActorFromCinematic(
+			Actor* actor,
+			bool resumeAI = true,
+			bool resetToIdleAnim = true
+		);
+		static void DrawDebugTriggerVolume(
+			GameContext& gameContext,
+			const DirectX::SimpleMath::Vector3& center,
+			float triggerDistance,
+			bool drawLockOnRing = false,
+			float lockOnDistance = 0.0f
+		);
+
 		// - Configuration Getters & Setters
 		bool IsEnabled() const { return m_enabled; }
 		void SetEnabled(bool enabled) { m_enabled = enabled; }

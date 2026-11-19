@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "GameFlowStateMachineComponent.h"
+#include "EncounterTriggerComponent.h"
 #include "BehaviourTreeComponent.h"
 #include "CombatStateMachineComponent.h"
 #include "CharacterMovementComponent.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/CinematicMode.h"
@@ -84,212 +84,35 @@ void HEIN::GameFlowStateMachineComponent::Draw(
 
 	if (!foundCenter) return;
 
-	// - Queue 3D Cyan wireframe bounding sphere for trigger boundary volume
-	DirectX::BoundingSphere sphere(center, m_bossIntroTriggerDistance);
-	DirectX::XMVECTORF32 cyanColor = { 0.0f, 0.85f, 1.0f, 0.85f };
-	gameContext.debugCollisionRenderer->QueueSphere(sphere, cyanColor);
-
-	// - Queue 2D Yellow ground-level circular perimeter ring (64 segments)
-	const int segments = 64;
-	DirectX::XMVECTORF32 yellowColor = { 1.0f, 0.9f, 0.15f, 0.95f };
-	float groundY = center.y + 0.15f;
-
-	for (int i = 0; i < segments; ++i)
-	{
-		float angle1 = (DirectX::XM_2PI / segments) * static_cast<float>(i);
-		float angle2 = (DirectX::XM_2PI / segments) * static_cast<float>(i + 1);
-
-		DirectX::SimpleMath::Vector3 p1 = center + DirectX::SimpleMath::Vector3(cosf(angle1) * m_bossIntroTriggerDistance, 0.0f, sinf(angle1) * m_bossIntroTriggerDistance);
-		DirectX::SimpleMath::Vector3 p2 = center + DirectX::SimpleMath::Vector3(cosf(angle2) * m_bossIntroTriggerDistance, 0.0f, sinf(angle2) * m_bossIntroTriggerDistance);
-		p1.y = groundY;
-		p2.y = groundY;
-
-		gameContext.debugCollisionRenderer->QueueLine(p1, p2, yellowColor);
-	}
-
-	// - Queue 4 cardinal tick lines (North, South, East, West) extending across the perimeter
-	const float tickLen = 1.5f;
-	DirectX::XMVECTORF32 tickColor = { 1.0f, 0.6f, 0.1f, 0.95f };
-	DirectX::SimpleMath::Vector3 directions[4] = {
-		DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f),
-		DirectX::SimpleMath::Vector3(-1.0f, 0.0f, 0.0f),
-		DirectX::SimpleMath::Vector3(0.0f, 0.0f, 1.0f),
-		DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f)
-	};
-	for (int d = 0; d < 4; ++d)
-	{
-		DirectX::SimpleMath::Vector3 tickStart = center + directions[d] * (m_bossIntroTriggerDistance - tickLen);
-		DirectX::SimpleMath::Vector3 tickEnd = center + directions[d] * (m_bossIntroTriggerDistance + tickLen);
-		tickStart.y = groundY;
-		tickEnd.y = groundY;
-		gameContext.debugCollisionRenderer->QueueLine(tickStart, tickEnd, tickColor);
-	}
+	EncounterTriggerComponent::DrawDebugTriggerVolume(gameContext, center, m_bossIntroTriggerDistance);
 }
 
 void HEIN::GameFlowStateMachineComponent::FreezeBossAndPlayer(GameContext& gameContext)
-
 {
-
 	if (!gameContext.actorManager) return;
 
-
-
-	// Freeze Boss AI and stop motion
-
+	// - Freeze Enemy AI and stop motion
 	if (auto* enemy = gameContext.actorManager->GetFirstActorByType(ActorType::Enemy))
-
 	{
-
-		if (auto* bt = enemy->GetComponent<BehaviourTreeComponent>())
-
-		{
-
-			bt->SetPaused(true);
-
-		}
-
-		if (auto* bb = enemy->GetComponent<BossBlackBoard>())
-
-		{
-
-			bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-
-			bb->isLockedOn = false;
-
-			bb->isAttacking = false;
-
-			bb->activeNodeName = "Cinematic (Paused)";
-
-		}
-
-		if (auto* rb = enemy->GetComponent<RigidBodyComponent>())
-
-		{
-
-			rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
-		}
-
-		if (auto* cm = enemy->GetComponent<CharacterMovementComponent>())
-
-		{
-
-			cm->ClearImpulse();
-
-		}
-
-		if (auto* combat = enemy->GetComponent<CombatStateMachineComponent>())
-
-		{
-
-			if (combat->GetCurrentStateName() != "Idle")
-
-			{
-
-				combat->ChangeState("Idle", 0.1f);
-
-			}
-
-		}
-
-		if (auto* model = enemy->GetComponent<SkinnedModelComponent>())
-
-		{
-
-			if (model->HasAnimation(m_bossIntroAnim))
-
-			{
-
-				model->ChangeAnimation(m_bossIntroAnim);
-
-			}
-
-		}
-
+		EncounterTriggerComponent::FreezeActorForCinematic(enemy, true, m_bossIntroAnim);
 	}
 
-
-
-	// Freeze Player movement and clear combat intent
-
+	// - Freeze Player movement and clear combat intent
 	if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
-
 	{
-
-		if (auto* rb = player->GetComponent<RigidBodyComponent>())
-
-		{
-
-			rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
-		}
-
-		if (auto* cm = player->GetComponent<CharacterMovementComponent>())
-
-		{
-
-			cm->ClearImpulse();
-
-		}
-
-		if (auto* combat = player->GetComponent<CombatStateMachineComponent>())
-
-		{
-
-			if (combat->GetCurrentStateName() != "Idle")
-
-			{
-
-				combat->ChangeState("Idle", 0.1f);
-
-			}
-
-		}
-
+		EncounterTriggerComponent::FreezeActorForCinematic(player, false, "");
 	}
-
 }
 
-
-
 void HEIN::GameFlowStateMachineComponent::UnfreezeBossAndPlayer(GameContext& gameContext)
-
 {
-
 	if (!gameContext.actorManager) return;
 
-
-
-	// Unpause Boss Behaviour Tree to resume combat
-
+	// - Unpause Enemy Behaviour Tree to resume combat
 	if (auto* enemy = gameContext.actorManager->GetFirstActorByType(ActorType::Enemy))
-
 	{
-
-		if (auto* bt = enemy->GetComponent<BehaviourTreeComponent>())
-
-		{
-
-			bt->SetPaused(false);
-
-		}
-
-		if (auto* model = enemy->GetComponent<SkinnedModelComponent>())
-
-		{
-
-			if (model->HasAnimation("Idle"))
-
-			{
-
-				model->ChangeAnimation("Idle");
-
-			}
-
-		}
-
+		EncounterTriggerComponent::UnfreezeActorFromCinematic(enemy, true, true);
 	}
-
 }
 
 

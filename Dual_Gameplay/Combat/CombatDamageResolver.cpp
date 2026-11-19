@@ -1,0 +1,557 @@
+#include "pch.h"
+#include "Combat/CombatDamageResolver.h"
+#include "BlackBoard/CombatBlackBoard.h"
+#include "Components/CharacterMovementComponent.h"
+#include "Components/CombatStateMachineComponent.h"
+#include "States/CombatStates.h"
+#include "../../External/Engine/Components/DamageDealerComponent.h"
+#include "../../External/Engine/Components/HealthComponent.h"
+#include "../../External/Engine/Components/ParticleComponent.h"
+#include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/SoundComponent.h"
+#include "../../External/Engine/Components/TransformComponent.h"
+#include "../../External/Engine/Entities/Actor.h"
+#include "../../External/Engine/Message/Message.h"
+#include "../../External/Engine/Message/Messenger.h"
+#include <algorithm>
+#include <cmath>
+
+namespace HEIN
+{
+namespace
+{
+	void ApplyImpulseToActor(Actor* target, const DirectX::SimpleMath::Vector3& impulse, bool apply3DFullVelocity)
+	{
+		if (!target || impulse.LengthSquared() <= 1e-4f) return;
+
+		if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
+		{
+			moveComp->ApplyImpulse(impulse);
+		}
+		else if (auto* rb = target->GetComponent<RigidBodyComponent>())
+		{
+			const float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
+			const DirectX::SimpleMath::Vector3 weightedImpulse = impulse / mass;
+			if (apply3DFullVelocity)
+			{
+				rb->SetVelocity(rb->GetVelocity() + weightedImpulse);
+			}
+			else
+			{
+				rb->SetHorizontalVelocity(rb->GetVelocity() + weightedImpulse);
+			}
+		}
+	}
+
+	DirectX::SimpleMath::Vector3 ResolveHorizontalHitDirection(
+		const CombatHitRequest& request,
+		TransformComponent* victimTrans,
+		TransformComponent* attackerTrans)
+	{
+		DirectX::SimpleMath::Vector3 dir = DirectX::SimpleMath::Vector3::Zero;
+		if (request.hasImpactDir)
+		{
+			dir = request.impactDir;
+			dir.y = 0.0f;
+			if (dir.LengthSquared() > 1e-4f)
+			{
+				dir.Normalize();
+				return dir;
+			}
+		}
+
+		if (victimTrans && attackerTrans)
+		{
+			dir = victimTrans->GetPosition() - attackerTrans->GetPosition();
+			dir.y = 0.0f;
+			if (dir.LengthSquared() > 1e-4f)
+			{
+				dir.Normalize();
+				return dir;
+			}
+		}
+
+		if (attackerTrans)
+		{
+			dir = attackerTrans->GetForward();
+			dir.y = 0.0f;
+			if (dir.LengthSquared() > 1e-4f)
+			{
+				dir.Normalize();
+				return dir;
+			}
+		}
+
+		return DirectX::SimpleMath::Vector3::UnitZ;
+	}
+
+	void NotifyAttackConfirmed(Actor* attacker)
+	{
+		if (!attacker) return;
+		if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
+		{
+			attBB->lastAttackHit = true;
+		}
+		Messenger::Dispatch(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
+	}
+
+	void TriggerTargetStun(Actor* victim, CombatStateMachineComponent* sm, bool changeStateDirectly)
+	{
+		if (!victim) return;
+		if (changeStateDirectly && sm)
+		{
+			sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
+		}
+		Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
+	}
+}
+
+CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request)
+{
+	CombatHitResult result;
+	result.finalDamage = request.baseDamage;
+
+	Actor* victim = request.victim;
+	if (!victim)
+	{
+		result.ignored = true;
+		result.shouldCallerApplyDamage = false;
+		return result;
+	}
+
+	auto* sm = victim->GetComponent<CombatStateMachineComponent>();
+	auto* bb = victim->GetComponent<CombatBlackBoard>();
+	auto* health = victim->GetComponent<HealthComponent>();
+
+	if (request.respectBlockCooldown && bb && bb->CanGuard() && bb->blockCooldownTimer > 0.0f)
+	{
+		result.ignored = true;
+		result.shouldCallerApplyDamage = false;
+		return result;
+	}
+
+	Actor* attacker = request.attacker;
+	DamageDealerComponent* dealer = request.dealer;
+	auto* attackerSM = attacker ? attacker->GetComponent<CombatStateMachineComponent>() : nullptr;
+	auto* attackerBB = attacker ? attacker->GetComponent<CombatBlackBoard>() : nullptr;
+
+	float baseForce = request.knockbackForce;
+	if (baseForce <= 0.0f) baseForce = GameConstants::Combat::DefaultKnockbackForce;
+	float impulseMagnitude = baseForce;
+
+	bool applyDamage = true;
+	bool skipHitStun = !request.triggerStunOnUnblocked;
+	bool notifiedAttackerConfirm = false;
+	auto notifyAttackerConfirmOnce = [&]()
+	{
+		if (!notifiedAttackerConfirm)
+		{
+			notifiedAttackerConfirm = true;
+			NotifyAttackConfirmed(attacker);
+		}
+	};
+
+	const bool victimCanBlockNow = (sm && sm->IsBlocking() && bb && bb->CanGuard());
+	if (request.isUnblockable && victimCanBlockNow)
+	{
+		// Unblockable ground shockwaves break guard immediately and deal full damage
+		result.isGuardBroken = true;
+		bb->currentStamina = 0.0f;
+		bb->isBlockBroken = true;
+		bb->deflectStacks = 0;
+		bb->guardCounterWindowTimer = 0.0f;
+		bb->staminaRegenTimer = bb->guardBreakDelayTimer;
+		skipHitStun = false;
+		notifyAttackerConfirmOnce();
+	}
+	else if (request.allowGuard && victimCanBlockNow && !bb->isBlockBroken && bb->currentStamina > 0.0f)
+	{
+		result.isBlocked = true;
+		if (request.respectBlockCooldown)
+		{
+			bb->blockCooldownTimer = bb->blockCooldownDuration;
+		}
+
+		const bool isTierA = request.allowDeflectAndParry &&
+			(bb->blockActiveTimer <= bb->parryActiveWindow && bb->parryLockoutTimer <= 0.0f);
+		const bool isTierB = request.allowDeflectAndParry && !isTierA && (
+			(bb->blockActiveTimer > bb->parryActiveWindow && bb->blockActiveTimer <= bb->partialParryWindow) ||
+			(bb->blockActiveTimer <= bb->partialParryWindow && bb->parryLockoutTimer > 0.0f)
+		);
+
+		if (isTierA)
+		{
+			// Spontaneous deflect / perfect parry
+			applyDamage = false;
+			result.finalDamage = 0.0f;
+			result.isParried = true;
+			impulseMagnitude = 0.0f;
+
+			bb->currentStamina = std::min(bb->maxStamina, bb->currentStamina + bb->parryStaminaRestore);
+			bb->deflectStacks = std::min(bb->maxDeflectStacks, bb->deflectStacks + 1);
+			bb->guardCounterWindowTimer = bb->guardCounterWindowDuration;
+
+			if (dealer)
+			{
+				dealer->SetHitstopFrames(bb->parryHitstopFrames);
+			}
+
+			if (attackerBB && attackerBB->UsesMultiParryStagger())
+			{
+				attackerBB->currentParryCount++;
+				attackerBB->parryDecayTimer = attackerBB->parryDecayDelay;
+
+				float maxHp = attackerBB->maxHealth;
+				float curHp = attackerBB->currentHealth;
+				if (auto* attackerHealth = attacker->GetComponent<HealthComponent>())
+				{
+					maxHp = attackerHealth->GetMaxHealth();
+					curHp = attackerHealth->GetCurrentHealth();
+				}
+				const float hpPct = (maxHp > 0.0f) ? (curHp / maxHp) : 1.0f;
+				const int requiredParries = (hpPct <= attackerBB->phase2HealthThresholdPct)
+					? attackerBB->phase2ParriesRequired
+					: attackerBB->parriesRequiredForStagger;
+				if (attackerBB->currentParryCount >= requiredParries)
+				{
+					attackerBB->currentParryCount = 0;
+					Messenger::Dispatch(attacker->GetID(), Message::HIT_STUN);
+				}
+				else
+				{
+					notifyAttackerConfirmOnce();
+				}
+			}
+			else if (attacker)
+			{
+				Messenger::Dispatch(attacker->GetID(), Message::HIT_STUN);
+			}
+		}
+		else if (isTierB)
+		{
+			const float partialStaminaCost = std::max(
+				request.minGuardStaminaCost,
+				request.baseStaminaDamage * bb->partialParryStaminaMultiplier
+			);
+			bb->currentStamina -= partialStaminaCost;
+
+			if (bb->currentStamina <= 0.0f)
+			{
+				// Guard break fallback
+				bb->currentStamina = 0.0f;
+				bb->isBlockBroken = true;
+				bb->guardCounterWindowTimer = 0.0f;
+				bb->deflectStacks = 0;
+				bb->staminaRegenTimer = bb->guardBreakDelayTimer;
+
+				result.finalDamage = request.baseDamage * bb->guardBreakChipDamageRatio;
+				result.isBlocked = false;
+				result.isGuardBroken = true;
+				applyDamage = true;
+				skipHitStun = false;
+				TriggerTargetStun(victim, sm, true);
+				impulseMagnitude = baseForce * bb->guardBreakPushbackMultiplier;
+			}
+			else
+			{
+				result.finalDamage = request.baseDamage * bb->partialParryChipDamageRatio;
+				if (health && result.finalDamage > 0.0f)
+				{
+					health->ApplyDamage(result.finalDamage);
+				}
+				applyDamage = false;
+				skipHitStun = true;
+				impulseMagnitude = baseForce * bb->partialParryPushbackMultiplier;
+				bb->guardCounterWindowTimer = 0.0f;
+				bb->staminaRegenTimer = bb->partialParryRegenDelay;
+				notifyAttackerConfirmOnce();
+			}
+		}
+		else
+		{
+			// Standard guard or guard break
+			const float rawStaminaLost = request.baseStaminaDamage * (1.0f - (bb->guardBoost / GameConstants::Combat::GuardPercentDivisor));
+			const float staminaLost = std::max(request.minGuardStaminaCost, rawStaminaLost);
+			bb->currentStamina -= staminaLost;
+			notifyAttackerConfirmOnce();
+
+			if (bb->currentStamina <= 0.0f)
+			{
+				bb->currentStamina = 0.0f;
+				bb->isBlockBroken = true;
+				bb->guardCounterWindowTimer = 0.0f;
+				bb->deflectStacks = 0;
+				bb->staminaRegenTimer = bb->guardBreakDelayTimer;
+
+				result.finalDamage = request.baseDamage * bb->guardBreakChipDamageRatio;
+				result.isBlocked = false;
+				result.isGuardBroken = true;
+				applyDamage = true;
+				skipHitStun = false;
+				TriggerTargetStun(victim, sm, true);
+				impulseMagnitude = baseForce * bb->guardBreakPushbackMultiplier;
+			}
+			else
+			{
+				const float chipDamage = request.baseDamage * request.blockedChipMultiplier;
+				if (chipDamage > 0.0f && health)
+				{
+					health->ApplyDamage(chipDamage);
+				}
+				result.finalDamage = chipDamage;
+				applyDamage = false;
+				skipHitStun = true;
+				bb->staminaRegenTimer = bb->blockRegenDelay;
+
+				if (request.isHeavyAttack)
+				{
+					impulseMagnitude = baseForce * bb->heavyBlockPushbackMultiplier;
+					bb->guardCounterWindowTimer = 0.0f;
+				}
+				else
+				{
+					impulseMagnitude = baseForce * bb->blockPushbackMultiplier;
+					bb->guardCounterWindowTimer = bb->guardCounterWindowDuration;
+				}
+			}
+		}
+
+		bb->consecutiveHitsTaken = 0;
+	}
+
+	if (request.applyDamageDirectly && applyDamage)
+	{
+		if (result.finalDamage > 0.0f && health)
+		{
+			health->ApplyDamage(result.finalDamage);
+		}
+		if (!result.isParried)
+		{
+			notifyAttackerConfirmOnce();
+		}
+	}
+
+	auto* victimTrans = victim->GetComponent<TransformComponent>();
+	auto* attackerTrans = attacker ? attacker->GetComponent<TransformComponent>() : nullptr;
+	const DirectX::SimpleMath::Vector3 dir = ResolveHorizontalHitDirection(request, victimTrans, attackerTrans);
+
+	if (request.applyAntiComboBurst && !result.isBlocked && !result.isParried && bb)
+	{
+		bb->consecutiveHitsTaken++;
+		if (bb->consecutiveHitsTaken >= 3)
+		{
+			bb->consecutiveHitsTaken = 0;
+			skipHitStun = true;
+			ApplyImpulseToActor(attacker, -dir * 60.0f, false);
+		}
+	}
+
+	if (request.isGuardCounterAttack)
+	{
+		if (attackerBB && attackerBB->CanGuard())
+		{
+			impulseMagnitude *= (1.5f + 0.20f * attackerBB->deflectStacks);
+			attackerBB->deflectStacks = 0;
+		}
+		if (dealer)
+		{
+			const int gcHitstop = attackerBB ? attackerBB->guardCounterHitstopFrames : 9;
+			dealer->SetHitstopFrames(gcHitstop);
+		}
+		Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
+		skipHitStun = false;
+	}
+
+	if (attackerSM && dealer && !request.isGuardCounterAttack)
+	{
+		int stateHitstop = attackerSM->GetCurrentHitstopFrames();
+		if (request.isComboFinisher)
+		{
+			const int finFreeze = attackerBB ? attackerBB->comboFinisherHitstopFrames : 8;
+			stateHitstop = std::max(stateHitstop, finFreeze);
+		}
+		if (result.isParried)
+		{
+			const int parryFreeze = bb ? bb->parryHitstopFrames : 8;
+			stateHitstop = std::max(stateHitstop, parryFreeze);
+		}
+		dealer->SetHitstopFrames(stateHitstop);
+	}
+
+	if (!result.isBlocked && !result.isParried && !result.isGuardBroken && !skipHitStun)
+	{
+		TriggerTargetStun(victim, sm, request.changeStunStateDirectly);
+	}
+
+	if (!result.isBlocked && !result.isParried && !request.isGuardCounterAttack && request.isHeavyAttack)
+	{
+		impulseMagnitude *= 1.4f;
+	}
+
+	if (!result.isParried)
+	{
+		const DirectX::SimpleMath::Vector3 impulse = request.hasExplicitImpulse
+			? request.explicitImpulse
+			: (dir * impulseMagnitude);
+		ApplyImpulseToActor(victim, impulse, request.hasExplicitImpulse);
+	}
+
+	if (auto* particleComp = victim->GetComponent<HEIN::ParticleComponent>())
+	{
+		DirectX::SimpleMath::Vector3 contactPos = DirectX::SimpleMath::Vector3::Zero;
+		if (request.hasImpactPoint)
+		{
+			contactPos = request.impactPoint;
+		}
+		else if (dealer && dealer->GetLastContactPoint() != DirectX::SimpleMath::Vector3::Zero)
+		{
+			contactPos = dealer->GetLastContactPoint();
+		}
+		else if (victimTrans)
+		{
+			contactPos = victimTrans->GetPosition() + DirectX::SimpleMath::Vector3(0.0f, particleComp->GetImpactHeightOffset(), 0.0f);
+		}
+
+		DirectX::SimpleMath::Vector3 impactNormal = -dir;
+		if (dealer && dealer->GetLastContactNormal() != DirectX::SimpleMath::Vector3::Zero)
+		{
+			impactNormal = -dealer->GetLastContactNormal();
+		}
+
+		float vfxIntensity = (request.vfxIntensityOverride > 0.0f) ? request.vfxIntensityOverride : 1.0f;
+		if (request.isHeavyAttack || request.isComboFinisher)
+		{
+			vfxIntensity = std::max(vfxIntensity, 1.45f);
+		}
+		if (request.isGuardCounterAttack || result.isParried)
+		{
+			vfxIntensity = std::max(vfxIntensity, 1.65f);
+		}
+
+		HEIN::CombatImpactDesc impact;
+		impact.contactPoint = contactPos;
+		impact.contactNormal = impactNormal;
+		impact.intensity = vfxIntensity;
+
+		if (result.isParried)
+		{
+			impact.impactType = HEIN::CombatImpactType::Parry;
+		}
+		else if (result.isGuardBroken || (result.isBlocked && bb && bb->currentStamina <= 0.0f))
+		{
+			impact.impactType = HEIN::CombatImpactType::GuardBreak;
+		}
+		else if (result.isBlocked)
+		{
+			impact.impactType = HEIN::CombatImpactType::Block;
+		}
+		else
+		{
+			impact.impactType = HEIN::CombatImpactType::Damage;
+			impact.contactNormal = dir;
+		}
+
+		particleComp->OnCombatImpact(impact);
+	}
+	else if (attacker && !request.customImpactParticleCue.empty())
+	{
+		if (auto* ownerParticle = attacker->GetComponent<ParticleComponent>())
+		{
+			const DirectX::SimpleMath::Vector3 pos = request.hasImpactPoint
+				? request.impactPoint
+				: (victimTrans ? victimTrans->GetPosition() : DirectX::SimpleMath::Vector3::Zero);
+			ownerParticle->EmitCue(request.customImpactParticleCue, pos, -dir, 1.0f);
+		}
+	}
+
+	SoundComponent* impactSoundComp = victim->GetComponent<SoundComponent>();
+	if (!impactSoundComp && attacker)
+	{
+		impactSoundComp = attacker->GetComponent<SoundComponent>();
+	}
+	if (impactSoundComp)
+	{
+		float audioIntensity = 1.0f;
+		if (request.isHeavyAttack || request.isComboFinisher)
+		{
+			audioIntensity = 1.2f;
+		}
+		if (request.isGuardCounterAttack || result.isParried)
+		{
+			audioIntensity = 1.3f;
+		}
+
+		if (result.isParried)
+		{
+			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::ParryClash, audioIntensity);
+		}
+		else if (result.isGuardBroken || (bb && bb->isBlockBroken))
+		{
+			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::GuardBreak, audioIntensity);
+		}
+		else if (result.isBlocked)
+		{
+			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::BlockGuard, audioIntensity);
+		}
+		else if (applyDamage || request.applyDamageDirectly)
+		{
+			if (!request.customImpactSoundCue.empty())
+			{
+				impactSoundComp->PlayCueOrFallbackPath(request.customImpactSoundCue, AudioBus::CombatSFX, audioIntensity);
+			}
+			else
+			{
+				impactSoundComp->PlayCombatImpact(
+					(request.isHeavyAttack || request.isComboFinisher || request.isGuardCounterAttack)
+						? CombatImpactSoundType::HeavyHit
+						: CombatImpactSoundType::FleshHit,
+					audioIntensity
+				);
+			}
+		}
+	}
+
+	result.shouldCallerApplyDamage = (!request.applyDamageDirectly && applyDamage);
+	return result;
+}
+
+bool CombatDamageResolver::ResolveMeleeInterceptor(
+	Actor* attacker,
+	Actor* victim,
+	DamageDealerComponent* dealer,
+	float& inOutDamage)
+{
+	if (!victim) return true;
+
+	CombatStateMachineComponent* attackerSM = attacker ? attacker->GetComponent<CombatStateMachineComponent>() : nullptr;
+	const StateConfig* attackerConfig = attackerSM ? attackerSM->GetCurrentStateConfig() : nullptr;
+	const CombatStateType attackerStateType = attackerConfig ? attackerConfig->stateTypeEnum : CombatStateType::Normal;
+
+	CombatHitRequest request;
+	request.attacker = attacker;
+	request.victim = victim;
+	request.dealer = dealer;
+	request.baseDamage = inOutDamage;
+	request.baseStaminaDamage = attackerConfig ? attackerConfig->staminaDamage : GameConstants::Combat::DefaultStaminaDamage;
+	request.knockbackForce = dealer ? dealer->GetKnockbackForce() : GameConstants::Combat::DefaultKnockbackForce;
+	request.respectBlockCooldown = true;
+	request.allowGuard = true;
+	request.allowDeflectAndParry = true;
+	request.isHeavyAttack = (attackerConfig && attackerConfig->staminaDamage >= GameConstants::Combat::HeavyAttackStaminaThreshold);
+	request.isComboFinisher = (attackerStateType == CombatStateType::ComboFinisher) ||
+	                          (attackerConfig && attackerConfig->comboPermutationStep >= 3);
+	request.isGuardCounterAttack = (attackerSM && attackerSM->IsGuardCounter()) || (attackerStateType == CombatStateType::GuardCounter);
+	request.applyDamageDirectly = false;
+	request.changeStunStateDirectly = false;
+	request.triggerStunOnUnblocked = true;
+	request.blockedChipMultiplier = 0.0f;
+
+	const CombatHitResult outcome = ResolveHit(request);
+	if (outcome.ignored)
+	{
+		return false;
+	}
+	inOutDamage = outcome.finalDamage;
+	return outcome.shouldCallerApplyDamage;
+}
+}

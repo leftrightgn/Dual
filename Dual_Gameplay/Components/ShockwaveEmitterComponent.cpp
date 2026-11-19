@@ -1,8 +1,7 @@
 #include "pch.h"
 #include "ShockwaveEmitterComponent.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/PlayerBlackBoard.h"
+#include "Combat/CombatDamageResolver.h"
 #include "CharacterMovementComponent.h"
 #include "CombatStateMachineComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
@@ -214,7 +213,6 @@ namespace HEIN
 			// Check Jump Evade (Elden Ring Jump Dodge)
 			bool isJumping = false;
 			auto* targetBB = target->GetComponent<CombatBlackBoard>();
-			auto* targetPlBB = target->GetComponent<PlayerBlackBoard>();
 			auto* targetSM = target->GetComponent<CombatStateMachineComponent>();
 
 			if (targetBB && (targetBB->isJumping || targetBB->currentStance == CombatStance::Jumping))
@@ -248,34 +246,6 @@ namespace HEIN
 			// Grounded Impact: Player failed to jump over the ground shockwave
 			wave.hitActors.insert(target->GetID());
 
-			// Ground shockwaves cannot be blocked with a shield -> Instant Guard Break
-			if (targetSM && targetSM->IsBlocking())
-			{
-				if (targetPlBB)
-				{
-					targetPlBB->currentBlockStamina = 0.0f;
-					targetPlBB->isBlockBroken = true;
-					targetPlBB->deflectStacks = 0;
-					targetPlBB->guardCounterWindowTimer = 0.0f;
-					targetPlBB->staminaRegenDelayTimer = targetPlBB->guardBreakDelayTimer;
-				}
-				targetSM->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-				Messenger::GetInstance()->Notify(target->GetID(), Message::HIT_STUN);
-			}
-			else if (targetSM)
-			{
-				// Dispatch hit stun on unblocked blast impact
-				targetSM->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-				Messenger::GetInstance()->Notify(target->GetID(), Message::HIT_STUN);
-			}
-
-			// Apply Damage
-			if (auto* health = target->GetComponent<HealthComponent>())
-			{
-				health->ApplyDamage(wave.damage);
-			}
-
-			// Elden Ring Upward Launch + Radial Blast Impulse
 			DirectX::SimpleMath::Vector3 pushDir = diff;
 			if (pushDir.LengthSquared() > 0.001f)
 			{
@@ -289,25 +259,26 @@ namespace HEIN
 			DirectX::SimpleMath::Vector3 blastImpulse = pushDir * wave.knockbackForce;
 			blastImpulse.y = wave.knockbackForce; // Upward launch
 
-			if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
-			{
-				moveComp->ApplyImpulse(blastImpulse);
-			}
-			else if (auto* rb = target->GetComponent<RigidBodyComponent>())
-			{
-				float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
-				rb->SetVelocity(rb->GetVelocity() + (blastImpulse / mass));
-			}
+			CombatHitRequest request;
+			request.attacker = m_owner;
+			request.victim = target;
+			request.baseDamage = wave.damage;
+			request.knockbackForce = wave.knockbackForce;
+			request.hasImpactPoint = true;
+			request.impactPoint = targetPos;
+			request.hasImpactDir = true;
+			request.impactDir = pushDir;
+			request.hasExplicitImpulse = true;
+			request.explicitImpulse = blastImpulse;
+			request.allowGuard = false;
+			request.allowDeflectAndParry = false;
+			request.isUnblockable = true;
+			request.applyDamageDirectly = true;
+			request.applyAntiComboBurst = false;
+			request.changeStunStateDirectly = true;
+			request.triggerStunOnUnblocked = true;
 
-			// Hit Confirmation for Attacker
-			if (m_owner)
-			{
-				if (auto* attBB = m_owner->GetComponent<CombatBlackBoard>())
-				{
-					attBB->lastAttackHit = true;
-				}
-				Messenger::GetInstance()->Notify(m_owner->GetID(), Message::ATTACK_HIT_CONFIRMED);
-			}
+			CombatDamageResolver::ResolveHit(request);
 		}
 		else
 		{
@@ -317,41 +288,30 @@ namespace HEIN
 			{
 				wave.hitActors.insert(target->GetID());
 
-				if (auto* health = target->GetComponent<HealthComponent>())
-				{
-					health->ApplyDamage(wave.damage);
-				}
-
-				if (auto* targetSM = target->GetComponent<CombatStateMachineComponent>())
-				{
-					targetSM->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-					Messenger::GetInstance()->Notify(target->GetID(), Message::HIT_STUN);
-				}
-
 				DirectX::SimpleMath::Vector3 pushDir = targetPos - wave.center;
 				if (pushDir.LengthSquared() > 0.001f) pushDir.Normalize();
 				else pushDir = DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f);
 
-				DirectX::SimpleMath::Vector3 blastImpulse = pushDir * wave.knockbackForce;
+				CombatHitRequest request;
+				request.attacker = m_owner;
+				request.victim = target;
+				request.baseDamage = wave.damage;
+				request.knockbackForce = wave.knockbackForce;
+				request.hasImpactPoint = true;
+				request.impactPoint = targetPos;
+				request.hasImpactDir = true;
+				request.impactDir = pushDir;
+				request.hasExplicitImpulse = true;
+				request.explicitImpulse = pushDir * wave.knockbackForce;
+				request.allowGuard = false;
+				request.allowDeflectAndParry = false;
+				request.isUnblockable = false;
+				request.applyDamageDirectly = true;
+				request.applyAntiComboBurst = false;
+				request.changeStunStateDirectly = true;
+				request.triggerStunOnUnblocked = true;
 
-				if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
-				{
-					moveComp->ApplyImpulse(blastImpulse);
-				}
-				else if (auto* rb = target->GetComponent<RigidBodyComponent>())
-				{
-					float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
-					rb->SetVelocity(rb->GetVelocity() + (blastImpulse / mass));
-				}
-
-				if (m_owner)
-				{
-					if (auto* attBB = m_owner->GetComponent<CombatBlackBoard>())
-					{
-						attBB->lastAttackHit = true;
-					}
-					Messenger::GetInstance()->Notify(m_owner->GetID(), Message::ATTACK_HIT_CONFIRMED);
-				}
+				CombatDamageResolver::ResolveHit(request);
 			}
 		}
 	}

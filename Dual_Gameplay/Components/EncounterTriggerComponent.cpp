@@ -3,7 +3,6 @@
 #include "BehaviourTreeComponent.h"
 #include "CombatStateMachineComponent.h"
 #include "CharacterMovementComponent.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/CinematicMode.h"
@@ -298,105 +297,85 @@ void HEIN::EncounterTriggerComponent::ResetEncounter()
 	}
 }
 
-void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameContext)
+void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
+	Actor* actor,
+	bool pauseAI,
+	const std::string& introAnim,
+	const std::string& btNodeLabel
+)
 {
-	// - Freeze local encounter actor AI and motion
-	if (GetOwner())
+	if (!actor) return;
+
+	if (pauseAI)
 	{
-		if (auto* bt = GetOwner()->GetComponent<BehaviourTreeComponent>())
+		if (auto* bt = actor->GetComponent<BehaviourTreeComponent>())
 		{
 			bt->SetPaused(true);
 		}
-		SetGameplayInvincibleState(GetOwner(), true);
+	}
 
-		if (auto* bb = GetOwner()->GetComponent<BossBlackBoard>())
+	if (auto* bb = actor->GetComponent<CombatBlackBoard>())
+	{
+		bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+		bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+		bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+		if (pauseAI)
 		{
-			bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			bb->isLockedOn = false;
 			bb->isAttacking = false;
-			bb->activeNodeName = "Cinematic (Paused)";
-		}
-
-		if (auto* rb = GetOwner()->GetComponent<RigidBodyComponent>())
-		{
-			rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-		}
-
-		if (auto* cm = GetOwner()->GetComponent<CharacterMovementComponent>())
-		{
-			cm->ClearImpulse();
-		}
-
-		if (auto* combat = GetOwner()->GetComponent<CombatStateMachineComponent>())
-		{
-			if (combat->GetCurrentStateName() != "Idle")
-			{
-				combat->ChangeState("Idle", 0.1f);
-			}
-		}
-
-		if (auto* model = GetOwner()->GetComponent<SkinnedModelComponent>())
-		{
-			if (model->HasAnimation(m_introAnimName))
-			{
-				model->ChangeAnimation(m_introAnimName);
-			}
+			bb->activeNodeName = btNodeLabel;
 		}
 	}
 
-	// - Freeze player movement, clear input intent, and hold idle stance
-	if (gameContext.actorManager)
+	if (auto* rb = actor->GetComponent<RigidBodyComponent>())
 	{
-		if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
+		rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+	}
+
+	if (auto* cm = actor->GetComponent<CharacterMovementComponent>())
+	{
+		cm->ClearImpulse();
+	}
+
+	if (auto* combat = actor->GetComponent<CombatStateMachineComponent>())
+	{
+		if (combat->GetCurrentStateName() != "Idle")
 		{
-			if (auto* bb = player->GetComponent<CombatBlackBoard>())
-			{
-				bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-				bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-				bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
-			}
+			combat->ChangeState("Idle", 0.1f);
+		}
+	}
 
-			if (auto* rb = player->GetComponent<RigidBodyComponent>())
+	if (!introAnim.empty())
+	{
+		if (auto* model = actor->GetComponent<SkinnedModelComponent>())
+		{
+			if (model->HasAnimation(introAnim))
 			{
-				rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-			}
-
-			if (auto* cm = player->GetComponent<CharacterMovementComponent>())
-			{
-				cm->ClearImpulse();
-			}
-
-			if (auto* combat = player->GetComponent<CombatStateMachineComponent>())
-			{
-				if (combat->GetCurrentStateName() != "Idle")
-				{
-					combat->ChangeState("Idle", 0.1f);
-				}
-			}
-
-			if (auto* model = player->GetComponent<SkinnedModelComponent>())
-			{
-				if (model->HasAnimation("Idle"))
-				{
-					model->ChangeAnimation("Idle");
-				}
+				model->ChangeAnimation(introAnim);
 			}
 		}
 	}
 }
 
-void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gameContext*/)
+void HEIN::EncounterTriggerComponent::UnfreezeActorFromCinematic(
+	Actor* actor,
+	bool resumeAI,
+	bool resetToIdleAnim
+)
 {
-	// - Unpause local encounter actor AI
-	if (GetOwner())
+	if (!actor) return;
+
+	if (resumeAI)
 	{
-		if (auto* bt = GetOwner()->GetComponent<BehaviourTreeComponent>())
+		if (auto* bt = actor->GetComponent<BehaviourTreeComponent>())
 		{
 			bt->SetPaused(false);
 		}
-		SetGameplayInvincibleState(GetOwner(), false);
+	}
 
-		if (auto* model = GetOwner()->GetComponent<SkinnedModelComponent>())
+	if (resetToIdleAnim)
+	{
+		if (auto* model = actor->GetComponent<SkinnedModelComponent>())
 		{
 			if (model->HasAnimation("Idle"))
 			{
@@ -406,35 +385,18 @@ void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gam
 	}
 }
 
-void HEIN::EncounterTriggerComponent::Draw(
+void HEIN::EncounterTriggerComponent::DrawDebugTriggerVolume(
 	GameContext& gameContext,
-	const DirectX::SimpleMath::Matrix& /*world*/,
-	const DirectX::SimpleMath::Matrix& /*view*/,
-	const DirectX::SimpleMath::Matrix& /*proj*/
+	const DirectX::SimpleMath::Vector3& center,
+	float triggerDistance,
+	bool drawLockOnRing,
+	float lockOnDistance
 )
 {
-	if (!m_drawDebugRange) return;
 	if (gameContext.debugCollisionRenderer == nullptr) return;
 
-	DirectX::SimpleMath::Vector3 center(0.0f, 0.0f, 0.0f);
-	if (GetOwner())
-	{
-		if (auto* transform = GetOwner()->GetComponent<TransformComponent>())
-		{
-			center = transform->GetPosition();
-		}
-		else
-		{
-			return;
-		}
-	}
-	else
-	{
-		return;
-	}
-
-	// - Draw Cyan 3D wireframe bounding sphere around encounter anchor
-	DirectX::BoundingSphere sphere(center, m_triggerDistance);
+	// - Draw Cyan 3D wireframe bounding sphere around trigger anchor
+	DirectX::BoundingSphere sphere(center, triggerDistance);
 	DirectX::XMVECTORF32 cyanColor = { 0.0f, 0.85f, 1.0f, 0.85f };
 	gameContext.debugCollisionRenderer->QueueSphere(sphere, cyanColor);
 
@@ -448,16 +410,16 @@ void HEIN::EncounterTriggerComponent::Draw(
 		float angle1 = (DirectX::XM_2PI / segments) * static_cast<float>(i);
 		float angle2 = (DirectX::XM_2PI / segments) * static_cast<float>(i + 1);
 
-		DirectX::SimpleMath::Vector3 p1 = center + DirectX::SimpleMath::Vector3(cosf(angle1) * m_triggerDistance, 0.0f, sinf(angle1) * m_triggerDistance);
-		DirectX::SimpleMath::Vector3 p2 = center + DirectX::SimpleMath::Vector3(cosf(angle2) * m_triggerDistance, 0.0f, sinf(angle2) * m_triggerDistance);
+		DirectX::SimpleMath::Vector3 p1 = center + DirectX::SimpleMath::Vector3(cosf(angle1) * triggerDistance, 0.0f, sinf(angle1) * triggerDistance);
+		DirectX::SimpleMath::Vector3 p2 = center + DirectX::SimpleMath::Vector3(cosf(angle2) * triggerDistance, 0.0f, sinf(angle2) * triggerDistance);
 		p1.y = groundY;
 		p2.y = groundY;
 
 		gameContext.debugCollisionRenderer->QueueLine(p1, p2, yellowColor);
 	}
 
-	// - Draw secondary Lime-Green ground-level ring for Lock-On auto switch distance (64 segments)
-	if (m_enableProximityLockOn && m_lockOnDistance > 0.0f)
+	// - Draw optional Lime-Green ground-level ring for Lock-On auto switch distance (64 segments)
+	if (drawLockOnRing && lockOnDistance > 0.0f)
 	{
 		DirectX::XMVECTORF32 lockOnRingColor = { 0.2f, 1.0f, 0.4f, 0.9f };
 		float lockGroundY = center.y + 0.10f;
@@ -466,8 +428,8 @@ void HEIN::EncounterTriggerComponent::Draw(
 			float angle1 = (DirectX::XM_2PI / segments) * static_cast<float>(i);
 			float angle2 = (DirectX::XM_2PI / segments) * static_cast<float>(i + 1);
 
-			DirectX::SimpleMath::Vector3 p1 = center + DirectX::SimpleMath::Vector3(cosf(angle1) * m_lockOnDistance, 0.0f, sinf(angle1) * m_lockOnDistance);
-			DirectX::SimpleMath::Vector3 p2 = center + DirectX::SimpleMath::Vector3(cosf(angle2) * m_lockOnDistance, 0.0f, sinf(angle2) * m_lockOnDistance);
+			DirectX::SimpleMath::Vector3 p1 = center + DirectX::SimpleMath::Vector3(cosf(angle1) * lockOnDistance, 0.0f, sinf(angle1) * lockOnDistance);
+			DirectX::SimpleMath::Vector3 p2 = center + DirectX::SimpleMath::Vector3(cosf(angle2) * lockOnDistance, 0.0f, sinf(angle2) * lockOnDistance);
 			p1.y = lockGroundY;
 			p2.y = lockGroundY;
 
@@ -486,12 +448,64 @@ void HEIN::EncounterTriggerComponent::Draw(
 	};
 	for (int d = 0; d < 4; ++d)
 	{
-		DirectX::SimpleMath::Vector3 tickStart = center + directions[d] * (m_triggerDistance - tickLen);
-		DirectX::SimpleMath::Vector3 tickEnd = center + directions[d] * (m_triggerDistance + tickLen);
+		DirectX::SimpleMath::Vector3 tickStart = center + directions[d] * (triggerDistance - tickLen);
+		DirectX::SimpleMath::Vector3 tickEnd = center + directions[d] * (triggerDistance + tickLen);
 		tickStart.y = groundY;
 		tickEnd.y = groundY;
 		gameContext.debugCollisionRenderer->QueueLine(tickStart, tickEnd, tickColor);
 	}
+}
+
+void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameContext)
+{
+	// - Freeze local encounter actor AI and motion
+	if (GetOwner())
+	{
+		FreezeActorForCinematic(GetOwner(), true, m_introAnimName);
+		SetGameplayInvincibleState(GetOwner(), true);
+	}
+
+	// - Freeze player movement, clear input intent, and hold idle stance
+	if (gameContext.actorManager)
+	{
+		if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
+		{
+			FreezeActorForCinematic(player, false, "Idle");
+		}
+	}
+}
+
+void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gameContext*/)
+{
+	// - Unpause local encounter actor AI
+	if (GetOwner())
+	{
+		UnfreezeActorFromCinematic(GetOwner(), true, true);
+		SetGameplayInvincibleState(GetOwner(), false);
+	}
+}
+
+void HEIN::EncounterTriggerComponent::Draw(
+	GameContext& gameContext,
+	const DirectX::SimpleMath::Matrix& /*world*/,
+	const DirectX::SimpleMath::Matrix& /*view*/,
+	const DirectX::SimpleMath::Matrix& /*proj*/
+)
+{
+	if (!m_drawDebugRange) return;
+	if (gameContext.debugCollisionRenderer == nullptr) return;
+
+	if (!GetOwner()) return;
+	auto* transform = GetOwner()->GetComponent<TransformComponent>();
+	if (!transform) return;
+
+	DrawDebugTriggerVolume(
+		gameContext,
+		transform->GetPosition(),
+		m_triggerDistance,
+		m_enableProximityLockOn,
+		m_lockOnDistance
+	);
 }
 
 #if HEIN_WITH_EDITOR

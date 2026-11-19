@@ -4,6 +4,8 @@
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/DebugingTools/GenericNodeGraphView.h"
+#include <functional>
+#include <vector>
 
 namespace HEIN
 {
@@ -34,6 +36,36 @@ namespace HEIN
 
 		bool m_showNodeEditor = false;
 		GenericNodeGraphView m_nodeGraphView;
+
+#if HEIN_WITH_EDITOR
+		struct CachedBTNodeEntry
+		{
+			const BTNode* node = nullptr;
+			size_t graphNodeIndex = 0;
+			int incomingLinkIndex = -1;
+		};
+		GenericGraphDesc m_cachedGraphDesc;
+		std::vector<CachedBTNodeEntry> m_cachedNodeEntries;
+		const BTNode* m_cachedRootPtr = nullptr;
+		bool m_nodeGraphDirty = true;
+
+		void RebuildNodeGraphTopology();
+		void UpdateNodeGraphRuntimeState();
+#endif
+		void InvalidateNodeGraph()
+		{
+#if HEIN_WITH_EDITOR
+			m_nodeGraphDirty = true;
+			m_cachedRootPtr = nullptr;
+#endif
+		}
+
+	public:
+		using DefaultAIInitializer = std::function<void(Actor*, ActorManager*, ActorID)>;
+		static void SetDefaultInitializer(DefaultAIInitializer initializer) { s_defaultInitializer = std::move(initializer); }
+
+	private:
+		inline static DefaultAIInitializer s_defaultInitializer = nullptr;
 
 	public:
 		void EnsureInitialized();

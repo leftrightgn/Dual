@@ -16,6 +16,7 @@
 
 #include "../../Components/GameFlowStateMachineComponent.h"
 #include "../../Components/EncounterTriggerComponent.h"
+#include "../../Systems/PossessionSystem.h"
 
 namespace HEIN
 {
@@ -68,8 +69,8 @@ private:
 	void UpdateDebugTargets();
 
 	// --- Entity & Component Accessors ---
-	float GetDeathAnimDuration() const { return m_deathAnimDuration; }
-	void SetDeathAnimDuration(float duration) { m_deathAnimDuration = duration; }
+	float GetDeathAnimDuration() const { return m_possessionSystem.GetDeathAnimDuration(); }
+	void SetDeathAnimDuration(float duration) { m_possessionSystem.SetDeathAnimDuration(duration); }
 	HEIN::Actor* GetPlayerActor();
 	HEIN::Actor* GetEnemyActor();
 	HEIN::CameraController* GetActiveCameraController(GameContext& gameContext);
@@ -103,14 +104,7 @@ private:
 	HEIN::ActorID m_enemyID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_cameraID = HEIN::INVALID_ACTOR_ID;
 
-	bool m_isGhost = false;
-	bool m_isDying = false;
-	float m_deathFreezeTimer = 0.0f;
-	int m_deathFreezeFrames = 15;
-	bool m_isDeathAnimPlaying = false;
-	float m_deathAnimTimer = 0.0f;
-	float m_deathAnimDuration = 3.90f;
-	HEIN::ActorID m_targetVesselID = HEIN::INVALID_ACTOR_ID;
+	HEIN::PossessionSystem m_possessionSystem;
 
 	HEIN::ActorManager m_actorManager;
 	HEIN::ShadowSystem m_shadowSystem;
@@ -136,7 +130,6 @@ private:
 	HEIN::ActorID m_backToTitleButtonID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_retryButtonID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_gameOverBannerID = HEIN::INVALID_ACTOR_ID;
-	HEIN::ActorID m_possessPromptID = HEIN::INVALID_ACTOR_ID;
 
 HEIN::ActorID m_gameManagerID = HEIN::INVALID_ACTOR_ID;
 HEIN::ActorID m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;

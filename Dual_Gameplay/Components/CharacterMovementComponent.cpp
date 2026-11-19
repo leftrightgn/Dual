@@ -12,6 +12,30 @@
 
 namespace HEIN
 {
+namespace
+{
+void RotateTowardDirection(
+	TransformComponent* transform,
+	const DirectX::SimpleMath::Vector3& direction,
+	float turnSpeed,
+	float deltaTime)
+{
+	if (!transform || direction.LengthSquared() <= 0.001f) return;
+
+	float targetYaw = atan2f(direction.x, direction.z) + DirectX::XM_PI;
+	DirectX::SimpleMath::Vector3 currentRot = transform->GetRotationEuler();
+
+	float difference = targetYaw - currentRot.y;
+	while (difference < -DirectX::XM_PI) difference += DirectX::XM_2PI;
+	while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
+
+	currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
+	currentRot.x = 0.0f;
+	currentRot.z = 0.0f;
+	transform->SetRotationEuler(currentRot);
+}
+} // namespace
+
 HEIN::CharacterMovementComponent::CharacterMovementComponent(Actor* owner)
 	: IComponent(owner)
 	, m_blackboard()
@@ -79,6 +103,10 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	if (m_skinnedModels.empty() && m_owner)
 	{
 		m_skinnedModels = m_owner->GetComponents<HEIN::SkinnedModelComponent>();
+	}
+	if (m_rigidBody != nullptr)
+	{
+		m_blackboard->isGrounded = m_rigidBody->IsGrounded();
 	}
 
 	// Pull root-motion state from the active visible SkinnedModelComponent into CombatBlackBoard
@@ -230,67 +258,18 @@ m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
 		}
 	}
 	const bool isLockedOn = m_blackboard->isLockedOn && m_allowLockOnFacing;
-	if (isLockedOn && m_blackboard->isAttacking && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
+	const bool faceLockedTarget = isLockedOn && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
+	if (faceLockedTarget && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
 	{
-		// Force character to face the lock-on target when locked on (idle, moving, or attacking)
-		float targetYaw = atan2f(m_blackboard->dirToTarget.x, m_blackboard->dirToTarget.z);
-		float modelOffset = DirectX::XM_PI;
-		targetYaw += modelOffset;
-		DirectX::SimpleMath::Vector3 currentRot = m_transform->GetRotationEuler();
-
-		// Shortest path interpolation for yaw rotation
-		float difference = targetYaw - currentRot.y;
-		while (difference < -DirectX::XM_PI) difference += DirectX::XM_2PI;
-		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 12.0f;
-		turnSpeed = std::max(turnSpeed, 24.0f);
-		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
-
-		currentRot.x = 0.0f;
-		currentRot.z = 0.0f;
-
-		m_transform->SetRotationEuler(currentRot);
+		if (m_blackboard->isAttacking) turnSpeed = std::max(turnSpeed, 24.0f);
+		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f) turnSpeed = std::max(turnSpeed, 14.0f);
+		RotateTowardDirection(m_transform, m_blackboard->dirToTarget, turnSpeed, deltaTime);
 	}
 	else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
 	{
-		// Rotate smoothly towards the current movement direction
-		float targetYaw = atan2f(m_blackboard->moveIntent.x, m_blackboard->moveIntent.z);
-		float modelOffset = DirectX::XM_PI;
-		targetYaw += modelOffset;
-
-		DirectX::SimpleMath::Vector3 currentRot = m_transform->GetRotationEuler();
-
-		float difference = targetYaw - currentRot.y;
-		while (difference < -DirectX::XM_PI) difference += DirectX::XM_2PI;
-		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
-
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
-		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
-
-		currentRot.x = 0.0f;
-		currentRot.z = 0.0f;
-
-		m_transform->SetRotationEuler(currentRot);
-	}
-	else if (isLockedOn && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
-	{
-		// Smoothly face the lock-on target when idle
-		float targetYaw = atan2f(m_blackboard->dirToTarget.x, m_blackboard->dirToTarget.z);
-		float modelOffset = DirectX::XM_PI;
-		targetYaw += modelOffset;
-		DirectX::SimpleMath::Vector3 currentRot = m_transform->GetRotationEuler();
-
-		float difference = targetYaw - currentRot.y;
-		while (difference < -DirectX::XM_PI) difference += DirectX::XM_2PI;
-		while (difference > DirectX::XM_PI) difference -= DirectX::XM_2PI;
-
-		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 8.0f;
-		currentRot.y += difference * (1.0f - std::exp(-turnSpeed * deltaTime));
-
-		currentRot.x = 0.0f;
-		currentRot.z = 0.0f;
-
-		m_transform->SetRotationEuler(currentRot);
+		RotateTowardDirection(m_transform, m_blackboard->moveIntent, turnSpeed, deltaTime);
 	}
 }
 
@@ -320,6 +299,7 @@ void HEIN::CharacterMovementComponent::OnInspectorGUI(GameContext& /*gameContext
 		ImGui::Checkbox("Cancel Move on Stagger", &m_cancelMoveOnStagger);
 		ImGui::Checkbox("Auto Crossfade Locomotion", &m_autoCrossfadeLocomotion);
 		ImGui::Checkbox("Allow Lock-On Facing", &m_allowLockOnFacing);
+		ImGui::Checkbox("Strafe While Locked On", &m_strafeWhileLockedOn);
 	}
 }
 #else
@@ -336,6 +316,7 @@ nlohmann::json HEIN::CharacterMovementComponent::Serialize()
 	data["CancelMoveOnStagger"] = m_cancelMoveOnStagger;
 	data["AutoCrossfadeLocomotion"] = m_autoCrossfadeLocomotion;
 	data["AllowLockOnFacing"] = m_allowLockOnFacing;
+	data["StrafeWhileLockedOn"] = m_strafeWhileLockedOn;
 	return data;
 }
 
@@ -349,5 +330,6 @@ void HEIN::CharacterMovementComponent::Deserialize(const nlohmann::json& data)
 	if (data.contains("CancelMoveOnStagger")) m_cancelMoveOnStagger = data["CancelMoveOnStagger"];
 	if (data.contains("AutoCrossfadeLocomotion")) m_autoCrossfadeLocomotion = data["AutoCrossfadeLocomotion"];
 	if (data.contains("AllowLockOnFacing")) m_allowLockOnFacing = data["AllowLockOnFacing"];
+	if (data.contains("StrafeWhileLockedOn")) m_strafeWhileLockedOn = data["StrafeWhileLockedOn"];
 }
 } // namespace HEIN

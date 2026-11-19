@@ -7,15 +7,12 @@
 #endif
 #include <algorithm>
 #include <cstdio>
-#include <cstdlib>
+#include <random>
 #include <string>
 #include <vector>
 
 namespace HEIN
 {
-	struct PlayerBlackBoard;
-	struct BossBlackBoard;
-
 	enum class CombatStance
 	{
 		Idle,
@@ -66,11 +63,13 @@ namespace HEIN
 		// Shared Combat & Movement Stats
 		bool useStamina = false;
 		float currentStamina = 100.0f;
-		float baseStaminaRecoveryRate = 40.0f;
-		float baseStaminaRegenDelay = 0.5f;
-		float baseStaminaRegenTimer = 0.0f;
-		float minStaminaFloor = -30.0f;
 		float maxStamina = 100.0f;
+		float minStaminaFloor = -30.0f;
+		float staminaRecoveryRate = 40.0f;
+		float blockHeldRecoveryRate = 6.0f;
+		float baseStaminaRegenDelay = 0.5f;
+		float exhaustedRegenDelay = 1.20f;
+		float staminaRegenTimer = 0.0f;
 		float currentHealth = 100.0f;
 		float maxHealth = 100.0f;
 		CombatStance currentStance = CombatStance::Idle;
@@ -79,6 +78,7 @@ namespace HEIN
 
 		bool isAttacking = false;
 		bool isJumping = false;
+		bool isSprinting = false;
 
 		DirectX::SimpleMath::Vector3 moveIntent = DirectX::SimpleMath::Vector3::Zero;
 		DirectX::SimpleMath::Vector3 localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
@@ -127,16 +127,9 @@ namespace HEIN
 		std::string projectileSocket = "";
 
 		// Guard, Block & Deflect Capability
-		float maxBlockStamina = 100.0f;
-		float currentBlockStamina = 100.0f;
 		float guardBoost = 55.0f;
-		float staminaRecoveryRate = 40.0f;
-		float blockRecoveryRate = 40.0f;
-		float blockHeldRecoveryRate = 6.0f;
 		float blockCooldownDuration = 0.18f;
 		float blockCooldownTimer = 0.0f;
-		float exhaustedRegenDelay = 1.20f;
-		float staminaRegenDelayTimer = 0.0f;
 		float guardBreakDelayTimer = 2.0f;
 		bool isBlockBroken = false;
 		float parryStartupWindow = 0.0f;
@@ -246,14 +239,11 @@ namespace HEIN
 				"123", "132", "213", "231", "312", "321"
 			};
 
+			static thread_local std::mt19937 rng{ std::random_device{}() };
 			if (comboPatternBag.empty())
 			{
 				comboPatternBag = { 0, 1, 2, 3, 4, 5 };
-				for (int i = 5; i > 0; --i)
-				{
-					int j = std::rand() % (i + 1);
-					std::swap(comboPatternBag[i], comboPatternBag[j]);
-				}
+				std::shuffle(comboPatternBag.begin(), comboPatternBag.end(), rng);
 				if (comboPatternBag.back() == lastComboPatternIndex && comboPatternBag.size() > 1)
 				{
 					std::swap(comboPatternBag.back(), comboPatternBag[0]);
@@ -269,27 +259,22 @@ namespace HEIN
 			comboIndex = 0;
 		}
 
-		virtual bool HasAvailableStamina() const
+		bool CanGuard() const noexcept { return hasGuardCapability; }
+		bool UsesMultiParryStagger() const noexcept { return hasMultiParryStagger; }
+
+		bool HasAvailableStamina() const noexcept
 		{
 			if (!useStamina) return true;
-			if (hasGuardCapability) return !isBlockBroken && currentBlockStamina > 0.0f;
-			return currentStamina > 0.0f;
+			return !isBlockBroken && currentStamina > 0.0f;
 		}
 
-		virtual void ConsumeStamina(float cost, float regenDelay = -1.0f)
+		void ConsumeStamina(float cost, float regenDelay = -1.0f) noexcept
 		{
 			if (!useStamina || cost <= 0.0f) return;
-			if (hasGuardCapability)
-			{
-				currentBlockStamina = std::max(minStaminaFloor, currentBlockStamina - cost);
-				staminaRegenDelayTimer = (currentBlockStamina <= 0.0f)
-					? exhaustedRegenDelay
-					: ((regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay);
-				currentStamina = std::max(0.0f, currentBlockStamina);
-				return;
-			}
 			currentStamina = std::max(minStaminaFloor, currentStamina - cost);
-			baseStaminaRegenTimer = (regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay;
+			staminaRegenTimer = (currentStamina <= 0.0f)
+				? exhaustedRegenDelay
+				: ((regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay);
 		}
 
 		bool HasAvailableMana(float cost = 0.0f) const noexcept
@@ -322,8 +307,23 @@ namespace HEIN
 			data["UseStamina"] = useStamina;
 			data["MaxStamina"] = maxStamina;
 			data["CurrentStamina"] = currentStamina;
+			data["StaminaRecoveryRate"] = staminaRecoveryRate;
+			data["BlockHeldRecoveryRate"] = blockHeldRecoveryRate;
+			data["BaseStaminaRegenDelay"] = baseStaminaRegenDelay;
+			data["ExhaustedRegenDelay"] = exhaustedRegenDelay;
 			data["HasGuardCapability"] = hasGuardCapability;
+			data["GuardBoost"] = guardBoost;
+			data["BlockCooldownDuration"] = blockCooldownDuration;
+			data["GuardBreakDelayTimer"] = guardBreakDelayTimer;
+			data["GuardPhysicalAbsorption"] = guardPhysicalAbsorption;
+			data["ParryActiveWindow"] = parryActiveWindow;
+			data["PartialParryWindow"] = partialParryWindow;
 			data["HasMultiParryStagger"] = hasMultiParryStagger;
+			data["ParriesRequiredForStagger"] = parriesRequiredForStagger;
+			data["Phase2ParriesRequired"] = phase2ParriesRequired;
+			data["Phase2HealthThresholdPct"] = phase2HealthThresholdPct;
+			data["ParryDecayDelay"] = parryDecayDelay;
+			data["HasBeenSeenByPlayer"] = hasBeenSeenByPlayer;
 			data["UseMana"] = useMana;
 			data["CurrentMana"] = currentMana;
 			data["MaxMana"] = maxMana;
@@ -364,9 +364,34 @@ namespace HEIN
 			}
 			if (data.contains("UseStamina")) useStamina = data["UseStamina"];
 			if (data.contains("MaxStamina")) maxStamina = data["MaxStamina"];
+			else if (data.contains("MaxBlockStamina")) maxStamina = data["MaxBlockStamina"];
 			if (data.contains("CurrentStamina")) currentStamina = data["CurrentStamina"];
+			else if (data.contains("CurrentBlockStamina")) currentStamina = data["CurrentBlockStamina"];
+			else if (data.contains("MaxStamina") || data.contains("MaxBlockStamina")) currentStamina = maxStamina;
+
+			if (data.contains("StaminaRecoveryRate")) staminaRecoveryRate = data["StaminaRecoveryRate"];
+			else if (data.contains("BlockRecoveryRate")) staminaRecoveryRate = data["BlockRecoveryRate"];
+			else if (data.contains("BaseStaminaRecoveryRate")) staminaRecoveryRate = data["BaseStaminaRecoveryRate"];
+			if (data.contains("BlockHeldRecoveryRate")) blockHeldRecoveryRate = data["BlockHeldRecoveryRate"];
+			if (data.contains("BaseStaminaRegenDelay")) baseStaminaRegenDelay = data["BaseStaminaRegenDelay"];
+			else if (data.contains("DodgeRegenDelay")) baseStaminaRegenDelay = data["DodgeRegenDelay"];
+			if (data.contains("ExhaustedRegenDelay")) exhaustedRegenDelay = data["ExhaustedRegenDelay"];
+
 			if (data.contains("HasGuardCapability")) hasGuardCapability = data["HasGuardCapability"];
+			if (data.contains("GuardBoost")) guardBoost = data["GuardBoost"];
+			if (data.contains("BlockCooldownDuration")) blockCooldownDuration = data["BlockCooldownDuration"];
+			if (data.contains("GuardBreakDelayTimer")) guardBreakDelayTimer = data["GuardBreakDelayTimer"];
+			if (data.contains("GuardPhysicalAbsorption")) guardPhysicalAbsorption = data["GuardPhysicalAbsorption"];
+			if (data.contains("ParryActiveWindow")) parryActiveWindow = data["ParryActiveWindow"];
+			if (data.contains("PartialParryWindow")) partialParryWindow = data["PartialParryWindow"];
+
 			if (data.contains("HasMultiParryStagger")) hasMultiParryStagger = data["HasMultiParryStagger"];
+			if (data.contains("ParriesRequiredForStagger")) parriesRequiredForStagger = data["ParriesRequiredForStagger"];
+			if (data.contains("Phase2ParriesRequired")) phase2ParriesRequired = data["Phase2ParriesRequired"];
+			if (data.contains("Phase2HealthThresholdPct")) phase2HealthThresholdPct = data["Phase2HealthThresholdPct"];
+			if (data.contains("ParryDecayDelay")) parryDecayDelay = data["ParryDecayDelay"];
+			if (data.contains("HasBeenSeenByPlayer")) hasBeenSeenByPlayer = data["HasBeenSeenByPlayer"];
+
 			if (data.contains("UseMana")) useMana = data["UseMana"];
 			if (data.contains("CurrentMana")) currentMana = data["CurrentMana"];
 			if (data.contains("MaxMana")) maxMana = data["MaxMana"];
@@ -410,17 +435,50 @@ namespace HEIN
 #if HEIN_WITH_EDITOR
 		void OnInspectorGUI(GameContext& /*gameContext*/) override
 		{
-			if (ImGui::CollapsingHeader("CombatBlackBoard (Base)", ImGuiTreeNodeFlags_DefaultOpen))
+			if (ImGui::CollapsingHeader("CombatBlackBoard", ImGuiTreeNodeFlags_DefaultOpen))
 			{
 				ImGui::TextColored(ImVec4(0.3f, 1.0f, 0.4f, 1.0f), "AI Node: %s", activeNodeName.c_str());
 				ImGui::DragFloat("Health", &currentHealth, 0.5f, 0.0f, 1000.0f);
 				ImGui::Checkbox("Use Stamina", &useStamina);
 				if (useStamina)
 				{
-					ImGui::DragFloat("Current Stamina", &currentStamina, 0.5f, minStaminaFloor, maxStamina);
-					ImGui::DragFloat("Max Stamina", &maxStamina, 1.0f, 1.0f, 1000.0f);
-					ImGui::DragFloat("Stamina Recovery (/s)", &baseStaminaRecoveryRate, 0.5f, 0.0f, 300.0f);
-					ImGui::DragFloat("Stamina Regen Delay (s)", &baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f);
+					const float staminaFraction = (maxStamina > 0.0f) ? std::clamp(currentStamina / maxStamina, 0.0f, 1.0f) : 0.0f;
+					char staminaOverlay[64];
+					sprintf_s(staminaOverlay, "%.1f / %.1f (%.0f%%)", currentStamina, maxStamina, staminaFraction * 100.0f);
+					const ImVec4 barColor = (currentStamina <= 0.0f || isBlockBroken) ? ImVec4(0.9f, 0.2f, 0.2f, 1.0f) : ImVec4(0.2f, 0.85f, 0.45f, 1.0f);
+					ImGui::PushStyleColor(ImGuiCol_PlotHistogram, barColor);
+					ImGui::ProgressBar(staminaFraction, ImVec2(-1.0f, 18.0f), staminaOverlay);
+					ImGui::PopStyleColor();
+
+					ImGui::DragFloat("Max Stamina", &maxStamina, 1.0f, 10.0f, 1000.0f, "%.0f");
+					ImGui::DragFloat("Current Stamina", &currentStamina, 0.5f, minStaminaFloor, maxStamina, "%.1f");
+					ImGui::DragFloat("Stamina Recovery (/s)", &staminaRecoveryRate, 0.5f, 0.0f, 300.0f, "%.1f pts/sec");
+					ImGui::DragFloat("Base Stamina Regen Delay (s)", &baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
+					ImGui::DragFloat("Exhausted Regen Delay (s)", &exhaustedRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
+					ImGui::Text("Active Regen Timer: %.2fs", staminaRegenTimer);
+
+					ImGui::Text("Quick Recovery Presets:");
+					ImGui::SameLine();
+					if (ImGui::SmallButton("Fast (60/s)"))
+					{
+						staminaRecoveryRate = 60.0f;
+						blockHeldRecoveryRate = 12.0f;
+						baseStaminaRegenDelay = 0.30f;
+					}
+					ImGui::SameLine();
+					if (ImGui::SmallButton("Normal (40/s)"))
+					{
+						staminaRecoveryRate = 40.0f;
+						blockHeldRecoveryRate = 6.0f;
+						baseStaminaRegenDelay = 0.55f;
+					}
+					ImGui::SameLine();
+					if (ImGui::SmallButton("Hardcore (20/s)"))
+					{
+						staminaRecoveryRate = 20.0f;
+						blockHeldRecoveryRate = 2.0f;
+						baseStaminaRegenDelay = 0.85f;
+					}
 				}
 				ImGui::DragFloat("Speed", &currentSpeed, 0.5f, 0.0f, 200.0f);
 				ImGui::DragFloat("Turn Speed", &currentTurnSpeed, 0.1f, 0.0f, 50.0f);
@@ -436,8 +494,45 @@ namespace HEIN
 				ImGui::Text("Move Intent: (%.2f, %.2f, %.2f)", moveIntent.x, moveIntent.y, moveIntent.z);
 				ImGui::Text("Look Intent: (%.2f, %.2f, %.2f)", lookIntent.x, lookIntent.y, lookIntent.z);
 				ImGui::Text("Velocity: (%.2f, %.2f, %.2f)", currentVelocity.x, currentVelocity.y, currentVelocity.z);
+
 				ImGui::Checkbox("Has Guard Capability", &hasGuardCapability);
+				if (hasGuardCapability && ImGui::TreeNode("Guard & Deflect Tuning"))
+				{
+					ImGui::DragFloat("Blocking Stamina Recovery (/s)", &blockHeldRecoveryRate, 0.5f, 0.0f, 150.0f, "%.1f pts/sec");
+					ImGui::DragFloat("Guard Boost (%)", &guardBoost, 0.5f, 0.0f, 100.0f, "%.1f%%");
+					ImGui::DragFloat("Guard Break Recovery Delay (s)", &guardBreakDelayTimer, 0.1f, 0.0f, 10.0f, "%.2fs");
+					ImGui::DragFloat("Block Hit Cooldown (s)", &blockCooldownDuration, 0.01f, 0.01f, 1.0f, "%.2fs");
+					ImGui::DragFloat("Guard Physical Absorption", &guardPhysicalAbsorption, 0.01f, 0.0f, 1.0f);
+					ImGui::DragFloat("Parry Active Window (s)", &parryActiveWindow, 0.01f, 0.02f, 0.5f, "%.2fs");
+					ImGui::DragFloat("Partial Parry Window (s)", &partialParryWindow, 0.01f, 0.05f, 0.8f, "%.2fs");
+					ImGui::SliderInt("Deflect Stacks", &deflectStacks, 0, maxDeflectStacks);
+					ImGui::Text("Guard Counter Window: %.2fs | Bonus: +%d%%", guardCounterWindowTimer, deflectStacks * 20);
+					ImGui::Checkbox("Guard Broken", &isBlockBroken);
+					ImGui::TreePop();
+				}
+
 				ImGui::Checkbox("Has Multi-Parry Stagger", &hasMultiParryStagger);
+				if (hasMultiParryStagger && ImGui::TreeNode("Multi-Parry Stagger & Combo Bag"))
+				{
+					if (!activeComboSequence.empty())
+					{
+						ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.2f, 1.0f), "Combo Pattern: %s (Step %d/%d)",
+							activeComboPatternName.c_str(),
+							comboIndex + 1,
+							static_cast<int>(activeComboSequence.size()));
+					}
+					const bool isPhase2 = (maxHealth > 0.0f) ? ((currentHealth / maxHealth) <= phase2HealthThresholdPct) : false;
+					const int reqParries = isPhase2 ? phase2ParriesRequired : parriesRequiredForStagger;
+					ImGui::Text("Parry Count: %d / %d (%s)", currentParryCount, reqParries, isPhase2 ? "Phase 2" : "Phase 1");
+					ImGui::DragInt("Parries Required (Phase 1)", &parriesRequiredForStagger, 1, 1, 10);
+					ImGui::DragInt("Phase 2 Parries Required", &phase2ParriesRequired, 1, 1, 10);
+					ImGui::DragFloat("Phase 2 HP Threshold", &phase2HealthThresholdPct, 0.01f, 0.05f, 1.0f);
+					ImGui::DragFloat("Parry Decay Delay (s)", &parryDecayDelay, 0.1f, 0.5f, 30.0f);
+					const float decayProgress = (parryDecayDelay > 0.0f) ? (parryDecayTimer / parryDecayDelay) : 0.0f;
+					ImGui::ProgressBar(decayProgress, ImVec2(0.0f, 0.0f), "Parry Decay");
+					ImGui::TreePop();
+				}
+
 				ImGui::Checkbox("Use Mana", &useMana);
 				if (useMana)
 				{
@@ -526,24 +621,5 @@ namespace HEIN
 #endif
 
 		std::string GetComponentName() const override { return "CombatBlackBoard"; }
-
-		PlayerBlackBoard* AsPlayer() noexcept { return hasGuardCapability ? reinterpret_cast<PlayerBlackBoard*>(this) : nullptr; }
-		const PlayerBlackBoard* AsPlayer() const noexcept { return hasGuardCapability ? reinterpret_cast<const PlayerBlackBoard*>(this) : nullptr; }
-		BossBlackBoard* AsBoss() noexcept { return hasMultiParryStagger ? reinterpret_cast<BossBlackBoard*>(this) : nullptr; }
-		const BossBlackBoard* AsBoss() const noexcept { return hasMultiParryStagger ? reinterpret_cast<const BossBlackBoard*>(this) : nullptr; }
 	};
-
-	template <>
-	inline PlayerBlackBoard* Actor::GetComponent<PlayerBlackBoard>()
-	{
-		CombatBlackBoard* bb = GetComponent<CombatBlackBoard>();
-		return bb ? bb->AsPlayer() : nullptr;
-	}
-
-	template <>
-	inline BossBlackBoard* Actor::GetComponent<BossBlackBoard>()
-	{
-		CombatBlackBoard* bb = GetComponent<CombatBlackBoard>();
-		return bb ? bb->AsBoss() : nullptr;
-	}
 }
