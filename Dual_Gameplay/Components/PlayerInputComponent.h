@@ -42,7 +42,12 @@ namespace HEIN
 		/// @brief Tracks whether sprint input is held for locomotion speed/animation tiering.
 		bool m_isSprinting = false;
 
+		/// @brief Component-driven input enable gate (disabling replaces hardcoded ActorType gating).
+		bool m_inputEnabled = true;
+
 	public:
+		void SetInputEnabled(bool enabled) noexcept { m_inputEnabled = enabled; }
+		bool IsInputEnabled() const noexcept { return m_inputEnabled; }
 		PlayerInputComponent(
 			Actor* owner,
 			ActorManager* actorManager

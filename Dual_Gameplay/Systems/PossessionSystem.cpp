@@ -6,13 +6,13 @@
 #include "Components/CombatStateMachineComponent.h"
 #include "Components/PlayerInputComponent.h"
 #include "Components/PossessableComponent.h"
-#include "Components/SpellSlotHUDComponent.h"
 #include "Factory/ActorFactory.h"
 #include "Framework/GameConstants.h"
 #include "../../External/Engine/Common/InputManager.h"
 #include "../../External/Engine/Components/ColliderComponent/AABBColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/TerrainColliderComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/GaugeComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
@@ -336,22 +336,31 @@ namespace HEIN
 			Actor* ghost = nullptr;
 			for (const auto& pair : actorManager.GetAllActors())
 			{
-				if (pair.second && pair.second->GetActorType() == ActorType::Ghost && pair.second.get() != playerDiedActor)
+				Actor* candidate = pair.second.get();
+				if (!candidate || candidate == playerDiedActor) continue;
+				const auto* model = candidate->GetComponent<SkinnedModelComponent>();
+				if ((model && model->IsGhostMode()) || candidate->GetActorType() == ActorType::Ghost)
 				{
-					ghost = pair.second.get();
+					ghost = candidate;
 					break;
 				}
-			}
-			if (ghost == nullptr)
-			{
-				ghost = actorManager.GetFirstActorByType(ActorType::Ghost);
 			}
 
 			if (ghost != nullptr && ghost != playerDiedActor)
 			{
 				ghost->SetActive(true);
 				ghost->SetVisible(true);
-				ghost->SetActorType(ActorType::Ghost);
+
+				auto* ghostFaction = ghost->GetComponent<FactionComponent>();
+				if (!ghostFaction) ghostFaction = ghost->AddComponent<FactionComponent>();
+				ghostFaction->SetFactionMask(1u);
+				ghostFaction->SetHostileMask(0u);
+				ghostFaction->SetTargetable(false);
+
+				if (auto* ghostInput = ghost->GetComponent<PlayerInputComponent>())
+				{
+					ghostInput->SetInputEnabled(true);
+				}
 
 				if (auto* ghostMove = ghost->GetComponent<CharacterMovementComponent>())
 				{
@@ -474,8 +483,6 @@ namespace HEIN
 
 			if (auto* possessable = actor->GetComponent<PossessableComponent>())
 			{
-				actor->SetActorType(ActorType::Default);
-				actor->SetTag(L"vessel");
 				possessable->SetOccupied(false);
 
 				if (auto* health = actor->GetComponent<HealthComponent>())
@@ -484,41 +491,20 @@ namespace HEIN
 					health->SetGameplayInvincible(false);
 				}
 
-				if (auto* gauge = actor->GetComponent<GaugeComponent>())
-				{
-					gauge->SetVisible(false);
-				}
-
 				if (auto* input = actor->GetComponent<PlayerInputComponent>())
 				{
-					actor->RemoveComponent(input);
-				}
-
-				if (auto* spellHud = actor->GetComponent<SpellSlotHUDComponent>())
-				{
-					actor->RemoveComponent(spellHud);
+					input->SetInputEnabled(false);
 				}
 
 				if (auto* bb = actor->GetComponent<CombatBlackBoard>())
 				{
-					bb->hasGuardCapability = false;
-					bb->useStamina = false;
 					bb->isBlockBroken = false;
 					bb->currentStamina = bb->maxStamina;
-				}
-
-				for (ActorID childID : actor->GetChildren())
-				{
-					if (Actor* child = actorManager.GetActor(childID))
-					{
-						if (auto* socket = child->GetComponent<SocketAttachmentComponent>())
-						{
-							socket->SetOwnerTag(L"vessel");
-						}
-					}
+					bb->currentMana = bb->maxMana;
+					bb->ResetSpellCooldowns();
 				}
 			}
-			else if (actor->GetActorType() == ActorType::Enemy || actor->GetActorType() == ActorType::Player)
+			else if (actor->GetComponent<CombatBlackBoard>() != nullptr)
 			{
 				if (auto* health = actor->GetComponent<HealthComponent>())
 				{

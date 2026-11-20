@@ -11,6 +11,7 @@
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
+#include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
 #if HEIN_WITH_EDITOR
@@ -156,6 +157,7 @@ namespace HEIN
         stateJson["secondaryAnimationName"] = cfg.secondaryAnimationName;
         stateJson["useLocomotionBase"] = cfg.useLocomotionBase;
         stateJson["overlayLoops"] = cfg.overlayLoops;
+        stateJson["overlaySplitBone"] = cfg.overlaySplitBone;
         stateJson["moveSpeed"] = cfg.moveSpeed;
         stateJson["stateDuration"] = cfg.stateDuration;
         stateJson["turnSpeed"] = cfg.turnSpeed;
@@ -165,6 +167,18 @@ namespace HEIN
         stateJson["isGuardCounter"] = cfg.isGuardCounter;
         stateJson["isDeath"] = cfg.isDeath;
         stateJson["lockMovementDirection"] = cfg.lockMovementDirection;
+        stateJson["rotateToDodgeDirection"] = cfg.rotateToDodgeDirection;
+        stateJson["snapYawOnDodgeEnter"] = cfg.snapYawOnDodgeEnter;
+        stateJson["backstepUseHop"] = cfg.backstepUseHop;
+        stateJson["backstepHopHeight"] = cfg.backstepHopHeight;
+        stateJson["backstepSpeedMultiplier"] = cfg.backstepSpeedMultiplier;
+        stateJson["backstepDuration"] = cfg.backstepDuration;
+        stateJson["lockOnBackBehavior"] = static_cast<int>(cfg.lockOnBackBehavior);
+        stateJson["backstepAnimationName"] = cfg.backstepAnimationName;
+        stateJson["dodgeFwdAnimationName"] = cfg.dodgeFwdAnimationName;
+        stateJson["dodgeBwdAnimationName"] = cfg.dodgeBwdAnimationName;
+        stateJson["dodgeLeftAnimationName"] = cfg.dodgeLeftAnimationName;
+        stateJson["dodgeRightAnimationName"] = cfg.dodgeRightAnimationName;
         stateJson["invincibilityStart"] = cfg.invincibilityStart;
         stateJson["invincibilityEnd"] = cfg.invincibilityEnd;
         stateJson["windupPauseStart"] = cfg.windupPauseStart;
@@ -181,6 +195,7 @@ namespace HEIN
         stateJson["staminaDamage"] = cfg.staminaDamage;
         stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
         stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
+        stateJson["jumpHeight"] = cfg.jumpHeight;
         stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
 
         stateJson["colliderModifiers"] = nlohmann::json::array();
@@ -366,21 +381,46 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
 
                 if (!isStaminaRegenLocked)
                 {
-                    if (blackboard->staminaRegenTimer > 0.0f)
+                    const bool isActivelySprinting = blackboard->isSprinting &&
+                                                     blackboard->HasAvailableStamina() &&
+                                                     (blackboard->moveIntent.LengthSquared() > 0.01f) &&
+                                                     (blackboard->sprintStaminaDrainPerSec > 0.0f);
+                    if (isActivelySprinting)
                     {
-                        blackboard->staminaRegenTimer = std::max(0.0f, blackboard->staminaRegenTimer - deltaTime);
-                    }
-
-                    if (blackboard->staminaRegenTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
-                    {
-                        blackboard->currentStamina = std::min(
-                            blackboard->maxStamina,
-                            blackboard->currentStamina + blackboard->staminaRecoveryRate * deltaTime
+                        blackboard->currentStamina = std::max(
+                            0.0f,
+                            blackboard->currentStamina - blackboard->sprintStaminaDrainPerSec * deltaTime
                         );
-
-                        if (blackboard->CanGuard() && blackboard->currentStamina >= 30.0f)
+                        blackboard->staminaRegenTimer = (blackboard->currentStamina <= 0.0f)
+                            ? blackboard->exhaustedRegenDelay
+                            : blackboard->baseStaminaRegenDelay;
+                        if (blackboard->currentStamina <= 0.0f)
                         {
-                            blackboard->isBlockBroken = false;
+                            blackboard->isSprinting = false;
+                        }
+                    }
+                    else
+                    {
+                        if (blackboard->isSprinting && !blackboard->HasAvailableStamina())
+                        {
+                            blackboard->isSprinting = false;
+                        }
+                        if (blackboard->staminaRegenTimer > 0.0f)
+                        {
+                            blackboard->staminaRegenTimer = std::max(0.0f, blackboard->staminaRegenTimer - deltaTime);
+                        }
+
+                        if (blackboard->staminaRegenTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
+                        {
+                            blackboard->currentStamina = std::min(
+                                blackboard->maxStamina,
+                                blackboard->currentStamina + blackboard->staminaRecoveryRate * deltaTime
+                            );
+
+                            if (blackboard->CanGuard() && blackboard->currentStamina >= 30.0f)
+                            {
+                                blackboard->isBlockBroken = false;
+                            }
                         }
                     }
                 }
@@ -435,14 +475,18 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
         HEIN::TargetTrackingComponent* tracking = m_tracking;
         if (tracking)
         {
-            tracking->SetLockedOn(blackboard->isLockedOn);
+            // Auto-acquiring AI pulls target state from the sensor instead of overwriting it
+            if (!tracking->IsAutoAcquireEnabled())
+            {
+                tracking->SetLockedOn(blackboard->isLockedOn);
+            }
+            blackboard->isLockedOn = tracking->IsLockedOn();
             if (tracking->IsLockedOn())
             {
                 blackboard->lockedTargetID = tracking->GetTargetID();
                 blackboard->dirToTarget = tracking->GetDirToTarget();
                 blackboard->distanceToTarget = tracking->GetDistanceToTarget();
             }
-            blackboard->isLockedOn = tracking->IsLockedOn();
         }
     }
 
@@ -899,6 +943,7 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             if (stateJson.contains("secondaryAnimationName")) cfg.secondaryAnimationName = stateJson["secondaryAnimationName"].get<std::string>();
             if (stateJson.contains("useLocomotionBase")) cfg.useLocomotionBase = stateJson["useLocomotionBase"].get<bool>();
             if (stateJson.contains("overlayLoops")) cfg.overlayLoops = stateJson["overlayLoops"].get<bool>();
+            if (stateJson.contains("overlaySplitBone") && stateJson["overlaySplitBone"].is_string()) cfg.overlaySplitBone = stateJson["overlaySplitBone"].get<std::string>();
             if (stateJson.contains("moveSpeed")) cfg.moveSpeed = stateJson["moveSpeed"].get<float>();
             if (stateJson.contains("stateDuration")) cfg.stateDuration = stateJson["stateDuration"].get<float>();
             if (stateJson.contains("turnSpeed")) cfg.turnSpeed = stateJson["turnSpeed"].get<float>();
@@ -926,6 +971,18 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
                 cfg.isAttack = true;
             }
             if (stateJson.contains("lockMovementDirection")) cfg.lockMovementDirection = stateJson["lockMovementDirection"].get<bool>();
+            if (stateJson.contains("rotateToDodgeDirection")) cfg.rotateToDodgeDirection = stateJson["rotateToDodgeDirection"].get<bool>();
+            if (stateJson.contains("snapYawOnDodgeEnter")) cfg.snapYawOnDodgeEnter = stateJson["snapYawOnDodgeEnter"].get<bool>();
+            if (stateJson.contains("backstepUseHop")) cfg.backstepUseHop = stateJson["backstepUseHop"].get<bool>();
+            if (stateJson.contains("backstepHopHeight")) cfg.backstepHopHeight = stateJson["backstepHopHeight"].get<float>();
+            if (stateJson.contains("backstepSpeedMultiplier")) cfg.backstepSpeedMultiplier = stateJson["backstepSpeedMultiplier"].get<float>();
+            if (stateJson.contains("backstepDuration")) cfg.backstepDuration = stateJson["backstepDuration"].get<float>();
+            if (stateJson.contains("lockOnBackBehavior")) cfg.lockOnBackBehavior = static_cast<LockOnBackDodgeBehavior>(stateJson["lockOnBackBehavior"].get<int>());
+            if (stateJson.contains("backstepAnimationName") && stateJson["backstepAnimationName"].is_string()) cfg.backstepAnimationName = stateJson["backstepAnimationName"].get<std::string>();
+            if (stateJson.contains("dodgeFwdAnimationName") && stateJson["dodgeFwdAnimationName"].is_string()) cfg.dodgeFwdAnimationName = stateJson["dodgeFwdAnimationName"].get<std::string>();
+            if (stateJson.contains("dodgeBwdAnimationName") && stateJson["dodgeBwdAnimationName"].is_string()) cfg.dodgeBwdAnimationName = stateJson["dodgeBwdAnimationName"].get<std::string>();
+            if (stateJson.contains("dodgeLeftAnimationName") && stateJson["dodgeLeftAnimationName"].is_string()) cfg.dodgeLeftAnimationName = stateJson["dodgeLeftAnimationName"].get<std::string>();
+            if (stateJson.contains("dodgeRightAnimationName") && stateJson["dodgeRightAnimationName"].is_string()) cfg.dodgeRightAnimationName = stateJson["dodgeRightAnimationName"].get<std::string>();
             if (stateJson.contains("invincibilityStart")) cfg.invincibilityStart = stateJson["invincibilityStart"].get<float>();
             if (stateJson.contains("invincibilityEnd")) cfg.invincibilityEnd = stateJson["invincibilityEnd"].get<float>();
             if (cfg.stateName == "Dodge" || cfg.stateType == "Dodge")
@@ -987,6 +1044,7 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             if (stateJson.contains("staminaDamage")) cfg.staminaDamage = stateJson["staminaDamage"].get<float>();
             if (stateJson.contains("activeWeaponSlot") && stateJson["activeWeaponSlot"].is_string()) cfg.activeWeaponSlot = stateJson["activeWeaponSlot"].get<std::string>();
             if (stateJson.contains("comboPermutationStep")) cfg.comboPermutationStep = stateJson["comboPermutationStep"].get<int>();
+            if (stateJson.contains("jumpHeight")) cfg.jumpHeight = stateJson["jumpHeight"].get<float>();
             if (stateJson.contains("enterImpulse") && stateJson["enterImpulse"].is_array() && stateJson["enterImpulse"].size() == 3)
             {
                 cfg.enterImpulse.x = stateJson["enterImpulse"][0].get<float>();
@@ -1365,6 +1423,150 @@ static bool RenderStateResourceAndSlotControls(StateConfig& cfg)
     return changed;
 }
 
+static bool RenderStateOverlayControls(StateConfig& cfg)
+{
+    bool changed = false;
+    char secAnimBuf[128] = { 0 };
+    strncpy_s(secAnimBuf, cfg.secondaryAnimationName.c_str(), sizeof(secAnimBuf) - 1);
+    if (ImGui::InputText("Secondary Animation", secAnimBuf, sizeof(secAnimBuf)))
+    {
+        cfg.secondaryAnimationName = secAnimBuf;
+        changed = true;
+    }
+    if (ImGui::Checkbox("Use Locomotion Base", &cfg.useLocomotionBase)) changed = true;
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Overlay Loops", &cfg.overlayLoops)) changed = true;
+
+    HumanoidBone splitBone = HumanoidBone::Spine;
+    SkeletonProfile::TryParseBoneName(cfg.overlaySplitBone, splitBone);
+    size_t boneCount = 0;
+    const auto* boneTable = SkeletonProfile::GetBoneTable(boneCount);
+    const char* currentLabel = SkeletonProfile::BoneToString(splitBone);
+    if (ImGui::BeginCombo("Overlay Split Bone", currentLabel))
+    {
+        for (size_t i = 0; i < boneCount; ++i)
+        {
+            const bool isSelected = (boneTable[i].bone == splitBone);
+            if (ImGui::Selectable(boneTable[i].name, isSelected))
+            {
+                cfg.overlaySplitBone = boneTable[i].name;
+                changed = true;
+            }
+            if (isSelected) ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    return changed;
+}
+
+static bool RenderCommonStateProperties(StateConfig& cfg)
+{
+    bool configChanged = false;
+
+    char animBuf[128];
+    strcpy_s(animBuf, cfg.animationName.c_str());
+    if (ImGui::InputText("Primary Animation", animBuf, sizeof(animBuf)))
+    {
+        cfg.animationName = animBuf;
+        configChanged = true;
+    }
+
+    if (RenderStateOverlayControls(cfg)) configChanged = true;
+
+    if (ImGui::DragFloat("Move Speed", &cfg.moveSpeed, 0.5f, 0.0f, 100.0f)) configChanged = true;
+    if (ImGui::DragFloat("State Duration", &cfg.stateDuration, 0.05f, 0.0f, 10.0f)) configChanged = true;
+    if (ImGui::DragFloat("Turn Speed", &cfg.turnSpeed, 0.5f, 0.0f, 50.0f)) configChanged = true;
+    if (cfg.IsJumpState() || cfg.jumpHeight > 0.001f)
+    {
+        if (ImGui::DragFloat("Jump Height", &cfg.jumpHeight, 0.25f, 0.0f, 100.0f, "%.2f units (0 = Enter Impulse)")) configChanged = true;
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("Target apex height in world units using v_y = sqrt(2 * g * height), independent of actor mass.");
+        }
+    }
+    if (ImGui::DragFloat3("Enter Impulse", &cfg.enterImpulse.x, 1.0f, -1000.0f, 1000.0f)) configChanged = true;
+
+    if (ImGui::Checkbox("Is Looping", &cfg.isLooping)) configChanged = true;
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Is Attack", &cfg.isAttack)) configChanged = true;
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Is Block", &cfg.isBlock)) configChanged = true;
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Is Guard Counter", &cfg.isGuardCounter)) configChanged = true;
+    if (ImGui::Checkbox("Lock Direction", &cfg.lockMovementDirection)) configChanged = true;
+
+    if (cfg.IsDodgeState())
+    {
+        ImGui::Separator();
+        ImGui::TextColored(ImVec4(0.45f, 0.90f, 1.0f, 1.0f), "(Directional Dodge & Elden-Ring Backstep)");
+        const char* backModes[] = { "Back-Jump / Backstep (Stay Facing)", "Directional Roll (Turn 180)" };
+        int backModeIdx = static_cast<int>(cfg.lockOnBackBehavior);
+        if (ImGui::Combo("Lock-On Back Input", &backModeIdx, backModes, IM_ARRAYSIZE(backModes)))
+        {
+            cfg.lockOnBackBehavior = static_cast<LockOnBackDodgeBehavior>(backModeIdx);
+            configChanged = true;
+        }
+        if (ImGui::Checkbox("Rotate Into Roll Direction", &cfg.rotateToDodgeDirection)) configChanged = true;
+        ImGui::SameLine();
+        if (ImGui::Checkbox("Snap Yaw On Enter", &cfg.snapYawOnDodgeEnter)) configChanged = true;
+        if (ImGui::Checkbox("Backstep Vertical Hop", &cfg.backstepUseHop)) configChanged = true;
+        if (cfg.backstepUseHop)
+        {
+            if (ImGui::DragFloat("Backstep Hop Height", &cfg.backstepHopHeight, 0.1f, 0.0f, 20.0f)) configChanged = true;
+        }
+        if (ImGui::DragFloat("Backstep Speed Mult", &cfg.backstepSpeedMultiplier, 0.05f, 0.5f, 3.0f)) configChanged = true;
+        if (ImGui::DragFloat("Backstep Duration", &cfg.backstepDuration, 0.02f, 0.15f, 2.0f)) configChanged = true;
+
+        char backAnimBuf[64] = {};
+        strncpy_s(backAnimBuf, cfg.backstepAnimationName.c_str(), sizeof(backAnimBuf) - 1);
+        if (ImGui::InputText("Backstep Clip (or Fallback)", backAnimBuf, sizeof(backAnimBuf)))
+        {
+            cfg.backstepAnimationName = backAnimBuf;
+            configChanged = true;
+        }
+    }
+
+    if (ImGui::DragFloatRange2("Invincibility Window", &cfg.invincibilityStart, &cfg.invincibilityEnd, 0.05f, 0.0f, 10.0f, "Start: %.2f", "End: %.2f"))
+    {
+        configChanged = true;
+    }
+
+    ImGui::Separator();
+    ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1.0f), "=== Combat State Role, Cost & Effects ===");
+    const char* stateRoleItems[] = { "Normal", "Attack", "ComboFinisher", "Block", "Dodge", "Stun", "Jump", "GuardCounter", "Death" };
+    int currentRoleIdx = static_cast<int>(cfg.stateTypeEnum);
+    if (ImGui::Combo("Combat State Role", &currentRoleIdx, stateRoleItems, IM_ARRAYSIZE(stateRoleItems)))
+    {
+        cfg.stateTypeEnum = static_cast<CombatStateType>(currentRoleIdx);
+        cfg.isAttack = cfg.IsAttackState();
+        cfg.isBlock = cfg.IsBlockState();
+        cfg.isGuardCounter = (cfg.stateTypeEnum == CombatStateType::GuardCounter);
+        cfg.isDeath = cfg.IsDeathState();
+        configChanged = true;
+    }
+    if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
+
+    if (cfg.isAttack)
+    {
+        if (ImGui::DragFloat("Stamina Damage (On Shield)", &cfg.staminaDamage, 1.0f, 0.0f, 200.0f, "%.0f")) configChanged = true;
+        if (ImGui::SliderInt("Combo Step (-1=Auto, 0=Opener, 1=Mid, 2=Finisher)", &cfg.comboPermutationStep, -1, 2)) configChanged = true;
+
+        ImGui::Separator();
+        ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.2f, 1.0f), "(Wind-Up & Hitstop)");
+        if (ImGui::DragFloat("Wind-Up Pause Start (s)", &cfg.windupPauseStart, 0.01f, 0.0f, 5.0f, "%.2f")) configChanged = true;
+        if (ImGui::DragFloat("Wind-Up Hold Duration (s)", &cfg.windupPauseDuration, 0.01f, 0.0f, 2.0f, "%.2f")) configChanged = true;
+        if (ImGui::SliderFloat("Wind-Up TimeScale (0=Freeze)", &cfg.windupTimeScale, 0.0f, 1.0f, "%.2f")) configChanged = true;
+        if (ImGui::SliderFloat("Strike Release Speed", &cfg.strikeSpeedMultiplier, 0.5f, 2.5f, "%.2fx")) configChanged = true;
+        if (ImGui::SliderInt("Hitstop Frames (60fps)", &cfg.hitstopFrames, 0, 20)) configChanged = true;
+        if (ImGui::DragFloatRange2("Active Hitbox Window", &cfg.hitboxStart, &cfg.hitboxEnd, 0.02f, 0.0f, 5.0f, "Start: %.2f", "End: %.2f"))
+        {
+            configChanged = true;
+        }
+    }
+
+    return configChanged;
+}
+
 void HEIN::CombatStateMachineComponent::RenderStateDetailsWindow()
 {
     ImGui::SetNextWindowSize(ImVec2(500, 650), ImGuiCond_FirstUseEver);
@@ -1415,76 +1617,7 @@ void HEIN::CombatStateMachineComponent::RenderStateDetailsWindow()
             ApplyPendingState();
         }
 
-        char animBuf[128];
-        strcpy_s(animBuf, cfg.animationName.c_str());
-        if (ImGui::InputText("Primary Animation", animBuf, sizeof(animBuf)))
-        {
-            cfg.animationName = animBuf;
-            configChanged = true;
-        }
-
-        char secAnimBuf[128];
-        strcpy_s(secAnimBuf, cfg.secondaryAnimationName.c_str());
-        if (ImGui::InputText("Secondary Animation", secAnimBuf, sizeof(secAnimBuf)))
-        {
-            cfg.secondaryAnimationName = secAnimBuf;
-            configChanged = true;
-        }
-        if (ImGui::Checkbox("Use Locomotion Base", &cfg.useLocomotionBase)) configChanged = true;
-        ImGui::SameLine();
-        if (ImGui::Checkbox("Overlay Loops", &cfg.overlayLoops)) configChanged = true;
-
-        if (ImGui::DragFloat("Move Speed", &cfg.moveSpeed, 0.5f, 0.0f, 100.0f)) configChanged = true;
-        if (ImGui::DragFloat("State Duration", &cfg.stateDuration, 0.05f, 0.0f, 10.0f)) configChanged = true;
-        if (ImGui::DragFloat("Turn Speed", &cfg.turnSpeed, 0.5f, 0.0f, 50.0f)) configChanged = true;
-        if (ImGui::DragFloat3("Enter Impulse", &cfg.enterImpulse.x, 0.5f, -200.0f, 200.0f)) configChanged = true;
-
-        if (ImGui::Checkbox("Is Looping", &cfg.isLooping)) configChanged = true;
-        ImGui::SameLine();
-        if (ImGui::Checkbox("Is Attack", &cfg.isAttack)) configChanged = true;
-        ImGui::SameLine();
-        if (ImGui::Checkbox("Is Block", &cfg.isBlock)) configChanged = true;
-        ImGui::SameLine();
-        if (ImGui::Checkbox("Is Guard Counter", &cfg.isGuardCounter)) configChanged = true;
-        if (ImGui::Checkbox("Lock Direction", &cfg.lockMovementDirection)) configChanged = true;
-
-        if (ImGui::DragFloatRange2("Invincibility Window", &cfg.invincibilityStart, &cfg.invincibilityEnd, 0.05f, 0.0f, 10.0f, "Start: %.2f", "End: %.2f"))
-        {
-            configChanged = true;
-        }
-
-        ImGui::Separator();
-        ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1.0f), "=== Combat State Role, Cost & Effects ===");
-        const char* stateRoleItems[] = { "Normal", "Attack", "ComboFinisher", "Block", "Dodge", "Stun", "Jump", "GuardCounter", "Death" };
-        int currentRoleIdx = static_cast<int>(cfg.stateTypeEnum);
-        if (ImGui::Combo("Combat State Role", &currentRoleIdx, stateRoleItems, IM_ARRAYSIZE(stateRoleItems)))
-        {
-            cfg.stateTypeEnum = static_cast<CombatStateType>(currentRoleIdx);
-            cfg.isAttack = cfg.IsAttackState();
-            cfg.isBlock = cfg.IsBlockState();
-            cfg.isGuardCounter = (cfg.stateTypeEnum == CombatStateType::GuardCounter);
-            cfg.isDeath = cfg.IsDeathState();
-            configChanged = true;
-        }
-        if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
-
-        if (cfg.isAttack)
-        {
-            if (ImGui::DragFloat("Stamina Damage (On Shield)", &cfg.staminaDamage, 1.0f, 0.0f, 200.0f, "%.0f")) configChanged = true;
-            if (ImGui::SliderInt("Combo Step (-1=Auto, 0=Opener, 1=Mid, 2=Finisher)", &cfg.comboPermutationStep, -1, 2)) configChanged = true;
-
-            ImGui::Separator();
-            ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.2f, 1.0f), "(Wind-Up & Hitstop)");
-            if (ImGui::DragFloat("Wind-Up Pause Start (s)", &cfg.windupPauseStart, 0.01f, 0.0f, 5.0f, "%.2f")) configChanged = true;
-            if (ImGui::DragFloat("Wind-Up Hold Duration (s)", &cfg.windupPauseDuration, 0.01f, 0.0f, 2.0f, "%.2f")) configChanged = true;
-            if (ImGui::SliderFloat("Wind-Up TimeScale (0=Freeze)", &cfg.windupTimeScale, 0.0f, 1.0f, "%.2f")) configChanged = true;
-            if (ImGui::SliderFloat("Strike Release Speed", &cfg.strikeSpeedMultiplier, 0.5f, 2.5f, "%.2fx")) configChanged = true;
-            if (ImGui::SliderInt("Hitstop Frames (60fps)", &cfg.hitstopFrames, 0, 20)) configChanged = true;
-            if (ImGui::DragFloatRange2("Active Hitbox Window", &cfg.hitboxStart, &cfg.hitboxEnd, 0.02f, 0.0f, 5.0f, "Start: %.2f", "End: %.2f"))
-            {
-                configChanged = true;
-            }
-        }
+        if (RenderCommonStateProperties(cfg)) configChanged = true;
 
         ImGui::Separator();
         if (ImGui::TreeNode("Transitions (Arrows / Links)"))
@@ -1634,76 +1767,7 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 ApplyPendingState();
             }
 
-            char animBuf[128];
-            strcpy_s(animBuf, cfg.animationName.c_str());
-            if (ImGui::InputText("Primary Animation", animBuf, sizeof(animBuf)))
-            {
-                cfg.animationName = animBuf;
-                configChanged = true;
-            }
-
-            char secAnimBuf[128];
-            strcpy_s(secAnimBuf, cfg.secondaryAnimationName.c_str());
-            if (ImGui::InputText("Secondary Animation", secAnimBuf, sizeof(secAnimBuf)))
-            {
-                cfg.secondaryAnimationName = secAnimBuf;
-                configChanged = true;
-            }
-            if (ImGui::Checkbox("Use Locomotion Base", &cfg.useLocomotionBase)) configChanged = true;
-            ImGui::SameLine();
-            if (ImGui::Checkbox("Overlay Loops", &cfg.overlayLoops)) configChanged = true;
-
-            if (ImGui::DragFloat("Move Speed", &cfg.moveSpeed, 0.5f, 0.0f, 100.0f)) configChanged = true;
-            if (ImGui::DragFloat("State Duration", &cfg.stateDuration, 0.05f, 0.0f, 10.0f)) configChanged = true;
-            if (ImGui::DragFloat("Turn Speed", &cfg.turnSpeed, 0.5f, 0.0f, 50.0f)) configChanged = true;
-            if (ImGui::DragFloat3("Enter Impulse", &cfg.enterImpulse.x, 0.5f, -200.0f, 200.0f)) configChanged = true;
-
-            if (ImGui::Checkbox("Is Looping", &cfg.isLooping)) configChanged = true;
-            ImGui::SameLine();
-            if (ImGui::Checkbox("Is Attack", &cfg.isAttack)) configChanged = true;
-            ImGui::SameLine();
-            if (ImGui::Checkbox("Is Block", &cfg.isBlock)) configChanged = true;
-            ImGui::SameLine();
-            if (ImGui::Checkbox("Is Guard Counter", &cfg.isGuardCounter)) configChanged = true;
-            if (ImGui::Checkbox("Lock Direction", &cfg.lockMovementDirection)) configChanged = true;
-
-            if (ImGui::DragFloatRange2("Invincibility Window", &cfg.invincibilityStart, &cfg.invincibilityEnd, 0.05f, 0.0f, 10.0f, "Start: %.2f", "End: %.2f"))
-            {
-                configChanged = true;
-            }
-
-            ImGui::Separator();
-            ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1.0f), "=== Combat State Role, Cost & Effects ===");
-            const char* stateRoleItems[] = { "Normal", "Attack", "ComboFinisher", "Block", "Dodge", "Stun", "Jump", "GuardCounter", "Death" };
-            int currentRoleIdx = static_cast<int>(cfg.stateTypeEnum);
-            if (ImGui::Combo("Combat State Role", &currentRoleIdx, stateRoleItems, IM_ARRAYSIZE(stateRoleItems)))
-            {
-                cfg.stateTypeEnum = static_cast<CombatStateType>(currentRoleIdx);
-                cfg.isAttack = cfg.IsAttackState();
-                cfg.isBlock = cfg.IsBlockState();
-                cfg.isGuardCounter = (cfg.stateTypeEnum == CombatStateType::GuardCounter);
-                cfg.isDeath = cfg.IsDeathState();
-                configChanged = true;
-            }
-            if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
-
-            if (cfg.isAttack)
-            {
-                if (ImGui::DragFloat("Stamina Damage (On Shield)", &cfg.staminaDamage, 1.0f, 0.0f, 200.0f, "%.0f")) configChanged = true;
-                if (ImGui::SliderInt("Combo Step (-1=Auto, 0=Opener, 1=Mid, 2=Finisher)", &cfg.comboPermutationStep, -1, 2)) configChanged = true;
-
-                ImGui::Separator();
-                ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.2f, 1.0f), "(Wind-Up & Hitstop)");
-                if (ImGui::DragFloat("Wind-Up Pause Start (s)", &cfg.windupPauseStart, 0.01f, 0.0f, 5.0f, "%.2f")) configChanged = true;
-                if (ImGui::DragFloat("Wind-Up Hold Duration (s)", &cfg.windupPauseDuration, 0.01f, 0.0f, 2.0f, "%.2f")) configChanged = true;
-                if (ImGui::SliderFloat("Wind-Up TimeScale (0=Freeze)", &cfg.windupTimeScale, 0.0f, 1.0f, "%.2f")) configChanged = true;
-                if (ImGui::SliderFloat("Strike Release Speed", &cfg.strikeSpeedMultiplier, 0.5f, 2.5f, "%.2fx")) configChanged = true;
-                if (ImGui::SliderInt("Hitstop Frames (60fps)", &cfg.hitstopFrames, 0, 20)) configChanged = true;
-                if (ImGui::DragFloatRange2("Active Hitbox Window", &cfg.hitboxStart, &cfg.hitboxEnd, 0.02f, 0.0f, 5.0f, "Start: %.2f", "End: %.2f"))
-                {
-                    configChanged = true;
-                }
-            }
+            if (RenderCommonStateProperties(cfg)) configChanged = true;
 
             ImGui::Separator();
             ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Modular State Action Effects (%zu active)", cfg.effects.size());

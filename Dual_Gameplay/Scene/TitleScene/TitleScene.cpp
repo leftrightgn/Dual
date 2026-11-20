@@ -6,6 +6,7 @@
 #include "TitleScene.h"
 #include "../SceneFileHelper.h"
 #include "Factory/ActorFactory.h"
+#include "Framework/GameConstants.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/DebugCameraMode.h"
 #include "../../External/Engine/Camera/ManualCameraMode.h"
@@ -237,9 +238,27 @@ void TitleScene::OnEnter(GameContext& gameContext)
             gameContext.mainCamera = m_cameraController;
         }
     }
+    gameContext.activeViewerActorID = 0;
 
     // Ensure Ghost mode and animation playback on Ghost model if present
-    auto ghostAct = m_actorManager.GetFirstActorByType(HEIN::ActorType::Ghost);
+    HEIN::Actor* ghostAct = m_actorManager.GetActorByName(L"Ghost");
+    if (!ghostAct)
+    {
+        for (const auto& pair : m_actorManager.GetAllActors())
+        {
+            if (pair.second)
+            {
+                if (const auto* model = pair.second->GetComponent<HEIN::SkinnedModelComponent>())
+                {
+                    if (model->IsGhostMode())
+                    {
+                        ghostAct = pair.second.get();
+                        break;
+                    }
+                }
+            }
+        }
+    }
     if (ghostAct)
     {
         if (auto* model = ghostAct->GetComponent<HEIN::SkinnedModelComponent>())
@@ -252,8 +271,8 @@ void TitleScene::OnEnter(GameContext& gameContext)
         }
     }
 
-    // Ensure Player animation playback if present
-    auto playerAct = m_actorManager.GetFirstActorByType(HEIN::ActorType::Player);
+    // Ensure Player diorama animation playback if present
+    HEIN::Actor* playerAct = m_actorManager.GetActorByName(L"Player");
     if (playerAct)
     {
         if (auto* model = playerAct->GetComponent<HEIN::SkinnedModelComponent>())
@@ -298,7 +317,6 @@ void TitleScene::OpenEditor()
     {
         m_debugDisplay = std::make_unique<HEIN::DebugDisplayController>();
         m_debugDisplay->Initialize();
-        m_debugDisplay->SetDebugTargets(m_cameraID, m_startButtonID, m_exitButtonID);
     }
 }
 

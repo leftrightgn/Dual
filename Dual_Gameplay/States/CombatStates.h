@@ -110,6 +110,12 @@ namespace HEIN
 		std::string assetKey = "";
 	};
 
+	enum class LockOnBackDodgeBehavior
+	{
+		BackstepHop = 0,
+		DirectionalRoll = 1
+	};
+
 	struct StateColliderModifier
 	{
 		std::string colliderTag = "";
@@ -139,6 +145,9 @@ namespace HEIN
 		/// @brief Controls whether the secondary upper-body overlay clip loops continuously.
 		bool overlayLoops = true;
 
+		/// @brief Root HumanoidBone where the secondary overlay mask starts (e.g. "Spine", "RightArm", "LeftShoulder").
+		std::string overlaySplitBone = "Spine";
+
 		/// @brief The actor's movement speed while in this state.
 		float moveSpeed = 0.0f;
 		
@@ -162,6 +171,20 @@ namespace HEIN
 
 		/// @brief If true, locks actor's movement direction to facing/input intent on enter (for Dodge).
 		bool lockMovementDirection = false;
+
+		/// @brief Data-driven directional dodge and Elden-Ring backstep settings.
+		bool rotateToDodgeDirection = true;
+		bool snapYawOnDodgeEnter = true;
+		bool backstepUseHop = false;
+		float backstepHopHeight = 0.0f;
+		float backstepSpeedMultiplier = 1.0f;
+		float backstepDuration = 0.48f;
+		LockOnBackDodgeBehavior lockOnBackBehavior = LockOnBackDodgeBehavior::BackstepHop;
+		std::string backstepAnimationName = "Backstep";
+		std::string dodgeFwdAnimationName = "";
+		std::string dodgeBwdAnimationName = "";
+		std::string dodgeLeftAnimationName = "";
+		std::string dodgeRightAnimationName = "";
 
 		/// @brief Timestamp (seconds) where invincibility starts (i-frames).
 		float invincibilityStart = 0.0f;
@@ -207,6 +230,8 @@ namespace HEIN
 		std::string activeWeaponSlot = "";
 		int comboPermutationStep = -1;
 		std::vector<StateEffectConfig> effects;
+		/// @brief Desired apex jump height in world units (0.0f = fall back to enterImpulse.y).
+		float jumpHeight = 0.0f;
 		DirectX::SimpleMath::Vector3 enterImpulse = DirectX::SimpleMath::Vector3::Zero;
 		std::vector<StateColliderModifier> colliderModifiers;
 
@@ -225,6 +250,10 @@ namespace HEIN
 
 		bool IsDodgeState() const
 		{
+			if (IsDeathState() || IsStunState() || IsBlockState() || IsAttackState() || IsJumpState())
+			{
+				return false;
+			}
 			return stateTypeEnum == CombatStateType::Dodge || lockMovementDirection || invincibilityEnd > 0.0f;
 		}
 
@@ -280,6 +309,7 @@ namespace HEIN
 		float m_timer = 0.0f;
 		float m_actualDuration = 1.0f;
 		DirectX::SimpleMath::Vector3 m_lockedDirection = DirectX::SimpleMath::Vector3::Zero;
+		bool m_isBackstep = false;
 
 		// Anticipation Wind-Up Pause & Active Hitbox state
 		float m_windupHoldTimer = 0.0f;

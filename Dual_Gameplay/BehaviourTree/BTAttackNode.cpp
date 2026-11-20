@@ -117,8 +117,6 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		return BTNodeState::Failure;
 	}
 
-	float rawDt = (self->GetUnscaledDeltaTime() > 0.0f) ? self->GetUnscaledDeltaTime() : deltaTime;
-
 	bool shouldTrackTarget = m_isHeavyAttack
 		? (m_timer < (m_attackDuration * m_heavyTrackRatio))
 		: (m_timer < m_comboTrackTime || blackboard->currentStance == HEIN::CombatStance::AttackWindup);
@@ -150,7 +148,8 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		}
 	}
 
-	m_timer += rawDt;
+	// Use time-scaled deltaTime so hitstop and anticipation wind-up pauses stay synced with CombatStateMachine
+	m_timer += deltaTime;
 
 	const int currentComboIdx = blackboard->UsesMultiParryStagger() ? blackboard->comboIndex : 0;
 	bool isComplete = false;
@@ -166,7 +165,11 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		isComplete = true;
 	}
 
-	if (m_timer >= m_attackDuration)
+	// Wait for the active attack state (including the last stage of a combo) to finish its clip before exiting
+	const bool stateStillAttacking = blackboard->isAttacking ||
+		blackboard->currentStance == HEIN::CombatStance::AttackWindup ||
+		blackboard->currentStance == HEIN::CombatStance::AttackRelese;
+	if (m_timer >= m_attackDuration && (!stateStillAttacking || m_timer >= (m_attackDuration * 1.6f)))
 	{
 		isComplete = true;
 	}

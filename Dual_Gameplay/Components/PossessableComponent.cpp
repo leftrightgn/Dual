@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "PossessableComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
+#include "../../External/Engine/Entities/Actor.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
 #endif
@@ -9,6 +11,17 @@ namespace HEIN
 HEIN::PossessableComponent::PossessableComponent(Actor* owner)
 	: HEIN::IComponent(owner)
 {
+}
+
+HEIN::PossessableComponent::~PossessableComponent()
+{
+	if (m_owner && !m_owner->IsDestroying())
+	{
+		if (auto* faction = m_owner->GetComponent<FactionComponent>())
+		{
+			faction->RemoveTargetLock(this);
+		}
+	}
 }
 
 nlohmann::json HEIN::PossessableComponent::Serialize()

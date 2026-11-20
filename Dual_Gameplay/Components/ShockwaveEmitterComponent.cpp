@@ -4,6 +4,7 @@
 #include "Combat/CombatDamageResolver.h"
 #include "CharacterMovementComponent.h"
 #include "CombatStateMachineComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
@@ -21,19 +22,15 @@ namespace HEIN
 		: IComponent(owner)
 		, m_actorManager(actorManager)
 	{
+		m_defaultFilter = ShockwaveTargetFilter::OpponentsOnly;
 		if (owner)
 		{
-			if (owner->GetActorType() == ActorType::Enemy)
+			if (const auto* faction = owner->GetComponent<FactionComponent>())
 			{
-				m_defaultFilter = ShockwaveTargetFilter::OpponentsOnly;
-			}
-			else if (owner->GetActorType() == ActorType::Player)
-			{
-				m_defaultFilter = ShockwaveTargetFilter::OpponentsOnly;
-			}
-			else
-			{
-				m_defaultFilter = ShockwaveTargetFilter::AllCharacters;
+				if (faction->GetHostileMask() == 0u)
+				{
+					m_defaultFilter = ShockwaveTargetFilter::AllCharacters;
+				}
 			}
 		}
 	}
@@ -153,35 +150,29 @@ namespace HEIN
 
 	bool ShockwaveEmitterComponent::IsTargetValid(Actor* target, ShockwaveTargetFilter filter) const
 	{
-		if (!target || !m_owner) return false;
+		if (!target || !m_owner || !target->IsActive() || target == m_owner) return false;
 
-		ActorType myType = m_owner->GetActorType();
-		ActorType targetType = target->GetActorType();
+		const auto* myFaction = m_owner->GetComponent<FactionComponent>();
+		const auto* targetFaction = target->GetComponent<FactionComponent>();
+		if (targetFaction && !targetFaction->IsTargetable()) return false;
 
 		switch (filter)
 		{
 		case ShockwaveTargetFilter::OpponentsOnly:
-			if (myType == ActorType::Enemy)
+			if (myFaction != nullptr && myFaction->GetHostileMask() != 0u)
 			{
-				return (targetType == ActorType::Player);
+				return myFaction->IsHostileTo(targetFaction);
 			}
-			else if (myType == ActorType::Player)
-			{
-				return (targetType == ActorType::Enemy);
-			}
-			else
-			{
-				return (targetType == ActorType::Player || targetType == ActorType::Enemy);
-			}
+			return target->GetComponent<HealthComponent>() != nullptr;
 
 		case ShockwaveTargetFilter::PlayerOnly:
-			return (targetType == ActorType::Player);
+			return targetFaction != nullptr && (targetFaction->GetFactionMask() & 1u) != 0u;
 
 		case ShockwaveTargetFilter::EnemyOnly:
-			return (targetType == ActorType::Enemy);
+			return targetFaction != nullptr && (targetFaction->GetFactionMask() & 2u) != 0u;
 
 		case ShockwaveTargetFilter::AllCharacters:
-			return (targetType == ActorType::Player || targetType == ActorType::Enemy);
+			return target->GetComponent<HealthComponent>() != nullptr;
 		}
 
 		return false;

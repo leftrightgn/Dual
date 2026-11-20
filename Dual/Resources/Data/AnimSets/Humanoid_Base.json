@@ -1,0 +1,22 @@
+{
+    "rigProfile": "Resources/Data/Rigs/Humanoid_Mixamo.json",
+    "animations": [
+        { "Name": "Idle", "Path": "Resources/Models/mage/Mage_Idle.sdkmesh_anim" },
+        { "Name": "Walk", "Path": "Resources/Models/mage/Mage_Walk_Fwd.sdkmesh_anim" },
+        { "Name": "Walk_Fwd", "Path": "Resources/Models/mage/Mage_Walk_Fwd.sdkmesh_anim" },
+        { "Name": "Walk_Bwd", "Path": "Resources/Models/mage/Mage_Walk_Bwd.sdkmesh_anim" },
+        { "Name": "Walk_Left", "Path": "Resources/Models/mage/Mage_Walk_Left.sdkmesh_anim" },
+        { "Name": "Walk_Right", "Path": "Resources/Models/mage/Mage_Walk_Right.sdkmesh_anim" },
+        { "Name": "Run_Fwd", "Path": "Resources/Models/mage/Mage_Run_Fwd.sdkmesh_anim" },
+        { "Name": "Run_Bwd", "Path": "Resources/Models/mage/Mage_Run_Bwd.sdkmesh_anim" },
+        { "Name": "Run_Left", "Path": "Resources/Models/mage/Mage_Run_Left.sdkmesh_anim" },
+        { "Name": "Run_Right", "Path": "Resources/Models/mage/Mage_Run_Right.sdkmesh_anim" },
+        { "Name": "Jump", "Path": "Resources/Models/mage/Mage_Jump.sdkmesh_anim" },
+        { "Name": "Jump_Bwd", "Path": "Resources/Models/mage/Mage_Jump_Bwd.sdkmesh_anim" },
+        { "Name": "Fall", "Path": "Resources/Models/mage/Mage_Fall.sdkmesh_anim" },
+        { "Name": "Land", "Path": "Resources/Models/mage/Mage_Land.sdkmesh_anim" },
+        { "Name": "Dodge", "Path": "Resources/Models/knight/roll.sdkmesh_anim" },
+        { "Name": "Stun", "Path": "Resources/Models/mage/Mage_Stun.sdkmesh_anim" },
+        { "Name": "Death", "Path": "Resources/Models/mage/Mage_Death.sdkmesh_anim" }
+    ]
+}

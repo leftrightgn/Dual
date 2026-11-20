@@ -501,7 +501,7 @@
                 0.2800000011920929,
                 0.949999988079071
             ],
-            "OrientationMode": 2,
+            "OrientationMode": 3,
             "ProceduralStyle": 3,
             "RadialVelocity": 0.0,
             "RandomInitialRotation": false,
@@ -590,7 +590,7 @@
                 0.3499999940395355,
                 0.949999988079071
             ],
-            "OrientationMode": 2,
+            "OrientationMode": 3,
             "ProceduralStyle": 10,
             "RadialVelocity": 0.0,
             "RandomInitialRotation": false,
@@ -679,7 +679,7 @@
                 0.44999998807907104,
                 0.949999988079071
             ],
-            "OrientationMode": 2,
+            "OrientationMode": 3,
             "ProceduralStyle": 7,
             "RadialVelocity": 0.0,
             "RandomInitialRotation": false,
@@ -768,7 +768,7 @@
                 0.11999999731779099,
                 0.949999988079071
             ],
-            "OrientationMode": 2,
+            "OrientationMode": 3,
             "ProceduralStyle": 8,
             "RadialVelocity": 0.0,
             "RandomInitialRotation": false,

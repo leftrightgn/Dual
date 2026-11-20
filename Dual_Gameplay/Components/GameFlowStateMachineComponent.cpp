@@ -72,12 +72,18 @@ void HEIN::GameFlowStateMachineComponent::Draw(
 
 	if (!foundCenter && gameContext.actorManager)
 	{
-		if (auto* targetActor = gameContext.actorManager->GetFirstActorByType(ActorType::Enemy))
+		for (const auto& pair : gameContext.actorManager->GetAllActors())
 		{
-			if (auto* transform = targetActor->GetComponent<HEIN::TransformComponent>())
+			Actor* candidate = pair.second.get();
+			if (!candidate || !candidate->IsActive()) continue;
+			if (candidate->GetComponent<BehaviourTreeComponent>() || candidate->GetComponent<EncounterTriggerComponent>())
 			{
-				center = transform->GetPosition();
-				foundCenter = true;
+				if (auto* transform = candidate->GetComponent<HEIN::TransformComponent>())
+				{
+					center = transform->GetPosition();
+					foundCenter = true;
+					break;
+				}
 			}
 		}
 	}
@@ -91,16 +97,23 @@ void HEIN::GameFlowStateMachineComponent::FreezeBossAndPlayer(GameContext& gameC
 {
 	if (!gameContext.actorManager) return;
 
-	// - Freeze Enemy AI and stop motion
-	if (auto* enemy = gameContext.actorManager->GetFirstActorByType(ActorType::Enemy))
+	// - Freeze AI-driven encounter actors and stop motion
+	for (const auto& pair : gameContext.actorManager->GetAllActors())
 	{
-		EncounterTriggerComponent::FreezeActorForCinematic(enemy, true, m_bossIntroAnim);
+		Actor* candidate = pair.second.get();
+		if (candidate && candidate->IsActive() && candidate->GetComponent<BehaviourTreeComponent>())
+		{
+			EncounterTriggerComponent::FreezeActorForCinematic(candidate, true, m_bossIntroAnim);
+		}
 	}
 
-	// - Freeze Player movement and clear combat intent
-	if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
+	// - Freeze active viewer movement and clear combat intent
+	if (gameContext.activeViewerActorID != 0)
 	{
-		EncounterTriggerComponent::FreezeActorForCinematic(player, false, "");
+		if (auto* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID)))
+		{
+			EncounterTriggerComponent::FreezeActorForCinematic(viewer, false, "");
+		}
 	}
 }
 
@@ -108,33 +121,26 @@ void HEIN::GameFlowStateMachineComponent::UnfreezeBossAndPlayer(GameContext& gam
 {
 	if (!gameContext.actorManager) return;
 
-	// - Unpause Enemy Behaviour Tree to resume combat
-	if (auto* enemy = gameContext.actorManager->GetFirstActorByType(ActorType::Enemy))
+	// - Unpause AI Behaviour Trees to resume combat
+	for (const auto& pair : gameContext.actorManager->GetAllActors())
 	{
-		EncounterTriggerComponent::UnfreezeActorFromCinematic(enemy, true, true);
+		Actor* candidate = pair.second.get();
+		if (candidate && candidate->IsActive() && candidate->GetComponent<BehaviourTreeComponent>())
+		{
+			EncounterTriggerComponent::UnfreezeActorFromCinematic(candidate, true, true);
+		}
 	}
 }
 
-
-
 void HEIN::GameFlowStateMachineComponent::ChangeState(GameFlowState newState, GameContext& gameContext)
-
 {
-
 	m_currentState = newState;
-
 	m_stateTimer = 0.0f;
 
-
-
 	switch (m_currentState)
-
 	{
-
 	case GameFlowState::Intro:
-
 		m_hasPlayedIntro = true;
-
 		FreezeBossAndPlayer(gameContext);
 
 		if (GetOwner())
@@ -146,29 +152,17 @@ void HEIN::GameFlowStateMachineComponent::ChangeState(GameFlowState newState, Ga
 		}
 
 		if (gameContext.mainCamera)
-
 		{
-
 			gameContext.mainCamera->RequestSwitch(CameraType::Cinematic);
-
 			gameContext.mainCamera->ApplyRequest();
-
 			if (auto* cinematic = dynamic_cast<CinematicMode*>(gameContext.mainCamera->GetCurrentCameraMode()))
-
 			{
-
 				cinematic->PlayTrack(m_introTrackName);
-
 			}
-
 		}
-
 		break;
 
-
-
 	case GameFlowState::Gameplay:
-
 		UnfreezeBossAndPlayer(gameContext);
 
 		if (GetOwner())
@@ -180,21 +174,13 @@ void HEIN::GameFlowStateMachineComponent::ChangeState(GameFlowState newState, Ga
 		}
 
 		if (gameContext.mainCamera)
-
 		{
-
 			gameContext.mainCamera->RequestSwitch(CameraType::Spring);
-
 			gameContext.mainCamera->UpdateMouseMode();
-
 		}
-
 		break;
 
-
-
 	case GameFlowState::Victory:
-
 		TriggerVictory(gameContext);
 
 		if (GetOwner())
@@ -207,10 +193,7 @@ void HEIN::GameFlowStateMachineComponent::ChangeState(GameFlowState newState, Ga
 
 		break;
 
-
-
 	case GameFlowState::GameOver:
-
 		TriggerGameOver(gameContext);
 
 		if (GetOwner())
@@ -222,79 +205,42 @@ void HEIN::GameFlowStateMachineComponent::ChangeState(GameFlowState newState, Ga
 		}
 
 		break;
-
 	}
-
 }
-
-
 
 void HEIN::GameFlowStateMachineComponent::SkipIntro(GameContext& gameContext)
-
 {
-
 	if (m_currentState == GameFlowState::Intro)
-
 	{
-
 		if (gameContext.mainCamera)
-
 		{
-
 			if (auto* cinematic = dynamic_cast<CinematicMode*>(gameContext.mainCamera->GetCurrentCameraMode()))
-
 			{
-
 				cinematic->Skip();
-
 			}
-
 		}
-
 		ChangeState(GameFlowState::Gameplay, gameContext);
-
 	}
-
 }
-
-
 
 void HEIN::GameFlowStateMachineComponent::TriggerVictory(GameContext& /*gameContext*/)
-
 {
-
 	m_isVictory = true;
-
 	DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-
 	while (ShowCursor(TRUE) < 0);
-
 }
-
-
 
 void HEIN::GameFlowStateMachineComponent::TriggerGameOver(GameContext& /*gameContext*/)
-
 {
-
 	m_isGameOver = true;
-
 	DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-
 	while (ShowCursor(TRUE) < 0);
-
 }
 
-
-
 void HEIN::GameFlowStateMachineComponent::ResetMatch(GameContext& gameContext)
-
 {
-
 	m_isVictory = false;
-
 	m_isGameOver = false;
-
 	m_hasPlayedIntro = false;
 
 	if (AudioSystem* audio = AudioSystem::GetInstance())
@@ -304,148 +250,78 @@ void HEIN::GameFlowStateMachineComponent::ResetMatch(GameContext& gameContext)
 	}
 
 	ChangeState(GameFlowState::Gameplay, gameContext);
-
 }
-
-
 
 #if HEIN_WITH_EDITOR
 void HEIN::GameFlowStateMachineComponent::OnInspectorGUI(GameContext& gameContext)
 
 {
-
 	if (ImGui::CollapsingHeader("Game Flow State Machine", ImGuiTreeNodeFlags_DefaultOpen))
-
 	{
-
 		const char* stateNames[] = { "Intro", "Gameplay", "Victory", "GameOver" };
-
 		int currentIdx = static_cast<int>(m_currentState);
 
-
-
 		ImGui::TextColored(ImVec4(0.3f, 0.9f, 1.0f, 1.0f), "[CURRENT STATE: %s]", stateNames[currentIdx]);
-
 		ImGui::Text("State Timer: %.2f s", m_stateTimer);
-
 		ImGui::Separator();
-
-
 
 		ImGui::Text("State Transitions:");
-
 		if (ImGui::Button("Trigger Intro"))
-
 		{
-
 			ChangeState(GameFlowState::Intro, gameContext);
-
 		}
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Trigger Gameplay"))
-
 		{
-
 			ChangeState(GameFlowState::Gameplay, gameContext);
-
 		}
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Trigger Victory"))
-
 		{
-
 			ChangeState(GameFlowState::Victory, gameContext);
-
 		}
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Trigger GameOver"))
-
 		{
-
 			ChangeState(GameFlowState::GameOver, gameContext);
-
 		}
-
-
 
 		ImGui::Separator();
-
 		ImGui::Text("Intro & Cinematic Configuration:");
-
 		ImGui::Checkbox("Enable Intro Cinematic", &m_enableIntroCinematic);
-
 		ImGui::Checkbox("Draw Trigger Range (Debug Mode)", &m_drawDebugTriggerRange);
-
 		ImGui::DragFloat("Intro Trigger Distance (m)", &m_bossIntroTriggerDistance, 0.5f, 5.0f, 1000.0f, "%.1f m");
-
 		ImGui::DragFloat("Max Intro Duration (s)", &m_introMaxDuration, 0.1f, 1.0f, 30.0f, "%.1f s");
 
-
-
 		char animBuffer[64];
-
 		strcpy_s(animBuffer, m_bossIntroAnim.c_str());
-
 		if (ImGui::InputText("Boss Intro Anim Name", animBuffer, sizeof(animBuffer)))
-
 		{
-
 			m_bossIntroAnim = animBuffer;
-
 		}
-
-
 
 		if (ImGui::Button("Anim: Idle")) m_bossIntroAnim = "Idle";
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Anim: Walk")) m_bossIntroAnim = "Walk";
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Anim: HeavyAttack")) m_bossIntroAnim = "HeavyAttack";
 
-
-
 		char trackBuffer[64];
-
 		strcpy_s(trackBuffer, m_introTrackName.c_str());
-
 		if (ImGui::InputText("Intro Cutscene Track Name", trackBuffer, sizeof(trackBuffer)))
-
 		{
-
 			m_introTrackName = trackBuffer;
-
 		}
-
-
 
 		ImGui::Separator();
-
 		if (ImGui::Button("Skip Current Intro"))
-
 		{
-
 			SkipIntro(gameContext);
-
 		}
-
 		ImGui::SameLine();
-
 		if (ImGui::Button("Reset Match State"))
-
 		{
-
 			ResetMatch(gameContext);
-
 		}
 
 		ImGui::Separator();
@@ -471,36 +347,22 @@ void HEIN::GameFlowStateMachineComponent::OnInspectorGUI(GameContext& gameContex
 			}
 			ImGui::TreePop();
 		}
-
 	}
-
 }
 #else
 void HEIN::GameFlowStateMachineComponent::OnInspectorGUI(GameContext& /*gameContext*/) {}
 #endif
 
-
-
 nlohmann::json HEIN::GameFlowStateMachineComponent::Serialize()
-
 {
-
 	nlohmann::json data = IComponent::Serialize();
-
 	data["CurrentState"] = static_cast<int>(m_currentState);
-
 	data["EnableIntroCinematic"] = m_enableIntroCinematic;
-
 	data["DrawDebugTriggerRange"] = m_drawDebugTriggerRange;
-
 	data["BossIntroTriggerDistance"] = m_bossIntroTriggerDistance;
-
 	data["IntroMaxDuration"] = m_introMaxDuration;
-
 	data["BossIntroAnim"] = m_bossIntroAnim;
-
 	data["IntroTrackName"] = m_introTrackName;
-
 	data["HasPlayedIntro"] = m_hasPlayedIntro;
 
 	data["IntroBgmCue"] = m_introBgmCue;
@@ -509,43 +371,24 @@ nlohmann::json HEIN::GameFlowStateMachineComponent::Serialize()
 	data["GameOverBgmCue"] = m_gameOverBgmCue;
 
 	return data;
-
 }
 
-
-
 void HEIN::GameFlowStateMachineComponent::Deserialize(const nlohmann::json& data)
-
 {
-
 	IComponent::Deserialize(data);
-
 	if (data.contains("CurrentState") && data["CurrentState"].is_number())
-
 		m_currentState = static_cast<GameFlowState>(data["CurrentState"].get<int>());
-
 	if (data.contains("EnableIntroCinematic") && data["EnableIntroCinematic"].is_boolean())
-
 		m_enableIntroCinematic = data["EnableIntroCinematic"].get<bool>();
-
 	if (data.contains("DrawDebugTriggerRange") && data["DrawDebugTriggerRange"].is_boolean())
-
 		m_drawDebugTriggerRange = data["DrawDebugTriggerRange"].get<bool>();
-
 	if (data.contains("BossIntroTriggerDistance") && data["BossIntroTriggerDistance"].is_number())
-
 		m_bossIntroTriggerDistance = data["BossIntroTriggerDistance"].get<float>();
-
 	if (data.contains("IntroMaxDuration") && data["IntroMaxDuration"].is_number())
-
 		m_introMaxDuration = data["IntroMaxDuration"].get<float>();
-
 	if (data.contains("BossIntroAnim") && data["BossIntroAnim"].is_string())
-
 		m_bossIntroAnim = data["BossIntroAnim"].get<std::string>();
-
 	if (data.contains("HasPlayedIntro") && data["HasPlayedIntro"].is_boolean())
-
 		m_hasPlayedIntro = data["HasPlayedIntro"].get<bool>();
 
 	if (data.contains("IntroBgmCue") && data["IntroBgmCue"].is_string())
@@ -558,6 +401,5 @@ void HEIN::GameFlowStateMachineComponent::Deserialize(const nlohmann::json& data
 		m_victoryBgmCue = data["VictoryBgmCue"].get<std::string>();
 	if (data.contains("GameOverBgmCue") && data["GameOverBgmCue"].is_string())
 		m_gameOverBgmCue = data["GameOverBgmCue"].get<std::string>();
-
 }
 } // namespace HEIN

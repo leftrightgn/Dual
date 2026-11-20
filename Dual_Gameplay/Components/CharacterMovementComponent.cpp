@@ -12,9 +12,7 @@
 
 namespace HEIN
 {
-namespace
-{
-void RotateTowardDirection(
+static void RotateTowardDirection(
 	TransformComponent* transform,
 	const DirectX::SimpleMath::Vector3& direction,
 	float turnSpeed,
@@ -34,8 +32,6 @@ void RotateTowardDirection(
 	currentRot.z = 0.0f;
 	transform->SetRotationEuler(currentRot);
 }
-} // namespace
-
 HEIN::CharacterMovementComponent::CharacterMovementComponent(Actor* owner)
 	: IComponent(owner)
 	, m_blackboard()
@@ -77,6 +73,33 @@ void HEIN::CharacterMovementComponent::ApplyImpulse(const DirectX::SimpleMath::V
 	// Delta v = Impulse * (1.0f / mass)
 	DirectX::SimpleMath::Vector3 massWeightedDeltaV = impulse * (1.0f / mass);
 	m_impulseVelocity += massWeightedDeltaV;
+}
+
+void HEIN::CharacterMovementComponent::ApplyLaunchVelocity(const DirectX::SimpleMath::Vector3& velocityDelta)
+{
+	m_impulseVelocity += velocityDelta;
+}
+
+void HEIN::CharacterMovementComponent::ApplyEffectiveVelocityToPhysics(
+	float deltaTime,
+	const DirectX::SimpleMath::Vector3& effectiveVelocity)
+{
+	if (m_rigidBody != nullptr && !m_rigidBody->isKinematic())
+	{
+		if (std::abs(m_impulseVelocity.y) > 0.01f)
+		{
+			m_rigidBody->SetVelocity(DirectX::SimpleMath::Vector3(effectiveVelocity.x, m_impulseVelocity.y, effectiveVelocity.z));
+			m_impulseVelocity.y = 0.0f;
+		}
+		else
+		{
+			m_rigidBody->SetHorizontalVelocity(effectiveVelocity);
+		}
+	}
+	else if (m_transform != nullptr)
+	{
+		m_transform->SetPosition(m_transform->GetPosition() + effectiveVelocity * deltaTime);
+	}
 }
 
 void HEIN::CharacterMovementComponent::Update(float deltaTime)
@@ -125,18 +148,17 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		}
 	}
 
-	// Decay external physical impulses (knockback, blast, etc.) smoothly via friction
-	if (m_impulseVelocity.LengthSquared() > 0.0001f)
+	// Decay horizontal external impulses (knockback, blast) via ground friction without damping vertical jump launch velocity
+	const float horizImpulseSq = m_impulseVelocity.x * m_impulseVelocity.x + m_impulseVelocity.z * m_impulseVelocity.z;
+	if (horizImpulseSq > 0.0001f)
 	{
-const float frictionAlpha = 1.0f - std::exp(-m_friction * deltaTime);
-m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
-	m_impulseVelocity,
-	DirectX::SimpleMath::Vector3::Zero,
-	frictionAlpha
-);
-		if (m_impulseVelocity.LengthSquared() <= 0.0001f)
+		const float frictionAlpha = 1.0f - std::exp(-m_friction * deltaTime);
+		m_impulseVelocity.x *= (1.0f - frictionAlpha);
+		m_impulseVelocity.z *= (1.0f - frictionAlpha);
+		if ((m_impulseVelocity.x * m_impulseVelocity.x + m_impulseVelocity.z * m_impulseVelocity.z) <= 0.0001f)
 		{
-			m_impulseVelocity = DirectX::SimpleMath::Vector3::Zero;
+			m_impulseVelocity.x = 0.0f;
+			m_impulseVelocity.z = 0.0f;
 		}
 	}
 
@@ -159,6 +181,19 @@ m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
 		m_blackboard->moveIntent.LengthSquared() > 0.0001f
 	);
 
+	const bool isDodging = (m_blackboard->currentStance == HEIN::CombatStance::Dodging);
+	if (isDodging && m_blackboard->keepFacingTargetOnDodge && allowRootMotion)
+	{
+		const float horizRootSq = m_blackboard->rootMotionVelocity.x * m_blackboard->rootMotionVelocity.x
+			+ m_blackboard->rootMotionVelocity.z * m_blackboard->rootMotionVelocity.z;
+		const float alignDot = m_blackboard->rootMotionVelocity.x * m_blackboard->moveIntent.x
+			+ m_blackboard->rootMotionVelocity.z * m_blackboard->moveIntent.z;
+		if (horizRootSq <= 0.25f || alignDot < 0.0f)
+		{
+			allowRootMotion = false;
+		}
+	}
+
 	if (!isActionRootMotion && !isLocomotionMoving)
 	{
 		allowRootMotion = false;
@@ -169,25 +204,27 @@ m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
 	// Check if root motion is actively driving movement (e.g. active root-motion model during attacks or jumps)
 	if (allowRootMotion)
 	{
-		m_blackboard->currentVelocity = m_blackboard->rootMotionVelocity;
+		DirectX::SimpleMath::Vector3 clipVelocity = m_blackboard->rootMotionVelocity;
+		if ((isLocomotionMoving || isDodging) && !m_blackboard->isAttacking)
+		{
+			DirectX::SimpleMath::Vector3 desiredDir(m_blackboard->moveIntent.x, 0.0f, m_blackboard->moveIntent.z);
+			if (desiredDir.LengthSquared() > 0.0001f)
+			{
+				desiredDir.Normalize();
+				const float rootHorizSpeed = std::sqrt(clipVelocity.x * clipVelocity.x + clipVelocity.z * clipVelocity.z);
+				const float targetHorizSpeed = isDodging
+					? std::max(rootHorizSpeed, m_blackboard->currentSpeed * timeScale)
+					: rootHorizSpeed;
+				if (targetHorizSpeed > 0.001f)
+				{
+					clipVelocity.x = desiredDir.x * targetHorizSpeed;
+					clipVelocity.z = desiredDir.z * targetHorizSpeed;
+				}
+			}
+		}
+		m_blackboard->currentVelocity = clipVelocity;
 		DirectX::SimpleMath::Vector3 effectiveVelocity = m_blackboard->currentVelocity + m_impulseVelocity;
-
-		if (m_rigidBody != nullptr && !m_rigidBody->isKinematic())
-		{
-			if (m_impulseVelocity.y > 0.01f)
-			{
-				m_rigidBody->SetVelocity(DirectX::SimpleMath::Vector3(effectiveVelocity.x, m_impulseVelocity.y, effectiveVelocity.z));
-				m_impulseVelocity.y = 0.0f;
-			}
-			else
-			{
-				m_rigidBody->SetHorizontalVelocity(effectiveVelocity);
-			}
-		}
-		else if (m_transform != nullptr)
-		{
-			m_transform->SetPosition(m_transform->GetPosition() + effectiveVelocity * deltaTime);
-		}
+		ApplyEffectiveVelocityToPhysics(deltaTime, effectiveVelocity);
 	}
 	else
 	{
@@ -215,24 +252,7 @@ m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
 		}
 
 		DirectX::SimpleMath::Vector3 effectiveVelocity = m_blackboard->currentVelocity + m_impulseVelocity;
-
-		// Move the actor
-		if (m_rigidBody != nullptr)
-		{
-			if (m_impulseVelocity.y > 0.01f)
-			{
-				m_rigidBody->SetVelocity(DirectX::SimpleMath::Vector3(effectiveVelocity.x, m_impulseVelocity.y, effectiveVelocity.z));
-				m_impulseVelocity.y = 0.0f;
-			}
-			else
-			{
-				m_rigidBody->SetHorizontalVelocity(effectiveVelocity);
-			}
-		}
-		else if (m_transform != nullptr)
-		{
-			m_transform->SetPosition(m_transform->GetPosition() + effectiveVelocity * deltaTime);
-		}
+		ApplyEffectiveVelocityToPhysics(deltaTime, effectiveVelocity);
 	}
 
 	// Automatic animation blending for locomotion (e.g. Ghost or simple creatures)
@@ -257,18 +277,25 @@ m_impulseVelocity = DirectX::SimpleMath::Vector3::Lerp(
 			}
 		}
 	}
+	const bool canRotate = (m_blackboard->currentHealth > 0.0f) && (m_blackboard->currentStance != HEIN::CombatStance::Staggered);
+	if (!canRotate) return;
+
 	const bool isLockedOn = m_blackboard->isLockedOn && m_allowLockOnFacing;
-	const bool faceLockedTarget = isLockedOn && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
-	if (faceLockedTarget && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
-	{
-		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 12.0f;
-		if (m_blackboard->isAttacking) turnSpeed = std::max(turnSpeed, 24.0f);
-		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f) turnSpeed = std::max(turnSpeed, 14.0f);
-		RotateTowardDirection(m_transform, m_blackboard->dirToTarget, turnSpeed, deltaTime);
-	}
-	else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
+	const bool suppressLockOnForRoll = isDodging && !m_blackboard->keepFacingTargetOnDodge;
+	const bool suppressLockOnForSprint = m_faceMoveDirectionOnSprint && m_blackboard->isSprinting && !isDodging && !m_blackboard->isAttacking && (m_blackboard->moveIntent.LengthSquared() > 0.001f);
+	const bool faceLockedTarget = isLockedOn && !suppressLockOnForRoll && !suppressLockOnForSprint && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
+	const bool holdFacingDuringDodge = isDodging && m_blackboard->keepFacingTargetOnDodge;
+	const bool beyondMinTurnDist = (m_blackboard->distanceToTarget <= 0.001f) || (m_blackboard->distanceToTarget >= m_minLockOnTurnDistance);
+	if (faceLockedTarget && beyondMinTurnDist && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
 	{
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
+		if (isDodging) turnSpeed = std::max(turnSpeed, 24.0f);
+		RotateTowardDirection(m_transform, m_blackboard->dirToTarget, turnSpeed, deltaTime);
+	}
+	else if (!holdFacingDuringDodge && m_blackboard->moveIntent.LengthSquared() > 0.001f)
+	{
+		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
+		if (isDodging) turnSpeed = std::max(turnSpeed, 24.0f);
 		RotateTowardDirection(m_transform, m_blackboard->moveIntent, turnSpeed, deltaTime);
 	}
 }
@@ -300,6 +327,8 @@ void HEIN::CharacterMovementComponent::OnInspectorGUI(GameContext& /*gameContext
 		ImGui::Checkbox("Auto Crossfade Locomotion", &m_autoCrossfadeLocomotion);
 		ImGui::Checkbox("Allow Lock-On Facing", &m_allowLockOnFacing);
 		ImGui::Checkbox("Strafe While Locked On", &m_strafeWhileLockedOn);
+		ImGui::Checkbox("Face Move Direction on Sprint", &m_faceMoveDirectionOnSprint);
+		ImGui::DragFloat("Min Lock-On Turn Distance", &m_minLockOnTurnDistance, 0.1f, 0.0f, 15.0f);
 	}
 }
 #else
@@ -317,6 +346,8 @@ nlohmann::json HEIN::CharacterMovementComponent::Serialize()
 	data["AutoCrossfadeLocomotion"] = m_autoCrossfadeLocomotion;
 	data["AllowLockOnFacing"] = m_allowLockOnFacing;
 	data["StrafeWhileLockedOn"] = m_strafeWhileLockedOn;
+	data["FaceMoveDirectionOnSprint"] = m_faceMoveDirectionOnSprint;
+	data["MinLockOnTurnDistance"] = m_minLockOnTurnDistance;
 	return data;
 }
 
@@ -331,5 +362,7 @@ void HEIN::CharacterMovementComponent::Deserialize(const nlohmann::json& data)
 	if (data.contains("AutoCrossfadeLocomotion")) m_autoCrossfadeLocomotion = data["AutoCrossfadeLocomotion"];
 	if (data.contains("AllowLockOnFacing")) m_allowLockOnFacing = data["AllowLockOnFacing"];
 	if (data.contains("StrafeWhileLockedOn")) m_strafeWhileLockedOn = data["StrafeWhileLockedOn"];
+	if (data.contains("FaceMoveDirectionOnSprint")) m_faceMoveDirectionOnSprint = data["FaceMoveDirectionOnSprint"];
+	if (data.contains("MinLockOnTurnDistance")) m_minLockOnTurnDistance = data["MinLockOnTurnDistance"];
 }
 } // namespace HEIN

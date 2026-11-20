@@ -6,6 +6,7 @@
 #include "Components/CombatStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
 #include "Framework/GameConstants.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
@@ -24,9 +25,7 @@
 
 namespace HEIN
 {
-namespace
-{
-	void EmitProjectileParticleCue(
+	static void EmitProjectileParticleCue(
 		ParticleComponent* pc,
 		const std::string& assetPath,
 		const std::string& cueName,
@@ -49,7 +48,7 @@ namespace
 		}
 	}
 
-	float DistanceSqPointToSegment(
+	static float DistanceSqPointToSegment(
 		const DirectX::SimpleMath::Vector3& pt,
 		const DirectX::SimpleMath::Vector3& segA,
 		const DirectX::SimpleMath::Vector3& segB,
@@ -84,13 +83,13 @@ namespace
 		}
 	};
 
-	ProceduralBoulderGPUResources& GetProjectileGPUResourcesStorage()
+	static ProceduralBoulderGPUResources& GetProjectileGPUResourcesStorage()
 	{
 		static ProceduralBoulderGPUResources s_res;
 		return s_res;
 	}
 
-	ProceduralBoulderGPUResources& GetProjectileGPUResources(ID3D11Device* device)
+	static ProceduralBoulderGPUResources& GetProjectileGPUResources(ID3D11Device* device)
 	{
 		static const bool s_registeredCleanup = []()
 		{
@@ -243,7 +242,6 @@ namespace
 
 		return s_res;
 	}
-}
 
 ProjectileEmitterComponent::ProjectileEmitterComponent(Actor* owner, ActorManager* actorManager)
 	: IComponent(owner)
@@ -534,18 +532,13 @@ bool ProjectileEmitterComponent::IsTargetHostile(Actor* candidate) const
 		if (enc->IsEncounterDormant()) return false;
 	}
 
-	ActorType myType = m_owner->GetActorType();
-	ActorType targetType = candidate->GetActorType();
-
-	if (myType == ActorType::Player)
+	const auto* candFaction = candidate->GetComponent<FactionComponent>();
+	if (candFaction && !candFaction->IsTargetable()) return false;
+	if (const auto* myFaction = m_owner->GetComponent<FactionComponent>())
 	{
-		return targetType == ActorType::Enemy;
+		return myFaction->IsHostileTo(candFaction);
 	}
-	if (myType == ActorType::Enemy)
-	{
-		return targetType == ActorType::Player;
-	}
-	return (targetType == ActorType::Player || targetType == ActorType::Enemy);
+	return true;
 }
 
 Actor* ProjectileEmitterComponent::FindBestHomingTarget(

@@ -17,10 +17,10 @@ namespace HEIN
 	 */
 	enum class ShockwaveTargetFilter
 	{
-		OpponentsOnly,  ///< Targets the opposing faction (Boss targets Player, Player targets Enemy, Neutral targets both)
-		PlayerOnly,     ///< Targets only ActorType::Player
-		EnemyOnly,      ///< Targets only ActorType::Enemy
-		AllCharacters   ///< Targets both Player and Enemy (e.g. explosive barrels, stage hazards)
+		OpponentsOnly,  ///< Targets opposing factions via FactionComponent::IsHostileTo
+		PlayerOnly,     ///< Targets actors in faction bit 0 (1u)
+		EnemyOnly,      ///< Targets actors in faction bit 1 (2u)
+		AllCharacters   ///< Targets all targetable characters with HealthComponent
 	};
 
 	/**

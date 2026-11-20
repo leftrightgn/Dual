@@ -66,7 +66,6 @@ private:
 	void UnloadEditor(GameContext& gameContext);
 	void HandleEditorActions(GameContext& gameContext);
 	void LoadSceneData(GameContext& gameContext);
-	void UpdateDebugTargets();
 
 	// --- Entity & Component Accessors ---
 	float GetDeathAnimDuration() const { return m_possessionSystem.GetDeathAnimDuration(); }

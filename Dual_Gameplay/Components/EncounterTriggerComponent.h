@@ -32,6 +32,7 @@ namespace HEIN
 
 	public:
 		EncounterTriggerComponent(Actor* owner);
+		~EncounterTriggerComponent() override;
 
 		void Start() override;
 		void Update(float deltaTime) override;

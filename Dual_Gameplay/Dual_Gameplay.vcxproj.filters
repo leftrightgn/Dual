@@ -122,9 +122,6 @@
     <ClCompile Include="Components\ProjectileEmitterComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
-    <ClCompile Include="Components\SpellSlotHUDComponent.cpp">
-      <Filter>Components</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -227,9 +224,6 @@
       <Filter>BehaviourTree</Filter>
     </ClInclude>
     <ClInclude Include="Components\ProjectileEmitterComponent.h">
-      <Filter>Components</Filter>
-    </ClInclude>
-    <ClInclude Include="Components\SpellSlotHUDComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
   </ItemGroup>

@@ -17,6 +17,7 @@ namespace HEIN
 
 	public:
 		PossessableComponent(Actor* owner);
+		~PossessableComponent() override;
 
 		void Update(float /*deltaTime*/) override {}
 

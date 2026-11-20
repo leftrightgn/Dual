@@ -140,7 +140,6 @@
     <ClInclude Include="Components\EncounterTriggerComponent.h" />
     <ClInclude Include="Components\ShockwaveEmitterComponent.h" />
     <ClInclude Include="Components\PlayerInputComponent.h" />
-    <ClInclude Include="Components\SpellSlotHUDComponent.h" />
     <ClInclude Include="Components\PossessableComponent.h" />
     <ClInclude Include="Components\ProjectileEmitterComponent.h" />
     <ClInclude Include="Components\BehaviourTreeComponent.h" />
@@ -176,7 +175,6 @@
     <ClCompile Include="Components\EncounterTriggerComponent.cpp" />
     <ClCompile Include="Components\ShockwaveEmitterComponent.cpp" />
     <ClCompile Include="Components\PlayerInputComponent.cpp" />
-    <ClCompile Include="Components\SpellSlotHUDComponent.cpp" />
     <ClCompile Include="Components\PossessableComponent.cpp" />
     <ClCompile Include="Components\ProjectileEmitterComponent.cpp" />
     <ClCompile Include="Components\BehaviourTreeComponent.cpp" />

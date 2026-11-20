@@ -87,6 +87,12 @@ namespace HEIN
 		void SetTargetID(HEIN::ActorID targetID) { m_targetID = targetID; }
 		HEIN::ActorID GetTargetID() const { return m_targetID; }
 
+		// Remap AI target ID if cloned together; otherwise clear so AI re-acquires cleanly
+		void RemapActorReferences(const ActorRemapTable& remap) override
+		{
+			m_targetID = remap.HasID(m_targetID) ? remap.RemapID(m_targetID) : HEIN::INVALID_ACTOR_ID;
+		}
+
 		void Start() override;
 		
 		/**

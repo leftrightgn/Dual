@@ -3,6 +3,10 @@
 #include "BehaviourTreeComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "CombatStateMachineComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
+#include "../../External/Engine/Components/HealthComponent.h"
+#include "../../External/Engine/Components/SkinnedModelComponent.h"
+#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -57,14 +61,26 @@ void HEIN::BehaviourTreeComponent::Start()
 
 void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 {
-	auto* blackboard = GetOwner()->GetComponent<HEIN::CombatBlackBoard>();
+	HEIN::Actor* owner = GetOwner();
+	if (!owner) return;
+
+	if (!m_actorManager)
+	{
+		m_actorManager = owner->GetActorManager();
+	}
+	if (!m_rootNode)
+	{
+		EnsureInitialized();
+	}
+
+	auto* blackboard = owner->GetComponent<HEIN::CombatBlackBoard>();
 
 	// Handle Paused / Cutscene State
 	if (m_isPaused)
 	{
 		if (m_rootNode && (m_rootNode->IsActive() || m_rootNode->IsRunning()))
 		{
-			m_rootNode->Abort(GetOwner(), m_actorManager, m_targetID);
+			m_rootNode->Abort(owner, m_actorManager, m_targetID);
 		}
 
 		if (blackboard)
@@ -79,15 +95,72 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 		return;
 	}
 
+	// Sync with spatial TargetTrackingComponent so AI auto-acquires valid hostiles without snapping mid-attack
+	auto* tracking = owner->GetComponent<HEIN::TargetTrackingComponent>();
+	if (tracking)
+	{
+		tracking->SetAutoAcquire(true);
+		HEIN::Actor* curTarget = (m_actorManager && m_targetID != INVALID_ACTOR_ID) ? m_actorManager->GetActor(m_targetID) : nullptr;
+		if (!tracking->IsTargetValid(curTarget))
+		{
+			const HEIN::ActorID bestID = tracking->FindBestTarget();
+			m_targetID = bestID;
+			tracking->SetTargetID(bestID);
+			tracking->SetLockedOn(bestID != INVALID_ACTOR_ID);
+		}
+		else if (tracking->GetTargetID() != INVALID_ACTOR_ID && tracking->GetTargetID() != m_targetID)
+		{
+			if (!blackboard || !blackboard->isAttacking)
+			{
+				m_targetID = tracking->GetTargetID();
+			}
+			else
+			{
+				tracking->SetTargetID(m_targetID);
+			}
+		}
+		else if (tracking->GetTargetID() != m_targetID)
+		{
+			tracking->SetTargetID(m_targetID);
+			tracking->SetLockedOn(true);
+		}
+	}
+
 	// Handle Target Validation
 	HEIN::Actor* target = (m_actorManager && m_targetID != INVALID_ACTOR_ID) ? m_actorManager->GetActor(m_targetID) : nullptr;
-	bool isTargetInvalid = (target == nullptr || m_targetID == INVALID_ACTOR_ID || !target->IsActive() || target->GetActorType() == HEIN::ActorType::Ghost);
+	const auto* ownerFaction = owner->GetComponent<HEIN::FactionComponent>();
+	const auto* targetFaction = target ? target->GetComponent<HEIN::FactionComponent>() : nullptr;
+	const auto* targetSkinned = target ? target->GetComponent<HEIN::SkinnedModelComponent>() : nullptr;
+	const auto* targetHealth = target ? target->GetComponent<HEIN::HealthComponent>() : nullptr;
+	const bool isTargetDead = (targetHealth && targetHealth->isDead());
+	const bool isNotHostile = (ownerFaction && targetFaction && !ownerFaction->IsHostileTo(targetFaction));
+	const bool isTargetUntargetable = (targetFaction && !targetFaction->IsTargetable()) || (targetSkinned && targetSkinned->IsGhostMode()) || isTargetDead || isNotHostile;
+	bool isTargetInvalid = (target == nullptr || m_targetID == INVALID_ACTOR_ID || !target->IsActive() || isTargetUntargetable);
 
 	if (isTargetInvalid)
 	{
+		if (tracking)
+		{
+			tracking->SetLockedOn(false);
+		}
+		auto* sm = owner->GetComponent<HEIN::CombatStateMachineComponent>();
+		const auto* curCfg = sm ? sm->GetCurrentStateConfig() : nullptr;
+		const bool isFinishingAttack = (blackboard && blackboard->isAttacking) || (curCfg && curCfg->isAttack);
+		if (isFinishingAttack)
+		{
+			// Let the in-progress attack swing finish its follow-through animation instead of snapping mid-hit to Idle
+			if (blackboard)
+			{
+				blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+				blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+				blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
+				blackboard->isLockedOn = false;
+			}
+			return;
+		}
 		if (m_rootNode && (m_rootNode->IsActive() || m_rootNode->IsRunning()))
 		{
-			m_rootNode->Abort(GetOwner(), m_actorManager, m_targetID);
+			m_rootNode->Abort(owner, m_actorManager, m_targetID);
 		}
 
 		if (blackboard)
@@ -97,11 +170,11 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 			blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->isLockedOn = false;
 			blackboard->isAttacking = false;
-			blackboard->activeNodeName = (target && target->GetActorType() == HEIN::ActorType::Ghost)
-				? "Idle (Ignoring Ghost)"
+			blackboard->activeNodeName = isTargetUntargetable
+				? "Idle (Ignoring Untargetable)"
 				: "Idle (Target Lost)";
 		}
-		if (auto* sm = GetOwner()->GetComponent<HEIN::CombatStateMachineComponent>())
+		if (sm)
 		{
 			if (sm->GetCurrentStateName() != "Idle")
 			{
@@ -168,10 +241,11 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 			}
 		}
 
-		m_rootNode->Tick(GetOwner(), m_actorManager, m_targetID, deltaTime);
+		m_rootNode->Tick(owner, m_actorManager, m_targetID, deltaTime);
 
 		if (blackboard)
 		{
+			blackboard->isLockedOn = true;
 			blackboard->hasSetSpawnPosition = m_hasSetSpawnPosition;
 			blackboard->spawnPosition = m_spawnPosition;
 			blackboard->aggroRange = m_aggroRange;

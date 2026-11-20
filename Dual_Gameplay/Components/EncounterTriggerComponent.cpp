@@ -8,6 +8,7 @@
 #include "../../External/Engine/Camera/CinematicMode.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -20,18 +21,36 @@
 
 namespace HEIN
 {
-namespace
+static void SetGameplayInvincibleState(Actor* owner, const void* lockOwner, bool invincible)
 {
-	void SetGameplayInvincibleState(Actor* owner, bool invincible)
+	if (!owner) return;
+	if (auto* health = owner->GetComponent<HealthComponent>())
 	{
-		if (!owner) return;
-		if (auto* health = owner->GetComponent<HealthComponent>())
-		{
-			health->SetGameplayInvincible(invincible);
-		}
+		health->SetGameplayInvincible(invincible);
+	}
+	if (auto* faction = owner->GetComponent<FactionComponent>())
+	{
+		// Lock targeting with this component's own pointer while dormant so other systems' locks stay untouched
+		if (invincible) faction->AddTargetLock(lockOwner);
+		else faction->RemoveTargetLock(lockOwner);
 	}
 }
 
+static bool IsActiveViewerGhost(const GameContext& gameContext)
+{
+	if (!gameContext.actorManager || gameContext.activeViewerActorID == 0)
+	{
+		return false;
+	}
+	Actor* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID));
+	if (!viewer)
+	{
+		return false;
+	}
+	const auto* skinned = viewer->GetComponent<SkinnedModelComponent>();
+	const auto* faction = viewer->GetComponent<FactionComponent>();
+	return (skinned && skinned->IsGhostMode()) || (faction && !faction->IsTargetable());
+}
 HEIN::EncounterTriggerComponent::EncounterTriggerComponent(Actor* owner)
 	: IComponent(owner)
 	, m_enabled(true)
@@ -48,6 +67,17 @@ HEIN::EncounterTriggerComponent::EncounterTriggerComponent(Actor* owner)
 {
 }
 
+HEIN::EncounterTriggerComponent::~EncounterTriggerComponent()
+{
+	if (m_owner && !m_owner->IsDestroying())
+	{
+		if (auto* faction = m_owner->GetComponent<FactionComponent>())
+		{
+			faction->RemoveTargetLock(this);
+		}
+	}
+}
+
 void HEIN::EncounterTriggerComponent::Start()
 {
 	// - Hold owner AI paused and invincible at spawn if encounter has not yet triggered
@@ -57,7 +87,7 @@ void HEIN::EncounterTriggerComponent::Start()
 		{
 			bt->SetPaused(true);
 		}
-		SetGameplayInvincibleState(GetOwner(), true);
+		SetGameplayInvincibleState(GetOwner(), this, true);
 	}
 }
 
@@ -81,19 +111,9 @@ bool HEIN::EncounterTriggerComponent::CheckAndTrigger(GameContext& gameContext, 
 		return false;
 	}
 
-	if (gameContext.actorManager != nullptr)
+	if (IsActiveViewerGhost(gameContext))
 	{
-		if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
-		{
-			if (player->GetActorType() == ActorType::Ghost)
-			{
-				return false;
-			}
-		}
-		else if (gameContext.actorManager->GetFirstActorByType(ActorType::Ghost) != nullptr)
-		{
-			return false;
-		}
+		return false;
 	}
 
 	auto* transform = GetOwner()->GetComponent<TransformComponent>();
@@ -185,21 +205,7 @@ void HEIN::EncounterTriggerComponent::EndEncounter(GameContext& gameContext)
 	// - Transition to LockOn camera focused on encounter actor, or fallback to spring mode
 	if (gameContext.mainCamera)
 	{
-		bool isPlayerGhost = false;
-		if (gameContext.actorManager != nullptr)
-		{
-			if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
-			{
-				if (player->GetActorType() == ActorType::Ghost)
-				{
-					isPlayerGhost = true;
-				}
-			}
-			else if (auto* ghost = gameContext.actorManager->GetFirstActorByType(ActorType::Ghost))
-			{
-				isPlayerGhost = true;
-			}
-		}
+		const bool isPlayerGhost = IsActiveViewerGhost(gameContext);
 
 		if (m_enableLockOnOnEnd && GetOwner() && !isPlayerGhost)
 		{
@@ -265,7 +271,7 @@ void HEIN::EncounterTriggerComponent::UpdateEncounter(float deltaTime, GameConte
 				{
 					bt->SetPaused(true);
 				}
-				SetGameplayInvincibleState(GetOwner(), true);
+				SetGameplayInvincibleState(GetOwner(), this, true);
 			}
 		}
 	}
@@ -293,7 +299,11 @@ void HEIN::EncounterTriggerComponent::ResetEncounter()
 		{
 			bt->SetPaused(true);
 		}
-		SetGameplayInvincibleState(GetOwner(), true);
+		SetGameplayInvincibleState(GetOwner(), this, true);
+	}
+	else if (GetOwner())
+	{
+		SetGameplayInvincibleState(GetOwner(), this, false);
 	}
 }
 
@@ -462,15 +472,15 @@ void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameCon
 	if (GetOwner())
 	{
 		FreezeActorForCinematic(GetOwner(), true, m_introAnimName);
-		SetGameplayInvincibleState(GetOwner(), true);
+		SetGameplayInvincibleState(GetOwner(), this, true);
 	}
 
-	// - Freeze player movement, clear input intent, and hold idle stance
-	if (gameContext.actorManager)
+	// - Freeze active viewer movement, clear input intent, and hold idle stance
+	if (gameContext.actorManager && gameContext.activeViewerActorID != 0)
 	{
-		if (auto* player = gameContext.actorManager->GetFirstActorByType(ActorType::Player))
+		if (auto* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID)))
 		{
-			FreezeActorForCinematic(player, false, "Idle");
+			FreezeActorForCinematic(viewer, false, "Idle");
 		}
 	}
 }
@@ -481,7 +491,7 @@ void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gam
 	if (GetOwner())
 	{
 		UnfreezeActorFromCinematic(GetOwner(), true, true);
-		SetGameplayInvincibleState(GetOwner(), false);
+		SetGameplayInvincibleState(GetOwner(), this, false);
 	}
 }
 

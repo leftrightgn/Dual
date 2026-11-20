@@ -325,7 +325,7 @@
                     "windowStart": 0.0
                 }
             },
-            "turnSpeed": 10.0,
+            "turnSpeed": 5.5,
             "type": "DataDriven",
             "windupPauseDuration": 0.0,
             "windupPauseStart": 0.1599999964237213,

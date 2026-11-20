@@ -5,6 +5,7 @@
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
+#include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #if HEIN_WITH_EDITOR
@@ -13,7 +14,7 @@
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "Components/CombatStateMachineComponent.h"
-#include "Components/SpellSlotHUDComponent.h"
+#include "../../External/Engine/Components/QuickSlotHUDComponent.h"
 
 namespace HEIN
 {
@@ -38,9 +39,9 @@ void HEIN::PlayerInputComponent::Start()
 {
 	m_blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
 	m_stateMachine = m_owner ? m_owner->GetComponent<HEIN::CombatStateMachineComponent>() : nullptr;
-	if (m_owner && !m_owner->GetComponent<HEIN::SpellSlotHUDComponent>())
+	if (m_owner && m_blackboard && !m_blackboard->spellLoadout.empty())
 	{
-		m_owner->AddComponent<HEIN::SpellSlotHUDComponent>();
+		HEIN::QuickSlotHUDComponent::EnsureGroupBar(m_owner, "Spells");
 	}
 	if (Messenger* msg = Messenger::GetInstance())
 	{
@@ -50,7 +51,7 @@ void HEIN::PlayerInputComponent::Start()
 
 void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 {
-	if (!m_owner || (m_owner->GetActorType() != HEIN::ActorType::Player && m_owner->GetActorType() != HEIN::ActorType::Ghost)) return;
+	if (!m_owner || !m_owner->IsActive() || !m_inputEnabled) return;
 	if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
 	if (m_actorManager == nullptr || m_blackboard == nullptr) return;
 	HEIN::CameraController* cameraController = gameContext.mainCamera;
@@ -85,7 +86,9 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 		m_blackboard->moveIntent = worldIntent;
 
 		bool isCameraLocked = false;
-		if (m_owner && m_owner->GetActorType() != HEIN::ActorType::Ghost &&
+		const auto* ownerSkinned = m_owner ? m_owner->GetComponent<HEIN::SkinnedModelComponent>() : nullptr;
+		const bool isGhost = (ownerSkinned && ownerSkinned->IsGhostMode());
+		if (m_owner && !isGhost &&
 			cameraController != nullptr && cameraController->GetCurrentCameraType() == HEIN::CameraType::LockOn)
 		{
 			isCameraLocked = true;
@@ -124,7 +127,7 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 
 void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 {
-	if (!m_owner || (m_owner->GetActorType() != HEIN::ActorType::Player && m_owner->GetActorType() != HEIN::ActorType::Ghost)) return;
+	if (!m_owner || !m_owner->IsActive() || !m_inputEnabled) return;
 	if (messageID == Message::PLAYER_TOGGLE_MODEL)
 	{
 		if (m_owner != nullptr)

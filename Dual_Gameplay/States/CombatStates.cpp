@@ -1,10 +1,13 @@
 #include "pch.h"
 #include "States/CombatStates.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
+#include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
+#include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TargetTrackingComponent.h"
@@ -21,9 +24,7 @@
 
 namespace HEIN
 {
-namespace
-{
-int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
+static int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
 {
     // Axis indices: Fwd, Bwd, Left, Right
     if (!owner || !bb || !bb->isLockedOn || bb->dirToTarget.LengthSquared() <= 0.001f)
@@ -58,7 +59,7 @@ int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
     return (rightDot >= 0.0f) ? 3 : 2;
 }
 
-std::string SelectDynamicLocomotionClip(
+static std::string SelectDynamicLocomotionClip(
     Actor* owner,
     const CombatBlackBoard* bb,
     const SkinnedModelComponent* model,
@@ -85,7 +86,7 @@ std::string SelectDynamicLocomotionClip(
     return fallbackClip;
 }
 
-bool TryDirectionalMoveTransition(
+static bool TryDirectionalMoveTransition(
     Actor* owner,
     CombatStateMachineComponent* stateMachine,
     const StateConfig* config,
@@ -99,7 +100,7 @@ bool TryDirectionalMoveTransition(
 
     const char* candidates[6] = {};
     int count = 0;
-    if (bb->isSprinting)
+    if (bb->isSprinting && bb->HasAvailableStamina())
     {
         candidates[count++] = kSprintKeys[axis];
         candidates[count++] = "OnSprint";
@@ -123,7 +124,128 @@ bool TryDirectionalMoveTransition(
     }
     return false;
 }
-} // namespace
+
+struct ResolvedEvadePlan
+{
+    DirectX::SimpleMath::Vector3 direction = DirectX::SimpleMath::Vector3::Forward;
+    std::string clipName;
+    bool isBackstep = false;
+    bool usedFallbackClip = false;
+    bool keepFacingTarget = false;
+};
+
+static ResolvedEvadePlan ResolveEvadePlan(
+    Actor* owner,
+    CombatBlackBoard* bb,
+    const StateConfig& cfg,
+    const SkinnedModelComponent* model)
+{
+    ResolvedEvadePlan plan;
+    auto* transform = owner ? owner->GetComponent<TransformComponent>() : nullptr;
+
+    DirectX::SimpleMath::Vector3 refFwd = (bb && bb->isLockedOn && bb->dirToTarget.LengthSquared() > 0.001f)
+        ? bb->dirToTarget
+        : (transform ? transform->GetForward() : DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f));
+    refFwd.y = 0.0f;
+    if (refFwd.LengthSquared() > 0.001f) refFwd.Normalize();
+    else refFwd = DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f);
+
+    DirectX::SimpleMath::Vector3 horizInput = bb ? bb->moveIntent : DirectX::SimpleMath::Vector3::Zero;
+    horizInput.y = 0.0f;
+    const bool hasMoveInput = (horizInput.LengthSquared() > 0.01f);
+    if (hasMoveInput)
+    {
+        horizInput.Normalize();
+    }
+
+    const float fwdDot = hasMoveInput ? horizInput.Dot(refFwd) : -1.0f;
+    const bool isLockedBackInput =
+        (bb && bb->isLockedOn && !bb->isSprinting &&
+         cfg.lockOnBackBehavior == LockOnBackDodgeBehavior::BackstepHop &&
+         fwdDot <= -0.55f);
+
+    plan.isBackstep = (!hasMoveInput) || isLockedBackInput;
+
+    auto PickFirstValidClip = [&](const std::vector<std::pair<std::string, bool>>& candidates) -> std::pair<std::string, bool>
+    {
+        if (model)
+        {
+            for (const auto& c : candidates)
+            {
+                if (!c.first.empty() && model->HasAnimation(c.first))
+                {
+                    return c;
+                }
+            }
+        }
+        return { cfg.animationName, true };
+    };
+
+    if (plan.isBackstep)
+    {
+        plan.direction = -refFwd;
+        plan.keepFacingTarget = true;
+
+        if (transform && bb && bb->isLockedOn && cfg.snapYawOnDodgeEnter)
+        {
+            DirectX::SimpleMath::Vector3 rot = transform->GetRotationEuler();
+            rot.y = atan2f(refFwd.x, refFwd.z) + DirectX::XM_PI;
+            rot.x = 0.0f;
+            rot.z = 0.0f;
+            transform->SetRotationEuler(rot);
+        }
+
+        const auto chosen = PickFirstValidClip({
+            { cfg.backstepAnimationName, false },
+            { "Backstep", false },
+            { "Dodge_Bwd", false },
+            { "Jump_Bwd", false },
+            { cfg.backstepUseHop ? std::string("Jump") : std::string(""), true },
+            { "Walk_Bwd", true },
+            { cfg.animationName, true }
+        });
+        plan.clipName = chosen.first;
+        plan.usedFallbackClip = chosen.second;
+    }
+    else
+    {
+        plan.direction = horizInput;
+        plan.keepFacingTarget = !cfg.rotateToDodgeDirection;
+        plan.clipName = cfg.animationName;
+
+        if (!cfg.rotateToDodgeDirection && model && bb && bb->isLockedOn)
+        {
+            bb->moveIntent = plan.direction;
+            const int axis = ResolveLocomotionAxis(owner, bb);
+            const std::string axisClips[4] = {
+                cfg.dodgeFwdAnimationName.empty() ? "Dodge_Fwd" : cfg.dodgeFwdAnimationName,
+                cfg.dodgeBwdAnimationName.empty() ? "Dodge_Bwd" : cfg.dodgeBwdAnimationName,
+                cfg.dodgeLeftAnimationName.empty() ? "Dodge_Left" : cfg.dodgeLeftAnimationName,
+                cfg.dodgeRightAnimationName.empty() ? "Dodge_Right" : cfg.dodgeRightAnimationName
+            };
+            if (!axisClips[axis].empty() && model->HasAnimation(axisClips[axis]))
+            {
+                plan.clipName = axisClips[axis];
+            }
+            else
+            {
+                // No directional dash clip available for this axis; turn into roll direction instead
+                plan.keepFacingTarget = false;
+            }
+        }
+
+        if (!plan.keepFacingTarget && transform && cfg.snapYawOnDodgeEnter)
+        {
+            DirectX::SimpleMath::Vector3 rot = transform->GetRotationEuler();
+            rot.y = atan2f(plan.direction.x, plan.direction.z) + DirectX::XM_PI;
+            rot.x = 0.0f;
+            rot.z = 0.0f;
+            transform->SetRotationEuler(rot);
+        }
+    }
+
+    return plan;
+}
 
 // ==============================================================================
 // UNIVERSAL DATA-DRIVEN COMBAT STATE
@@ -204,9 +326,15 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         }
     }
 
+    m_isBackstep = false;
+    std::string evadeClipOverride;
+    bool evadeFallbackClip = false;
+    auto* model = owner ? owner->GetComponent<SkinnedModelComponent>() : nullptr;
+
     auto* blackboard = owner->GetComponent<CombatBlackBoard>();
     if (blackboard)
     {
+        blackboard->keepFacingTargetOnDodge = false;
         // Reset active parry timer and anti-combo consecutive hits counter
         if (blackboard->CanGuard())
         {
@@ -299,14 +427,6 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
         }
 
-        if (m_config->enterImpulse.LengthSquared() > 0.0001f)
-        {
-            if (auto* movement = owner->GetComponent<CharacterMovementComponent>())
-            {
-                movement->ApplyImpulse(m_config->enterImpulse);
-            }
-        }
-
         if (blackboard->useStamina && m_config->staminaCost > 0.0f)
         {
             blackboard->ConsumeStamina(m_config->staminaCost, m_config->staminaRegenDelay);
@@ -317,47 +437,100 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             blackboard->ConsumeMana(m_config->manaCost, m_config->staminaRegenDelay);
         }
 
-        blackboard->currentSpeed = m_config->moveSpeed;
+        if (!m_config->stateName.empty())
+        {
+            blackboard->TriggerSpellCooldown(m_config->stateName);
+        }
+
+        if (m_config->IsDeathState())
+        {
+            blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+            blackboard->currentSpeed = 0.0f;
+            blackboard->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+        }
+        else if (m_config->lockMovementDirection || isDodgeState)
+        {
+            ResolvedEvadePlan plan = ResolveEvadePlan(owner, blackboard, *m_config, model);
+            m_isBackstep = plan.isBackstep;
+            m_lockedDirection = plan.direction;
+            blackboard->keepFacingTargetOnDodge = plan.keepFacingTarget;
+            blackboard->moveIntent = m_lockedDirection;
+            if (isDodgeState)
+            {
+                evadeClipOverride = plan.clipName;
+                evadeFallbackClip = plan.usedFallbackClip;
+            }
+        }
+
+        blackboard->currentSpeed = m_isBackstep
+            ? (m_config->moveSpeed * std::max(0.1f, m_config->backstepSpeedMultiplier))
+            : m_config->moveSpeed;
         blackboard->currentTurnSpeed = m_config->turnSpeed;
 
-        if (m_config->lockMovementDirection || isDodgeState)
+        DirectX::SimpleMath::Vector3 launchVelocity = m_config->enterImpulse;
+        const float effectiveJumpHeight = (m_isBackstep && m_config->backstepUseHop)
+            ? std::max(m_config->jumpHeight, m_config->backstepHopHeight)
+            : m_config->jumpHeight;
+        if (effectiveJumpHeight > 0.001f)
         {
-            if (blackboard->moveIntent.LengthSquared() > 0.01f)
+            auto* rb = owner->GetComponent<RigidBodyComponent>();
+            const float gravityScale = rb ? rb->GetGravityScale() : 1.0f;
+            const float effectiveGravity = std::max(0.001f, std::abs(RigidBodyComponent::GRAVITY_FORCE) * gravityScale);
+            launchVelocity.y = std::sqrt(2.0f * effectiveGravity * effectiveJumpHeight);
+        }
+
+        if (launchVelocity.LengthSquared() > 0.0001f)
+        {
+            if (auto* movement = owner->GetComponent<CharacterMovementComponent>())
             {
-                m_lockedDirection = blackboard->moveIntent;
+                movement->ApplyLaunchVelocity(launchVelocity);
             }
-            else
-            {
-                auto* transform = owner->GetComponent<TransformComponent>();
-                if (transform)
-                {
-                    m_lockedDirection = transform->GetForward();
-                }
-                else
-                {
-                    m_lockedDirection = DirectX::SimpleMath::Vector3(0.0f, 0.0f, 1.0f);
-                }
-            }
-            m_lockedDirection.y = 0.0f;
-            if (m_lockedDirection.LengthSquared() > 0.001f) m_lockedDirection.Normalize();
-            blackboard->moveIntent = m_lockedDirection;
         }
     }
 
-    m_actualDuration = m_config->stateDuration;
-    auto* model = owner->GetComponent<SkinnedModelComponent>();
-    if (m_actualDuration <= 0.0f && model != nullptr && !m_config->animationName.empty())
+    const std::string resolvedAnim = !evadeClipOverride.empty() ? evadeClipOverride : m_config->animationName;
+    if (m_isBackstep && evadeFallbackClip)
     {
-        float animDur = model->GetAnimationDuration(m_config->animationName);
-        m_actualDuration = (animDur > 0.01f) ? animDur : 1.0f;
+        m_actualDuration = (m_config->backstepDuration > 0.05f) ? m_config->backstepDuration : 0.48f;
+    }
+    else
+    {
+        m_actualDuration = m_config->stateDuration;
+        if (model != nullptr && !resolvedAnim.empty())
+        {
+            float animDur = model->GetAnimationDuration(resolvedAnim);
+            if (m_actualDuration <= 0.0f)
+            {
+                m_actualDuration = (animDur > 0.01f) ? animDur : 1.0f;
+            }
+            else if (!evadeClipOverride.empty() && animDur > 0.01f)
+            {
+                m_actualDuration = std::min(m_actualDuration, animDur);
+            }
+        }
     }
     if (m_actualDuration <= 0.0f) m_actualDuration = 1.0f;
 
     if (model != nullptr)
     {
-        const std::string primaryClip = (m_config->useLocomotionBase && blackboard)
-            ? SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName)
-            : m_config->animationName;
+        std::string primaryClip = resolvedAnim;
+        if (m_config->useLocomotionBase && blackboard)
+        {
+            primaryClip = SelectDynamicLocomotionClip(owner, blackboard, model, resolvedAnim);
+        }
+        else if (blackboard &&
+                 m_config->IsJumpState() &&
+                 blackboard->moveIntent.LengthSquared() > 0.01f &&
+                 !resolvedAnim.empty())
+        {
+            static constexpr const char* kAxisSuffix[4] = { "_Fwd", "_Bwd", "_Left", "_Right" };
+            const int axis = ResolveLocomotionAxis(owner, blackboard);
+            const std::string dirClip = resolvedAnim + kAxisSuffix[axis];
+            if (model->HasAnimation(dirClip))
+            {
+                primaryClip = dirClip;
+            }
+        }
         const bool restartPrimary = m_config->useLocomotionBase ? false : !m_config->isLooping;
 
         if (!primaryClip.empty())
@@ -367,12 +540,14 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
 
         if (!m_config->secondaryAnimationName.empty())
         {
-            const bool loopOverlay = m_config->useLocomotionBase ? m_config->overlayLoops : m_config->isLooping;
+            const bool loopOverlay = m_config->overlayLoops || m_config->isLooping;
+            HumanoidBone splitBone = HumanoidBone::Spine;
+            SkeletonProfile::TryParseBoneName(m_config->overlaySplitBone, splitBone);
             model->SetOverlayAnimation(
                 m_config->secondaryAnimationName,
                 blendDuration,
                 loopOverlay,
-                HumanoidBone::Spine,
+                splitBone,
                 !loopOverlay
             );
         }
@@ -629,8 +804,12 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     auto isValidProjectileTarget = [&](Actor* cand, float& outDistSq) -> bool
                     {
                         if (!cand || !cand->IsActive() || cand == owner) return false;
-                        if (owner->GetActorType() == ActorType::Player && cand->GetActorType() != ActorType::Enemy) return false;
-                        if (owner->GetActorType() == ActorType::Enemy && cand->GetActorType() != ActorType::Player) return false;
+                        const auto* candFaction = cand->GetComponent<FactionComponent>();
+                        if (candFaction && !candFaction->IsTargetable()) return false;
+                        if (const auto* ownerFaction = owner->GetComponent<FactionComponent>())
+                        {
+                            if (!ownerFaction->IsHostileTo(candFaction)) return false;
+                        }
                         auto* candHealth = cand->GetComponent<HealthComponent>();
                         if (!candHealth || candHealth->isDead() || candHealth->IsInvincible()) return false;
                         if (const auto* enc = cand->GetComponent<EncounterTriggerComponent>())
@@ -827,12 +1006,25 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
 
     if (blackboard)
     {
-        blackboard->currentSpeed = m_config->moveSpeed;
-        blackboard->currentTurnSpeed = m_config->turnSpeed;
-
-        if (m_config->lockMovementDirection || isDodge)
+        const bool inBackstepPlantPhase = m_isBackstep && (m_actualDuration > 0.01f) && (m_timer >= m_actualDuration * 0.72f);
+        if (inBackstepPlantPhase)
         {
-            blackboard->moveIntent = m_lockedDirection;
+            blackboard->currentSpeed = 0.0f;
+            blackboard->currentTurnSpeed = m_config->turnSpeed;
+            blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+            const float damp = std::exp(-18.0f * deltaTime);
+            blackboard->currentVelocity.x *= damp;
+            blackboard->currentVelocity.z *= damp;
+        }
+        else
+        {
+            blackboard->currentSpeed = m_config->moveSpeed;
+            blackboard->currentTurnSpeed = m_config->turnSpeed;
+
+            if (m_config->lockMovementDirection || isDodge)
+            {
+                blackboard->moveIntent = m_lockedDirection;
+            }
         }
     }
 
@@ -1106,9 +1298,11 @@ void HEIN::UniversalCombatState::OnExit(Actor* owner, CombatStateMachineComponen
     {
         health->SetGameplayInvincible(false);
     }
+    m_isBackstep = false;
     auto* blackboard = owner->GetComponent<CombatBlackBoard>();
     if (blackboard)
     {
+        blackboard->keepFacingTargetOnDodge = false;
         blackboard->isAttacking = false;
         blackboard->isJumping = false;
     }
@@ -1254,6 +1448,11 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
                     t.targetState = activeSpell->targetStateName;
                 }
             }
+        }
+
+        if (blackboard && blackboard->IsSpellOnCooldown(t.targetState))
+        {
+            return false;
         }
 
         if (const StateConfig* targetCfg = stateMachine->GetStateConfig(t.targetState))

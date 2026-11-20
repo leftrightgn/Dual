@@ -34,7 +34,11 @@ namespace HEIN
 		std::string displayName = "Arcane Bolt";
 		std::string targetStateName = "Attack1";
 		std::string iconStyle = "Bolt";
+		std::string iconTexPath = "";
+		std::string keybindLabel = "";
 		float manaCost = 15.0f;
+		float cooldownDuration = 0.0f;
+		float cooldownRemaining = 0.0f;
 		DirectX::SimpleMath::Vector4 accentColor = DirectX::SimpleMath::Vector4(0.30f, 0.80f, 1.0f, 1.0f);
 	};
 
@@ -59,6 +63,7 @@ namespace HEIN
 		// Target Lock-On & Alignment
 		bool isLockedOn = false;
 		HEIN::ActorID lockedTargetID = HEIN::INVALID_ACTOR_ID;
+		bool keepFacingTargetOnDodge = false;
 
 		// Shared Combat & Movement Stats
 		bool useStamina = false;
@@ -66,6 +71,7 @@ namespace HEIN
 		float maxStamina = 100.0f;
 		float minStaminaFloor = -30.0f;
 		float staminaRecoveryRate = 40.0f;
+		float sprintStaminaDrainPerSec = 10.0f;
 		float blockHeldRecoveryRate = 6.0f;
 		float baseStaminaRegenDelay = 0.5f;
 		float exhaustedRegenDelay = 1.20f;
@@ -188,6 +194,13 @@ namespace HEIN
 			{
 				insufficientManaFlashTimer = std::max(0.0f, insufficientManaFlashTimer - deltaTime);
 			}
+			for (auto& spell : spellLoadout)
+			{
+				if (spell.cooldownRemaining > 0.0f)
+				{
+					spell.cooldownRemaining = std::max(0.0f, spell.cooldownRemaining - deltaTime);
+				}
+			}
 		}
 
 		const SpellSlotEntry* GetActiveSpell() const noexcept
@@ -222,6 +235,45 @@ namespace HEIN
 			if (slotIndex >= 0 && slotIndex < static_cast<int>(spellLoadout.size()))
 			{
 				activeSpellIndex = slotIndex;
+			}
+		}
+
+		const SpellSlotEntry* FindSpellByState(const std::string& stateName) const noexcept
+		{
+			if (stateName.empty()) return nullptr;
+			for (const auto& spell : spellLoadout)
+			{
+				if (spell.targetStateName == stateName)
+				{
+					return &spell;
+				}
+			}
+			return nullptr;
+		}
+
+		bool IsSpellOnCooldown(const std::string& stateName) const noexcept
+		{
+			const SpellSlotEntry* spell = FindSpellByState(stateName);
+			return (spell != nullptr && spell->cooldownDuration > 0.0f && spell->cooldownRemaining > 0.0f);
+		}
+
+		void TriggerSpellCooldown(const std::string& stateName) noexcept
+		{
+			if (stateName.empty()) return;
+			for (auto& spell : spellLoadout)
+			{
+				if (spell.targetStateName == stateName && spell.cooldownDuration > 0.0f)
+				{
+					spell.cooldownRemaining = spell.cooldownDuration;
+				}
+			}
+		}
+
+		void ResetSpellCooldowns() noexcept
+		{
+			for (auto& spell : spellLoadout)
+			{
+				spell.cooldownRemaining = 0.0f;
 			}
 		}
 
@@ -308,6 +360,7 @@ namespace HEIN
 			data["MaxStamina"] = maxStamina;
 			data["CurrentStamina"] = currentStamina;
 			data["StaminaRecoveryRate"] = staminaRecoveryRate;
+			data["SprintStaminaDrainPerSec"] = sprintStaminaDrainPerSec;
 			data["BlockHeldRecoveryRate"] = blockHeldRecoveryRate;
 			data["BaseStaminaRegenDelay"] = baseStaminaRegenDelay;
 			data["ExhaustedRegenDelay"] = exhaustedRegenDelay;
@@ -339,7 +392,10 @@ namespace HEIN
 				item["DisplayName"] = entry.displayName;
 				item["TargetStateName"] = entry.targetStateName;
 				item["IconStyle"] = entry.iconStyle;
+				item["IconTexPath"] = entry.iconTexPath;
+				item["KeybindLabel"] = entry.keybindLabel;
 				item["ManaCost"] = entry.manaCost;
+				item["CooldownDuration"] = entry.cooldownDuration;
 				item["AccentColor"] = { entry.accentColor.x, entry.accentColor.y, entry.accentColor.z, entry.accentColor.w };
 				loadoutArr.push_back(item);
 			}
@@ -372,6 +428,7 @@ namespace HEIN
 			if (data.contains("StaminaRecoveryRate")) staminaRecoveryRate = data["StaminaRecoveryRate"];
 			else if (data.contains("BlockRecoveryRate")) staminaRecoveryRate = data["BlockRecoveryRate"];
 			else if (data.contains("BaseStaminaRecoveryRate")) staminaRecoveryRate = data["BaseStaminaRecoveryRate"];
+			if (data.contains("SprintStaminaDrainPerSec")) sprintStaminaDrainPerSec = data["SprintStaminaDrainPerSec"];
 			if (data.contains("BlockHeldRecoveryRate")) blockHeldRecoveryRate = data["BlockHeldRecoveryRate"];
 			if (data.contains("BaseStaminaRegenDelay")) baseStaminaRegenDelay = data["BaseStaminaRegenDelay"];
 			else if (data.contains("DodgeRegenDelay")) baseStaminaRegenDelay = data["DodgeRegenDelay"];
@@ -413,7 +470,11 @@ namespace HEIN
 					entry.displayName = item.value("DisplayName", std::string("Spell"));
 					entry.targetStateName = item.value("TargetStateName", std::string("Attack1"));
 					entry.iconStyle = item.value("IconStyle", std::string("Bolt"));
+					entry.iconTexPath = item.value("IconTexPath", std::string(""));
+					entry.keybindLabel = item.value("KeybindLabel", std::string(""));
 					entry.manaCost = item.value("ManaCost", 0.0f);
+					entry.cooldownDuration = item.value("CooldownDuration", 0.0f);
+					entry.cooldownRemaining = 0.0f;
 					if (item.contains("AccentColor") && item["AccentColor"].is_array() && item["AccentColor"].size() >= 4)
 					{
 						entry.accentColor = DirectX::SimpleMath::Vector4(
@@ -453,6 +514,7 @@ namespace HEIN
 					ImGui::DragFloat("Max Stamina", &maxStamina, 1.0f, 10.0f, 1000.0f, "%.0f");
 					ImGui::DragFloat("Current Stamina", &currentStamina, 0.5f, minStaminaFloor, maxStamina, "%.1f");
 					ImGui::DragFloat("Stamina Recovery (/s)", &staminaRecoveryRate, 0.5f, 0.0f, 300.0f, "%.1f pts/sec");
+					ImGui::DragFloat("Sprint Stamina Drain (/s)", &sprintStaminaDrainPerSec, 0.5f, 0.0f, 100.0f, "%.1f pts/sec");
 					ImGui::DragFloat("Base Stamina Regen Delay (s)", &baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
 					ImGui::DragFloat("Exhausted Regen Delay (s)", &exhaustedRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
 					ImGui::Text("Active Regen Timer: %.2fs", staminaRegenTimer);
@@ -573,15 +635,24 @@ namespace HEIN
 							sprintf_s(stateBuf, "%s", s.targetStateName.c_str());
 							if (ImGui::InputText("Target State", stateBuf, sizeof(stateBuf))) s.targetStateName = stateBuf;
 
+							char texBuf[256] = {};
+							strncpy_s(texBuf, s.iconTexPath.c_str(), sizeof(texBuf) - 1);
+							if (ImGui::InputText("Custom Icon Path", texBuf, sizeof(texBuf))) s.iconTexPath = texBuf;
+
+							char keyBuf[32] = {};
+							strncpy_s(keyBuf, s.keybindLabel.c_str(), sizeof(keyBuf) - 1);
+							if (ImGui::InputText("Key Label Override", keyBuf, sizeof(keyBuf))) s.keybindLabel = keyBuf;
+
 							const char* kIconStyles[] = { "Bolt", "Fan", "Barrier", "Meteor" };
 							int styleIdx = 0;
 							for (int k = 0; k < 4; ++k)
 							{
 								if (s.iconStyle == kIconStyles[k]) { styleIdx = k; break; }
 							}
-							if (ImGui::Combo("Icon Style", &styleIdx, kIconStyles, 4)) s.iconStyle = kIconStyles[styleIdx];
+							if (ImGui::Combo("Fallback Procedural Crest", &styleIdx, kIconStyles, 4)) s.iconStyle = kIconStyles[styleIdx];
 
 							ImGui::DragFloat("Mana Cost", &s.manaCost, 0.5f, 0.0f, 300.0f);
+							ImGui::DragFloat("Cooldown (s)", &s.cooldownDuration, 0.05f, 0.0f, 60.0f);
 							ImGui::ColorEdit4("Accent Color", &s.accentColor.x);
 
 							if (i > 0 && ImGui::SmallButton("Up"))

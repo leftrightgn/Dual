@@ -54,6 +54,11 @@ namespace HEIN
 		bool m_autoCrossfadeLocomotion = false;
 		bool m_allowLockOnFacing = true;
 		bool m_strafeWhileLockedOn = true;
+		bool m_faceMoveDirectionOnSprint = true;
+		float m_minLockOnTurnDistance = 2.5f;
+
+	private:
+		void ApplyEffectiveVelocityToPhysics(float deltaTime, const DirectX::SimpleMath::Vector3& effectiveVelocity);
 
 	public:
 		CharacterMovementComponent(Actor* owner);
@@ -65,6 +70,9 @@ namespace HEIN
 		/// @brief Applies an instantaneous physical impulse vector (e.g. hit knockback) to the character,
 		/// scaling velocity delta by inverse mass from RigidBodyComponent in adherence to Newton's second law.
 		void ApplyImpulse(const DirectX::SimpleMath::Vector3& impulse);
+
+		/// @brief Applies a mass-invariant self-launch velocity delta (e.g. jump or dash velocity) directly to motion.
+		void ApplyLaunchVelocity(const DirectX::SimpleMath::Vector3& velocityDelta);
 
 		DirectX::SimpleMath::Vector3 GetImpulseVelocity() const { return m_impulseVelocity; }
 		void ClearImpulse() { m_impulseVelocity = DirectX::SimpleMath::Vector3::Zero; }
@@ -88,6 +96,12 @@ namespace HEIN
 
 		bool GetStrafeWhileLockedOn() const { return m_strafeWhileLockedOn; }
 		void SetStrafeWhileLockedOn(bool enable) { m_strafeWhileLockedOn = enable; }
+
+		bool GetFaceMoveDirectionOnSprint() const { return m_faceMoveDirectionOnSprint; }
+		void SetFaceMoveDirectionOnSprint(bool enable) { m_faceMoveDirectionOnSprint = enable; }
+
+		float GetMinLockOnTurnDistance() const { return m_minLockOnTurnDistance; }
+		void SetMinLockOnTurnDistance(float dist) { m_minLockOnTurnDistance = dist; }
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 

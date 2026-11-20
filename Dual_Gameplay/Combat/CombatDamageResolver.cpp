@@ -5,6 +5,7 @@
 #include "Components/CombatStateMachineComponent.h"
 #include "States/CombatStates.h"
 #include "../../External/Engine/Components/DamageDealerComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
@@ -18,94 +19,90 @@
 
 namespace HEIN
 {
-namespace
+static void ApplyImpulseToActor(Actor* target, const DirectX::SimpleMath::Vector3& impulse, bool apply3DFullVelocity)
 {
-	void ApplyImpulseToActor(Actor* target, const DirectX::SimpleMath::Vector3& impulse, bool apply3DFullVelocity)
-	{
-		if (!target || impulse.LengthSquared() <= 1e-4f) return;
+	if (!target || impulse.LengthSquared() <= 1e-4f) return;
 
-		if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
-		{
-			moveComp->ApplyImpulse(impulse);
-		}
-		else if (auto* rb = target->GetComponent<RigidBodyComponent>())
-		{
-			const float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
-			const DirectX::SimpleMath::Vector3 weightedImpulse = impulse / mass;
-			if (apply3DFullVelocity)
-			{
-				rb->SetVelocity(rb->GetVelocity() + weightedImpulse);
-			}
-			else
-			{
-				rb->SetHorizontalVelocity(rb->GetVelocity() + weightedImpulse);
-			}
-		}
+	if (auto* moveComp = target->GetComponent<CharacterMovementComponent>())
+	{
+		moveComp->ApplyImpulse(impulse);
 	}
-
-	DirectX::SimpleMath::Vector3 ResolveHorizontalHitDirection(
-		const CombatHitRequest& request,
-		TransformComponent* victimTrans,
-		TransformComponent* attackerTrans)
+	else if (auto* rb = target->GetComponent<RigidBodyComponent>())
 	{
-		DirectX::SimpleMath::Vector3 dir = DirectX::SimpleMath::Vector3::Zero;
-		if (request.hasImpactDir)
+		const float mass = (rb->GetMass() > 0.0001f) ? rb->GetMass() : 1.0f;
+		const DirectX::SimpleMath::Vector3 weightedImpulse = impulse / mass;
+		if (apply3DFullVelocity)
 		{
-			dir = request.impactDir;
-			dir.y = 0.0f;
-			if (dir.LengthSquared() > 1e-4f)
-			{
-				dir.Normalize();
-				return dir;
-			}
+			rb->SetVelocity(rb->GetVelocity() + weightedImpulse);
 		}
-
-		if (victimTrans && attackerTrans)
+		else
 		{
-			dir = victimTrans->GetPosition() - attackerTrans->GetPosition();
-			dir.y = 0.0f;
-			if (dir.LengthSquared() > 1e-4f)
-			{
-				dir.Normalize();
-				return dir;
-			}
+			rb->SetHorizontalVelocity(rb->GetVelocity() + weightedImpulse);
 		}
-
-		if (attackerTrans)
-		{
-			dir = attackerTrans->GetForward();
-			dir.y = 0.0f;
-			if (dir.LengthSquared() > 1e-4f)
-			{
-				dir.Normalize();
-				return dir;
-			}
-		}
-
-		return DirectX::SimpleMath::Vector3::UnitZ;
-	}
-
-	void NotifyAttackConfirmed(Actor* attacker)
-	{
-		if (!attacker) return;
-		if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
-		{
-			attBB->lastAttackHit = true;
-		}
-		Messenger::Dispatch(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
-	}
-
-	void TriggerTargetStun(Actor* victim, CombatStateMachineComponent* sm, bool changeStateDirectly)
-	{
-		if (!victim) return;
-		if (changeStateDirectly && sm)
-		{
-			sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
-		}
-		Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
 	}
 }
 
+static DirectX::SimpleMath::Vector3 ResolveHorizontalHitDirection(
+	const CombatHitRequest& request,
+	TransformComponent* victimTrans,
+	TransformComponent* attackerTrans)
+{
+	DirectX::SimpleMath::Vector3 dir = DirectX::SimpleMath::Vector3::Zero;
+	if (request.hasImpactDir)
+	{
+		dir = request.impactDir;
+		dir.y = 0.0f;
+		if (dir.LengthSquared() > 1e-4f)
+		{
+			dir.Normalize();
+			return dir;
+		}
+	}
+
+	if (victimTrans && attackerTrans)
+	{
+		dir = victimTrans->GetPosition() - attackerTrans->GetPosition();
+		dir.y = 0.0f;
+		if (dir.LengthSquared() > 1e-4f)
+		{
+			dir.Normalize();
+			return dir;
+		}
+	}
+
+	if (attackerTrans)
+	{
+		dir = attackerTrans->GetForward();
+		dir.y = 0.0f;
+		if (dir.LengthSquared() > 1e-4f)
+		{
+			dir.Normalize();
+			return dir;
+		}
+	}
+
+	return DirectX::SimpleMath::Vector3::UnitZ;
+}
+
+static void NotifyAttackConfirmed(Actor* attacker)
+{
+	if (!attacker) return;
+	if (auto* attBB = attacker->GetComponent<CombatBlackBoard>())
+	{
+		attBB->lastAttackHit = true;
+	}
+	Messenger::Dispatch(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
+}
+
+static void TriggerTargetStun(Actor* victim, CombatStateMachineComponent* sm, bool changeStateDirectly)
+{
+	if (!victim) return;
+	if (changeStateDirectly && sm)
+	{
+		sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
+	}
+	Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
+}
 CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request)
 {
 	CombatHitResult result;
@@ -123,6 +120,13 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 	auto* bb = victim->GetComponent<CombatBlackBoard>();
 	auto* health = victim->GetComponent<HealthComponent>();
 
+	if (health && health->IsInvincible())
+	{
+		result.ignored = true;
+		result.shouldCallerApplyDamage = false;
+		return result;
+	}
+
 	if (request.respectBlockCooldown && bb && bb->CanGuard() && bb->blockCooldownTimer > 0.0f)
 	{
 		result.ignored = true;
@@ -132,6 +136,26 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 
 	Actor* attacker = request.attacker;
 	DamageDealerComponent* dealer = request.dealer;
+
+	// Guard against friendly fire or untargetable actors even from direct hit calls
+	const FactionComponent* attackerFaction = attacker ? attacker->GetComponent<FactionComponent>() : nullptr;
+	const FactionComponent* victimFaction = victim->GetComponent<FactionComponent>();
+	if (victimFaction != nullptr && !victimFaction->IsTargetable())
+	{
+		result.ignored = true;
+		result.shouldCallerApplyDamage = false;
+		return result;
+	}
+	if (attackerFaction != nullptr && attackerFaction->GetHostileMask() != 0u && victimFaction != nullptr)
+	{
+		if (!attackerFaction->IsHostileTo(victimFaction))
+		{
+			result.ignored = true;
+			result.shouldCallerApplyDamage = false;
+			return result;
+		}
+	}
+
 	auto* attackerSM = attacker ? attacker->GetComponent<CombatStateMachineComponent>() : nullptr;
 	auto* attackerBB = attacker ? attacker->GetComponent<CombatBlackBoard>() : nullptr;
 

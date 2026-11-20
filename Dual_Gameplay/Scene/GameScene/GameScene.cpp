@@ -12,7 +12,9 @@
 #include "Components/CharacterMovementComponent.h"
 #include "Components/BehaviourTreeComponent.h"
 #include "Components/PossessableComponent.h"
+#include "../../../External/Engine/Components/QuickSlotHUDComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "BlackBoard/BossBlackBoard.h"
 #include "Factory/ActorFactory.h"
 #include "Framework/GameConstants.h"
 #include "../../../External/Engine/Common/SkeletonProfile.h"
@@ -22,6 +24,7 @@
 #include "../../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../../External/Engine/Camera/CinematicMode.h"
 #include "../../../External/Engine/Components/TransformComponent.h"
+#include "../../../External/Engine/Components/FactionComponent.h"
 #include "../../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../../External/Engine/Components/LightComponent.h"
 #include "../../../External/Engine/FrameWork/GameContext.h"
@@ -55,25 +58,29 @@ using namespace DirectX;
 
 namespace HEIN
 {
-
-// --------------------------------------------------------------------------------------
-
-// Lifecycle Transition: OnEnter
-
-// --------------------------------------------------------------------------------------
-
-void GameScene::OnEnter(GameContext& gameContext)
-
+static bool IsActorGhostMode(HEIN::Actor* actor)
 {
-
-    // Clear trigger listeners to ensure fresh scene isolation and eliminate dangling lambdas
-
-    if (gameContext.eventManager)
-
+    if (!actor) return false;
+    if (const auto* skinned = actor->GetComponent<HEIN::SkinnedModelComponent>())
     {
+        if (skinned->IsGhostMode()) return true;
+    }
+    if (const auto* faction = actor->GetComponent<HEIN::FactionComponent>())
+    {
+        if (!faction->IsTargetable() && faction->GetHostileMask() == 0u) return true;
+    }
+    return actor->GetActorType() == HEIN::ActorType::Ghost;
+}
 
+// --------------------------------------------------------------------------------------
+// Lifecycle Transition: OnEnter
+// --------------------------------------------------------------------------------------
+void GameScene::OnEnter(GameContext& gameContext)
+{
+    // Clear trigger listeners to ensure fresh scene isolation and eliminate dangling lambdas
+    if (gameContext.eventManager)
+    {
         gameContext.eventManager->ClearTriggerListeners();
-
     }
 
     // Clean all previous actors and lingering audio to guarantee scene isolation from TitleScene or earlier runs
@@ -93,71 +100,44 @@ void GameScene::OnEnter(GameContext& gameContext)
     }
 
     gameContext.actorManager = &m_actorManager;
+    gameContext.activeViewerActorID = m_playerID;
 
     gameContext.shadowSystem = &m_shadowSystem;
     gameContext.postProcessSystem = &m_postProcessSystem;
 
     // Reset all gameplay state flags
-
     m_isPlaying = true;
-
     m_possessionSystem.Reset();
-
     m_flowState = GameFlowState::Gameplay;
-
     m_flowTimer = 0.0f;
-
     m_hasPlayedIntro = false;
-
     m_retryButtonID = HEIN::INVALID_ACTOR_ID;
-
     m_gameOverBannerID = HEIN::INVALID_ACTOR_ID;
-
     m_gameManagerID = HEIN::INVALID_ACTOR_ID;
-
     m_isVictory = false;
-
     m_victoryTimer = 0.0f;
-
     m_victoryBannerID = HEIN::INVALID_ACTOR_ID;
-
     m_backToTitleButtonID = HEIN::INVALID_ACTOR_ID;
-
     m_playerID = HEIN::INVALID_ACTOR_ID;
-
     m_enemyID = HEIN::INVALID_ACTOR_ID;
-
     m_cameraID = HEIN::INVALID_ACTOR_ID;
-
     // Initialize Core Systems & Viewport Pipeline
-
     m_physicsSystem = std::make_unique<HEIN::PhysicsSystem>();
-
     m_damageSystem = std::make_unique<HEIN::DamageSystem>();
-
     m_skybox = std::make_unique<HEIN::Skybox>();
-
     m_skybox->Initialize(gameContext, L"Resources/Textures/cloudyskybox.dds");
 
     m_shadowSystem.Initialize(gameContext.deviceResources.GetD3DDevice(), GameConstants::Shadow::DefaultMapWidth, GameConstants::Shadow::DefaultMapHeight);
     m_postProcessSystem.Initialize(gameContext.deviceResources.GetD3DDevice());
 
     D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
-
     float aspectRatio = static_cast<float>(viewport.Width) / static_cast<float>(viewport.Height);
-
     m_proj = SimpleMath::Matrix::CreatePerspectiveFieldOfView(DirectX::XM_PI / 4.0f, aspectRatio, GameConstants::Camera::NearClipPlane, GameConstants::Camera::FarClipPlane);
-
     // Register all game-level components into ComponentFactory reflection registry
-
     HEIN::ActorFactory::RegisterGameComponents();
-
     // Load the Scene Data from JSON (Prioritizes GameScene.json, falls back to AutoSave.json)
-
     LoadSceneData(gameContext);
-
     // Re-establish "Glue" Connections, AI, weapons, Start(), and camera modes
-
     PostSceneLoadInit(gameContext);
 
     if (gameContext.isEditorApplication)
@@ -200,33 +180,19 @@ void GameScene::OnEnter(GameContext& gameContext)
     }
 
     // Register safe trigger listener for current scene instance
-
     gameContext.eventManager->AddTriggerListener([this](const HEIN::TriggerEventPayLoad& payLoad) {
-
         if (m_damageSystem)
-
         {
-
             m_damageSystem->HandlTriggerHit(payLoad, m_actorManager);
-
         }
-
     });
-
     if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
-
     {
-
         camera->UpdateMouseMode();
-
     }
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // Lifecycle Transition: OnExit
-
 // --------------------------------------------------------------------------------------
 
 void GameScene::SaveScene(GameContext& /*gameContext*/)
@@ -285,9 +251,7 @@ void GameScene::OnExit(GameContext& gameContext)
     while (ShowCursor(TRUE) < 0);
 
     m_skybox.reset();
-
     m_physicsSystem.reset();
-
     m_damageSystem.reset();
 
     m_shadowSystem.Release();
@@ -315,28 +279,18 @@ void GameScene::OnExit(GameContext& gameContext)
     while (ShowCursor(TRUE) < 0);
 
     if (ID3D11DeviceContext* context = gameContext.deviceResources.GetD3DDeviceContext())
-
     {
-
         context->ClearState();
-
         context->Flush();
-
     }
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // Update - Orchestrates ECS Pipeline Phases
-
 // --------------------------------------------------------------------------------------
-
 void GameScene::Update(GameContext& gameContext)
-
 {
-
     gameContext.actorManager = &m_actorManager;
+    gameContext.activeViewerActorID = m_playerID;
 
     gameContext.shadowSystem = &m_shadowSystem;
     gameContext.postProcessSystem = &m_postProcessSystem;
@@ -371,81 +325,55 @@ void GameScene::Update(GameContext& gameContext)
         }
     }
 
-    if (m_debugDisplay != nullptr)
-
+    if (HEIN::Actor* viewer = GetPlayerActor())
     {
-
-        gameContext.isEditorMode = true;
-
-        gameContext.showUI = m_debugDisplay->GetDebugUI().IsShowUIEnabled();
-
-        m_debugDisplay->Update(gameContext, m_actorManager);
-
-        HandleEditorActions(gameContext);
-
+        gameContext.activeViewerActorID = viewer->GetID();
     }
-
     else
-
     {
+        gameContext.activeViewerActorID = m_playerID;
+    }
 
+    if (m_debugDisplay != nullptr)
+    {
+        gameContext.isEditorMode = true;
+        gameContext.showUI = m_debugDisplay->GetDebugUI().IsShowUIEnabled();
+        m_debugDisplay->Update(gameContext, m_actorManager);
+        HandleEditorActions(gameContext);
+    }
+    else
+    {
         gameContext.isEditorMode = false;
-
         gameContext.showColliders = false;
-
         gameContext.showUI = true;
-
     }
-
     if (!m_isPlaying)
-
     {
-
         deltaTime = 0.0f;
-
     }
-
     // Input Phase
-
     ProcessInputPhase(gameContext);
-
     // Simulation Phase (Physics, Hierarchies, LateUpdate, Collisions, Tracking)
-
     ProcessSimulationPhase(gameContext, deltaTime);
-
     // Lifecycle Phase (Garbage Collection / Death System)
-
     ProcessLifecyclePhase(gameContext, deltaTime);
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // Render - Orchestrates Rendering Passes
-
 // --------------------------------------------------------------------------------------
-
 void GameScene::Render(GameContext& gameContext)
-
 {
-
     ID3D11DeviceContext* context = gameContext.deviceResources.GetD3DDeviceContext();
-
     DirectX::SimpleMath::Matrix view = DirectX::SimpleMath::Matrix::Identity;
-
     HEIN::CameraController* activeCamera = GetActiveCameraController(gameContext);
-
     if (activeCamera != nullptr)
-
     {
-
         view = activeCamera->GetView();
-
     }
-
     bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
 
     gameContext.actorManager = &m_actorManager;
+    gameContext.activeViewerActorID = m_playerID;
 
     gameContext.shadowSystem = &m_shadowSystem;
     gameContext.postProcessSystem = &m_postProcessSystem;
@@ -456,81 +384,45 @@ void GameScene::Render(GameContext& gameContext)
     m_actorManager.DispatchSkinningAll(gameContext);
 
     // Shadow Map Depth Generation Pass
-
     RenderShadowPhase(gameContext, context);
-
     if (isEditorVisible)
-
     {
-
         // In Editor Mode: DebugDisplayController orchestrates SceneViewOnly, GameViewOnly, or SplitSideBySide
-
         m_debugDisplay->Render(gameContext, m_actorManager, m_skybox.get(), view, m_proj);
-
     }
-
     else
-
     {
-
         // In Full-Screen Game Mode:
-
         gameContext.isSceneViewPass = false;
-
         gameContext.showUI = (m_debugDisplay != nullptr) ? m_debugDisplay->GetDebugUI().IsShowUIEnabled() : true;
-
         gameContext.showColliders = false;
-
         RenderMainPassPhase(gameContext, context, view);
-
     }
-
     // Ghost possession prompt is managed directly by scene UI actor (PossessPrompt)
-
     // Victory banner and return button are managed directly by scene UI actors (VictoryBanner and BackToTitleButton)
-
 // Hitbox Debugger Badge Overlay
-
     if (gameContext.showUI && !gameContext.isSceneViewPass && m_hitboxDebugScope != HitboxDebugScope::Off)
-
     {
-
         D3D11_VIEWPORT vp = isEditorVisible
-
             ? m_debugDisplay->GetDebugUI().GetGameViewport(gameContext)
-
             : gameContext.deviceResources.GetScreenViewport();
-
         if (!isEditorVisible || m_debugDisplay->GetDebugUI().GetViewportLayout() != EditorViewportLayout::SceneViewOnly)
-
         {
-
 #if HEIN_WITH_EDITOR
             float uiScale = std::min(vp.Width / 1280.0f, vp.Height / 720.0f);
             ImGui::SetNextWindowPos(ImVec2(vp.TopLeftX + 24.0f, vp.TopLeftY + 24.0f), ImGuiCond_Always);
 
             ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoInputs;
-
             if (ImGui::Begin("HitboxDebugBadge", nullptr, flags))
-
             {
-
                 ImGui::SetWindowFontScale(std::max(0.5f, 1.3f * uiScale));
-
                 if (m_hitboxDebugScope == HitboxDebugScope::ActiveAttacksOnly)
-
                 {
-
                     ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.0f, 0.95f), "[F1] Hitbox Scope: ACTIVE ATTACKS ONLY");
-
                 }
-
                 else if (m_hitboxDebugScope == HitboxDebugScope::AllColliders)
-
                 {
-
                     ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 0.95f), "[F1] Hitbox Scope: ALL COLLIDERS");
-
                 }
 
                 // - Display active or nearest encounter trigger status (Hybrid Mode)
@@ -621,26 +513,16 @@ void GameScene::Render(GameContext& gameContext)
                 }
 
                 ImGui::End();
-
             }
 #endif
-
         }
-
     }
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // ECS Pipeline Phase Implementations
-
 // --------------------------------------------------------------------------------------
-
 void GameScene::ProcessInputPhase(GameContext& gameContext)
-
 {
-
     // Hitbox Debugger toggle (F1) and debug cheat keys are editor/debug tooling only
     if (gameContext.isEditorApplication)
     {
@@ -790,7 +672,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
             if (!cameraSwitchRequested && (gameContext.keyboardTracker.pressed.Tab ||
                 gameContext.mouseButtonTracker.middleButton == DirectX::Mouse::ButtonStateTracker::PRESSED))
             {
-                if (!m_possessionSystem.IsGhost() && (!player || player->GetActorType() != HEIN::ActorType::Ghost))
+                if (!m_possessionSystem.IsGhost() && (!player || !IsActorGhostMode(player)))
                 {
                     targetCameraType = HEIN::CameraType::LockOn;
                     cameraSwitchRequested = true;
@@ -810,7 +692,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
                         camera->RequestSwitch(HEIN::CameraType::Spring);
                         camera->ApplyRequest();
                     }
-                    else if (!m_possessionSystem.IsGhost() && (!player || player->GetActorType() != HEIN::ActorType::Ghost))
+                    else if (!m_possessionSystem.IsGhost() && (!player || !IsActorGhostMode(player)))
                     {
                         DirectX::SimpleMath::Vector3 camPos = camera->GetPosition();
                         DirectX::SimpleMath::Vector3 camForward = DirectX::SimpleMath::Vector3::Transform(
@@ -1033,15 +915,20 @@ void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
         {
             if (!possessedVessel) return;
             m_playerID = possessedVessel->GetID();
+            gameContext.activeViewerActorID = m_playerID;
 
             if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
             {
                 SetupCameraModes(gameContext, camera, possessedVessel->GetComponent<HEIN::SkinnedModelComponent>());
             }
 
-            if (HEIN::Actor* enemy = GetEnemyActor())
+            // Notify all active AI behaviour trees of the newly possessed player vessel
+            for (HEIN::BehaviourTreeComponent* bt : m_actorManager.GetActiveComponents<HEIN::BehaviourTreeComponent>())
             {
-                HEIN::ActorFactory::SetupEnemyAI(enemy, &m_actorManager, m_playerID);
+                if (bt)
+                {
+                    bt->SetTargetID(m_playerID);
+                }
             }
         }
     );
@@ -1060,7 +947,7 @@ void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float
 
     // Hybrid Mode: evaluate actors with EncounterTriggerComponent (supports Boss1, Boss2, etc.)
     HEIN::Actor* player = GetPlayerActor();
-    HEIN::TransformComponent* pTrans = (player && !m_possessionSystem.IsGhost() && player->GetActorType() != HEIN::ActorType::Ghost)
+    HEIN::TransformComponent* pTrans = (player && !m_possessionSystem.IsGhost() && !IsActorGhostMode(player))
         ? player->GetComponent<HEIN::TransformComponent>()
         : nullptr;
 
@@ -1087,13 +974,9 @@ void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float
 }
 
 void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime)
-
 {
-
     if (m_isPlaying)
-
     {
-
         // Game Flow State: Intro Sequence updates
 
         if (m_flowState == GameFlowState::Intro)
@@ -1142,7 +1025,7 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
             {
                 if (auto* player = GetPlayerActor())
                 {
-                    if (player->GetActorType() != HEIN::ActorType::Ghost)
+                    if (!IsActorGhostMode(player))
                     {
                         auto* flowComp = GetGameFlowComponent();
                         const bool introEnabled = (flowComp != nullptr) ? flowComp->IsIntroCinematicEnabled() : true;
@@ -1179,65 +1062,35 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
         }
 
         m_actorManager.UpdateAll(deltaTime);
-
         m_physicsSystem->UpdateMovement(gameContext, m_actorManager, deltaTime);
-
         m_actorManager.UpdateAllHierarchies(); // Math Cascades Downwards
-
         m_actorManager.LateUpdateAll(deltaTime);
-
         m_physicsSystem->UpdateCollisions(gameContext, m_actorManager, deltaTime);
-
         m_actorManager.UpdateAllHierarchies();
-
     }
-
     else
-
     {
-
         // When paused/stopped, update hierarchies and dynamic sockets/bone links so Editor changes reflect live
-
         m_actorManager.UpdateAllHierarchies();
-
         m_actorManager.LateUpdateAll(0.0f);
-
     }
-
     // Dynamic Camera Target Tracking
-
     HEIN::Actor* player = GetPlayerActor();
-
     if (player != nullptr)
-
     {
-
         auto* pTransform = player->GetComponent<HEIN::TransformComponent>();
-
         if (pTransform != nullptr)
-
         {
-
             DirectX::SimpleMath::Vector3 playerPos = pTransform->GetPosition();
-
             DirectX::SimpleMath::Vector3 targetPos = playerPos + DirectX::SimpleMath::Vector3(0.0f, GameConstants::Camera::TargetHeadVerticalOffset, 0.0f);
-
             auto* pModel = player->GetComponent<HEIN::SkinnedModelComponent>();
-
             if (pModel != nullptr)
-
             {
-
                 DirectX::SimpleMath::Vector3 headPos = pModel->GetBoneWorldPosition(HEIN::HumanoidBone::HeadTop, pTransform->GetWorldMatrix());
-
                 if (headPos != DirectX::SimpleMath::Vector3::Zero && (headPos - playerPos).LengthSquared() <= GameConstants::Camera::MaxValidHeadDistanceSq)
-
                 {
-
                     targetPos = headPos;
-
                 }
-
             }
 
 auto* pSM = player->GetComponent<HEIN::CombatStateMachineComponent>();
@@ -1254,33 +1107,19 @@ if (isDodging)
     targetPos.y = pTransform->GetPosition().y + m_standingCameraHeight;
 }
             m_targetPos = targetPos;
-
         }
-
     }
-
     // Update Projection Matrix from Active Camera FOV
-
     HEIN::CameraController* activeCamera = gameContext.mainCamera;
-
     if (activeCamera != nullptr)
-
     {
-
         D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
-
         float aspectRatio = static_cast<float>(viewport.Width) / static_cast<float>(viewport.Height);
-
         m_proj = DirectX::SimpleMath::Matrix::CreatePerspectiveFieldOfView(activeCamera->GetFov(), aspectRatio, 0.1f, 5000.0f);
-
     }
-
 }
-
 void GameScene::ProcessLifecyclePhase(GameContext& gameContext, float deltaTime)
-
 {
-
     // Health & Death Evaluation
 
 HEIN::Actor* playerDiedActor = nullptr;
@@ -1295,11 +1134,13 @@ for (const auto& pair : m_actorManager.GetAllActors())
     auto* health = currentActor->GetComponent<HEIN::HealthComponent>();
     if (health != nullptr && health->isDead())
     {
-        if (currentActor->GetID() == m_playerID && currentActor->GetActorType() == HEIN::ActorType::Player)
+        if (currentActor->GetID() == m_playerID && !m_possessionSystem.IsGhost() && !IsActorGhostMode(currentActor))
         {
             playerDiedActor = currentActor;
         }
-        else if (currentActor->GetActorType() == HEIN::ActorType::Enemy || currentActor->GetID() == m_enemyID)
+        else if (currentActor->GetID() == m_enemyID ||
+                 (currentActor->GetComponent<HEIN::FactionComponent>() &&
+                  (currentActor->GetComponent<HEIN::FactionComponent>()->GetFactionMask() & 2u) != 0u))
         {
             enemyDiedActors.push_back(currentActor);
         }
@@ -1322,46 +1163,67 @@ for (HEIN::ActorID deadID : deadNonUiActorIDs)
 
 if (!enemyDiedActors.empty())
 {
-    bool shouldTriggerVictory = false;
+    bool diedEnemyTriggersVictory = false;
+    bool hasVictoryEncounterInScene = false;
     for (HEIN::Actor* enemyDiedActor : enemyDiedActors)
     {
         if (!enemyDiedActor) continue;
-        bool actorTriggersVictory = true;
         if (auto* enc = enemyDiedActor->GetComponent<HEIN::EncounterTriggerComponent>())
         {
-            if (!enc->IsTriggerVictoryOnDeath())
+            if (enc->IsTriggerVictoryOnDeath())
             {
-                actorTriggersVictory = false;
+                diedEnemyTriggersVictory = true;
+                hasVictoryEncounterInScene = true;
             }
-        }
-        if (actorTriggersVictory)
-        {
-            shouldTriggerVictory = true;
         }
         m_actorManager.DestroyID(enemyDiedActor->GetID());
     }
 
-    // - Check if other living actors with EncounterTriggerComponent marked for victory still remain
-    if (shouldTriggerVictory)
+    // Check remaining active victory triggers and living enemies
+    bool livingVictoryTriggerRemains = false;
+    for (HEIN::EncounterTriggerComponent* otherEnc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
     {
-        for (const auto& [id, actor] : m_actorManager.GetAllActors())
+        if (!otherEnc || !otherEnc->IsTriggerVictoryOnDeath()) continue;
+        HEIN::Actor* otherActor = otherEnc->GetOwner();
+        if (!otherActor || !otherActor->IsActive()) continue;
+        if (std::find(enemyDiedActors.begin(), enemyDiedActors.end(), otherActor) != enemyDiedActors.end()) continue;
+        hasVictoryEncounterInScene = true;
+        if (auto* hp = otherActor->GetComponent<HEIN::HealthComponent>())
         {
-            if (!actor || !actor->IsActive()) continue;
-            if (auto* otherEnc = actor->GetComponent<HEIN::EncounterTriggerComponent>())
+            if (!hp->isDead())
             {
-                if (otherEnc->IsTriggerVictoryOnDeath())
+                livingVictoryTriggerRemains = true;
+                break;
+            }
+        }
+    }
+
+    bool shouldTriggerVictory = false;
+    if (hasVictoryEncounterInScene)
+    {
+        // Only victory-flagged encounters can end an encounter map while bosses still live
+        shouldTriggerVictory = diedEnemyTriggersVictory && !livingVictoryTriggerRemains;
+    }
+    else
+    {
+        // On pure skirmish maps, trigger victory only when no living hostile actors remain
+        bool livingOpponentRemains = false;
+        for (HEIN::FactionComponent* faction : m_actorManager.GetActiveComponents<HEIN::FactionComponent>())
+        {
+            if (!faction || (faction->GetFactionMask() & 2u) == 0u) continue;
+            HEIN::Actor* otherActor = faction->GetOwner();
+            if (!otherActor || !otherActor->IsActive()) continue;
+            if (std::find(enemyDiedActors.begin(), enemyDiedActors.end(), otherActor) != enemyDiedActors.end()) continue;
+            if (auto* hp = otherActor->GetComponent<HEIN::HealthComponent>())
+            {
+                if (!hp->isDead())
                 {
-                    if (auto* hp = actor->GetComponent<HEIN::HealthComponent>())
-                    {
-                        if (!hp->isDead())
-                        {
-                            shouldTriggerVictory = false;
-                            break;
-                        }
-                    }
+                    livingOpponentRemains = true;
+                    break;
                 }
             }
         }
+        shouldTriggerVictory = !livingOpponentRemains;
     }
 
     if (shouldTriggerVictory && m_flowState != GameFlowState::Victory)
@@ -1413,81 +1275,43 @@ if (!enemyDiedActors.empty())
         }
 
         if (backToTitle && gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
-
         {
-
             gameContext.sceneManager->LoadScene("TitleScene");
-
             return;
-
         }
-
     }
-
     if (m_flowState == GameFlowState::GameOver)
-
     {
-
         m_flowTimer += deltaTime;
-
         // Check Retry Button click
-
         if (auto* retryActor = m_actorManager.GetActor(m_retryButtonID))
-
         {
-
             if (auto* retryComp = retryActor->GetComponent<HEIN::UIButtonComponent>())
-
             {
-
                 if (retryComp->IsClicked())
-
                 {
-
                     ResetMatch(gameContext);
-
                     return;
-
                 }
-
             }
-
         }
-
         // Check Back to Title Button click
-
         bool backToTitle = false;
-
         if (auto* btnActor = m_actorManager.GetActor(m_backToTitleButtonID))
-
         {
-
             if (auto* btnComp = btnActor->GetComponent<HEIN::UIButtonComponent>())
-
             {
-
                 if (btnComp->IsClicked())
-
                 {
-
                     backToTitle = true;
-
                 }
-
             }
-
         }
-
         if (backToTitle && gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
-
         {
-
             gameContext.sceneManager->LoadScene("TitleScene");
-
             return;
-
         }
-
     }
 
     // Handle Player Death -> Spawn Ghost & Destroy Current Body
@@ -1500,6 +1324,7 @@ if (!enemyDiedActors.empty())
         {
             if (!ghost) return;
             m_playerID = ghost->GetID();
+            gameContext.activeViewerActorID = m_playerID;
             if (auto* camera = GetActiveCameraController(gameContext))
             {
                 SetupCameraModes(gameContext, camera, ghost->GetComponent<HEIN::SkinnedModelComponent>());
@@ -1512,13 +1337,9 @@ if (!enemyDiedActors.empty())
     }
 
     m_actorManager.CleanUpDestroyedActors();
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // Render Phase Implementations
-
 // --------------------------------------------------------------------------------------
 
 void GameScene::RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext* context)
@@ -1608,27 +1429,16 @@ void GameScene::RenderMainPassPhase(GameContext& gameContext, ID3D11DeviceContex
 }
 
 // --------------------------------------------------------------------------------------
-
 // Editor & Scene Management
-
 // --------------------------------------------------------------------------------------
 
 void GameScene::OpenEditor()
-
 {
-
     if (!m_debugDisplay)
-
     {
-
         m_debugDisplay = std::make_unique<HEIN::DebugDisplayController>();
-
         m_debugDisplay->Initialize();
-
-        UpdateDebugTargets();
-
     }
-
 }
 
 void GameScene::UnloadEditor(GameContext& gameContext)
@@ -1650,11 +1460,8 @@ void GameScene::UnloadEditor(GameContext& gameContext)
 }
 
 void GameScene::HandleEditorActions(GameContext& gameContext)
-
 {
-
     if (!m_debugDisplay) return;
-
     HEIN::EditorAction uiAction = m_debugDisplay->GetUIAction();
 
     if (uiAction == HEIN::EditorAction::PlayPressed)
@@ -1678,9 +1485,7 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
 
     else if (uiAction == HEIN::EditorAction::StopPressed)
-
     {
-
         m_isPlaying = false;
         m_isGameViewFocused = false;
         gameContext.isGameViewFocused = false;
@@ -1690,7 +1495,6 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
             audio->StopAllLoopingSFX();
             audio->StopBGM(0.0f);
         }
-
     }
 
     else if (uiAction == HEIN::EditorAction::LoadPressed)
@@ -1709,7 +1513,6 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
             m_actorManager.Deserialize(j);
             m_actorManager.InitializeAfterDeserialize(gameContext);
             PostSceneLoadInit(gameContext);
-            UpdateDebugTargets();
             m_isPlaying = true;
         }
     }
@@ -1727,7 +1530,6 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
         m_playerID = HEIN::INVALID_ACTOR_ID;
         m_enemyID = HEIN::INVALID_ACTOR_ID;
         m_cameraID = HEIN::INVALID_ACTOR_ID;
-        UpdateDebugTargets();
     }
     else if (uiAction == HEIN::EditorAction::SavePressed)
     {
@@ -1747,23 +1549,13 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
 
     else if (uiAction == HEIN::EditorAction::CreateStagePressed)
-
     {
-
         HEIN::ActorID stageID = HEIN::ActorFactory::CreateStage(m_actorManager, gameContext);
-
         if (m_debugDisplay != nullptr && stageID != HEIN::INVALID_ACTOR_ID)
-
         {
-
             m_debugDisplay->GetDebugUI().SetSelectedActor(m_actorManager.GetActor(stageID));
-
         }
-
-        UpdateDebugTargets();
-
     }
-
 }
 
 void GameScene::LoadSceneData(GameContext& gameContext)
@@ -1783,256 +1575,150 @@ void GameScene::LoadSceneData(GameContext& gameContext)
     }
 }
 
-void GameScene::UpdateDebugTargets()
-
-{
-
-    if (!m_debugDisplay) return;
-
-    auto GetIDByName = [this](const std::wstring& name) -> HEIN::ActorID {
-
-        auto* a = m_actorManager.GetActorByName(name);
-
-        return a ? a->GetID() : HEIN::INVALID_ACTOR_ID;
-
-    };
-
-    m_debugDisplay->SetDebugTargets(
-
-        GetIDByName(L"Player"),
-
-        GetIDByName(L"Sword"),
-
-        GetIDByName(L"Axe"),
-
-        GetIDByName(L"StageRoot"),
-
-        GetIDByName(L"Enemy")
-
-    );
-
-}
-
 // --------------------------------------------------------------------------------------
-
 // Entity & Component Accessors
-
 // --------------------------------------------------------------------------------------
 
 HEIN::Actor* GameScene::GetPlayerActor()
-
 {
-
     HEIN::Actor* player = m_actorManager.GetActor(m_playerID);
-
-    if (player && (player->GetActorType() == HEIN::ActorType::Player || m_possessionSystem.IsGhost()))
-
-    {
-
-        return player;
-
-    }
-
-    // Look for an actor explicitly marked as ActorType::Player
-
-    for (const auto& pair : m_actorManager.GetAllActors())
-
-    {
-
-        if (pair.second && pair.second->GetActorType() == HEIN::ActorType::Player)
-
-        {
-
-            m_playerID = pair.first;
-
-            return pair.second.get();
-
-        }
-
-    }
-
-    // Look for an actor with ActorType::Player
-
-    player = m_actorManager.GetFirstActorByType(HEIN::ActorType::Player);
-
     if (player)
-
     {
-
-        m_playerID = player->GetID();
-
-        return player;
-
+        const auto* faction = player->GetComponent<HEIN::FactionComponent>();
+        const bool isPlayerFaction = (faction && (faction->GetFactionMask() & 1u) != 0u && faction->IsTargetable());
+        if (m_possessionSystem.IsGhost() || isPlayerFaction || player->GetComponent<HEIN::PlayerInputComponent>())
+        {
+            return player;
+        }
     }
 
-    // Fallback: If no player actor exists yet, select the first possessable vessel as starting body
-
+    // Prefer an active, targetable actor configured with faction bit 0 (Player/Ally)
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
-        if (pair.second && pair.second->GetActorType() != HEIN::ActorType::Enemy && pair.second->GetActorType() != HEIN::ActorType::Ghost)
-
+        HEIN::Actor* cand = pair.second.get();
+        if (!cand || IsActorGhostMode(cand) || cand->GetComponent<HEIN::BehaviourTreeComponent>()) continue;
+        if (const auto* faction = cand->GetComponent<HEIN::FactionComponent>())
         {
-
-            if (pair.second->GetComponent<HEIN::PossessableComponent>())
-
+            if ((faction->GetFactionMask() & 1u) != 0u && faction->IsTargetable())
             {
-
                 m_playerID = pair.first;
-
-                return pair.second.get();
-
+                return cand;
             }
-
         }
+    }
 
+    // Fallback for legacy scene loads: actor carrying enabled PlayerInputComponent
+    for (const auto& pair : m_actorManager.GetAllActors())
+    {
+        HEIN::Actor* cand = pair.second.get();
+        if (!cand || IsActorGhostMode(cand) || cand->GetComponent<HEIN::BehaviourTreeComponent>()) continue;
+        if (const auto* input = cand->GetComponent<HEIN::PlayerInputComponent>())
+        {
+            if (input->IsInputEnabled())
+            {
+                m_playerID = pair.first;
+                return cand;
+            }
+        }
+    }
+
+    // Fallback: select the first possessable non-hostile vessel as starting body
+    for (const auto& pair : m_actorManager.GetAllActors())
+    {
+        HEIN::Actor* cand = pair.second.get();
+        if (!cand || IsActorGhostMode(cand) || cand->GetComponent<HEIN::BehaviourTreeComponent>()) continue;
+        if (cand->GetComponent<HEIN::PossessableComponent>())
+        {
+            m_playerID = pair.first;
+            return cand;
+        }
     }
 
     return nullptr;
-
 }
 
 HEIN::Actor* GameScene::GetEnemyActor()
-
 {
-
     HEIN::Actor* enemy = m_actorManager.GetActor(m_enemyID);
-
     if (!enemy)
-
     {
-
-        enemy = m_actorManager.GetFirstActorByType(HEIN::ActorType::Enemy);
-
-        if (enemy) m_enemyID = enemy->GetID();
-
+        for (const auto& pair : m_actorManager.GetAllActors())
+        {
+            HEIN::Actor* cand = pair.second.get();
+            if (!cand) continue;
+            const auto* faction = cand->GetComponent<HEIN::FactionComponent>();
+            const bool isOpposingFaction = (faction && (faction->GetFactionMask() & 2u) != 0u);
+            if (isOpposingFaction || cand->GetComponent<HEIN::BehaviourTreeComponent>() || cand->GetComponent<HEIN::EncounterTriggerComponent>())
+            {
+                enemy = cand;
+                m_enemyID = pair.first;
+                break;
+            }
+        }
     }
-
     return enemy;
-
 }
 
 HEIN::CameraController* GameScene::GetActiveCameraController(GameContext& gameContext)
-
 {
-
     HEIN::Actor* cameraActor = m_actorManager.GetActor(m_cameraID);
-
     if (cameraActor != nullptr)
-
     {
-
         auto* cam = cameraActor->GetComponent<HEIN::CameraController>();
-
         if (cam != nullptr)
-
         {
-
             gameContext.mainCamera = cam;
-
             return cam;
-
         }
-
     }
-
     // Dynamic search for any entity equipped with a CameraController
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         if (auto* cam = pair.second->GetComponent<HEIN::CameraController>())
-
         {
-
             m_cameraID = pair.first;
-
             gameContext.mainCamera = cam;
-
             return cam;
-
         }
-
     }
-
     gameContext.mainCamera = nullptr;
-
     return nullptr;
-
 }
-
 // --------------------------------------------------------------------------------------
-
 // Camera Modes Registration
-
 // --------------------------------------------------------------------------------------
-
 void GameScene::SetupCameraModes(GameContext& gameContext, HEIN::CameraController* cameraComp, HEIN::SkinnedModelComponent* modelPointer)
-
 {
-
     if (!cameraComp) return;
-
     gameContext.mainCamera = cameraComp;
-
     HEIN::Actor* player = GetPlayerActor();
-
     if (player != nullptr)
-
     {
-
         auto* playerTransform = player->GetComponent<HEIN::TransformComponent>();
-
         // Safe defensive null checks against uninitialized models/transforms
-
         if (playerTransform != nullptr)
-
         {
-
             DirectX::SimpleMath::Vector3 playerPos = playerTransform->GetPosition();
-
             m_targetPos = playerPos + DirectX::SimpleMath::Vector3(0.0f, GameConstants::Camera::TargetHeadVerticalOffset, 0.0f);
-
             if (modelPointer != nullptr)
-
             {
-
                 modelPointer->Update(0.0f);
-
                 DirectX::SimpleMath::Vector3 headPos = modelPointer->GetBoneWorldPosition(HEIN::HumanoidBone::HeadTop, playerTransform->GetWorldMatrix());
-
                 if (headPos != DirectX::SimpleMath::Vector3::Zero && (headPos - playerPos).LengthSquared() <= GameConstants::Camera::MaxValidHeadDistanceSq)
-
                 {
-
                     m_targetPos = headPos;
-
                 }
-
             }
-
         }
-
         cameraComp->ClearRegisteredCameras();
-
         cameraComp->RegisterCamera(
-
             HEIN::CameraType::Spring,
-
             [this]()
-
             {
-
                 return std::make_unique<HEIN::SpringCameraMode>(
-
                     &m_actorManager, m_playerID, &m_targetPos);
-
             }
-
         );
-
         cameraComp->RegisterCamera(
 
             HEIN::CameraType::LockOn,
@@ -2061,79 +1747,42 @@ void GameScene::SetupCameraModes(GameContext& gameContext, HEIN::CameraControlle
             }
 
         );
-
         cameraComp->RegisterCamera(
-
             HEIN::CameraType::Cinematic,
-
             [this, cameraComp]()
-
             {
-
                 auto cinematic = std::make_unique<HEIN::CinematicMode>(
-
                     &m_actorManager, m_enemyID, m_targetPos);
-
                 if (cameraComp && cameraComp->HasSavedCinematicTracks())
-
                 {
-
                     cinematic->DeserializeTracks(cameraComp->GetSavedCinematicTracks());
-
                 }
-
                 else if (auto* enemy = GetEnemyActor())
-
                 {
-
                     if (auto* player = GetPlayerActor())
-
                     {
-
                         auto* eTrans = enemy->GetComponent<HEIN::TransformComponent>();
-
                         auto* pTrans = player->GetComponent<HEIN::TransformComponent>();
-
                         if (eTrans && pTrans)
-
                         {
-
-                            cinematic->SetupBossIntroPreset(eTrans->GetPosition(), pTrans->GetPosition());
-
+                            cinematic->GenerateActorRevealTrack("Boss_Intro", eTrans->GetPosition(), pTrans->GetPosition());
                         }
-
                     }
-
                 }
-
                 return cinematic;
-
             }
-
         );
-
     }
-
     HEIN::CameraType initialType = cameraComp->GetSavedCameraType().value_or(HEIN::CameraType::Spring);
-
     cameraComp->SetFirstCamera(initialType);
-
 }
-
 void GameScene::PostSceneLoadInit(GameContext& gameContext)
-
 {
-
     m_hasPlayedIntro = false;
-
     if (auto* flowComp = GetGameFlowComponent())
-
     {
-
         flowComp->SetHasPlayedIntro(false);
-
     }
-
     // Destroy any lingering victory or game over UI actors from previous runs
 
     // Ensure victory and game over UI elements are hidden at match start but preserved in memory
@@ -2154,183 +1803,144 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
     else m_retryButtonID = HEIN::INVALID_ACTOR_ID;
 
     m_possessionSystem.RefreshPossessPromptActor(m_actorManager, m_isPlaying);
-
     // Reset health and invincibility on all loaded actors for fresh gameplay state
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         if (HEIN::Actor* actor = pair.second.get())
-
         {
-
             if (auto* health = actor->GetComponent<HEIN::HealthComponent>())
-
             {
-
                 health->SetCurrentHealth(health->GetMaxHealth());
-
                 health->SetGameplayInvincible(false);
-
             }
-
         }
-
     }
-
     // Re-establish "Glue" Connections
-
     HEIN::Actor* player = GetPlayerActor();
-
     HEIN::Actor* enemy = GetEnemyActor();
-
     HEIN::CameraController* camera = GetActiveCameraController(gameContext);
 
     if (player != nullptr)
-
     {
-
-        player->SetActorType(HEIN::ActorType::Player);
-
         m_playerID = player->GetID();
-
+        gameContext.activeViewerActorID = m_playerID;
         m_possessionSystem.ClearTransitionState();
 
-        if (auto* health = player->GetComponent<HEIN::HealthComponent>())
+        auto* playerFaction = player->GetComponent<HEIN::FactionComponent>();
+        if (!playerFaction) playerFaction = player->AddComponent<HEIN::FactionComponent>();
+        playerFaction->SetFactionMask(1u);
+        playerFaction->SetHostileMask(2u);
+        playerFaction->SetTargetable(true);
+        playerFaction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 8.0f, 0.0f));
 
+        if (auto* input = player->GetComponent<HEIN::PlayerInputComponent>())
         {
+            input->SetInputEnabled(true);
+        }
 
+        if (auto* health = player->GetComponent<HEIN::HealthComponent>())
+        {
             health->SetCurrentHealth(health->GetMaxHealth());
-
             health->SetGameplayInvincible(false);
-
         }
 
         // If this actor is a possessable vessel, mark it as occupied
-
         if (auto* possessable = player->GetComponent<HEIN::PossessableComponent>())
-
         {
-
             possessable->SetOccupied(true);
-
+            playerFaction->RemoveTargetLock(possessable);
         }
 
         // Ensure player's gauge is visible
-
         if (auto* gauge = player->GetComponent<HEIN::GaugeComponent>())
-
         {
-
             gauge->SetVisible(true);
+        }
 
+        // Ensure dormant possessable vessels remain authored-targetable but locked out until possessed
+        for (const auto& pair : m_actorManager.GetAllActors())
+        {
+            HEIN::Actor* other = pair.second.get();
+            if (!other || other == player) continue;
+            if (auto* vPossessable = other->GetComponent<HEIN::PossessableComponent>())
+            {
+                auto* vFaction = other->GetComponent<HEIN::FactionComponent>();
+                if (!vFaction) vFaction = other->AddComponent<HEIN::FactionComponent>();
+                vFaction->SetFactionMask(1u);
+                vFaction->SetHostileMask(2u);
+                vFaction->SetTargetable(true);
+                vFaction->AddTargetLock(vPossessable);
+                vPossessable->SetOccupied(false);
+                if (auto* vInput = other->GetComponent<HEIN::PlayerInputComponent>())
+                {
+                    vInput->SetInputEnabled(false);
+                }
+            }
         }
 
         // Any pre-placed Ghost actors in the level are kept dormant/invisible until player dies
-
         for (const auto& pair : m_actorManager.GetAllActors())
-
         {
-
-            if (pair.second && pair.second->GetActorType() == HEIN::ActorType::Ghost)
-
+            HEIN::Actor* cand = pair.second.get();
+            if (cand && IsActorGhostMode(cand))
             {
-
-                pair.second->SetActive(false);
-
-                pair.second->SetVisible(false);
-
-                if (auto* rb = pair.second->GetComponent<HEIN::RigidBodyComponent>())
-
+                auto* gFaction = cand->GetComponent<HEIN::FactionComponent>();
+                if (!gFaction) gFaction = cand->AddComponent<HEIN::FactionComponent>();
+                gFaction->SetFactionMask(1u);
+                gFaction->SetHostileMask(0u);
+                gFaction->SetTargetable(false);
+                if (auto* model = cand->GetComponent<HEIN::SkinnedModelComponent>())
                 {
-
-                    rb->SetKinematic(true);
-
-                    rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
-                    rb->SetGroundHoverOffset(3.5f);
-
+                    model->SetGhostMode(true);
                 }
-
+                cand->SetActive(false);
+                cand->SetVisible(false);
+                if (auto* rb = cand->GetComponent<HEIN::RigidBodyComponent>())
+                {
+                    rb->SetKinematic(true);
+                    rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+                    rb->SetGroundHoverOffset(3.5f);
+                }
             }
-
         }
 
         // Any unpossessed vessel in the level is put into dormant sleep mode (render only, shut other functions until possessed)
-
         for (const auto& pair : m_actorManager.GetAllActors())
-
         {
-
             HEIN::Actor* actor = pair.second.get();
-
             if (!actor || actor == player) continue;
-
             if (auto* possessable = actor->GetComponent<HEIN::PossessableComponent>())
-
             {
-
                 if (!possessable->IsOccupied())
-
                 {
-
                     // Keep visible for rendering, but deactivate UI gauges
-
                     if (auto* gauge = actor->GetComponent<HEIN::GaugeComponent>())
-
                     {
-
                         gauge->SetVisible(false);
-
                     }
-
                     // Disable expensive procedural foot IK
-
                     if (auto* procAnim = actor->GetComponent<HEIN::ProceduralAnimationComponent>())
-
                     {
-
                         procAnim->SetEnabled(false);
-
                     }
-
                     // Put rigidbody into kinematic sleep so physics collisions don't tick
-
                     if (auto* rb = actor->GetComponent<HEIN::RigidBodyComponent>())
-
                     {
-
                         rb->SetKinematic(true);
-
                         rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
                     }
-
                     // Ensure vessel is invincible while dormant
-
                     if (auto* health = actor->GetComponent<HEIN::HealthComponent>())
-
                     {
-
                         health->SetGameplayInvincible(true);
-
                     }
-
                     // Ensure dormant vessel is playing Idle animation
-
                     if (auto* model = actor->GetComponent<HEIN::SkinnedModelComponent>())
-
                     {
-
                         model->ChangeAnimation("Idle");
-
                     }
-
                 }
-
             }
-
         }
 
         // Ensure unified CombatBlackBoard exists; preserve mana/ranged archetypes when configured
@@ -2350,13 +1960,9 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
         }
 
         if (!player->GetComponent<HEIN::PlayerInputComponent>())
-
             player->AddComponent<HEIN::PlayerInputComponent>(&m_actorManager);
-
         if (!player->GetComponent<HEIN::CharacterMovementComponent>())
-
             player->AddComponent<HEIN::CharacterMovementComponent>();
-
         if (!player->GetComponent<HEIN::ShockwaveEmitterComponent>())
 
             player->AddComponent<HEIN::ShockwaveEmitterComponent>(&m_actorManager);
@@ -2365,217 +1971,145 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
             auto* pVFX = player->AddComponent<HEIN::ParticleComponent>();
             pVFX->LoadAsset("Resources/Data/VFX/CombatImpact.json");
         }
-
     }
 
     if (enemy != nullptr)
-
     {
-
-        enemy->SetActorType(HEIN::ActorType::Enemy);
-
         m_enemyID = enemy->GetID();
+    }
 
-        if (auto* health = enemy->GetComponent<HEIN::HealthComponent>())
+    // Initialize every enemy and AI actor placed in the scene so multi-enemy battles work uniformly
+    for (const auto& pair : m_actorManager.GetAllActors())
+    {
+        HEIN::Actor* candidate = pair.second.get();
+        if (!candidate || candidate == player || candidate->GetComponent<HEIN::PossessableComponent>()) continue;
+        const bool isEnemyActor = (candidate == enemy ||
+            candidate->GetActorType() == HEIN::ActorType::Enemy ||
+            candidate->GetComponent<HEIN::BehaviourTreeComponent>() != nullptr ||
+            candidate->GetComponent<HEIN::BossBlackBoard>() != nullptr);
+        if (!isEnemyActor) continue;
 
+        auto* enemyFaction = candidate->GetComponent<HEIN::FactionComponent>();
+        if (!enemyFaction)
         {
+            enemyFaction = candidate->AddComponent<HEIN::FactionComponent>();
+            enemyFaction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 10.0f, 0.0f));
+        }
+        if (enemyFaction->GetFactionMask() == 0u)
+        {
+            enemyFaction->SetFactionMask(2u);
+            enemyFaction->SetHostileMask(1u);
+        }
+        enemyFaction->SetTargetable(true);
 
+        if (auto* health = candidate->GetComponent<HEIN::HealthComponent>())
+        {
             health->SetCurrentHealth(health->GetMaxHealth());
-
             health->SetGameplayInvincible(false);
-
         }
-
-        if (auto* rb = enemy->GetComponent<HEIN::RigidBodyComponent>())
-
+        if (auto* rb = candidate->GetComponent<HEIN::RigidBodyComponent>())
         {
-
             rb->SetKinematic(false);
-
             rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
         }
-
-        if (auto* cm = enemy->GetComponent<HEIN::CharacterMovementComponent>())
-
+        if (auto* cm = candidate->GetComponent<HEIN::CharacterMovementComponent>())
         {
-
             cm->ClearImpulse();
-
         }
-
-        if (auto* combat = enemy->GetComponent<HEIN::CombatStateMachineComponent>())
-
+        if (auto* combat = candidate->GetComponent<HEIN::CombatStateMachineComponent>())
         {
-
             combat->ChangeState("Idle");
-
         }
-
-        else if (auto* model = enemy->GetComponent<HEIN::SkinnedModelComponent>())
-
+        else if (auto* model = candidate->GetComponent<HEIN::SkinnedModelComponent>())
         {
-
             if (model->HasAnimation("Idle"))
-
             {
-
                 model->ChangeAnimation("Idle");
-
             }
-
         }
 
-        auto* bb = enemy->GetComponent<HEIN::CombatBlackBoard>();
+        auto* bb = candidate->GetComponent<HEIN::CombatBlackBoard>();
         if (!bb)
         {
-            bb = enemy->AddComponent<HEIN::CombatBlackBoard>();
+            bb = candidate->AddComponent<HEIN::CombatBlackBoard>();
         }
         bb->hasMultiParryStagger = true;
-
-        if (bb)
-
+        if (auto* trans = candidate->GetComponent<HEIN::TransformComponent>())
         {
-
-            if (auto* trans = enemy->GetComponent<HEIN::TransformComponent>())
-
-            {
-
-                bb->spawnPosition = trans->GetPosition();
-
-                bb->hasSetSpawnPosition = true;
-
-            }
-
+            bb->spawnPosition = trans->GetPosition();
+            bb->hasSetSpawnPosition = true;
         }
 
-        if (!enemy->GetComponent<HEIN::CharacterMovementComponent>())
-
-            enemy->AddComponent<HEIN::CharacterMovementComponent>();
-
-        if (!enemy->GetComponent<HEIN::ShockwaveEmitterComponent>())
-
-            enemy->AddComponent<HEIN::ShockwaveEmitterComponent>(&m_actorManager);
-        if (!enemy->GetComponent<HEIN::ParticleComponent>())
+        if (!candidate->GetComponent<HEIN::CharacterMovementComponent>())
         {
-            auto* eVFX = enemy->AddComponent<HEIN::ParticleComponent>();
+            candidate->AddComponent<HEIN::CharacterMovementComponent>();
+        }
+        if (!candidate->GetComponent<HEIN::ShockwaveEmitterComponent>())
+        {
+            candidate->AddComponent<HEIN::ShockwaveEmitterComponent>(&m_actorManager);
+        }
+        if (!candidate->GetComponent<HEIN::ParticleComponent>())
+        {
+            auto* eVFX = candidate->AddComponent<HEIN::ParticleComponent>();
             eVFX->LoadAsset("Resources/Data/VFX/CombatImpact.json");
         }
-
-        if (auto* model = enemy->GetComponent<HEIN::SkinnedModelComponent>())
-
+        if (auto* model = candidate->GetComponent<HEIN::SkinnedModelComponent>())
         {
-
             model->SetEnableRootMotion(true);
-
         }
-
         if (player != nullptr)
-
         {
-
-            HEIN::ActorFactory::SetupEnemyAI(enemy, &m_actorManager, player->GetID());
-
+            HEIN::ActorFactory::SetupEnemyAI(candidate, &m_actorManager, player->GetID());
         }
-
     }
-
     // Re-link all socket attachment owners and child weapons dynamically across the scene
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         HEIN::Actor* actor = pair.second.get();
-
         if (!actor) continue;
-
         if (auto* socketComp = actor->GetComponent<HEIN::SocketAttachmentComponent>())
-
         {
-
             HEIN::Actor* targetOwner = nullptr;
-
             if (!socketComp->GetOwnerTag().empty())
-
             {
-
                 targetOwner = m_actorManager.GetActorByName(socketComp->GetOwnerTag());
-
             }
-
             if (!targetOwner && actor->GetParentID() != HEIN::INVALID_ACTOR_ID)
-
             {
-
                 targetOwner = m_actorManager.GetActor(actor->GetParentID());
-
             }
-
-            if (!targetOwner && player != nullptr && actor->GetActorType() != HEIN::ActorType::Enemy)
-
+            if (!targetOwner && player != nullptr && !actor->GetComponent<HEIN::BehaviourTreeComponent>())
             {
-
                 targetOwner = player;
-
             }
-
             if (targetOwner != nullptr)
-
             {
-
                 actor->SetOwnerID(targetOwner->GetID());
-
                 socketComp->SetOwnerTag(targetOwner->GetTag());
-
                 socketComp->Initialize(targetOwner->GetID(), socketComp->GetSocketName());
-
             }
-
         }
-
         else if (actor->GetParentID() != HEIN::INVALID_ACTOR_ID)
-
         {
-
             actor->SetOwnerID(actor->GetParentID());
-
         }
-
     }
-
     // Automatically link weapons to their wielder using hierarchy or type rather than hardcoded string names
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         HEIN::Actor* actor = pair.second.get();
-
         if (!actor || !actor->GetComponent<HEIN::DamageDealerComponent>()) continue;
-
         if (actor->GetOwnerID() == HEIN::INVALID_ACTOR_ID || actor->GetOwnerID() == actor->GetID())
-
         {
-
             if (actor->GetParentID() != HEIN::INVALID_ACTOR_ID)
-
             {
-
                 actor->SetOwnerID(actor->GetParentID());
-
             }
-
-            else if (player != nullptr && actor->GetActorType() != HEIN::ActorType::Enemy)
-
+            else if (player != nullptr && !actor->GetComponent<HEIN::BehaviourTreeComponent>())
             {
-
                 actor->SetOwnerID(player->GetID());
-
             }
-
         }
-
     }
 
     // Ensure every weapon actor in the scene has a ParticleComponent for slash trails
@@ -2593,67 +2127,46 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
     }
 
     // Ensure any actor with TerrainComponent also has a TerrainColliderComponent for physical collisions
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         if (pair.second && pair.second->GetComponent<HEIN::TerrainComponent>())
-
         {
-
             if (!pair.second->GetComponent<HEIN::TerrainColliderComponent>())
-
             {
-
                 auto* tc = pair.second->AddComponent<HEIN::TerrainColliderComponent>();
-
                 tc->SetCollisionLayer(HEIN::CollisionLayer::Layer_Environment | HEIN::CollisionLayer::Layer_Ground);
-
                 tc->SetCollisionMask(HEIN::CollisionLayer::Layer_All);
-
             }
-
         }
-
     }
 
     // Ensure Ghost actor has RigidBodyComponent and CapsuleColliderComponent to collide with TerrainComponent
-
-    if (HEIN::Actor* ghostActor = m_actorManager.GetFirstActorByType(HEIN::ActorType::Ghost))
-
+    HEIN::Actor* ghostActor = nullptr;
+    for (const auto& pair : m_actorManager.GetAllActors())
     {
-
+        if (pair.second && IsActorGhostMode(pair.second.get()))
+        {
+            ghostActor = pair.second.get();
+            break;
+        }
+    }
+    if (ghostActor != nullptr)
+    {
         if (!ghostActor->GetComponent<HEIN::RigidBodyComponent>())
-
         {
-
             auto* rb = ghostActor->AddComponent<HEIN::RigidBodyComponent>();
-
             rb->Initialize(GameConstants::Ghost::PhysicsMass, true, false);
-
             rb->SetNeedsInitialSnap(false);
-
         }
-
         if (!ghostActor->GetComponent<HEIN::CapsuleColliderComponent>())
-
         {
-
             auto* col = ghostActor->AddComponent<HEIN::CapsuleColliderComponent>();
-
             col->Initialize(GameConstants::Ghost::ColliderRadius, GameConstants::Ghost::ColliderHeight);
-
             col->SetOffset(DirectX::SimpleMath::Vector3(0.0f, GameConstants::Ghost::ColliderVerticalOffset, 0.0f));
-
             col->SetTrigger(false);
-
             col->SetCollisionLayer(HEIN::CollisionLayer::Layer_Player);
-
             col->SetCollisionMask(HEIN::CollisionLayer::Layer_Environment | HEIN::CollisionLayer::Layer_Ground | HEIN::CollisionLayer::Layer_Wall);
-
         }
-
     }
 
     // Resolve GameManager from loaded level data (guarantees correct trigger distance and intro state)
@@ -2716,46 +2229,36 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                 }
             }
         }
+
+        // Ensure actors with configured spells have a "Spells" QuickSlotHUDComponent ready on scene load
+        if (auto* bb = actor->GetComponent<HEIN::CombatBlackBoard>())
+        {
+            if (!bb->spellLoadout.empty())
+            {
+                HEIN::QuickSlotHUDComponent::EnsureGroupBar(actor, "Spells");
+            }
+        }
     }
 
     // Call Start() on all loaded actors so components initialize and subscribe to Messenger
-
     for (const auto& pair : m_actorManager.GetAllActors())
-
     {
-
         if (pair.second)
-
         {
-
             pair.second->Start();
-
         }
-
     }
-
     // Re-hook the camera modes to the loaded player model
-
     if (player != nullptr && camera != nullptr)
-
     {
-
         HEIN::SkinnedModelComponent* pModel = player->GetComponent<HEIN::SkinnedModelComponent>();
-
         SetupCameraModes(gameContext, camera, pModel);
-
     }
-
 }
-
 void GameScene::TriggerVictory(GameContext& gameContext)
-
 {
-
     if (m_isVictory) return;
-
     m_isVictory = true;
-
     m_victoryTimer = 0.0f;
 
     // Transition player into Idle state, clear all movement intent and zero external impulses
@@ -2799,15 +2302,10 @@ void GameScene::TriggerVictory(GameContext& gameContext)
     }
 
     // Disengage camera lock-on so camera smoothly returns to spring mode
-
     if (auto* camera = GetActiveCameraController(gameContext))
-
     {
-
         if (camera->GetCurrentCameraType() == HEIN::CameraType::LockOn)
-
         {
-
             camera->RequestSwitch(HEIN::CameraType::Spring);
 #if HEIN_WITH_EDITOR
             if (gameContext.isEditorApplication)
@@ -2815,29 +2313,17 @@ void GameScene::TriggerVictory(GameContext& gameContext)
                 camera->ApplyRequest();
             }
 #endif
-
         }
-
     }
-
     // Delete the boss actor upon defeat as requested
-
     if (HEIN::Actor* enemy = GetEnemyActor())
-
     {
-
         m_actorManager.DestroyID(enemy->GetID());
-
     }
-
     if (m_enemyID != HEIN::INVALID_ACTOR_ID)
-
     {
-
         m_actorManager.DestroyID(m_enemyID);
-
     }
-
     m_enemyID = HEIN::INVALID_ACTOR_ID;
 
     // Restore mouse cursor to absolute mode and ensure it is visible for UI interaction
@@ -2861,33 +2347,19 @@ void GameScene::TriggerVictory(GameContext& gameContext)
     while (ShowCursor(TRUE) < 0);
 
     // Resolve font path from discovered assets
-
     std::wstring defaultFontPath = L"";
-
     const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
-
     for (const auto& fontPath : discoveredFonts)
-
     {
-
         if (fontPath.find(L"ITZorak") != std::wstring::npos)
-
         {
-
             defaultFontPath = fontPath;
-
             break;
-
         }
-
     }
-
     if (defaultFontPath.empty() && !discoveredFonts.empty())
-
     {
-
         defaultFontPath = discoveredFonts.front();
-
     }
 
     // Reuse existing persistent VictoryBanner actor from scene data if created in editor
@@ -2964,7 +2436,6 @@ void GameScene::TriggerVictory(GameContext& gameContext)
         backButtonComp->Initialize(gameContext, nullptr, nullptr, nullptr);
         backButtonActor->Start();
     }
-
 }
 
 HEIN::EncounterTriggerComponent* GameScene::GetActiveEncounterComponent()
@@ -2997,169 +2468,87 @@ HEIN::EncounterTriggerComponent* GameScene::GetActiveEncounterComponent()
 }
 
 HEIN::GameFlowStateMachineComponent* GameScene::GetGameFlowComponent()
-
 {
-
     if (m_gameManagerID != HEIN::INVALID_ACTOR_ID)
-
     {
-
         if (auto* actor = m_actorManager.GetActor(m_gameManagerID))
-
         {
-
             return actor->GetComponent<HEIN::GameFlowStateMachineComponent>();
-
         }
-
     }
-
     if (auto* actor = m_actorManager.GetActorByName(L"GameManager"))
-
     {
-
         m_gameManagerID = actor->GetID();
-
         return actor->GetComponent<HEIN::GameFlowStateMachineComponent>();
-
     }
-
     return nullptr;
-
 }
-
 void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext)
-
 {
-
     if (m_flowState == newState) return;
-
     m_flowState = newState;
-
     m_flowTimer = 0.0f;
-
     if (auto* flowComp = GetGameFlowComponent())
-
     {
-
         flowComp->ChangeState(newState, gameContext);
-
     }
-
     switch (m_flowState)
-
     {
-
     case GameFlowState::Intro:
-
         m_hasPlayedIntro = true;
-
         if (auto* flowComp = GetGameFlowComponent())
-
         {
-
             flowComp->SetHasPlayedIntro(true);
-
             flowComp->FreezeBossAndPlayer(gameContext);
-
         }
-
         else
-
         {
-
             if (auto* enemy = GetEnemyActor())
-
             {
-
                 if (auto* bt = enemy->GetComponent<HEIN::BehaviourTreeComponent>())
-
                 {
-
                     bt->SetPaused(true);
-
                 }
-
                 if (auto* bb = enemy->GetComponent<HEIN::CombatBlackBoard>())
-
                 {
-
                     bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-
                     bb->isLockedOn = false;
-
                     bb->isAttacking = false;
-
                     bb->activeNodeName = "Cinematic (Paused)";
-
                 }
-
                 if (auto* rb = enemy->GetComponent<HEIN::RigidBodyComponent>())
-
                 {
-
                     rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-
                 }
-
                 if (auto* cm = enemy->GetComponent<HEIN::CharacterMovementComponent>())
-
                 {
-
                     cm->ClearImpulse();
-
                 }
-
                 if (auto* combat = enemy->GetComponent<HEIN::CombatStateMachineComponent>())
-
                 {
-
                     if (combat->GetCurrentStateName() != "Idle")
-
                     {
-
                         combat->ChangeState("Idle", 0.1f);
-
                     }
-
                 }
-
                 if (auto* model = enemy->GetComponent<HEIN::SkinnedModelComponent>())
-
                 {
-
                     if (model->HasAnimation("Idle"))
-
                     {
-
                         model->ChangeAnimation("Idle");
-
                     }
-
                 }
-
             }
-
         }
-
         if (auto* camera = GetActiveCameraController(gameContext))
-
         {
-
             camera->RequestSwitch(HEIN::CameraType::Cinematic);
-
             camera->ApplyRequest();
-
             if (auto* cinematic = dynamic_cast<HEIN::CinematicMode*>(camera->GetCurrentCameraMode()))
-
             {
-
                 cinematic->Play();
-
             }
-
         }
-
         break;
 
     case GameFlowState::Gameplay:
@@ -3192,7 +2581,7 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
         if (auto* camera = GetActiveCameraController(gameContext))
         {
             auto* player = GetPlayerActor();
-            const bool isGhostPlayer = (m_possessionSystem.IsGhost() || (player && player->GetActorType() == HEIN::ActorType::Ghost));
+            const bool isGhostPlayer = (m_possessionSystem.IsGhost() || IsActorGhostMode(player));
             auto* activeEnc = GetActiveEncounterComponent();
             const bool lockOnEnd = (activeEnc != nullptr && activeEnc->IsLockOnOnEndEnabled());
             if (lockOnEnd && !isGhostPlayer && m_activeEncounterActorID != HEIN::INVALID_ACTOR_ID && m_actorManager.GetActor(m_activeEncounterActorID) != nullptr)
@@ -3223,27 +2612,16 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
         }
 
         break;
-
     case GameFlowState::Victory:
-
         TriggerVictory(gameContext);
-
         break;
-
     case GameFlowState::GameOver:
-
         TriggerGameOver(gameContext);
-
         break;
-
     }
-
 }
-
 void GameScene::TriggerGameOver(GameContext& gameContext)
-
 {
-
     // Disengage camera lock-on so camera smoothly returns to spring mode
     if (auto* camera = GetActiveCameraController(gameContext))
     {
@@ -3283,29 +2661,17 @@ void GameScene::TriggerGameOver(GameContext& gameContext)
     std::wstring defaultFontPath = L"";
 
     const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
-
     for (const auto& fontPath : discoveredFonts)
-
     {
-
         if (fontPath.find(L"ITZorak") != std::wstring::npos)
-
         {
-
             defaultFontPath = fontPath;
-
             break;
-
         }
-
     }
-
     if (defaultFontPath.empty() && !discoveredFonts.empty())
-
     {
-
         defaultFontPath = discoveredFonts.front();
-
     }
 
     // Reuse existing persistent GameOverBanner actor from scene data if created in editor
@@ -3418,39 +2784,22 @@ void GameScene::TriggerGameOver(GameContext& gameContext)
         backButtonComp->Initialize(gameContext, nullptr, nullptr, nullptr);
         backButtonActor->Start();
     }
-
 }
-
 void GameScene::ResetMatch(GameContext& gameContext)
-
 {
-
     // Hide victory and game over UI elements without destroying user-created scene actors
-
     if (auto* victoryAct = m_actorManager.GetActor(m_victoryBannerID)) { victoryAct->SetVisible(false); victoryAct->SetActive(false); }
-
     else if (auto* vAct = m_actorManager.GetActorByName(L"VictoryBanner")) { vAct->SetVisible(false); vAct->SetActive(false); }
-
     if (auto* gameOverAct = m_actorManager.GetActor(m_gameOverBannerID)) { gameOverAct->SetVisible(false); gameOverAct->SetActive(false); }
-
     else if (auto* goAct = m_actorManager.GetActorByName(L"GameOverBanner")) { goAct->SetVisible(false); goAct->SetActive(false); }
-
     if (auto* retryAct = m_actorManager.GetActor(m_retryButtonID)) { retryAct->SetVisible(false); retryAct->SetActive(false); }
-
     else if (auto* rAct = m_actorManager.GetActorByName(L"RetryButton")) { rAct->SetVisible(false); rAct->SetActive(false); }
-
     if (auto* backBtn = m_actorManager.GetActor(m_backToTitleButtonID)) { backBtn->SetVisible(false); backBtn->SetActive(false); }
-
     else if (auto* bAct = m_actorManager.GetActorByName(L"BackToTitleButton")) { bAct->SetVisible(false); bAct->SetActive(false); }
-
     m_possessionSystem.RefreshPossessPromptActor(m_actorManager, m_isPlaying);
-
     m_isVictory = false;
-
     m_victoryTimer = 0.0f;
-
     m_possessionSystem.ClearTransitionState();
-
     // Reset actors and re-link post scene load
 
     if (auto* audio = HEIN::AudioSystem::GetInstance())
@@ -3473,25 +2822,14 @@ void GameScene::ResetMatch(GameContext& gameContext)
     m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;
 
     ChangeFlowState(GameFlowState::Gameplay, gameContext);
-
     if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
-
     {
-
         if (camera->GetSavedCameraType().has_value())
-
         {
-
             camera->RequestSwitch(*camera->GetSavedCameraType());
-
             camera->ApplyRequest();
-
         }
-
         camera->UpdateMouseMode();
-
     }
-
 }
-
 } // namespace HEIN
