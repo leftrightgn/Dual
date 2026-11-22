@@ -16,6 +16,7 @@
 #include "../../External/Engine/Components/GaugeComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/TargetTrackingComponent.h"
@@ -244,6 +245,10 @@ namespace HEIN
 				}
 				else if (auto* model = playerDiedActor->GetComponent<SkinnedModelComponent>())
 				{
+					if (auto* animator = playerDiedActor->GetComponent<AnimatorComponent>())
+					{
+						animator->SetLocomotionDriven(false);
+					}
 					model->CrossfadeAnimation("Death", 0.15f, true);
 					const float dur = model->GetAnimationDuration("Death");
 					if (dur > 0.1f) deathDuration = dur;

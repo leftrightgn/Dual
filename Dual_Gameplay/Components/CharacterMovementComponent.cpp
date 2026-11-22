@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "CharacterMovementComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "../../External/Engine/Animation/DirectionalLocomotionPoseSource.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
@@ -46,9 +48,34 @@ void HEIN::CharacterMovementComponent::Start()
 	m_blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
 	m_transform = m_owner ? m_owner->GetComponent<HEIN::TransformComponent>() : nullptr;
 	m_rigidBody = m_owner ? m_owner->GetComponent<HEIN::RigidBodyComponent>() : nullptr;
+	m_sprintTagBit = TagRegistry::Instance().GetOrRegisterBit("Sprint");
+	m_strafeTagBit = TagRegistry::Instance().GetOrRegisterBit("Strafe");
 	if (m_owner)
 	{
 		m_skinnedModels = m_owner->GetComponents<HEIN::SkinnedModelComponent>();
+		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+		// Auto-attach AnimatorComponent during Start (safe index loop) so existing scenes gain generic intent driving.
+		if (!m_animator && !m_skinnedModels.empty())
+		{
+			m_animator = m_owner->AddComponent<HEIN::AnimatorComponent>();
+		}
+		if (m_animator && m_autoCrossfadeLocomotion)
+		{
+			m_animator->SetLocomotionDriven(true);
+		}
+	}
+}
+
+void HEIN::CharacterMovementComponent::SetAutoCrossfadeLocomotion(bool enable)
+{
+	m_autoCrossfadeLocomotion = enable;
+	if (!m_animator && m_owner)
+	{
+		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+	}
+	if (m_animator)
+	{
+		m_animator->SetLocomotionDriven(enable);
 	}
 }
 
@@ -255,8 +282,65 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		ApplyEffectiveVelocityToPhysics(deltaTime, effectiveVelocity);
 	}
 
-	// Automatic animation blending for locomotion (e.g. Ghost or simple creatures)
-	if (m_autoCrossfadeLocomotion)
+	if (!m_animator && m_owner)
+	{
+		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+	}
+
+	// Push genre-agnostic LocomotionIntent into AnimatorComponent every frame with zero string lookups.
+	if (m_animator != nullptr)
+	{
+		LocomotionIntent intent;
+		const float intentSpeed = (m_blackboard->currentSpeed > 0.001f)
+			? (m_blackboard->currentSpeed * timeScale)
+			: ((m_blackboard->moveIntent.LengthSquared() > 0.01f) ? timeScale : 0.0f);
+		intent.desiredVelocity = m_blackboard->moveIntent * intentSpeed;
+		intent.currentVelocity = m_blackboard->currentVelocity;
+		intent.isGrounded = m_blackboard->isGrounded;
+
+		const bool hasLockTarget = m_blackboard->isLockedOn && m_blackboard->dirToTarget.LengthSquared() > 0.001f;
+		intent.orientToMovement = !hasLockTarget;
+		if (hasLockTarget)
+		{
+			intent.desiredFacing = m_blackboard->dirToTarget;
+		}
+		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
+		{
+			intent.desiredFacing = m_blackboard->moveIntent;
+		}
+		else
+		{
+			intent.desiredFacing = m_transform->GetForward();
+		}
+
+		if (m_blackboard->isSprinting && m_sprintTagBit != TagBitset::INVALID_BIT)
+		{
+			intent.requiredTags.SetBit(m_sprintTagBit);
+		}
+		if (hasLockTarget && m_strafeTagBit != TagBitset::INVALID_BIT)
+		{
+			intent.requiredTags.SetBit(m_strafeTagBit);
+		}
+		m_animator->SetLocomotionIntent(intent);
+
+		if (m_autoCrossfadeLocomotion)
+		{
+			m_animator->SetLocomotionDriven(true);
+			if (m_syncedWalkAnimName != m_walkAnimName || m_syncedIdleAnimName != m_idleAnimName)
+			{
+				if (auto* directional = m_animator->GetDirectionalPoseSource())
+				{
+					DirectionalLocomotionConfig cfg = directional->GetConfig();
+					cfg.idleClip = m_idleAnimName;
+					cfg.walkFallbackClip = m_walkAnimName;
+					directional->SetConfig(cfg);
+				}
+				m_syncedWalkAnimName = m_walkAnimName;
+				m_syncedIdleAnimName = m_idleAnimName;
+			}
+		}
+	}
+	else if (m_autoCrossfadeLocomotion)
 	{
 		auto* model = !m_skinnedModels.empty() ? m_skinnedModels[0] : nullptr;
 		if (model)

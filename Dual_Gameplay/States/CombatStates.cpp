@@ -6,6 +6,7 @@
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/SocketComponent.h"
@@ -57,6 +58,52 @@ static int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
         return (fwdDot >= 0.0f) ? 0 : 1;
     }
     return (rightDot >= 0.0f) ? 3 : 2;
+}
+
+static void PushCombatLocomotionIntent(
+    Actor* owner,
+    const CombatBlackBoard* bb,
+    AnimatorComponent* animator)
+{
+    if (!animator || !bb) return;
+
+    static const uint8_t s_sprintBit = TagRegistry::Instance().GetOrRegisterBit("Sprint");
+    static const uint8_t s_strafeBit = TagRegistry::Instance().GetOrRegisterBit("Strafe");
+
+    const float timeScale = owner ? owner->GetEffectiveTimeScale() : 1.0f;
+    const float intentSpeed = (bb->currentSpeed > 0.001f)
+        ? (bb->currentSpeed * timeScale)
+        : ((bb->moveIntent.LengthSquared() > 0.01f) ? timeScale : 0.0f);
+
+    LocomotionIntent intent;
+    intent.desiredVelocity = bb->moveIntent * intentSpeed;
+    intent.currentVelocity = bb->currentVelocity;
+    intent.isGrounded = bb->isGrounded;
+
+    const bool hasLockTarget = bb->isLockedOn && bb->dirToTarget.LengthSquared() > 0.001f;
+    intent.orientToMovement = !hasLockTarget;
+    if (hasLockTarget)
+    {
+        intent.desiredFacing = bb->dirToTarget;
+    }
+    else if (bb->moveIntent.LengthSquared() > 0.001f)
+    {
+        intent.desiredFacing = bb->moveIntent;
+    }
+    else if (auto* tr = owner ? owner->GetComponent<TransformComponent>() : nullptr)
+    {
+        intent.desiredFacing = tr->GetForward();
+    }
+
+    if (bb->isSprinting && s_sprintBit != TagBitset::INVALID_BIT)
+    {
+        intent.requiredTags.SetBit(s_sprintBit);
+    }
+    if (hasLockTarget && s_strafeBit != TagBitset::INVALID_BIT)
+    {
+        intent.requiredTags.SetBit(s_strafeBit);
+    }
+    animator->SetLocomotionIntent(intent);
 }
 
 static std::string SelectDynamicLocomotionClip(
@@ -513,29 +560,43 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
 
     if (model != nullptr)
     {
-        std::string primaryClip = resolvedAnim;
-        if (m_config->useLocomotionBase && blackboard)
+        auto* animator = owner ? owner->GetComponent<AnimatorComponent>() : nullptr;
+        if (animator != nullptr)
         {
-            primaryClip = SelectDynamicLocomotionClip(owner, blackboard, model, resolvedAnim);
+            animator->SetLocomotionDriven(m_config->useLocomotionBase);
         }
-        else if (blackboard &&
-                 m_config->IsJumpState() &&
-                 blackboard->moveIntent.LengthSquared() > 0.01f &&
-                 !resolvedAnim.empty())
-        {
-            static constexpr const char* kAxisSuffix[4] = { "_Fwd", "_Bwd", "_Left", "_Right" };
-            const int axis = ResolveLocomotionAxis(owner, blackboard);
-            const std::string dirClip = resolvedAnim + kAxisSuffix[axis];
-            if (model->HasAnimation(dirClip))
-            {
-                primaryClip = dirClip;
-            }
-        }
-        const bool restartPrimary = m_config->useLocomotionBase ? false : !m_config->isLooping;
 
-        if (!primaryClip.empty())
+        if (m_config->useLocomotionBase && blackboard && animator != nullptr)
         {
-            model->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+            PushCombatLocomotionIntent(owner, blackboard, animator);
+            animator->DriveModel(model, 0.0f);
+        }
+        else
+        {
+            std::string primaryClip = resolvedAnim;
+            if (m_config->useLocomotionBase && blackboard)
+            {
+                primaryClip = SelectDynamicLocomotionClip(owner, blackboard, model, resolvedAnim);
+            }
+            else if (blackboard &&
+                     m_config->IsJumpState() &&
+                     blackboard->moveIntent.LengthSquared() > 0.01f &&
+                     !resolvedAnim.empty())
+            {
+                static constexpr const char* kAxisSuffix[4] = { "_Fwd", "_Bwd", "_Left", "_Right" };
+                const int axis = ResolveLocomotionAxis(owner, blackboard);
+                const std::string dirClip = resolvedAnim + kAxisSuffix[axis];
+                if (model->HasAnimation(dirClip))
+                {
+                    primaryClip = dirClip;
+                }
+            }
+            const bool restartPrimary = m_config->useLocomotionBase ? false : !m_config->isLooping;
+
+            if (!primaryClip.empty())
+            {
+                model->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+            }
         }
 
         if (!m_config->secondaryAnimationName.empty())
@@ -1030,7 +1091,12 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
 
     if (m_config->useLocomotionBase && blackboard && owner)
     {
-        if (auto* model = owner->GetComponent<SkinnedModelComponent>())
+        if (auto* animator = owner->GetComponent<AnimatorComponent>())
+        {
+            animator->SetLocomotionDriven(true);
+            PushCombatLocomotionIntent(owner, blackboard, animator);
+        }
+        else if (auto* model = owner->GetComponent<SkinnedModelComponent>())
         {
             const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName);
             if (!desiredBase.empty() && model->HasAnimation(desiredBase))

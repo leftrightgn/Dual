@@ -1,11 +1,14 @@
 #pragma once
 #include "SimpleMath.h"
 #include "../../External/Engine/Components/IComponent.h"
+#include <cstdint>
+#include <string>
 #include <vector>
 
 namespace HEIN
 {
 	struct CombatBlackBoard;
+	class AnimatorComponent;
 	class TransformComponent;
 	class RigidBodyComponent;
 	class SkinnedModelComponent;
@@ -39,6 +42,13 @@ namespace HEIN
 
 		/// @brief Cached skinned model components on this actor to eliminate per-frame heap allocations.
 		std::vector<HEIN::SkinnedModelComponent*> m_skinnedModels;
+
+		/// @brief Cached generic animator driver component for zero-coupling locomotion intent output.
+		HEIN::AnimatorComponent* m_animator = nullptr;
+		uint8_t m_sprintTagBit = 0xFF;
+		uint8_t m_strafeTagBit = 0xFF;
+		std::string m_syncedWalkAnimName;
+		std::string m_syncedIdleAnimName;
 
 		/// @brief Current friction value applied to this character's movement.
 		float m_friction;
@@ -89,7 +99,7 @@ namespace HEIN
 		void SetCancelMoveOnStagger(bool enable) { m_cancelMoveOnStagger = enable; }
 
 		bool GetAutoCrossfadeLocomotion() const { return m_autoCrossfadeLocomotion; }
-		void SetAutoCrossfadeLocomotion(bool enable) { m_autoCrossfadeLocomotion = enable; }
+		void SetAutoCrossfadeLocomotion(bool enable);
 
 		bool GetAllowLockOnFacing() const { return m_allowLockOnFacing; }
 		void SetAllowLockOnFacing(bool enable) { m_allowLockOnFacing = enable; }

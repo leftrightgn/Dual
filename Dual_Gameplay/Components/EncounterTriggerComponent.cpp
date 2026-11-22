@@ -8,6 +8,7 @@
 #include "../../External/Engine/Camera/CinematicMode.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
@@ -357,6 +358,10 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 
 	if (!introAnim.empty())
 	{
+		if (auto* animator = actor->GetComponent<AnimatorComponent>())
+		{
+			animator->SetLocomotionDriven(false);
+		}
 		if (auto* model = actor->GetComponent<SkinnedModelComponent>())
 		{
 			if (model->HasAnimation(introAnim))
