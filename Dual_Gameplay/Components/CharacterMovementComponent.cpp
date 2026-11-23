@@ -10,6 +10,7 @@
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
 #endif
+#include <algorithm>
 #include <cmath>
 
 namespace HEIN
@@ -163,17 +164,37 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	m_blackboard->hasRootMotion = false;
 	m_blackboard->rootMotionVelocity = DirectX::SimpleMath::Vector3::Zero;
 	m_blackboard->rootMotionDelta = DirectX::SimpleMath::Vector3::Zero;
+	bool activeModelHasRootMotionEnabled = false;
 
 	for (auto* model : m_skinnedModels)
 	{
-		if (model != nullptr && model->IsVisible() && model->HasActiveRootMotion())
+		if (model != nullptr && model->IsVisible())
 		{
-			m_blackboard->hasRootMotion = true;
-			m_blackboard->rootMotionVelocity = model->GetRootMotionVelocity();
-			m_blackboard->rootMotionDelta = model->GetRootMotionDelta();
-			break;
+			if (model->IsRootMotionEnabled())
+			{
+				activeModelHasRootMotionEnabled = true;
+			}
+			if (model->HasActiveRootMotion())
+			{
+				m_blackboard->hasRootMotion = true;
+				m_blackboard->rootMotionVelocity = model->GetRootMotionVelocity();
+				m_blackboard->rootMotionDelta = model->GetRootMotionDelta();
+				break;
+			}
 		}
 	}
+
+	if (!m_animator && m_owner)
+	{
+		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+	}
+
+	// Only suppress synthetic velocity fallbacks for actors whose pose database supplies real root-motion locomotion.
+	const bool strictRootMotionLocomotion = m_useLocomotionRootMotion &&
+		activeModelHasRootMotionEnabled &&
+		m_animator != nullptr &&
+		m_animator->IsLocomotionDriven() &&
+		m_animator->HasRootMotionLocomotion();
 
 	// Decay horizontal external impulses (knockback, blast) via ground friction without damping vertical jump launch velocity
 	const float horizImpulseSq = m_impulseVelocity.x * m_impulseVelocity.x + m_impulseVelocity.z * m_impulseVelocity.z;
@@ -232,16 +253,15 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	if (allowRootMotion)
 	{
 		DirectX::SimpleMath::Vector3 clipVelocity = m_blackboard->rootMotionVelocity;
-		if ((isLocomotionMoving || isDodging) && !m_blackboard->isAttacking)
+		// Only steer dodges onto desiredDir; locomotion obeys the skeleton's actual foot-push velocity to prevent sideways skating.
+		if (isDodging && !m_blackboard->isAttacking)
 		{
 			DirectX::SimpleMath::Vector3 desiredDir(m_blackboard->moveIntent.x, 0.0f, m_blackboard->moveIntent.z);
 			if (desiredDir.LengthSquared() > 0.0001f)
 			{
 				desiredDir.Normalize();
 				const float rootHorizSpeed = std::sqrt(clipVelocity.x * clipVelocity.x + clipVelocity.z * clipVelocity.z);
-				const float targetHorizSpeed = isDodging
-					? std::max(rootHorizSpeed, m_blackboard->currentSpeed * timeScale)
-					: rootHorizSpeed;
+				const float targetHorizSpeed = std::max(rootHorizSpeed, m_blackboard->currentSpeed * timeScale);
 				if (targetHorizSpeed > 0.001f)
 				{
 					clipVelocity.x = desiredDir.x * targetHorizSpeed;
@@ -262,7 +282,9 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		}
 
 		// Scale desired velocity by local time-scale so anticipation wind-up pause (0.0f) also pauses forward lunge
-		DirectX::SimpleMath::Vector3 desiredVelocity = m_blackboard->moveIntent * (m_blackboard->currentSpeed * timeScale);
+		DirectX::SimpleMath::Vector3 desiredVelocity = (strictRootMotionLocomotion && !isActionRootMotion)
+			? DirectX::SimpleMath::Vector3::Zero
+			: (m_blackboard->moveIntent * (m_blackboard->currentSpeed * timeScale));
 
 		if (timeScale <= 0.001f)
 		{
@@ -270,7 +292,10 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		}
 		else
 		{
-			const float frictionAlpha = 1.0f - std::exp(-m_friction * deltaTime);
+			const float activeFriction = (strictRootMotionLocomotion && !isActionRootMotion && m_blackboard->moveIntent.LengthSquared() <= 0.01f)
+				? std::max(0.1f, m_stopFriction)
+				: m_friction;
+			const float frictionAlpha = 1.0f - std::exp(-activeFriction * deltaTime);
 			m_blackboard->currentVelocity = DirectX::SimpleMath::Vector3::Lerp(
 				m_blackboard->currentVelocity,
 				desiredVelocity,
@@ -280,11 +305,6 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 
 		DirectX::SimpleMath::Vector3 effectiveVelocity = m_blackboard->currentVelocity + m_impulseVelocity;
 		ApplyEffectiveVelocityToPhysics(deltaTime, effectiveVelocity);
-	}
-
-	if (!m_animator && m_owner)
-	{
-		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
 	}
 
 	// Push genre-agnostic LocomotionIntent into AnimatorComponent every frame with zero string lookups.
@@ -313,9 +333,20 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 			intent.desiredFacing = m_transform->GetForward();
 		}
 
-		if (m_blackboard->isSprinting && m_sprintTagBit != TagBitset::INVALID_BIT)
+		// Require Sprint clips only while moving with available stamina so stationary Shift stays Idle.
+		const bool activeSprint = m_blackboard->isSprinting &&
+			(m_blackboard->moveIntent.LengthSquared() > 0.01f) &&
+			m_blackboard->HasAvailableStamina();
+		if (m_sprintTagBit != TagBitset::INVALID_BIT)
 		{
-			intent.requiredTags.SetBit(m_sprintTagBit);
+			if (activeSprint)
+			{
+				intent.requiredTags.SetBit(m_sprintTagBit);
+			}
+			else
+			{
+				intent.forbiddenTags.SetBit(m_sprintTagBit);
+			}
 		}
 		if (hasLockTarget && m_strafeTagBit != TagBitset::INVALID_BIT)
 		{
@@ -379,7 +410,15 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	else if (!holdFacingDuringDodge && m_blackboard->moveIntent.LengthSquared() > 0.001f)
 	{
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
-		if (isDodging) turnSpeed = std::max(turnSpeed, 24.0f);
+		if (isDodging)
+		{
+			turnSpeed = std::max(turnSpeed, 24.0f);
+		}
+		// Dampen yaw spin while feet remain in static Idle until real stride root motion takes over.
+		else if (strictRootMotionLocomotion && !m_blackboard->isAttacking && !m_blackboard->hasRootMotion)
+		{
+			turnSpeed *= std::clamp(m_idleTurnRateScale, 0.0f, 1.0f);
+		}
 		RotateTowardDirection(m_transform, m_blackboard->moveIntent, turnSpeed, deltaTime);
 	}
 }
@@ -413,6 +452,8 @@ void HEIN::CharacterMovementComponent::OnInspectorGUI(GameContext& /*gameContext
 		ImGui::Checkbox("Strafe While Locked On", &m_strafeWhileLockedOn);
 		ImGui::Checkbox("Face Move Direction on Sprint", &m_faceMoveDirectionOnSprint);
 		ImGui::DragFloat("Min Lock-On Turn Distance", &m_minLockOnTurnDistance, 0.1f, 0.0f, 15.0f);
+		ImGui::DragFloat("Stop Friction", &m_stopFriction, 0.5f, 1.0f, 80.0f);
+		ImGui::SliderFloat("Idle Turn Rate Scale", &m_idleTurnRateScale, 0.0f, 1.0f);
 	}
 }
 #else
@@ -423,6 +464,8 @@ nlohmann::json HEIN::CharacterMovementComponent::Serialize()
 {
 	nlohmann::json data = IComponent::Serialize();
 	data["Friction"] = m_friction;
+	data["StopFriction"] = m_stopFriction;
+	data["IdleTurnRateScale"] = m_idleTurnRateScale;
 	data["WalkAnimName"] = m_walkAnimName;
 	data["IdleAnimName"] = m_idleAnimName;
 	data["UseLocomotionRootMotion"] = m_useLocomotionRootMotion;
@@ -439,6 +482,8 @@ void HEIN::CharacterMovementComponent::Deserialize(const nlohmann::json& data)
 {
 	IComponent::Deserialize(data);
 	if (data.contains("Friction")) m_friction = data["Friction"];
+	if (data.contains("StopFriction")) m_stopFriction = data["StopFriction"];
+	if (data.contains("IdleTurnRateScale")) m_idleTurnRateScale = data["IdleTurnRateScale"];
 	if (data.contains("WalkAnimName")) m_walkAnimName = data["WalkAnimName"].get<std::string>();
 	if (data.contains("IdleAnimName")) m_idleAnimName = data["IdleAnimName"].get<std::string>();
 	if (data.contains("UseLocomotionRootMotion")) m_useLocomotionRootMotion = data["UseLocomotionRootMotion"];

@@ -397,6 +397,10 @@ void HEIN::EncounterTriggerComponent::UnfreezeActorFromCinematic(
 				model->ChangeAnimation("Idle");
 			}
 		}
+		if (auto* animator = actor->GetComponent<AnimatorComponent>())
+		{
+			animator->SetLocomotionDriven(true);
+		}
 	}
 }
 

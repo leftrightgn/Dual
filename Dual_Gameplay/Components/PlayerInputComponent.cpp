@@ -119,7 +119,9 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 		m_blackboard->isLockedOn = isCameraLocked;
 
 		m_blackboard->localMoveIntent = localInput;
-		m_blackboard->isSprinting = m_isSprinting;
+		// Gate sprinting on actual movement input so pressing Shift while standing still stays in Idle.
+		const bool hasMoveInput = (localInput.LengthSquared() > 0.01f);
+		m_blackboard->isSprinting = m_isSprinting && hasMoveInput;
 
 		m_localInput = DirectX::SimpleMath::Vector3::Zero;
 	}

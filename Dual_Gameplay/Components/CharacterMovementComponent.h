@@ -29,6 +29,7 @@ namespace HEIN
 	private:
 		/// @brief Default friction applied to stop the character when no input is given.
 		static constexpr float DEFAULT_FRICTION = 20.0f;
+		static constexpr float DEFAULT_STOP_FRICTION = 24.0f;
 
 	private:
 		/// @brief Pointer to the combat blackboard, used to retrieve movement targets/states.
@@ -52,6 +53,8 @@ namespace HEIN
 
 		/// @brief Current friction value applied to this character's movement.
 		float m_friction;
+		float m_stopFriction = DEFAULT_STOP_FRICTION;
+		float m_idleTurnRateScale = 0.25f;
 
 		/// @brief External physical impulse velocity (hit knockback, blast, etc.) decaying via friction.
 		DirectX::SimpleMath::Vector3 m_impulseVelocity;
@@ -112,6 +115,12 @@ namespace HEIN
 
 		float GetMinLockOnTurnDistance() const { return m_minLockOnTurnDistance; }
 		void SetMinLockOnTurnDistance(float dist) { m_minLockOnTurnDistance = dist; }
+
+		float GetStopFriction() const { return m_stopFriction; }
+		void SetStopFriction(float friction) { m_stopFriction = friction; }
+
+		float GetIdleTurnRateScale() const { return m_idleTurnRateScale; }
+		void SetIdleTurnRateScale(float scale) { m_idleTurnRateScale = scale; }
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 

@@ -60,6 +60,16 @@ static int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
     return (rightDot >= 0.0f) ? 3 : 2;
 }
 
+static bool IsLocomotionDrivenState(const StateConfig& cfg) noexcept
+{
+    if (cfg.useLocomotionBase) return true;
+    return cfg.stateTypeEnum == CombatStateType::Normal &&
+           cfg.isLooping &&
+           !cfg.isAttack &&
+           !cfg.isBlock &&
+           !cfg.lockMovementDirection;
+}
+
 static void PushCombatLocomotionIntent(
     Actor* owner,
     const CombatBlackBoard* bb,
@@ -71,9 +81,11 @@ static void PushCombatLocomotionIntent(
     static const uint8_t s_strafeBit = TagRegistry::Instance().GetOrRegisterBit("Strafe");
 
     const float timeScale = owner ? owner->GetEffectiveTimeScale() : 1.0f;
+    const bool hasMoveIntent = (bb->moveIntent.LengthSquared() > 0.01f);
+    const bool activeSprint = bb->isSprinting && hasMoveIntent && bb->HasAvailableStamina();
     const float intentSpeed = (bb->currentSpeed > 0.001f)
         ? (bb->currentSpeed * timeScale)
-        : ((bb->moveIntent.LengthSquared() > 0.01f) ? timeScale : 0.0f);
+        : (hasMoveIntent ? timeScale : 0.0f);
 
     LocomotionIntent intent;
     intent.desiredVelocity = bb->moveIntent * intentSpeed;
@@ -95,9 +107,17 @@ static void PushCombatLocomotionIntent(
         intent.desiredFacing = tr->GetForward();
     }
 
-    if (bb->isSprinting && s_sprintBit != TagBitset::INVALID_BIT)
+    // Require Sprint clips only while moving with available stamina so stationary Shift stays Idle.
+    if (s_sprintBit != TagBitset::INVALID_BIT)
     {
-        intent.requiredTags.SetBit(s_sprintBit);
+        if (activeSprint)
+        {
+            intent.requiredTags.SetBit(s_sprintBit);
+        }
+        else
+        {
+            intent.forbiddenTags.SetBit(s_sprintBit);
+        }
     }
     if (hasLockTarget && s_strafeBit != TagBitset::INVALID_BIT)
     {
@@ -122,7 +142,7 @@ static std::string SelectDynamicLocomotionClip(
     static constexpr const char* kRunClips[4] = { "Run_Fwd", "Run_Bwd", "Run_Left", "Run_Right" };
     const int axis = ResolveLocomotionAxis(owner, bb);
 
-    if (bb->isSprinting)
+    if (bb->isSprinting && bb->HasAvailableStamina())
     {
         if (model->HasAnimation(kRunClips[axis])) return kRunClips[axis];
         if (model->HasAnimation("Run_Fwd")) return "Run_Fwd";
@@ -147,7 +167,8 @@ static bool TryDirectionalMoveTransition(
 
     const char* candidates[6] = {};
     int count = 0;
-    if (bb->isSprinting && bb->HasAvailableStamina())
+    const bool activeSprint = bb->isSprinting && (bb->moveIntent.LengthSquared() > 0.01f) && bb->HasAvailableStamina();
+    if (activeSprint)
     {
         candidates[count++] = kSprintKeys[axis];
         candidates[count++] = "OnSprint";
@@ -561,12 +582,13 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     if (model != nullptr)
     {
         auto* animator = owner ? owner->GetComponent<AnimatorComponent>() : nullptr;
+        const bool locomotionDriven = IsLocomotionDrivenState(*m_config);
         if (animator != nullptr)
         {
-            animator->SetLocomotionDriven(m_config->useLocomotionBase);
+            animator->SetLocomotionDriven(locomotionDriven);
         }
 
-        if (m_config->useLocomotionBase && blackboard && animator != nullptr)
+        if (locomotionDriven && blackboard && animator != nullptr)
         {
             PushCombatLocomotionIntent(owner, blackboard, animator);
             animator->DriveModel(model, 0.0f);
@@ -1089,19 +1111,25 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         }
     }
 
-    if (m_config->useLocomotionBase && blackboard && owner)
+    if (IsLocomotionDrivenState(*m_config) && blackboard && owner)
     {
         if (auto* animator = owner->GetComponent<AnimatorComponent>())
         {
-            animator->SetLocomotionDriven(true);
-            PushCombatLocomotionIntent(owner, blackboard, animator);
-        }
-        else if (auto* model = owner->GetComponent<SkinnedModelComponent>())
-        {
-            const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName);
-            if (!desiredBase.empty() && model->HasAnimation(desiredBase))
+            // Keep cinematic locks intact until EncounterTriggerComponent re-enables locomotion.
+            if (animator->IsLocomotionDriven())
             {
-                model->CrossfadeAnimation(desiredBase, 0.14f, false);
+                PushCombatLocomotionIntent(owner, blackboard, animator);
+            }
+        }
+        else if (m_config->useLocomotionBase)
+        {
+            if (auto* model = owner->GetComponent<SkinnedModelComponent>())
+            {
+                const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName);
+                if (!desiredBase.empty() && model->HasAnimation(desiredBase))
+                {
+                    model->CrossfadeAnimation(desiredBase, 0.14f, false);
+                }
             }
         }
     }

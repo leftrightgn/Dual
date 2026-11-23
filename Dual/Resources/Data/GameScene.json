@@ -95,13 +95,13 @@
                             ]
                         },
                         "Fov": 0.8726646304130554,
-                        "PosX": -65.65750122070312,
-                        "PosY": -67.59986114501953,
-                        "PosZ": -1304.654541015625,
-                        "RotW": 0.7255591154098511,
-                        "RotX": -0.03279411420226097,
-                        "RotY": -0.6866768598556519,
-                        "RotZ": -0.031036699190735817
+                        "PosX": -50.08922576904297,
+                        "PosY": -67.15282440185547,
+                        "PosZ": -1260.59375,
+                        "RotW": 0.9865254759788513,
+                        "RotX": -0.03421400487422943,
+                        "RotY": 0.15989390015602112,
+                        "RotZ": 0.005545331165194511
                     },
                     "Type": "CameraController"
                 }
@@ -233,15 +233,15 @@
                 {
                     "Data": {
                         "Position": [
-                            -27.71294593811035,
-                            -86.72003173828125,
-                            -1306.2838134765625
+                            -62.07877731323242,
+                            -85.34748840332031,
+                            -1300.4827880859375
                         ],
                         "Rotation": [
                             0.0,
-                            0.7640470266342163,
-                            -0.0,
-                            -0.6451606154441833
+                            0.9223510026931763,
+                            0.0,
+                            0.3863529562950134
                         ],
                         "Scale": [
                             0.10000001639127731,
@@ -259,14 +259,6 @@
                                 "Path": "Resources/Models/knight/slash3.sdkmesh_anim"
                             },
                             {
-                                "Name": "Idle",
-                                "Path": "Resources/Models/knight/idle.sdkmesh_anim"
-                            },
-                            {
-                                "Name": "Dodge",
-                                "Path": "Resources/Models/knight/roll.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash2",
                                 "Path": "Resources/Models/knight/slash2.sdkmesh_anim"
                             },
@@ -275,16 +267,12 @@
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash1",
-                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Stun",
                                 "Path": "Resources/Models/knight/stun.sdkmesh_anim"
                             },
                             {
-                                "Name": "Jump",
-                                "Path": "Resources/Models/knight/Jump.sdkmesh_anim"
+                                "Name": "Slash1",
+                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
                             },
                             {
                                 "Name": "Death",
@@ -296,17 +284,18 @@
                             },
                             {
                                 "Name": "Run_Upper",
-                                "Path": "Resources/Models/knight/RunRoot.sdkmesh_anim"
+                                "Path": "Resources/Models/knight/Knight_Run_Fwd.sdkmesh_anim"
                             }
                         ],
+                        "BaseAnimSetPath": "Resources/Data/AnimSets/Knight_Base.json",
                         "EnableRootMotion": true,
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/knight/knight.sdkmesh",
                         "RootBoneName": "",
                         "RootMotionExtractY": false,
                         "TextureDir": "Resources/Models/knight/",
-                        "BaseAnimSetPath": "Resources/Data/AnimSets/Humanoid_Base.json",
-                        "TranslationRetargetMode": 1
+                        "TranslationRetargetMode": 1,
+                        "UseInertialization": true
                     },
                     "Type": "SkinnedModelComponent"
                 },
@@ -414,7 +403,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 3.6950230598449707,
+                        "Height": 3.693192481994629,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -441,7 +430,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.5574145317077637,
+                        "Height": 2.5574285984039307,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -468,7 +457,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160323143005371,
+                        "Height": 2.160313129425049,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -495,7 +484,7 @@
                     "Data": {
                         "ColliderTag": "LarmCollider",
                         "Enabled": true,
-                        "Height": 2.5573999881744385,
+                        "Height": 2.557436943054199,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -522,7 +511,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.160341262817383,
+                        "Height": 2.160367012023926,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -549,7 +538,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 4.1702494621276855,
+                        "Height": 4.170250415802002,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -579,7 +568,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.698096513748169,
+                        "Height": 3.698192596435547,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -607,7 +596,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 4.170199394226074,
+                        "Height": 4.170207977294922,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -637,7 +626,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 3.6980972290039062,
+                        "Height": 3.6981313228607178,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -909,7 +898,7 @@
                         "CurrentMana": 100.0,
                         "CurrentSpeed": 0.0,
                         "CurrentStamina": 100.0,
-                        "CurrentTurnSpeed": 10.0,
+                        "CurrentTurnSpeed": 12.0,
                         "ExhaustedRegenDelay": 1.2000000476837158,
                         "GuardBoost": 55.0,
                         "GuardBreakDelayTimer": 2.0,
@@ -1182,6 +1171,33 @@
                         ]
                     },
                     "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "AutoPredictTrajectory": true,
+                        "DefaultBlendDuration": 0.18,
+                        "LocomotionDriven": true,
+                        "MotionMatchingConfig": {
+                            "BlendDuration": 0.18,
+                            "BonePositionWeight": 0.75,
+                            "BoneVelocityWeight": 0.5,
+                            "ContinuingPoseCostBias": -0.85,
+                            "DefaultRunSpeed": 38.0,
+                            "DefaultWalkSpeed": 14.0,
+                            "FeatureBoneA": "",
+                            "FeatureBoneB": "",
+                            "MinSameClipJumpDelta": 0.25,
+                            "RootVelocityWeight": 1.0,
+                            "SampleRateHz": 30.0,
+                            "SearchInterval": 0.12,
+                            "TrajectoryFacingWeight": 0.75,
+                            "TrajectoryPositionWeight": 2.0,
+                            "VelocityChangeTrigger": 1.5
+                        },
+                        "PoseSourceType": "MotionMatching",
+                        "TrajectoryResponsiveness": 12.0
+                    },
+                    "Type": "AnimatorComponent"
                 }
             ],
             "EnableFrustumCulling": true,
@@ -1316,9 +1332,9 @@
                         ],
                         "Rotation": [
                             0.0,
-                            -0.9772206544876099,
+                            -0.9850072264671326,
                             0.0,
-                            0.21222609281539917
+                            0.17251332104206085
                         ],
                         "Scale": [
                             0.15001961588859558,
@@ -1336,40 +1352,43 @@
                                 "Path": "Resources/Models/Boss/idle.sdkmesh_anim"
                             },
                             {
-                                "Name": "Walk",
-                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
+                                "Name": "Combo1",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
                             },
                             {
                                 "Name": "Dodge",
                                 "Path": "Resources/Models/Boss/dodgeR.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo1",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                                "Name": "Walk",
+                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
                             },
                             {
                                 "Name": "Combo2",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Downward.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo3",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "OneHand",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Combo3",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
                             },
                             {
                                 "Name": "HeavyAttack",
                                 "Path": "Resources/Models/Boss/Standing Melee Run Jump Attack.sdkmesh_anim"
                             }
                         ],
+                        "BaseAnimSetPath": "",
                         "EnableRootMotion": true,
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/Boss/Boss.sdkmesh",
                         "RootBoneName": "",
                         "RootMotionExtractY": false,
-                        "TextureDir": "Resources/Models/Boss"
+                        "TextureDir": "Resources/Models/Boss",
+                        "TranslationRetargetMode": 0,
+                        "UseInertialization": true
                     },
                     "Type": "SkinnedModelComponent"
                 },
@@ -1403,7 +1422,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 6.48233699798584,
+                        "Height": 6.513559818267822,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1430,7 +1449,7 @@
                     "Data": {
                         "ColliderTag": "RArmCollider",
                         "Enabled": true,
-                        "Height": 7.395651817321777,
+                        "Height": 7.3957839012146,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1457,7 +1476,7 @@
                     "Data": {
                         "ColliderTag": "RForearmCollider",
                         "Enabled": true,
-                        "Height": 4.741023540496826,
+                        "Height": 4.741116046905518,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1484,7 +1503,7 @@
                     "Data": {
                         "ColliderTag": "LArmCollider",
                         "Enabled": true,
-                        "Height": 7.395515441894531,
+                        "Height": 7.395537376403809,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1511,7 +1530,7 @@
                     "Data": {
                         "ColliderTag": "LForearmCollider",
                         "Enabled": true,
-                        "Height": 4.740918159484863,
+                        "Height": 4.740912914276123,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1568,7 +1587,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.903120040893555,
+                        "Height": 4.903006076812744,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1596,7 +1615,7 @@
                     "Data": {
                         "ColliderTag": "LUpLegCollider",
                         "Enabled": true,
-                        "Height": 5.743092060089111,
+                        "Height": 5.7431182861328125,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -1626,7 +1645,7 @@
                         "ContactSoundCue": "Footstep",
                         "ContactSoundLayerMask": 66,
                         "Enabled": true,
-                        "Height": 4.902700901031494,
+                        "Height": 4.902698040008545,
                         "IsTrigger": true,
                         "Layer": 8,
                         "Mask": 4294967295,
@@ -2152,6 +2171,36 @@
                         ]
                     },
                     "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "AutoPredictTrajectory": true,
+                        "DefaultBlendDuration": 0.14000000059604645,
+                        "DirectionalConfig": {
+                            "BlendDuration": 0.14000000059604645,
+                            "IdleClip": "Idle",
+                            "MoveSpeedThreshold": 0.05000000074505806,
+                            "RunClips": [
+                                "Run_Fwd",
+                                "Run_Bwd",
+                                "Run_Left",
+                                "Run_Right"
+                            ],
+                            "SprintTag": "Sprint",
+                            "StrafeTag": "Strafe",
+                            "WalkClips": [
+                                "Walk_Fwd",
+                                "Walk_Bwd",
+                                "Walk_Left",
+                                "Walk_Right"
+                            ],
+                            "WalkFallbackClip": "Walk"
+                        },
+                        "LocomotionDriven": false,
+                        "PoseSourceType": "Directional",
+                        "TrajectoryResponsiveness": 12.0
+                    },
+                    "Type": "AnimatorComponent"
                 }
             ],
             "EnableFrustumCulling": true,
@@ -3266,12 +3315,15 @@
                                 "Path": "Resources/Models/knight/Floating.sdkmesh_anim"
                             }
                         ],
+                        "BaseAnimSetPath": "",
                         "EnableRootMotion": false,
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/knight/Treading Water (1).sdkmesh",
                         "RootBoneName": "",
                         "RootMotionExtractY": false,
-                        "TextureDir": "Resources/Models/knight/"
+                        "TextureDir": "Resources/Models/knight/",
+                        "TranslationRetargetMode": 0,
+                        "UseInertialization": true
                     },
                     "Type": "SkinnedModelComponent"
                 },
@@ -3287,6 +3339,36 @@
                         ]
                     },
                     "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "AutoPredictTrajectory": true,
+                        "DefaultBlendDuration": 0.14000000059604645,
+                        "DirectionalConfig": {
+                            "BlendDuration": 0.14000000059604645,
+                            "IdleClip": "Idle",
+                            "MoveSpeedThreshold": 0.05000000074505806,
+                            "RunClips": [
+                                "Run_Fwd",
+                                "Run_Bwd",
+                                "Run_Left",
+                                "Run_Right"
+                            ],
+                            "SprintTag": "Sprint",
+                            "StrafeTag": "Strafe",
+                            "WalkClips": [
+                                "Walk_Fwd",
+                                "Walk_Bwd",
+                                "Walk_Left",
+                                "Walk_Right"
+                            ],
+                            "WalkFallbackClip": "Walk"
+                        },
+                        "LocomotionDriven": false,
+                        "PoseSourceType": "Directional",
+                        "TrajectoryResponsiveness": 12.0
+                    },
+                    "Type": "AnimatorComponent"
                 }
             ],
             "EnableFrustumCulling": true,
@@ -3381,14 +3463,15 @@
                                 "Path": "Resources/Models/mage/Mage_CastArcaneNova.sdkmesh_anim"
                             }
                         ],
+                        "BaseAnimSetPath": "Resources/Data/AnimSets/Mage_Base.json",
                         "EnableRootMotion": true,
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/mage/Mage_Character.sdkmesh",
                         "RootBoneName": "",
                         "RootMotionExtractY": false,
                         "TextureDir": "Resources/Models/mage/",
-                        "BaseAnimSetPath": "Resources/Data/AnimSets/Humanoid_Base.json",
-                        "TranslationRetargetMode": 1
+                        "TranslationRetargetMode": 1,
+                        "UseInertialization": true
                     },
                     "Type": "SkinnedModelComponent"
                 },
@@ -3506,7 +3589,7 @@
                     "Data": {
                         "ColliderTag": "BodyCollider",
                         "Enabled": true,
-                        "Height": 2.7375283241271973,
+                        "Height": 2.737300157546997,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3533,7 +3616,7 @@
                     "Data": {
                         "ColliderTag": "RarmCollider",
                         "Enabled": true,
-                        "Height": 2.520444393157959,
+                        "Height": 2.520402193069458,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3560,7 +3643,7 @@
                     "Data": {
                         "ColliderTag": "RforearmCollider",
                         "Enabled": true,
-                        "Height": 2.190528392791748,
+                        "Height": 2.1904711723327637,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3614,7 +3697,7 @@
                     "Data": {
                         "ColliderTag": "LforearmCollider",
                         "Enabled": true,
-                        "Height": 2.190560817718506,
+                        "Height": 2.190471649169922,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3641,7 +3724,7 @@
                     "Data": {
                         "ColliderTag": "RupLegCollider",
                         "Enabled": true,
-                        "Height": 3.975205659866333,
+                        "Height": 3.97519588470459,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3668,7 +3751,7 @@
                     "Data": {
                         "ColliderTag": "RLegCollider",
                         "Enabled": true,
-                        "Height": 4.2302045822143555,
+                        "Height": 4.230276107788086,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3695,7 +3778,7 @@
                     "Data": {
                         "ColliderTag": "LupLegCollider",
                         "Enabled": true,
-                        "Height": 3.9752190113067627,
+                        "Height": 3.9752306938171387,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -3722,7 +3805,7 @@
                     "Data": {
                         "ColliderTag": "LLegCollider",
                         "Enabled": true,
-                        "Height": 4.230212211608887,
+                        "Height": 4.230218410491943,
                         "IsTrigger": true,
                         "Layer": 4,
                         "Mask": 40,
@@ -4452,6 +4535,33 @@
                         ]
                     },
                     "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "AutoPredictTrajectory": true,
+                        "DefaultBlendDuration": 0.18,
+                        "LocomotionDriven": true,
+                        "MotionMatchingConfig": {
+                            "BlendDuration": 0.18,
+                            "BonePositionWeight": 0.75,
+                            "BoneVelocityWeight": 0.5,
+                            "ContinuingPoseCostBias": -0.85,
+                            "DefaultRunSpeed": 48.0,
+                            "DefaultWalkSpeed": 34.0,
+                            "FeatureBoneA": "",
+                            "FeatureBoneB": "",
+                            "MinSameClipJumpDelta": 0.25,
+                            "RootVelocityWeight": 1.0,
+                            "SampleRateHz": 30.0,
+                            "SearchInterval": 0.12,
+                            "TrajectoryFacingWeight": 0.75,
+                            "TrajectoryPositionWeight": 2.0,
+                            "VelocityChangeTrigger": 1.5
+                        },
+                        "PoseSourceType": "MotionMatching",
+                        "TrajectoryResponsiveness": 12.0
+                    },
+                    "Type": "AnimatorComponent"
                 }
             ],
             "EnableFrustumCulling": true,
