@@ -17,7 +17,7 @@ namespace HEIN
 	class ICombatState;
 	struct CombatBlackBoard;
 	class HealthComponent;
-	class TargetTrackingComponent;
+	class FactionComponent;
 
 	/**
 	 * @class CombatStateMachineComponent
@@ -72,7 +72,7 @@ namespace HEIN
 		// Cached component pointers
 		CombatBlackBoard* m_blackboard = nullptr;
 		HealthComponent* m_health = nullptr;
-		TargetTrackingComponent* m_tracking = nullptr;
+		FactionComponent* m_tracking = nullptr;
 
 		// Edge-triggered sync caches to avoid per-frame child lookups & broadcast spam
 		bool m_hasSyncedSlotFilter = false;

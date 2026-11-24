@@ -6,7 +6,6 @@
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -95,8 +94,8 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 		return;
 	}
 
-	// Sync with spatial TargetTrackingComponent so AI auto-acquires valid hostiles without snapping mid-attack
-	auto* tracking = owner->GetComponent<HEIN::TargetTrackingComponent>();
+	// Sync with FactionComponent spatial sensor so AI auto-acquires valid hostiles without snapping mid-attack
+	auto* tracking = owner->GetComponent<HEIN::FactionComponent>();
 	if (tracking)
 	{
 		tracking->SetAutoAcquire(true);

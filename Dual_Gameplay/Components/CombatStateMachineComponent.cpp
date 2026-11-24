@@ -12,7 +12,7 @@
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
 #if HEIN_WITH_EDITOR
 #include "ImGui/imgui.h"
@@ -256,7 +256,7 @@ void HEIN::CombatStateMachineComponent::Start()
 {
     m_blackboard = m_owner ? m_owner->GetComponent<CombatBlackBoard>() : nullptr;
     m_health = m_owner ? m_owner->GetComponent<HealthComponent>() : nullptr;
-    m_tracking = m_owner ? m_owner->GetComponent<TargetTrackingComponent>() : nullptr;
+    m_tracking = m_owner ? m_owner->GetComponent<FactionComponent>() : nullptr;
 
     if (Messenger* msg = Messenger::GetInstance())
     {
@@ -471,8 +471,8 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
             if (blackboard->dodgeCooldownTimer < 0.0f) blackboard->dodgeCooldownTimer = 0.0f;
         }
 
-        if (!m_tracking && m_owner) m_tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>();
-        HEIN::TargetTrackingComponent* tracking = m_tracking;
+        if (!m_tracking && m_owner) m_tracking = m_owner->GetComponent<HEIN::FactionComponent>();
+        HEIN::FactionComponent* tracking = m_tracking;
         if (tracking)
         {
             // Auto-acquiring AI pulls target state from the sensor instead of overwriting it

@@ -12,7 +12,7 @@
 #include "Components/CharacterMovementComponent.h"
 #include "Components/BehaviourTreeComponent.h"
 #include "Components/PossessableComponent.h"
-#include "../../../External/Engine/Components/QuickSlotHUDComponent.h"
+#include "Components/EquipmentLoadoutComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "BlackBoard/BossBlackBoard.h"
 #include "Factory/ActorFactory.h"
@@ -2227,15 +2227,6 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                 {
                     btnSound->ApplyUIButtonPreset();
                 }
-            }
-        }
-
-        // Ensure actors with configured spells have a "Spells" QuickSlotHUDComponent ready on scene load
-        if (auto* bb = actor->GetComponent<HEIN::CombatBlackBoard>())
-        {
-            if (!bb->spellLoadout.empty())
-            {
-                HEIN::QuickSlotHUDComponent::EnsureGroupBar(actor, "Spells");
             }
         }
     }

@@ -26,9 +26,10 @@
 #include "Components/ShockwaveEmitterComponent.h"
 #include "Components/GameFlowStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
+#include "Components/EquipmentLoadoutComponent.h"
+#include "Components/ActionSlotHUDComponent.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
-#include "../../External/Engine/Components/QuickSlotHUDComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "Framework/GameConstants.h"
 #include "../../External/Engine/BehaviourTree/BTSelector.h"
@@ -50,7 +51,6 @@
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/StaticModelComponent.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Components/TwoBoneLinkComponent.h"
 #include "../../External/Engine/Factory/ComponentFactory.h"
@@ -104,6 +104,10 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<ShockwaveEmitterComponent>("ShockwaveEmitterComponent");
     ComponentFactory::RegisterComponent<GameFlowStateMachineComponent>("GameFlowStateMachineComponent");
     ComponentFactory::RegisterComponent<EncounterTriggerComponent>("EncounterTriggerComponent");
+    ComponentFactory::RegisterComponent<EquipmentLoadoutComponent>("EquipmentLoadoutComponent");
+    ComponentFactory::RegisterComponent<ActionSlotHUDComponent>("ActionSlotHUDComponent");
+    ComponentFactory::RegisterAlias("QuickSlotHUDComponent", "ActionSlotHUDComponent");
+    ComponentFactory::RegisterAlias("SpellSlotHUDComponent", "ActionSlotHUDComponent");
 
     BehaviourTreeComponent::SetDefaultInitializer(&ActorFactory::SetupEnemyAI);
 
@@ -154,42 +158,6 @@ void HEIN::ActorFactory::RegisterGameComponents()
         return false;
     });
 
-    // QuickSlotHUDComponent pulls spell slots generically when SlotGroupKey == "Spells"
-    QuickSlotHUDComponent::RegisterSlotProvider("Spells", [](Actor* target, const std::string& /*groupKey*/, QuickSlotSyncState& outState) -> bool {
-        if (!target) return false;
-        auto* bb = target->GetComponent<CombatBlackBoard>();
-        if (!bb || bb->spellLoadout.empty()) return false;
-
-        outState.slots.clear();
-        outState.slots.reserve(bb->spellLoadout.size());
-        for (const auto& spell : bb->spellLoadout)
-        {
-            QuickSlotDef def;
-            def.displayName = spell.displayName;
-            if (spell.manaCost > 0.0f)
-            {
-                char costBuf[32];
-                sprintf_s(costBuf, "%.0f", spell.manaCost);
-                def.badgeText = costBuf;
-            }
-            else
-            {
-                def.badgeText = "FREE";
-            }
-            def.keybindLabel = spell.keybindLabel;
-            def.iconStyle = spell.iconStyle;
-            def.iconTexPath = StringUtils::ToWString(spell.iconTexPath);
-            def.accentColor = spell.accentColor;
-            def.cooldownDuration = spell.cooldownDuration;
-            def.cooldownRemaining = spell.cooldownRemaining;
-            def.isAffordable = bb->HasAvailableMana(spell.manaCost);
-            outState.slots.push_back(std::move(def));
-        }
-        outState.activeIndex = bb->activeSpellIndex;
-        outState.alertFlashTimer = bb->insufficientManaFlashTimer;
-        return true;
-    });
-
     // Intercept melee hits and route through unified CombatDamageResolver
     DamageSystem::SetDamageInterceptor([](Actor* attacker, Actor* victim, DamageDealerComponent* dealer, float& damage) -> bool {
         return CombatDamageResolver::ResolveMeleeInterceptor(attacker, victim, dealer, damage);
@@ -217,21 +185,16 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
     const float guardBreakRange = std::min(heavyRange, GameConstants::BossAI::CloseGuardBreakDistance);
     const float strafeRange = std::max(preferredRange + 10.0f, GameConstants::BossAI::StrafeDistance);
 
-    if (!enemyActor->GetComponent<HEIN::FactionComponent>())
+    auto* faction = enemyActor->GetComponent<HEIN::FactionComponent>();
+    if (!faction)
     {
-        auto* faction = enemyActor->AddComponent<HEIN::FactionComponent>();
+        faction = enemyActor->AddComponent<HEIN::FactionComponent>(actorManager);
         faction->SetFactionMask(2u);
         faction->SetHostileMask(1u);
         faction->SetTargetable(true);
         faction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 10.0f, 0.0f));
     }
-
-    auto* tracking = enemyActor->GetComponent<HEIN::TargetTrackingComponent>();
-    if (!tracking)
-    {
-        tracking = enemyActor->AddComponent<HEIN::TargetTrackingComponent>(actorManager, HEIN::ActorType::Default);
-    }
-    tracking->SetAutoAcquire(true);
+    faction->SetAutoAcquire(true);
     if (!enemyActor->GetComponent<HEIN::ProceduralAnimationComponent>())
     {
         enemyActor->AddComponent<HEIN::ProceduralAnimationComponent>(actorManager);
@@ -373,12 +336,9 @@ void HEIN::ActorFactory::PossessVessel(
         faction->RemoveTargetLock(possessable);
     }
     faction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 8.0f, 0.0f));
-    if (auto* tracking = vessel->GetComponent<HEIN::TargetTrackingComponent>())
-    {
-        tracking->SetAutoAcquire(false);
-        tracking->SetLockedOn(false);
-        tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
-    }
+    faction->SetAutoAcquire(false);
+    faction->SetLockedOn(false);
+    faction->SetTargetID(HEIN::INVALID_ACTOR_ID);
 
     // Stand upright
     if (auto* transform = vessel->GetComponent<HEIN::TransformComponent>())
@@ -425,9 +385,13 @@ void HEIN::ActorFactory::PossessVessel(
     {
         bb = vessel->AddComponent<HEIN::CombatBlackBoard>();
     }
-    if (bb && !bb->spellLoadout.empty())
+    if (auto* loadout = vessel->GetComponent<HEIN::EquipmentLoadoutComponent>())
     {
-        HEIN::QuickSlotHUDComponent::EnsureGroupBar(vessel, "Spells");
+        loadout->SyncEquippedVisuals(true);
+    }
+    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
+    {
+        actionHud->SetVisible(true);
     }
     if (bb)
     {
@@ -561,6 +525,11 @@ void HEIN::ActorFactory::ReleaseVessel(
         gauge->SetVisible(false);
     }
 
+    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
+    {
+        actionHud->SetVisible(false);
+    }
+
     if (auto* procAnim = vessel->GetComponent<HEIN::ProceduralAnimationComponent>())
     {
         procAnim->SetEnabled(false);
@@ -579,11 +548,11 @@ void HEIN::ActorFactory::ReleaseVessel(
         bb->lockedTargetID = HEIN::INVALID_ACTOR_ID;
     }
 
-    if (auto* tracking = vessel->GetComponent<HEIN::TargetTrackingComponent>())
+    if (auto* faction = vessel->GetComponent<HEIN::FactionComponent>())
     {
-        tracking->SetAutoAcquire(false);
-        tracking->SetLockedOn(false);
-        tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
+        faction->SetAutoAcquire(false);
+        faction->SetLockedOn(false);
+        faction->SetTargetID(HEIN::INVALID_ACTOR_ID);
     }
 
     if (auto* rb = vessel->GetComponent<HEIN::RigidBodyComponent>())

@@ -4,6 +4,7 @@
 #include "Components/BehaviourTreeComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CombatStateMachineComponent.h"
+#include "Components/EquipmentLoadoutComponent.h"
 #include "Components/PlayerInputComponent.h"
 #include "Components/PossessableComponent.h"
 #include "Factory/ActorFactory.h"
@@ -19,7 +20,6 @@
 #include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Components/UIButtonComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
@@ -448,7 +448,7 @@ namespace HEIN
 				{
 					ghostBB->isLockedOn = false;
 				}
-				if (auto* ghostTracking = ghost->GetComponent<TargetTrackingComponent>())
+				if (auto* ghostTracking = ghost->GetComponent<FactionComponent>())
 				{
 					ghostTracking->SetLockedOn(false);
 					ghostTracking->SetTargetID(INVALID_ACTOR_ID);
@@ -507,6 +507,11 @@ namespace HEIN
 					bb->currentStamina = bb->maxStamina;
 					bb->currentMana = bb->maxMana;
 					bb->ResetSpellCooldowns();
+				}
+
+				if (auto* loadout = actor->GetComponent<EquipmentLoadoutComponent>())
+				{
+					loadout->ResetRuntimeState();
 				}
 			}
 			else if (actor->GetComponent<CombatBlackBoard>() != nullptr)

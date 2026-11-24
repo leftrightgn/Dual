@@ -230,7 +230,21 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	);
 
 	const bool isDodging = (m_blackboard->currentStance == HEIN::CombatStance::Dodging);
-	if (isDodging && m_blackboard->keepFacingTargetOnDodge && allowRootMotion)
+	// Clip-driven dodges (e.g. Backflip) stay 100% controlled by bone root motion even during stationary crouch/land phases.
+	bool clipDrivenDodge = false;
+	if (isDodging)
+	{
+		for (HEIN::SkinnedModelComponent* model : m_skinnedModels)
+		{
+			if (model && model->IsVisible() && model->IsCurrentClipRootMotionDriven())
+			{
+				clipDrivenDodge = true;
+				break;
+			}
+		}
+	}
+
+	if (isDodging && m_blackboard->keepFacingTargetOnDodge && allowRootMotion && !clipDrivenDodge)
 	{
 		const float horizRootSq = m_blackboard->rootMotionVelocity.x * m_blackboard->rootMotionVelocity.x
 			+ m_blackboard->rootMotionVelocity.z * m_blackboard->rootMotionVelocity.z;
@@ -242,7 +256,11 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		}
 	}
 
-	if (!isActionRootMotion && !isLocomotionMoving)
+	if (clipDrivenDodge && activeModelHasRootMotionEnabled)
+	{
+		allowRootMotion = true;
+	}
+	else if (!isActionRootMotion && !isLocomotionMoving)
 	{
 		allowRootMotion = false;
 	}
@@ -253,8 +271,8 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	if (allowRootMotion)
 	{
 		DirectX::SimpleMath::Vector3 clipVelocity = m_blackboard->rootMotionVelocity;
-		// Only steer dodges onto desiredDir; locomotion obeys the skeleton's actual foot-push velocity to prevent sideways skating.
-		if (isDodging && !m_blackboard->isAttacking)
+		// Only steer synthetic/forward-roll dodges onto desiredDir; clip-driven evades follow exact hip displacement.
+		if (isDodging && !m_blackboard->isAttacking && !clipDrivenDodge)
 		{
 			DirectX::SimpleMath::Vector3 desiredDir(m_blackboard->moveIntent.x, 0.0f, m_blackboard->moveIntent.z);
 			if (desiredDir.LengthSquared() > 0.0001f)

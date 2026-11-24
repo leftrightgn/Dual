@@ -136,6 +136,8 @@
     <ClInclude Include="BlackBoard\PlayerBlackBoard.h" />
     <ClInclude Include="BlackBoard\BossBlackBoard.h" />
     <ClInclude Include="Components\CombatStateMachineComponent.h" />
+    <ClInclude Include="Components\EquipmentLoadoutComponent.h" />
+    <ClInclude Include="Components\ActionSlotHUDComponent.h" />
     <ClInclude Include="Components\GameFlowStateMachineComponent.h" />
     <ClInclude Include="Components\EncounterTriggerComponent.h" />
     <ClInclude Include="Components\ShockwaveEmitterComponent.h" />
@@ -171,6 +173,8 @@
     <ClCompile Include="Scene\SceneFileHelper.cpp" />
     <ClCompile Include="States\CombatStates.cpp" />
     <ClCompile Include="Components\CombatStateMachineComponent.cpp" />
+    <ClCompile Include="Components\EquipmentLoadoutComponent.cpp" />
+    <ClCompile Include="Components\ActionSlotHUDComponent.cpp" />
     <ClCompile Include="Components\GameFlowStateMachineComponent.cpp" />
     <ClCompile Include="Components\EncounterTriggerComponent.cpp" />
     <ClCompile Include="Components\ShockwaveEmitterComponent.cpp" />

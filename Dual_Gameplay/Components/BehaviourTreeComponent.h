@@ -14,11 +14,11 @@ namespace HEIN
 	 * @brief Acts as the "Brain" of the AI, executing a hierarchical set of conditions and tasks (Behaviour Tree).
 	 * 
 	 * ARCHITECTURE & DATA FLOW:
-	 * Evaluates the AI logic by traversing the tree from the root node downward every tick (e.g., TargetTracking -> BlackBoard -> BTSelector -> Sequences -> Action Nodes).
+	 * Evaluates the AI logic by traversing the tree from the root node downward every tick (e.g., FactionComponent -> BlackBoard -> BTSelector -> Sequences -> Action Nodes).
 	 * 
 	 * DECOUPLING & BLACKBOARD USAGE:
 	 * The Behaviour Tree does not manage physics or animation states directly. Instead, Action Nodes within the tree 
-	 * communicate via the `CombatBlackBoard`. The BT reads environmental data (like distance to target calculated by TargetTrackingComponent)
+	 * communicate via the `CombatBlackBoard`. The BT reads environmental data (like distance to target calculated by FactionComponent)
 	 * and writes intent vectors and states. The FSM (CombatStateMachineComponent) then consumes the Blackboard state 
 	 * to drive actual movement and attacks.
 	 */

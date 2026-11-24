@@ -6,7 +6,7 @@
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -14,7 +14,7 @@
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "Components/CombatStateMachineComponent.h"
-#include "../../External/Engine/Components/QuickSlotHUDComponent.h"
+#include "Components/EquipmentLoadoutComponent.h"
 
 namespace HEIN
 {
@@ -39,10 +39,6 @@ void HEIN::PlayerInputComponent::Start()
 {
 	m_blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
 	m_stateMachine = m_owner ? m_owner->GetComponent<HEIN::CombatStateMachineComponent>() : nullptr;
-	if (m_owner && m_blackboard && !m_blackboard->spellLoadout.empty())
-	{
-		HEIN::QuickSlotHUDComponent::EnsureGroupBar(m_owner, "Spells");
-	}
 	if (Messenger* msg = Messenger::GetInstance())
 	{
 		msg->Register(m_owner->GetID(), this);
@@ -96,7 +92,7 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 			{
 				HEIN::ActorID lockedId = lockOn->GetTargetID();
 				m_blackboard->lockedTargetID = lockedId;
-				if (auto* tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>())
+				if (auto* tracking = m_owner->GetComponent<HEIN::FactionComponent>())
 				{
 					tracking->SetLockedOn(true);
 					tracking->SetTargetID(lockedId);
@@ -109,7 +105,7 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 			m_blackboard->dirToTarget = DirectX::SimpleMath::Vector3::Zero;
 			if (m_owner)
 			{
-				if (auto* tracking = m_owner->GetComponent<HEIN::TargetTrackingComponent>())
+				if (auto* tracking = m_owner->GetComponent<HEIN::FactionComponent>())
 				{
 					tracking->SetLockedOn(false);
 					tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
@@ -143,16 +139,34 @@ void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 	{
 		m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
 	}
-	if (m_blackboard != nullptr)
+	if (auto* loadout = m_owner ? m_owner->GetComponent<HEIN::EquipmentLoadoutComponent>() : nullptr)
 	{
 		switch (messageID)
 		{
-		case Message::PLAYER_CYCLE_SPELL:     m_blackboard->CycleActiveSpell(); return;
-		case Message::PLAYER_RESET_SPELL_SLOT: m_blackboard->ResetSpellSlot(); return;
-		case Message::PLAYER_SELECT_SPELL_1:  m_blackboard->SelectSpellSlot(0); return;
-		case Message::PLAYER_SELECT_SPELL_2:  m_blackboard->SelectSpellSlot(1); return;
-		case Message::PLAYER_SELECT_SPELL_3:  m_blackboard->SelectSpellSlot(2); return;
-		case Message::PLAYER_SELECT_SPELL_4:  m_blackboard->SelectSpellSlot(3); return;
+		case Message::PLAYER_SLOT_CYCLE_UP:    loadout->CycleChannel("Spells"); return;
+		case Message::PLAYER_SLOT_RESET_UP:    loadout->ResetChannelToFirst("Spells"); return;
+		case Message::PLAYER_SLOT_CYCLE_DOWN:  loadout->CycleChannel("Items"); return;
+		case Message::PLAYER_SLOT_RESET_DOWN:  loadout->ResetChannelToFirst("Items"); return;
+		case Message::PLAYER_SLOT_CYCLE_LEFT:  loadout->CycleChannel("LeftHand"); return;
+		case Message::PLAYER_SLOT_CYCLE_RIGHT: loadout->CycleChannel("RightHand"); return;
+		case Message::PLAYER_SLOT_ACTIVATE:    loadout->ActivateChannel("Items"); return;
+		case Message::PLAYER_SLOT_SELECT_1:    loadout->SelectChannelIndex("Spells", 0); return;
+		case Message::PLAYER_SLOT_SELECT_2:    loadout->SelectChannelIndex("Spells", 1); return;
+		case Message::PLAYER_SLOT_SELECT_3:    loadout->SelectChannelIndex("Spells", 2); return;
+		case Message::PLAYER_SLOT_SELECT_4:    loadout->SelectChannelIndex("Spells", 3); return;
+		default: break;
+		}
+	}
+	else if (m_blackboard != nullptr)
+	{
+		switch (messageID)
+		{
+		case Message::PLAYER_SLOT_CYCLE_UP:  m_blackboard->CycleActiveSpell(); return;
+		case Message::PLAYER_SLOT_RESET_UP:  m_blackboard->ResetSpellSlot(); return;
+		case Message::PLAYER_SLOT_SELECT_1:  m_blackboard->SelectSpellSlot(0); return;
+		case Message::PLAYER_SLOT_SELECT_2:  m_blackboard->SelectSpellSlot(1); return;
+		case Message::PLAYER_SLOT_SELECT_3:  m_blackboard->SelectSpellSlot(2); return;
+		case Message::PLAYER_SLOT_SELECT_4:  m_blackboard->SelectSpellSlot(3); return;
 		default: break;
 		}
 	}

@@ -65,6 +65,12 @@
     <ClCompile Include="Components\CombatStateMachineComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
+    <ClCompile Include="Components\EquipmentLoadoutComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\ActionSlotHUDComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
     <ClCompile Include="Components\GameFlowStateMachineComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
@@ -164,6 +170,12 @@
       <Filter>BlackBoard</Filter>
     </ClInclude>
     <ClInclude Include="Components\CombatStateMachineComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\EquipmentLoadoutComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\ActionSlotHUDComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\GameFlowStateMachineComponent.h">

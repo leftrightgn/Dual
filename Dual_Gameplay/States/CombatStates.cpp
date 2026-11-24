@@ -11,7 +11,6 @@
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
-#include "../../External/Engine/Components/TargetTrackingComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -20,6 +19,7 @@
 #include "Components/EncounterTriggerComponent.h"
 #include "Components/ProjectileEmitterComponent.h"
 #include "Components/ShockwaveEmitterComponent.h"
+#include "Components/EquipmentLoadoutComponent.h"
 #include <algorithm>
 #include <cmath>
 
@@ -508,6 +508,10 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         if (!m_config->stateName.empty())
         {
             blackboard->TriggerSpellCooldown(m_config->stateName);
+            if (auto* loadout = owner->GetComponent<EquipmentLoadoutComponent>())
+            {
+                loadout->TriggerCooldownByState(m_config->stateName);
+            }
         }
 
         if (m_config->IsDeathState())
@@ -570,6 +574,11 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             if (m_actualDuration <= 0.0f)
             {
                 m_actualDuration = (animDur > 0.01f) ? animDur : 1.0f;
+            }
+            else if (m_isBackstep && !evadeClipOverride.empty() && animDur > 0.01f)
+            {
+                // Real backstep clips (e.g. Backflip) dictate full playback duration so airborne motion never truncates early.
+                m_actualDuration = animDur;
             }
             else if (!evadeClipOverride.empty() && animDur > 0.01f)
             {
@@ -909,7 +918,7 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                     if (ActorManager* mgr = owner->GetActorManager())
                     {
                         ActorID tid = INVALID_ACTOR_ID;
-                        if (auto* tracking = owner->GetComponent<TargetTrackingComponent>())
+                        if (auto* tracking = owner->GetComponent<FactionComponent>())
                         {
                             if (tracking->IsLockedOn()) tid = tracking->GetTargetID();
                         }
@@ -1531,15 +1540,26 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
             return false;
         }
 
-        // Dynamic quick-slot spell override for any actor configured with spellLoadout (Mage, Necromancer, etc.)
-        if (!m_config->isAttack && blackboard && !blackboard->spellLoadout.empty() &&
-            (eventName == "OnAttack" || eventName == "OnForwardAttack" || eventName == "OnBackAttack"))
+        // Dynamic quick-slot spell override via generic EquipmentLoadoutComponent (or legacy CombatBlackBoard::spellLoadout)
+        if (!m_config->isAttack && (eventName == "OnAttack" || eventName == "OnForwardAttack" || eventName == "OnBackAttack"))
         {
-            if (const SpellSlotEntry* activeSpell = blackboard->GetActiveSpell())
+            bool overriddenByLoadout = false;
+            if (auto* loadout = stateMachine->GetOwner() ? stateMachine->GetOwner()->GetComponent<EquipmentLoadoutComponent>() : nullptr)
             {
-                if (!activeSpell->targetStateName.empty())
+                overriddenByLoadout = loadout->ResolveAttackStateOverride(eventName, t.targetState);
+                if (loadout->IsStateOnCooldown(t.targetState))
                 {
-                    t.targetState = activeSpell->targetStateName;
+                    return false;
+                }
+            }
+            if (!overriddenByLoadout && blackboard && !blackboard->spellLoadout.empty())
+            {
+                if (const SpellSlotEntry* activeSpell = blackboard->GetActiveSpell())
+                {
+                    if (!activeSpell->targetStateName.empty())
+                    {
+                        t.targetState = activeSpell->targetStateName;
+                    }
                 }
             }
         }

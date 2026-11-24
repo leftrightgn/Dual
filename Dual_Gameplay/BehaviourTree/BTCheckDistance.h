@@ -11,7 +11,7 @@ namespace HEIN
 	 * RESPONSIBILITY & DECOUPLING:
 	 * Often placed as the first node in a BTSequence to act as a distance-based guard clause.
 	 * Reads `distanceToTarget` directly from the CombatBlackBoard, meaning it does not calculate
-	 * physics distance itself, but relies on TargetTrackingComponent's prior frame calculations.
+	 * physics distance itself, but relies on FactionComponent's prior frame calculations.
 	 * 
 	 * STATE EVALUATION:
 	 * - Success: Returns Success if CombatBlackBoard::distanceToTarget is between m_minDistance and m_maxDistance.
