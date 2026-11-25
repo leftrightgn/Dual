@@ -1,7 +1,7 @@
 #pragma once
 #include "SimpleMath.h"
+#include "../../External/Engine/Animation/StancePoseProfile.h"
 #include "../../External/Engine/Components/IComponent.h"
-#include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include <string>
 #include <vector>
 
@@ -9,6 +9,7 @@ namespace HEIN
 {
 	class Actor;
 	class ActorManager;
+	class AnimatorComponent;
 	struct CombatBlackBoard;
 	class CombatStateMachineComponent;
 	class HealthComponent;
@@ -35,29 +36,7 @@ namespace HEIN
 		// Combat / animation linkage
 		std::string targetStateName;
 		std::string animPrefix;
-		std::string stancePoseClip;
-		std::string stanceSplitBone = "Spine";
-		float stanceWeight = 0.85f;
-		bool stanceAdditive = false;
-
-		// Locomotion-state stance overrides & speeds (Walk & Run inherit Idle when left empty)
-		std::string walkStanceClip;
-		float walkStanceWeight = 0.85f;
-		float walkRefSpeed = 12.0f;
-		std::string runStanceClip;
-		float runStanceWeight = 0.85f;
-
-		// Optional running upper-body overlay (e.g. "Run_Upper" -> original Knight_Run_Fwd)
-		std::string runOverlayClip;
-		std::string runOverlaySplitBone = "Spine1";
-		float runOverlayWeight = 0.95f;
-		float runSpeedThreshold = 26.0f;
-		float runStanceWeightScale = 0.0f;
-
-		// Live Inspector-editable per-bone local Euler tweaks (degrees) for Idle, Walk, and Run stances
-		std::vector<BoneRotationOffset> stanceBoneOffsets;
-		std::vector<BoneRotationOffset> walkBoneOffsets;
-		std::vector<BoneRotationOffset> runBoneOffsets;
+		std::string stanceProfileId;
 
 		// Timed Draw / Sheathe transition settings
 		std::string drawAnimClip;
@@ -93,8 +72,8 @@ namespace HEIN
 		int activeIndex = 0;
 	};
 
-	// Multi-channel loadout manager driving weapon poses, timed Draw/Sheathe socket swaps,
-	// consumable charges, spell overrides, and cooldowns for any actor in the scene.
+	// Multi-channel loadout manager driving weapon sockets, timed Draw/Sheathe swaps,
+	// stance profile activation, consumable charges, spell overrides, and cooldowns for any actor.
 	class EquipmentLoadoutComponent : public IComponent
 	{
 	private:
@@ -105,21 +84,14 @@ namespace HEIN
 			Drawing = 2
 		};
 
-		enum class StancePreviewMode
-		{
-			Auto = 0,
-			Idle = 1,
-			Walk = 2,
-			Run = 3
-		};
-
 		ActorManager* m_actorManager = nullptr;
 		CombatBlackBoard* m_blackboard = nullptr;
-		SkinnedModelComponent* m_model = nullptr;
+		AnimatorComponent* m_animator = nullptr;
 		CombatStateMachineComponent* m_stateMachine = nullptr;
 		HealthComponent* m_health = nullptr;
 
 		std::vector<LoadoutChannel> m_channels;
+		std::vector<StancePoseProfile> m_pendingLegacyStanceMigrations;
 
 		// Tracks an asynchronous mid-clip Draw/Sheathe swap for one channel.
 		SwapPhase m_swapPhase = SwapPhase::Idle;
@@ -136,21 +108,16 @@ namespace HEIN
 		// Cached baseline guard flag for actors that do not configure hand weapon entries.
 		bool m_hasCapturedDefaultGuard = false;
 		bool m_defaultGuardCapability = false;
-		StancePreviewMode m_stancePreviewMode = StancePreviewMode::Auto;
-		float m_smoothedWalkAlpha = 0.0f;
-		float m_smoothedRunAlpha = 0.0f;
 
 		void RefreshCachedComponents();
 		void MigrateLegacyBlackboardSpells();
 		void ApplyEntryVisualsImmediate(const LoadoutEntry* activeEntry);
 		void UpdateChildAttachment(const LoadoutEntry& entry, bool toHandSocket);
-		void UpdateStanceAndSwapLayers(bool snapImmediate = false, float deltaTime = 0.0f);
+		void SyncStanceDriver();
 		void StartDrawPhase(const LoadoutChannel& channel, int targetIdx);
 		void FinalizePendingSwapImmediate();
 		bool IsCombatBusyOrRestricted() const;
 		void TriggerAlertFlash(const std::string& channelKey, float duration = 0.45f);
-		static int MapHumanoidBoneName(const std::string& boneName);
-		static const char* HumanoidBoneToName(int boneIndex);
 
 	public:
 		EquipmentLoadoutComponent(Actor* owner, ActorManager* actorManager);

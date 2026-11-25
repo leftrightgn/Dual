@@ -243,14 +243,11 @@ namespace HEIN
 						}
 					}
 				}
-				else if (auto* model = playerDiedActor->GetComponent<SkinnedModelComponent>())
+				else if (auto* animator = playerDiedActor->GetComponent<AnimatorComponent>())
 				{
-					if (auto* animator = playerDiedActor->GetComponent<AnimatorComponent>())
-					{
-						animator->SetLocomotionDriven(false);
-					}
-					model->CrossfadeAnimation("Death", 0.15f, true);
-					const float dur = model->GetAnimationDuration("Death");
+					animator->SetLocomotionDriven(false);
+					animator->CrossfadeAnimation("Death", 0.15f, true);
+					const float dur = animator->GetAnimationDuration("Death");
 					if (dur > 0.1f) deathDuration = dur;
 				}
 				m_deathAnimTimer = deathDuration;
@@ -377,13 +374,16 @@ namespace HEIN
 				{
 					model->SetVisible(true);
 					model->SetGhostMode(true);
-					if (model->HasAnimation("Anim0"))
+				}
+				if (auto* animator = ghost->GetComponent<AnimatorComponent>())
+				{
+					if (animator->HasAnimation("Anim0"))
 					{
-						model->ChangeAnimation("Anim0");
+						animator->ChangeAnimation("Anim0");
 					}
-					else if (model->HasAnimation("Idle"))
+					else if (animator->HasAnimation("Idle"))
 					{
-						model->ChangeAnimation("Idle");
+						animator->ChangeAnimation("Idle");
 					}
 				}
 

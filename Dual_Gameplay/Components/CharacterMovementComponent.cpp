@@ -160,33 +160,29 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		m_blackboard->isGrounded = m_rigidBody->IsGrounded();
 	}
 
-	// Pull root-motion state from the active visible SkinnedModelComponent into CombatBlackBoard
+	// Pull root-motion state from AnimatorComponent (when an attached SkinnedModelComponent is visible) into CombatBlackBoard.
+	if (!m_animator && m_owner)
+	{
+		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+	}
 	m_blackboard->hasRootMotion = false;
 	m_blackboard->rootMotionVelocity = DirectX::SimpleMath::Vector3::Zero;
 	m_blackboard->rootMotionDelta = DirectX::SimpleMath::Vector3::Zero;
-	bool activeModelHasRootMotionEnabled = false;
-
+	bool hasVisibleSkinnedModel = false;
 	for (auto* model : m_skinnedModels)
 	{
 		if (model != nullptr && model->IsVisible())
 		{
-			if (model->IsRootMotionEnabled())
-			{
-				activeModelHasRootMotionEnabled = true;
-			}
-			if (model->HasActiveRootMotion())
-			{
-				m_blackboard->hasRootMotion = true;
-				m_blackboard->rootMotionVelocity = model->GetRootMotionVelocity();
-				m_blackboard->rootMotionDelta = model->GetRootMotionDelta();
-				break;
-			}
+			hasVisibleSkinnedModel = true;
+			break;
 		}
 	}
-
-	if (!m_animator && m_owner)
+	const bool activeModelHasRootMotionEnabled = hasVisibleSkinnedModel && (m_animator != nullptr) && m_animator->IsRootMotionEnabled();
+	if (hasVisibleSkinnedModel && m_animator != nullptr && m_animator->HasActiveRootMotion())
 	{
-		m_animator = m_owner->GetComponent<HEIN::AnimatorComponent>();
+		m_blackboard->hasRootMotion = true;
+		m_blackboard->rootMotionVelocity = m_animator->GetRootMotionVelocity();
+		m_blackboard->rootMotionDelta = m_animator->GetRootMotionDelta();
 	}
 
 	// Only suppress synthetic velocity fallbacks for actors whose pose database supplies real root-motion locomotion.
@@ -231,18 +227,7 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 
 	const bool isDodging = (m_blackboard->currentStance == HEIN::CombatStance::Dodging);
 	// Clip-driven dodges (e.g. Backflip) stay 100% controlled by bone root motion even during stationary crouch/land phases.
-	bool clipDrivenDodge = false;
-	if (isDodging)
-	{
-		for (HEIN::SkinnedModelComponent* model : m_skinnedModels)
-		{
-			if (model && model->IsVisible() && model->IsCurrentClipRootMotionDriven())
-			{
-				clipDrivenDodge = true;
-				break;
-			}
-		}
-	}
+	const bool clipDrivenDodge = isDodging && hasVisibleSkinnedModel && (m_animator != nullptr) && m_animator->IsCurrentClipRootMotionDriven();
 
 	if (isDodging && m_blackboard->keepFacingTargetOnDodge && allowRootMotion && !clipDrivenDodge)
 	{
@@ -389,24 +374,20 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 			}
 		}
 	}
-	else if (m_autoCrossfadeLocomotion)
+	else if (m_autoCrossfadeLocomotion && m_animator)
 	{
-		auto* model = !m_skinnedModels.empty() ? m_skinnedModels[0] : nullptr;
-		if (model)
+		if (m_blackboard->moveIntent.LengthSquared() > 0.01f)
 		{
-			if (m_blackboard->moveIntent.LengthSquared() > 0.01f)
+			if (m_animator->HasAnimation(m_walkAnimName))
 			{
-				if (model->HasAnimation(m_walkAnimName))
-				{
-					model->CrossfadeAnimation(m_walkAnimName, 0.15f);
-				}
+				m_animator->CrossfadeAnimation(m_walkAnimName, 0.15f);
 			}
-			else
+		}
+		else
+		{
+			if (m_animator->HasAnimation(m_idleAnimName))
 			{
-				if (model->HasAnimation(m_idleAnimName))
-				{
-					model->CrossfadeAnimation(m_idleAnimName, 0.15f);
-				}
+				m_animator->CrossfadeAnimation(m_idleAnimName, 0.15f);
 			}
 		}
 	}

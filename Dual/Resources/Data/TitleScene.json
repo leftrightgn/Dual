@@ -359,7 +359,7 @@
                         "Position": [
                             -14.148308753967285,
                             121.71240234375,
-                            150.83999633789063
+                            150.83999633789062
                         ],
                         "Rotation": [
                             -7.983431693503462e-09,
@@ -377,20 +377,38 @@
                 },
                 {
                     "Data": {
+                        "ModelPath": "Resources/Models/knight/knight.sdkmesh",
+                        "TextureDir": "Resources/Models/knight/",
+                        "IsVisible": true,
+                        "UseComputeSkinning": true
+                    },
+                    "Type": "SkinnedModelComponent"
+                },
+                {
+                    "Type": "AnimatorComponent",
+                    "Data": {
+                        "EnableRootMotion": false,
+                        "RootMotionExtractY": false,
+                        "RootMotionMinSpeed": 0.5,
+                        "RootBoneName": "",
+                        "UseInertialization": true,
+                        "BaseAnimSetPath": "",
+                        "AnimPrefix": "",
+                        "TranslationRetargetMode": 0,
                         "Animations": [
                             {
                                 "Name": "Anim0",
                                 "Path": "Resources/Models/knight/bothH.sdkmesh_anim"
                             }
                         ],
-                        "EnableRootMotion": false,
-                        "IsVisible": true,
-                        "ModelPath": "Resources/Models/knight/knight.sdkmesh",
-                        "RootBoneName": "",
-                        "RootMotionExtractY": false,
-                        "TextureDir": "Resources/Models/knight/"
-                    },
-                    "Type": "SkinnedModelComponent"
+                        "ActiveStanceProfileId": "",
+                        "StanceProfiles": [],
+                        "PoseSourceType": "Directional",
+                        "LocomotionDriven": false,
+                        "AutoPredictTrajectory": true,
+                        "TrajectoryResponsiveness": 12.0,
+                        "DefaultBlendDuration": 0.14
+                    }
                 }
             ],
             "EnableFrustumCulling": true,
@@ -616,7 +634,7 @@
                         "Position": [
                             -18.02887535095215,
                             138.3078155517578,
-                            154.68582153320313
+                            154.68582153320312
                         ],
                         "Rotation": [
                             -0.6784787178039551,
@@ -682,20 +700,38 @@
                 },
                 {
                     "Data": {
-                        "Animations": [
-                            {
-                                "Name": "Anim1",
-                                "Path": "Resources/Models/knight/Zombie Idle.sdkmesh_anim"
-                            }
-                        ],
-                        "EnableRootMotion": false,
-                        "IsVisible": true,
                         "ModelPath": "Resources/Models/knight/Treading Water (1).sdkmesh",
-                        "RootBoneName": "",
-                        "RootMotionExtractY": false,
-                        "TextureDir": "Resources/Models/knight/"
+                        "TextureDir": "Resources/Models/knight/",
+                        "IsVisible": true,
+                        "UseComputeSkinning": true
                     },
                     "Type": "SkinnedModelComponent"
+                },
+                {
+                    "Type": "AnimatorComponent",
+                    "Data": {
+                        "EnableRootMotion": false,
+                        "RootMotionExtractY": false,
+                        "RootMotionMinSpeed": 0.5,
+                        "RootBoneName": "",
+                        "UseInertialization": true,
+                        "BaseAnimSetPath": "",
+                        "AnimPrefix": "",
+                        "TranslationRetargetMode": 0,
+                        "Animations": [
+                            {
+                                "Name": "Anim0",
+                                "Path": "Resources/Models/knight/Floating.sdkmesh_anim"
+                            }
+                        ],
+                        "ActiveStanceProfileId": "",
+                        "StanceProfiles": [],
+                        "PoseSourceType": "Directional",
+                        "LocomotionDriven": false,
+                        "AutoPredictTrajectory": true,
+                        "TrajectoryResponsiveness": 12.0,
+                        "DefaultBlendDuration": 0.14
+                    }
                 }
             ],
             "EnableFrustumCulling": true,

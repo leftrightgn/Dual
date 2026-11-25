@@ -25,6 +25,7 @@
 #include "../../../External/Engine/Camera/CinematicMode.h"
 #include "../../../External/Engine/Components/TransformComponent.h"
 #include "../../../External/Engine/Components/FactionComponent.h"
+#include "../../../External/Engine/Components/AnimatorComponent.h"
 #include "../../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../../External/Engine/Components/LightComponent.h"
 #include "../../../External/Engine/FrameWork/GameContext.h"
@@ -197,6 +198,7 @@ void GameScene::OnEnter(GameContext& gameContext)
 
 void GameScene::SaveScene(GameContext& /*gameContext*/)
 {
+    HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
     HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
     const std::string serialized = m_actorManager.Serialize().dump(4);
     HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath("GameScene.json") });
@@ -780,11 +782,11 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         {
             cm->ClearImpulse();
         }
-        if (auto* model = player->GetComponent<HEIN::SkinnedModelComponent>())
+        if (auto* animator = player->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (model->HasAnimation("Idle"))
+            if (animator->HasAnimation("Idle"))
             {
-                model->ChangeAnimation("Idle");
+                animator->ChangeAnimation("Idle");
             }
         }
     }
@@ -1533,6 +1535,7 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
     else if (uiAction == HEIN::EditorAction::SavePressed)
     {
+        HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
         HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
         const std::string serialized = m_actorManager.Serialize().dump(4);
         HEIN::SceneFileHelper::SaveJSONFileDialog(
@@ -1543,6 +1546,7 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
     else if (uiAction == HEIN::EditorAction::AutoSavePressed)
     {
+        HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
         HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
         const std::string serialized = m_actorManager.Serialize().dump(4);
         HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath("GameScene.json") });
@@ -1935,9 +1939,9 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                         health->SetGameplayInvincible(true);
                     }
                     // Ensure dormant vessel is playing Idle animation
-                    if (auto* model = actor->GetComponent<HEIN::SkinnedModelComponent>())
+                    if (auto* animator = actor->GetComponent<HEIN::AnimatorComponent>())
                     {
-                        model->ChangeAnimation("Idle");
+                        animator->ChangeAnimation("Idle");
                     }
                 }
             }
@@ -2020,11 +2024,11 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
         {
             combat->ChangeState("Idle");
         }
-        else if (auto* model = candidate->GetComponent<HEIN::SkinnedModelComponent>())
+        else if (auto* animator = candidate->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (model->HasAnimation("Idle"))
+            if (animator->HasAnimation("Idle"))
             {
-                model->ChangeAnimation("Idle");
+                animator->ChangeAnimation("Idle");
             }
         }
 
@@ -2053,9 +2057,11 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
             auto* eVFX = candidate->AddComponent<HEIN::ParticleComponent>();
             eVFX->LoadAsset("Resources/Data/VFX/CombatImpact.json");
         }
-        if (auto* model = candidate->GetComponent<HEIN::SkinnedModelComponent>())
+        if (candidate->GetComponent<HEIN::SkinnedModelComponent>())
         {
-            model->SetEnableRootMotion(true);
+            auto* animator = candidate->GetComponent<HEIN::AnimatorComponent>();
+            if (!animator) animator = candidate->AddComponent<HEIN::AnimatorComponent>();
+            if (animator) animator->SetEnableRootMotion(true);
         }
         if (player != nullptr)
         {
@@ -2272,11 +2278,11 @@ void GameScene::TriggerVictory(GameContext& gameContext)
         }
         else
         {
-            for (auto* model : player->GetComponents<HEIN::SkinnedModelComponent>())
+            if (auto* animator = player->GetComponent<HEIN::AnimatorComponent>())
             {
-                if (model && model->HasAnimation("Idle"))
+                if (animator->HasAnimation("Idle"))
                 {
-                    model->CrossfadeAnimation("Idle", 0.15f);
+                    animator->CrossfadeAnimation("Idle", 0.15f);
                 }
             }
         }
@@ -2522,11 +2528,11 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
                         combat->ChangeState("Idle", 0.1f);
                     }
                 }
-                if (auto* model = enemy->GetComponent<HEIN::SkinnedModelComponent>())
+                if (auto* animator = enemy->GetComponent<HEIN::AnimatorComponent>())
                 {
-                    if (model->HasAnimation("Idle"))
+                    if (animator->HasAnimation("Idle"))
                     {
-                        model->ChangeAnimation("Idle");
+                        animator->ChangeAnimation("Idle");
                     }
                 }
             }
@@ -2559,11 +2565,11 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
                 {
                     bt->SetPaused(false);
                 }
-                if (auto* model = enemy->GetComponent<HEIN::SkinnedModelComponent>())
+                if (auto* animator = enemy->GetComponent<HEIN::AnimatorComponent>())
                 {
-                    if (model->HasAnimation("Idle"))
+                    if (animator->HasAnimation("Idle"))
                     {
-                        model->ChangeAnimation("Idle");
+                        animator->ChangeAnimation("Idle");
                     }
                 }
             }

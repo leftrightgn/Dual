@@ -1,0 +1,70 @@
+{
+  "AssetPath": "Resources/Data/Stances/Greatsword_Shoulder.json",
+  "Id": "Greatsword_Shoulder",
+  "Idle": {
+    "BoneOffsets": [
+      {
+        "Bone": "RightForeArm",
+        "RotationDeg": [
+          -57.5,
+          -135.5,
+          -2.0
+        ]
+      },
+      {
+        "Bone": "RightHand",
+        "RotationDeg": [
+          0.0,
+          161.5,
+          -20.5
+        ]
+      }
+    ],
+    "ClipName": "HoldSword_Shoulder",
+    "FreezeClip": false,
+    "MeshSpaceBlend": false,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.0,
+    "Weight": 0.949999988079071
+  },
+  "IsAdditive": false,
+  "MeshSpaceMaxTwistDeg": 75.0,
+  "Run": {
+    "BoneOffsets": [
+      {
+        "Bone": "RightForeArm",
+        "RotationDeg": [
+          -39.5,
+          -163.5,
+          29.0
+        ]
+      },
+      {
+        "Bone": "RightHand",
+        "RotationDeg": [
+          -18.5,
+          161.5,
+          -26.0
+        ]
+      }
+    ],
+    "ClipName": "",
+    "FreezeClip": false,
+    "MeshSpaceBlend": true,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.0,
+    "Weight": 1.0
+  },
+  "RunSpeedThreshold": 26.0,
+  "SplitBone": "RightShoulder",
+  "Walk": {
+    "BoneOffsets": [],
+    "ClipName": "",
+    "FreezeClip": false,
+    "MeshSpaceBlend": false,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.0,
+    "Weight": 0.949999988079071
+  },
+  "WalkRefSpeed": 12.0
+}

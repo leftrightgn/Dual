@@ -37,6 +37,7 @@
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/System/DamageSystem.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/BoneLinkComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/AABBColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
@@ -453,10 +454,10 @@ void HEIN::ActorFactory::PossessVessel(
     }
 
     // Switch to Idle animation
-    if (auto* model = vessel->GetComponent<HEIN::SkinnedModelComponent>())
+    if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
     {
-        model->ClearOverlayAnimation(0.0f);
-        model->ChangeAnimation("Idle");
+        animator->ClearOverlayAnimation(0.0f);
+        animator->ChangeAnimation("Idle");
     }
 
     // Mark as occupied
@@ -572,9 +573,9 @@ void HEIN::ActorFactory::ReleaseVessel(
         sm->ApplyPendingState();
     }
 
-    if (auto* model = vessel->GetComponent<HEIN::SkinnedModelComponent>())
+    if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
     {
-        model->ChangeAnimation("Idle");
+        animator->ChangeAnimation("Idle");
     }
 
     for (ActorID childID : vessel->GetChildren())

@@ -129,13 +129,13 @@ static void PushCombatLocomotionIntent(
 static std::string SelectDynamicLocomotionClip(
     Actor* owner,
     const CombatBlackBoard* bb,
-    const SkinnedModelComponent* model,
+    const AnimatorComponent* animator,
     const std::string& fallbackClip)
 {
-    if (!model) return fallbackClip;
+    if (!animator) return fallbackClip;
     if (!bb || bb->moveIntent.LengthSquared() <= 0.01f)
     {
-        return model->HasAnimation("Idle") ? std::string("Idle") : fallbackClip;
+        return animator->HasAnimation("Idle") ? std::string("Idle") : fallbackClip;
     }
 
     static constexpr const char* kWalkClips[4] = { "Walk_Fwd", "Walk_Bwd", "Walk_Left", "Walk_Right" };
@@ -144,12 +144,12 @@ static std::string SelectDynamicLocomotionClip(
 
     if (bb->isSprinting && bb->HasAvailableStamina())
     {
-        if (model->HasAnimation(kRunClips[axis])) return kRunClips[axis];
-        if (model->HasAnimation("Run_Fwd")) return "Run_Fwd";
+        if (animator->HasAnimation(kRunClips[axis])) return kRunClips[axis];
+        if (animator->HasAnimation("Run_Fwd")) return "Run_Fwd";
     }
-    if (model->HasAnimation(kWalkClips[axis])) return kWalkClips[axis];
-    if (model->HasAnimation("Walk_Fwd")) return "Walk_Fwd";
-    if (model->HasAnimation("Walk")) return "Walk";
+    if (animator->HasAnimation(kWalkClips[axis])) return kWalkClips[axis];
+    if (animator->HasAnimation("Walk_Fwd")) return "Walk_Fwd";
+    if (animator->HasAnimation("Walk")) return "Walk";
     return fallbackClip;
 }
 
@@ -206,7 +206,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
     Actor* owner,
     CombatBlackBoard* bb,
     const StateConfig& cfg,
-    const SkinnedModelComponent* model)
+    const AnimatorComponent* animator)
 {
     ResolvedEvadePlan plan;
     auto* transform = owner ? owner->GetComponent<TransformComponent>() : nullptr;
@@ -236,11 +236,11 @@ static ResolvedEvadePlan ResolveEvadePlan(
 
     auto PickFirstValidClip = [&](const std::vector<std::pair<std::string, bool>>& candidates) -> std::pair<std::string, bool>
     {
-        if (model)
+        if (animator)
         {
             for (const auto& c : candidates)
             {
-                if (!c.first.empty() && model->HasAnimation(c.first))
+                if (!c.first.empty() && animator->HasAnimation(c.first))
                 {
                     return c;
                 }
@@ -281,7 +281,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
         plan.keepFacingTarget = !cfg.rotateToDodgeDirection;
         plan.clipName = cfg.animationName;
 
-        if (!cfg.rotateToDodgeDirection && model && bb && bb->isLockedOn)
+        if (!cfg.rotateToDodgeDirection && animator && bb && bb->isLockedOn)
         {
             bb->moveIntent = plan.direction;
             const int axis = ResolveLocomotionAxis(owner, bb);
@@ -291,7 +291,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
                 cfg.dodgeLeftAnimationName.empty() ? "Dodge_Left" : cfg.dodgeLeftAnimationName,
                 cfg.dodgeRightAnimationName.empty() ? "Dodge_Right" : cfg.dodgeRightAnimationName
             };
-            if (!axisClips[axis].empty() && model->HasAnimation(axisClips[axis]))
+            if (!axisClips[axis].empty() && animator->HasAnimation(axisClips[axis]))
             {
                 plan.clipName = axisClips[axis];
             }
@@ -397,7 +397,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     m_isBackstep = false;
     std::string evadeClipOverride;
     bool evadeFallbackClip = false;
-    auto* model = owner ? owner->GetComponent<SkinnedModelComponent>() : nullptr;
+    auto* animator = owner ? owner->GetComponent<AnimatorComponent>() : nullptr;
 
     auto* blackboard = owner->GetComponent<CombatBlackBoard>();
     if (blackboard)
@@ -522,7 +522,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         }
         else if (m_config->lockMovementDirection || isDodgeState)
         {
-            ResolvedEvadePlan plan = ResolveEvadePlan(owner, blackboard, *m_config, model);
+            ResolvedEvadePlan plan = ResolveEvadePlan(owner, blackboard, *m_config, animator);
             m_isBackstep = plan.isBackstep;
             m_lockedDirection = plan.direction;
             blackboard->keepFacingTargetOnDodge = plan.keepFacingTarget;
@@ -568,9 +568,9 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     else
     {
         m_actualDuration = m_config->stateDuration;
-        if (model != nullptr && !resolvedAnim.empty())
+        if (animator != nullptr && !resolvedAnim.empty())
         {
-            float animDur = model->GetAnimationDuration(resolvedAnim);
+            float animDur = animator->GetAnimationDuration(resolvedAnim);
             if (m_actualDuration <= 0.0f)
             {
                 m_actualDuration = (animDur > 0.01f) ? animDur : 1.0f;
@@ -588,26 +588,22 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     }
     if (m_actualDuration <= 0.0f) m_actualDuration = 1.0f;
 
-    if (model != nullptr)
+    if (animator != nullptr)
     {
-        auto* animator = owner ? owner->GetComponent<AnimatorComponent>() : nullptr;
         const bool locomotionDriven = IsLocomotionDrivenState(*m_config);
-        if (animator != nullptr)
-        {
-            animator->SetLocomotionDriven(locomotionDriven);
-        }
+        animator->SetLocomotionDriven(locomotionDriven);
 
-        if (locomotionDriven && blackboard && animator != nullptr)
+        if (locomotionDriven && blackboard)
         {
             PushCombatLocomotionIntent(owner, blackboard, animator);
-            animator->DriveModel(model, 0.0f);
+            animator->DriveLocomotionImmediate(0.0f);
         }
         else
         {
             std::string primaryClip = resolvedAnim;
             if (m_config->useLocomotionBase && blackboard)
             {
-                primaryClip = SelectDynamicLocomotionClip(owner, blackboard, model, resolvedAnim);
+                primaryClip = SelectDynamicLocomotionClip(owner, blackboard, animator, resolvedAnim);
             }
             else if (blackboard &&
                      m_config->IsJumpState() &&
@@ -617,7 +613,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
                 static constexpr const char* kAxisSuffix[4] = { "_Fwd", "_Bwd", "_Left", "_Right" };
                 const int axis = ResolveLocomotionAxis(owner, blackboard);
                 const std::string dirClip = resolvedAnim + kAxisSuffix[axis];
-                if (model->HasAnimation(dirClip))
+                if (animator->HasAnimation(dirClip))
                 {
                     primaryClip = dirClip;
                 }
@@ -626,7 +622,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
 
             if (!primaryClip.empty())
             {
-                model->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+                animator->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
             }
         }
 
@@ -635,7 +631,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             const bool loopOverlay = m_config->overlayLoops || m_config->isLooping;
             HumanoidBone splitBone = HumanoidBone::Spine;
             SkeletonProfile::TryParseBoneName(m_config->overlaySplitBone, splitBone);
-            model->SetOverlayAnimation(
+            animator->SetOverlayAnimation(
                 m_config->secondaryAnimationName,
                 blendDuration,
                 loopOverlay,
@@ -645,7 +641,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         }
         else
         {
-            model->ClearOverlayAnimation(blendDuration);
+            animator->ClearOverlayAnimation(blendDuration);
         }
     }
 }
@@ -1129,15 +1125,12 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
             {
                 PushCombatLocomotionIntent(owner, blackboard, animator);
             }
-        }
-        else if (m_config->useLocomotionBase)
-        {
-            if (auto* model = owner->GetComponent<SkinnedModelComponent>())
+            else if (m_config->useLocomotionBase)
             {
-                const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, model, m_config->animationName);
-                if (!desiredBase.empty() && model->HasAnimation(desiredBase))
+                const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, animator, m_config->animationName);
+                if (!desiredBase.empty() && animator->HasAnimation(desiredBase))
                 {
-                    model->CrossfadeAnimation(desiredBase, 0.14f, false);
+                    animator->CrossfadeAnimation(desiredBase, 0.14f, false);
                 }
             }
         }
@@ -1171,8 +1164,8 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         {
             scaleY = std::max(0.0001f, tr->GetScale().y);
         }
-        auto* model = owner->GetComponent<SkinnedModelComponent>();
-        float rootDeltaY = model ? model->GetRootBoneLocalDeltaY() : 0.0f;
+        auto* animator = owner->GetComponent<AnimatorComponent>();
+        float rootDeltaY = animator ? animator->GetRootBoneLocalDeltaY() : 0.0f;
 
         for (const auto& mod : m_config->colliderModifiers)
         {

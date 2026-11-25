@@ -361,12 +361,9 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 		if (auto* animator = actor->GetComponent<AnimatorComponent>())
 		{
 			animator->SetLocomotionDriven(false);
-		}
-		if (auto* model = actor->GetComponent<SkinnedModelComponent>())
-		{
-			if (model->HasAnimation(introAnim))
+			if (animator->HasAnimation(introAnim))
 			{
-				model->ChangeAnimation(introAnim);
+				animator->ChangeAnimation(introAnim);
 			}
 		}
 	}
@@ -390,15 +387,12 @@ void HEIN::EncounterTriggerComponent::UnfreezeActorFromCinematic(
 
 	if (resetToIdleAnim)
 	{
-		if (auto* model = actor->GetComponent<SkinnedModelComponent>())
-		{
-			if (model->HasAnimation("Idle"))
-			{
-				model->ChangeAnimation("Idle");
-			}
-		}
 		if (auto* animator = actor->GetComponent<AnimatorComponent>())
 		{
+			if (animator->HasAnimation("Idle"))
+			{
+				animator->ChangeAnimation("Idle");
+			}
 			animator->SetLocomotionDriven(true);
 		}
 	}

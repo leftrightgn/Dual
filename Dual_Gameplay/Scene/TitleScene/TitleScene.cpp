@@ -12,6 +12,7 @@
 #include "../../External/Engine/Camera/ManualCameraMode.h"
 #include "../../External/Engine/Common/InputManager.h"
 #include "../../External/Engine/Common/json.hpp"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/LightComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -264,9 +265,12 @@ void TitleScene::OnEnter(GameContext& gameContext)
         if (auto* model = ghostAct->GetComponent<HEIN::SkinnedModelComponent>())
         {
             model->SetGhostMode(true);
-            if (model->HasAnimation("Anim0"))
+        }
+        if (auto* animator = ghostAct->GetComponent<HEIN::AnimatorComponent>())
+        {
+            if (animator->HasAnimation("Anim0"))
             {
-                model->ChangeAnimation("Anim0");
+                animator->ChangeAnimation("Anim0");
             }
         }
     }
@@ -275,11 +279,11 @@ void TitleScene::OnEnter(GameContext& gameContext)
     HEIN::Actor* playerAct = m_actorManager.GetActorByName(L"Player");
     if (playerAct)
     {
-        if (auto* model = playerAct->GetComponent<HEIN::SkinnedModelComponent>())
+        if (auto* animator = playerAct->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (model->HasAnimation("Anim0"))
+            if (animator->HasAnimation("Anim0"))
             {
-                model->ChangeAnimation("Anim0");
+                animator->ChangeAnimation("Anim0");
             }
         }
     }
@@ -340,6 +344,7 @@ void TitleScene::UnloadEditor(GameContext& gameContext)
 
 void TitleScene::SaveScene(GameContext& /*gameContext*/)
 {
+    HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
     const std::string serializedStr = m_actorManager.Serialize().dump(4);
     SceneFileHelper::WriteTextToPaths(
         serializedStr,
@@ -486,6 +491,7 @@ void TitleScene::Update(GameContext& gameContext)
         }
         else if (uiAction == HEIN::EditorAction::SavePressed)
         {
+            HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
             const std::string serializedStr = m_actorManager.Serialize().dump(4);
             SceneFileHelper::SaveJSONFileDialog(
                 gameContext.deviceResources.GetWindow(),
@@ -498,6 +504,7 @@ void TitleScene::Update(GameContext& gameContext)
         }
         else if (uiAction == HEIN::EditorAction::AutoSavePressed)
         {
+            HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
             const std::string serializedStr = m_actorManager.Serialize().dump(4);
             SceneFileHelper::WriteTextToPaths(
                 serializedStr,

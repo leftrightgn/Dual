@@ -2,10 +2,9 @@
 #include "EquipmentLoadoutComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "Components/CombatStateMachineComponent.h"
-#include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Common/StringUtils.h"
+#include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
-#include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
@@ -14,170 +13,14 @@
 #include "../../External/Engine/ImGui/imgui.h"
 #endif
 #include <algorithm>
-#include <cctype>
-#include <cmath>
 #include <cstdio>
 
 namespace HEIN
 {
-	// Ordered 1:1 with enum class HumanoidBone in SkeletonProfile.h for data-driven bone mapping and UI combos.
-	static constexpr const char* kHumanoidBoneNames[] =
-	{
-		"Hips",
-		"Spine",
-		"Spine1",
-		"Spine2",
-		"Neck",
-		"Head",
-		"HeadTop",
-		"LeftShoulder",
-		"LeftArm",
-		"LeftForeArm",
-		"LeftHand",
-		"RightShoulder",
-		"RightArm",
-		"RightForeArm",
-		"RightHand",
-		"LeftUpLeg",
-		"LeftLeg",
-		"LeftFoot",
-		"LeftToe",
-		"RightUpLeg",
-		"RightLeg",
-		"RightFoot",
-		"RightToe"
-	};
-	static constexpr int kHumanoidBoneCount = static_cast<int>(sizeof(kHumanoidBoneNames) / sizeof(kHumanoidBoneNames[0]));
-
-	static std::string ToLowerCopy(const std::string& value)
-	{
-		std::string lowered = value;
-		for (char& ch : lowered)
-		{
-			ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-		}
-		return lowered;
-	}
-
-	static int ResolveHumanoidBoneIndex(const std::string& boneName)
-	{
-		const std::string low = ToLowerCopy(boneName);
-		for (int i = 0; i < kHumanoidBoneCount; ++i)
-		{
-			if (ToLowerCopy(kHumanoidBoneNames[i]) == low)
-			{
-				return i;
-			}
-		}
-		return static_cast<int>(HumanoidBone::Spine);
-	}
-
-	static const char* GetHumanoidBoneNameSafe(int boneIndex)
-	{
-		if (boneIndex >= 0 && boneIndex < kHumanoidBoneCount)
-		{
-			return kHumanoidBoneNames[boneIndex];
-		}
-		return "Spine";
-	}
-
-	static void BoneOffsetsFromJson(const nlohmann::json& j, const char* key, std::vector<BoneRotationOffset>& outOffsets)
-	{
-		outOffsets.clear();
-		if (!j.contains(key) || !j[key].is_array()) return;
-		for (const auto& item : j[key])
-		{
-			if (!item.is_object()) continue;
-			BoneRotationOffset offset;
-			offset.bone = static_cast<HumanoidBone>(ResolveHumanoidBoneIndex(item.value("Bone", std::string("RightHand"))));
-			if (item.contains("RotationDeg") && item["RotationDeg"].is_array() && item["RotationDeg"].size() >= 3)
-			{
-				offset.rotationDeg = DirectX::SimpleMath::Vector3(
-					item["RotationDeg"][0].get<float>(),
-					item["RotationDeg"][1].get<float>(),
-					item["RotationDeg"][2].get<float>()
-				);
-			}
-			outOffsets.push_back(offset);
-		}
-	}
-
-	static nlohmann::json BoneOffsetsToJson(const std::vector<BoneRotationOffset>& offsets)
-	{
-		nlohmann::json arr = nlohmann::json::array();
-		for (const auto& offset : offsets)
-		{
-			nlohmann::json item;
-			item["Bone"] = GetHumanoidBoneNameSafe(static_cast<int>(offset.bone));
-			item["RotationDeg"] = { offset.rotationDeg.x, offset.rotationDeg.y, offset.rotationDeg.z };
-			arr.push_back(item);
-		}
-		return arr;
-	}
-
-	static DirectX::SimpleMath::Vector3 FindBoneOffsetOrZero(
-		const std::vector<BoneRotationOffset>& list,
-		HumanoidBone bone
+	static LoadoutEntry LoadoutEntryFromJson(
+		const nlohmann::json& j,
+		std::vector<StancePoseProfile>& outLegacyProfiles
 	)
-	{
-		for (const auto& item : list)
-		{
-			if (item.bone == bone) return item.rotationDeg;
-		}
-		return DirectX::SimpleMath::Vector3::Zero;
-	}
-
-	static bool ContainsBoneOffset(const std::vector<BoneRotationOffset>& list, HumanoidBone bone)
-	{
-		for (const auto& item : list)
-		{
-			if (item.bone == bone) return true;
-		}
-		return false;
-	}
-
-	// Blend per-bone local Euler offsets between locomotion speeds so Idle, Walk, and Run flow without pops.
-	static std::vector<BoneRotationOffset> BlendBoneOffsetLists(
-		const std::vector<BoneRotationOffset>& fromList,
-		const std::vector<BoneRotationOffset>& toList,
-		float alpha
-	)
-	{
-		if (&fromList == &toList || fromList == toList) return fromList;
-		if (alpha <= 0.001f) return fromList;
-		if (alpha >= 0.999f) return toList;
-
-		std::vector<BoneRotationOffset> result;
-		result.reserve(fromList.size() + toList.size());
-		for (const auto& item : fromList)
-		{
-			BoneRotationOffset blended;
-			blended.bone = item.bone;
-			blended.rotationDeg = DirectX::SimpleMath::Vector3::Lerp(
-				item.rotationDeg,
-				FindBoneOffsetOrZero(toList, item.bone),
-				alpha
-			);
-			result.push_back(blended);
-		}
-		for (const auto& item : toList)
-		{
-			if (!ContainsBoneOffset(fromList, item.bone))
-			{
-				BoneRotationOffset blended;
-				blended.bone = item.bone;
-				blended.rotationDeg = DirectX::SimpleMath::Vector3::Lerp(
-					DirectX::SimpleMath::Vector3::Zero,
-					item.rotationDeg,
-					alpha
-				);
-				result.push_back(blended);
-			}
-		}
-		return result;
-	}
-
-	static LoadoutEntry LoadoutEntryFromJson(const nlohmann::json& j)
 	{
 		LoadoutEntry entry;
 		entry.id = j.value("Id", std::string(""));
@@ -187,23 +30,33 @@ namespace HEIN
 		entry.keybindLabel = j.value("KeybindLabel", std::string(""));
 		entry.targetStateName = j.value("TargetStateName", std::string(""));
 		entry.animPrefix = j.value("AnimPrefix", std::string(""));
-		entry.stancePoseClip = j.value("StancePoseClip", std::string(""));
-		entry.stanceSplitBone = j.value("StanceSplitBone", std::string("Spine"));
-		entry.stanceWeight = std::clamp(j.value("StanceWeight", 0.85f), 0.0f, 1.0f);
-		entry.stanceAdditive = j.value("StanceAdditive", false);
-		entry.walkStanceClip = j.value("WalkStanceClip", std::string(""));
-		entry.walkStanceWeight = std::clamp(j.value("WalkStanceWeight", entry.stanceWeight), 0.0f, 1.0f);
-		entry.walkRefSpeed = std::max(0.5f, j.value("WalkRefSpeed", 12.0f));
-		entry.runStanceClip = j.value("RunStanceClip", std::string(""));
-		entry.runStanceWeight = std::clamp(j.value("RunStanceWeight", entry.stanceWeight), 0.0f, 1.0f);
-		entry.runOverlayClip = j.value("RunOverlayClip", std::string(""));
-		entry.runOverlaySplitBone = j.value("RunOverlaySplitBone", std::string("Spine1"));
-		entry.runOverlayWeight = std::clamp(j.value("RunOverlayWeight", 0.95f), 0.0f, 1.0f);
-		entry.runSpeedThreshold = std::max(0.0f, j.value("RunSpeedThreshold", 26.0f));
-		entry.runStanceWeightScale = std::clamp(j.value("RunStanceWeightScale", 0.0f), 0.0f, 1.0f);
-		BoneOffsetsFromJson(j, "StanceBoneOffsets", entry.stanceBoneOffsets);
-		BoneOffsetsFromJson(j, "WalkBoneOffsets", entry.walkBoneOffsets);
-		BoneOffsetsFromJson(j, "RunBoneOffsets", entry.runBoneOffsets);
+		entry.stanceProfileId = j.value("StanceProfileId", std::string(""));
+
+		// Auto-migrate legacy inline stance settings from older scene files onto AnimatorComponent in Start().
+		const std::string legacyIdleClip = j.value("StancePoseClip", std::string(""));
+		std::vector<BoneRotationOffset> legacyIdleOffsets;
+		BoneOffsetsFromJson(j, "StanceBoneOffsets", legacyIdleOffsets);
+		if (entry.stanceProfileId.empty() && (!legacyIdleClip.empty() || !legacyIdleOffsets.empty()))
+		{
+			StancePoseProfile prof;
+			prof.id = !entry.id.empty() ? entry.id : legacyIdleClip;
+			prof.splitBone = static_cast<HumanoidBone>(ResolveHumanoidBoneIndex(j.value("StanceSplitBone", std::string("Spine"))));
+			prof.isAdditive = j.value("StanceAdditive", false);
+			prof.walkRefSpeed = std::max(0.5f, j.value("WalkRefSpeed", 12.0f));
+			prof.runSpeedThreshold = std::max(prof.walkRefSpeed + 1.0f, j.value("RunSpeedThreshold", 26.0f));
+			prof.idle.clipName = legacyIdleClip;
+			prof.idle.weight = std::clamp(j.value("StanceWeight", 0.85f), 0.0f, 1.0f);
+			prof.idle.boneOffsets = std::move(legacyIdleOffsets);
+			prof.walk.clipName = j.value("WalkStanceClip", std::string(""));
+			prof.walk.weight = std::clamp(j.value("WalkStanceWeight", prof.idle.weight), 0.0f, 1.0f);
+			BoneOffsetsFromJson(j, "WalkBoneOffsets", prof.walk.boneOffsets);
+			prof.run.clipName = j.value("RunStanceClip", std::string(""));
+			prof.run.weight = std::clamp(j.value("RunStanceWeight", prof.idle.weight), 0.0f, 1.0f);
+			BoneOffsetsFromJson(j, "RunBoneOffsets", prof.run.boneOffsets);
+			entry.stanceProfileId = prof.id;
+			outLegacyProfiles.push_back(std::move(prof));
+		}
+
 		entry.drawAnimClip = j.value("DrawAnimClip", std::string(""));
 		entry.sheatheAnimClip = j.value("SheatheAnimClip", std::string(""));
 		entry.drawSplitBone = j.value("DrawSplitBone", std::string("Spine"));
@@ -243,23 +96,7 @@ namespace HEIN
 		j["KeybindLabel"] = entry.keybindLabel;
 		j["TargetStateName"] = entry.targetStateName;
 		j["AnimPrefix"] = entry.animPrefix;
-		j["StancePoseClip"] = entry.stancePoseClip;
-		j["StanceSplitBone"] = entry.stanceSplitBone;
-		j["StanceWeight"] = entry.stanceWeight;
-		j["StanceAdditive"] = entry.stanceAdditive;
-		j["WalkStanceClip"] = entry.walkStanceClip;
-		j["WalkStanceWeight"] = entry.walkStanceWeight;
-		j["WalkRefSpeed"] = entry.walkRefSpeed;
-		j["RunStanceClip"] = entry.runStanceClip;
-		j["RunStanceWeight"] = entry.runStanceWeight;
-		j["RunOverlayClip"] = entry.runOverlayClip;
-		j["RunOverlaySplitBone"] = entry.runOverlaySplitBone;
-		j["RunOverlayWeight"] = entry.runOverlayWeight;
-		j["RunSpeedThreshold"] = entry.runSpeedThreshold;
-		j["RunStanceWeightScale"] = entry.runStanceWeightScale;
-		j["StanceBoneOffsets"] = BoneOffsetsToJson(entry.stanceBoneOffsets);
-		j["WalkBoneOffsets"] = BoneOffsetsToJson(entry.walkBoneOffsets);
-		j["RunBoneOffsets"] = BoneOffsetsToJson(entry.runBoneOffsets);
+		j["StanceProfileId"] = entry.stanceProfileId;
 		j["DrawAnimClip"] = entry.drawAnimClip;
 		j["SheatheAnimClip"] = entry.sheatheAnimClip;
 		j["DrawSplitBone"] = entry.drawSplitBone;
@@ -280,16 +117,6 @@ namespace HEIN
 		return j;
 	}
 
-	int EquipmentLoadoutComponent::MapHumanoidBoneName(const std::string& boneName)
-	{
-		return ResolveHumanoidBoneIndex(boneName);
-	}
-
-	const char* EquipmentLoadoutComponent::HumanoidBoneToName(int boneIndex)
-	{
-		return GetHumanoidBoneNameSafe(boneIndex);
-	}
-
 	EquipmentLoadoutComponent::EquipmentLoadoutComponent(Actor* owner, ActorManager* actorManager)
 		: IComponent(owner)
 		, m_actorManager(actorManager)
@@ -300,7 +127,7 @@ namespace HEIN
 	{
 		if (!m_owner) return;
 		if (!m_blackboard) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
-		if (!m_model) m_model = m_owner->GetComponent<SkinnedModelComponent>();
+		if (!m_animator) m_animator = m_owner->GetComponent<AnimatorComponent>();
 		if (!m_stateMachine) m_stateMachine = m_owner->GetComponent<CombatStateMachineComponent>();
 		if (!m_health) m_health = m_owner->GetComponent<HealthComponent>();
 		if (m_blackboard && !m_hasCapturedDefaultGuard)
@@ -343,6 +170,18 @@ namespace HEIN
 	{
 		RefreshCachedComponents();
 		MigrateLegacyBlackboardSpells();
+
+		if (m_animator && !m_pendingLegacyStanceMigrations.empty())
+		{
+			for (const auto& prof : m_pendingLegacyStanceMigrations)
+			{
+				if (m_animator->FindStanceProfile(prof.id) == nullptr)
+				{
+					m_animator->AddOrUpdateStanceProfile(prof);
+				}
+			}
+			m_pendingLegacyStanceMigrations.clear();
+		}
 
 		for (auto& ch : m_channels)
 		{
@@ -463,9 +302,9 @@ namespace HEIN
 		SyncChannelProps("LeftHand", leftActive);
 
 		const LoadoutEntry* visualEntry = activeEntry ? activeEntry : (rightActive ? rightActive : leftActive);
-		if (m_model)
+		if (m_animator)
 		{
-			m_model->SetAnimPrefix(visualEntry ? visualEntry->animPrefix : "");
+			m_animator->SetAnimPrefix(visualEntry ? visualEntry->animPrefix : "");
 		}
 
 		// Only drive guard capability dynamically when at least one hand channel is configured.
@@ -486,7 +325,7 @@ namespace HEIN
 			}
 		}
 
-		UpdateStanceAndSwapLayers();
+		SyncStanceDriver();
 	}
 
 	void EquipmentLoadoutComponent::StartDrawPhase(const LoadoutChannel& channel, int targetIdx)
@@ -500,22 +339,22 @@ namespace HEIN
 		}
 
 		const LoadoutEntry& nextEntry = channel.entries[targetIdx];
-		if (!nextEntry.drawAnimClip.empty() && m_model && m_model->HasAnimation(nextEntry.drawAnimClip))
+		if (!nextEntry.drawAnimClip.empty() && m_animator && m_animator->HasAnimation(nextEntry.drawAnimClip))
 		{
 			m_swapPhase = SwapPhase::Drawing;
 			m_swapChannelKey = channel.key;
 			m_swapTargetIndex = targetIdx;
 			m_swapSocketSwapped = false;
 			m_visualActiveChannelKey = channel.key;
-			m_model->ClearPoseLayer("WeaponStance", 0.10f);
-			m_model->ClearPoseLayer("WeaponRunOverlay", 0.10f);
-			m_model->SetPoseLayer(
+			m_animator->SetStanceSuppressed(true);
+			m_animator->ClearPoseLayer("WeaponStance", 0.10f);
+			m_animator->SetPoseLayer(
 				"WeaponSwap",
 				nextEntry.drawAnimClip,
 				1.0f,
 				0.10f,
 				false,
-				static_cast<HumanoidBone>(MapHumanoidBoneName(nextEntry.drawSplitBone)),
+				static_cast<HumanoidBone>(ResolveHumanoidBoneIndex(nextEntry.drawSplitBone)),
 				20,
 				false,
 				true
@@ -553,10 +392,9 @@ namespace HEIN
 			}
 		}
 
-		if (m_model)
+		if (m_animator)
 		{
-			m_model->ClearPoseLayer("WeaponSwap", 0.08f);
-			m_model->ClearPoseLayer("WeaponRunOverlay", 0.08f);
+			m_animator->ClearPoseLayer("WeaponSwap", 0.08f);
 		}
 		m_swapPhase = SwapPhase::Idle;
 		m_swapFromIndex = -1;
@@ -565,136 +403,24 @@ namespace HEIN
 		SyncEquippedVisuals(true);
 	}
 
-	void EquipmentLoadoutComponent::UpdateStanceAndSwapLayers(bool snapImmediate, float deltaTime)
+	void EquipmentLoadoutComponent::SyncStanceDriver()
 	{
-		if (!m_model) return;
+		if (!m_animator) return;
 
 		const LoadoutEntry* activeEntry = GetActiveEntry(m_visualActiveChannelKey);
 		if (!activeEntry) activeEntry = GetActiveEntry("RightHand");
 		if (!activeEntry) activeEntry = GetActiveEntry("LeftHand");
 
-		if (!activeEntry)
+		if (!activeEntry || activeEntry->stanceProfileId.empty())
 		{
-			const float clearBlend = snapImmediate ? 0.0f : 0.16f;
-			m_model->ClearPoseLayer("WeaponStance", clearBlend);
-			m_model->ClearPoseLayer("WeaponRunOverlay", clearBlend);
+			m_animator->SetActiveStance("");
+			m_animator->SetStanceSuppressed(false);
 			return;
 		}
 
 		const bool combatBlocked = (m_swapPhase != SwapPhase::Idle || IsCombatBusyOrRestricted());
-
-		// Resolve target Idle -> Walk -> Run blend factors from editor preview override or live locomotion velocity.
-		float targetWalk = 0.0f;
-		float targetRun = 0.0f;
-		if (m_stancePreviewMode == StancePreviewMode::Walk)
-		{
-			targetWalk = 1.0f;
-		}
-		else if (m_stancePreviewMode == StancePreviewMode::Run)
-		{
-			targetWalk = 1.0f;
-			targetRun = 1.0f;
-		}
-		else if (m_stancePreviewMode == StancePreviewMode::Auto && m_blackboard && m_blackboard->isGrounded)
-		{
-			const bool hasMoveIntent = (m_blackboard->moveIntent.LengthSquared() > 0.01f);
-			const float horizSpeed = std::sqrt(
-				m_blackboard->currentVelocity.x * m_blackboard->currentVelocity.x +
-				m_blackboard->currentVelocity.z * m_blackboard->currentVelocity.z
-			);
-			const float walkRef = std::max(0.5f, activeEntry->walkRefSpeed);
-			const float runThresh = std::max(walkRef + 1.0f, activeEntry->runSpeedThreshold);
-			const bool activeSprint = m_blackboard->isSprinting && hasMoveIntent && m_blackboard->HasAvailableStamina();
-
-			targetWalk = (hasMoveIntent || horizSpeed > 1.0f) ? std::clamp(horizSpeed / walkRef, 0.0f, 1.0f) : 0.0f;
-			targetRun = activeSprint
-				? 1.0f
-				: (hasMoveIntent ? std::clamp((horizSpeed - walkRef) / (runThresh - walkRef), 0.0f, 1.0f) : 0.0f);
-		}
-
-		if (snapImmediate || deltaTime <= 0.0f || m_stancePreviewMode != StancePreviewMode::Auto)
-		{
-			m_smoothedWalkAlpha = targetWalk;
-			m_smoothedRunAlpha = targetRun;
-		}
-		else
-		{
-			const float smoothAlpha = 1.0f - std::exp(-10.0f * deltaTime);
-			m_smoothedWalkAlpha += (targetWalk - m_smoothedWalkAlpha) * smoothAlpha;
-			m_smoothedRunAlpha += (targetRun - m_smoothedRunAlpha) * smoothAlpha;
-		}
-
-		const bool canOverlayRun = !combatBlocked &&
-			(targetRun >= 0.5f) &&
-			!activeEntry->runOverlayClip.empty() &&
-			m_model->HasAnimation(activeEntry->runOverlayClip);
-
-		if (canOverlayRun && activeEntry->runOverlayWeight > 0.001f)
-		{
-			m_model->SetPoseLayer(
-				"WeaponRunOverlay",
-				activeEntry->runOverlayClip,
-				activeEntry->runOverlayWeight,
-				snapImmediate ? 0.0f : 0.15f,
-				true,
-				static_cast<HumanoidBone>(MapHumanoidBoneName(activeEntry->runOverlaySplitBone)),
-				15,
-				false,
-				false
-			);
-			m_model->SetPoseLayerBoneOffsets("WeaponRunOverlay", activeEntry->runBoneOffsets);
-		}
-		else
-		{
-			m_model->ClearPoseLayer("WeaponRunOverlay", snapImmediate ? 0.0f : 0.16f);
-		}
-
-		// Select optional per-state stance clip override and smoothly interpolate weights and bone offsets across Idle -> Walk -> Run.
-		const std::string& idleClip = activeEntry->stancePoseClip;
-		const std::string& walkClip = (!activeEntry->walkStanceClip.empty() && m_model->HasAnimation(activeEntry->walkStanceClip))
-			? activeEntry->walkStanceClip
-			: idleClip;
-		const std::string& runClip = (!activeEntry->runStanceClip.empty() && m_model->HasAnimation(activeEntry->runStanceClip))
-			? activeEntry->runStanceClip
-			: walkClip;
-		const std::string& selectedClip = (m_smoothedRunAlpha >= 0.5f)
-			? runClip
-			: ((m_smoothedWalkAlpha >= 0.5f) ? walkClip : idleClip);
-
-		const float idleToWalkW = activeEntry->stanceWeight + (activeEntry->walkStanceWeight - activeEntry->stanceWeight) * m_smoothedWalkAlpha;
-		const float blendedStateW = idleToWalkW + (activeEntry->runStanceWeight - idleToWalkW) * m_smoothedRunAlpha;
-		const float stanceScale = canOverlayRun ? activeEntry->runStanceWeightScale : 1.0f;
-		const bool hasValidStanceClip = !selectedClip.empty() && m_model->HasAnimation(selectedClip);
-		const float desiredWeight = (combatBlocked || !hasValidStanceClip)
-			? 0.0f
-			: (blendedStateW * stanceScale);
-
-		if (desiredWeight <= 0.001f)
-		{
-			const float clearTime = snapImmediate ? 0.0f : (combatBlocked ? 0.10f : 0.15f);
-			m_model->ClearPoseLayer("WeaponStance", clearTime);
-		}
-		else
-		{
-			const auto& idleOffsets = activeEntry->stanceBoneOffsets;
-			const auto& walkOffsets = activeEntry->walkBoneOffsets.empty() ? idleOffsets : activeEntry->walkBoneOffsets;
-			const auto& runOffsets = activeEntry->runBoneOffsets.empty() ? walkOffsets : activeEntry->runBoneOffsets;
-			const std::vector<BoneRotationOffset> idleWalkOffsets = BlendBoneOffsetLists(idleOffsets, walkOffsets, m_smoothedWalkAlpha);
-			const std::vector<BoneRotationOffset> finalOffsets = BlendBoneOffsetLists(idleWalkOffsets, runOffsets, m_smoothedRunAlpha);
-
-			m_model->SetPoseLayer(
-				"WeaponStance",
-				selectedClip,
-				desiredWeight,
-				snapImmediate ? 0.0f : 0.18f,
-				true,
-				static_cast<HumanoidBone>(MapHumanoidBoneName(activeEntry->stanceSplitBone)),
-				10,
-				activeEntry->stanceAdditive,
-				false
-			);
-			m_model->SetPoseLayerBoneOffsets("WeaponStance", finalOffsets);
-		}
+		m_animator->SetActiveStance(activeEntry->stanceProfileId);
+		m_animator->SetStanceSuppressed(combatBlocked);
 	}
 
 	void EquipmentLoadoutComponent::Update(float deltaTime)
@@ -730,7 +456,7 @@ namespace HEIN
 			}
 		}
 
-		if (m_swapPhase != SwapPhase::Idle && m_model)
+		if (m_swapPhase != SwapPhase::Idle && m_animator)
 		{
 			if (IsCombatBusyOrRestricted())
 			{
@@ -745,8 +471,8 @@ namespace HEIN
 				return;
 			}
 
-			const float normT = m_model->GetPoseLayerNormalizedTime("WeaponSwap");
-			const bool finished = m_model->IsPoseLayerFinished("WeaponSwap");
+			const float normT = m_animator->GetPoseLayerNormalizedTime("WeaponSwap");
+			const bool finished = m_animator->IsPoseLayerFinished("WeaponSwap");
 
 			if (m_swapPhase == SwapPhase::Sheathing)
 			{
@@ -764,13 +490,13 @@ namespace HEIN
 						{
 							UpdateChildAttachment(fromEntry, false);
 						}
-						m_model->ClearPoseLayer("WeaponSwap", 0.10f);
+						m_animator->ClearPoseLayer("WeaponSwap", 0.10f);
 						StartDrawPhase(*ch, m_swapTargetIndex);
 					}
 				}
 				else
 				{
-					m_model->ClearPoseLayer("WeaponSwap", 0.10f);
+					m_animator->ClearPoseLayer("WeaponSwap", 0.10f);
 					StartDrawPhase(*ch, m_swapTargetIndex);
 				}
 			}
@@ -790,7 +516,7 @@ namespace HEIN
 						{
 							UpdateChildAttachment(toEntry, true);
 						}
-						m_model->ClearPoseLayer("WeaponSwap", 0.12f);
+						m_animator->ClearPoseLayer("WeaponSwap", 0.12f);
 						m_swapPhase = SwapPhase::Idle;
 						m_swapFromIndex = -1;
 						m_swapTargetIndex = -1;
@@ -805,7 +531,7 @@ namespace HEIN
 			}
 		}
 
-		UpdateStanceAndSwapLayers(false, deltaTime);
+		SyncStanceDriver();
 	}
 
 	LoadoutChannel* EquipmentLoadoutComponent::FindChannelMutable(const std::string& channelKey)
@@ -873,10 +599,10 @@ namespace HEIN
 			m_blackboard->activeSpellIndex = wrapped;
 		}
 
-		// Trigger timed Draw/Sheathe only when this entry drives a physical weapon prop, stance pose, or prefix.
+		// Trigger timed Draw/Sheathe only when this entry drives a physical weapon prop, stance profile, or prefix.
 		const bool drivesEquipment =
 			!fromEntry.attachedChildTag.empty() || !toEntry.attachedChildTag.empty() ||
-			!fromEntry.stancePoseClip.empty() || !toEntry.stancePoseClip.empty() ||
+			!fromEntry.stanceProfileId.empty() || !toEntry.stanceProfileId.empty() ||
 			!fromEntry.sheatheAnimClip.empty() || !toEntry.drawAnimClip.empty() ||
 			!fromEntry.animPrefix.empty() || !toEntry.animPrefix.empty();
 		if (!drivesEquipment) return;
@@ -906,22 +632,22 @@ namespace HEIN
 
 		if (!fromEntry.attachedChildTag.empty() &&
 			!fromEntry.sheatheAnimClip.empty() &&
-			m_model && m_model->HasAnimation(fromEntry.sheatheAnimClip))
+			m_animator && m_animator->HasAnimation(fromEntry.sheatheAnimClip))
 		{
 			m_swapPhase = SwapPhase::Sheathing;
 			m_swapChannelKey = channelKey;
 			m_swapFromIndex = prevIdx;
 			m_swapTargetIndex = wrapped;
 			m_swapSocketSwapped = false;
-			m_model->ClearPoseLayer("WeaponStance", 0.10f);
-			m_model->ClearPoseLayer("WeaponRunOverlay", 0.10f);
-			m_model->SetPoseLayer(
+			m_animator->SetStanceSuppressed(true);
+			m_animator->ClearPoseLayer("WeaponStance", 0.10f);
+			m_animator->SetPoseLayer(
 				"WeaponSwap",
 				fromEntry.sheatheAnimClip,
 				1.0f,
 				0.10f,
 				false,
-				static_cast<HumanoidBone>(MapHumanoidBoneName(fromEntry.drawSplitBone)),
+				static_cast<HumanoidBone>(ResolveHumanoidBoneIndex(fromEntry.drawSplitBone)),
 				20,
 				false,
 				true
@@ -1085,19 +811,19 @@ namespace HEIN
 	void EquipmentLoadoutComponent::SyncEquippedVisuals(bool instant)
 	{
 		RefreshCachedComponents();
-		if (instant && m_model)
-		{
-			m_model->ClearPoseLayer("WeaponRunOverlay", 0.0f);
-		}
 		if (instant && m_swapPhase != SwapPhase::Idle)
 		{
-			if (m_model) m_model->ClearPoseLayer("WeaponSwap", 0.0f);
+			if (m_animator) m_animator->ClearPoseLayer("WeaponSwap", 0.0f);
 			m_swapPhase = SwapPhase::Idle;
 			m_swapFromIndex = -1;
 			m_swapTargetIndex = -1;
 			m_swapSocketSwapped = false;
 		}
 		ApplyEntryVisualsImmediate(GetActiveEntry(m_visualActiveChannelKey));
+		if (instant && m_animator)
+		{
+			m_animator->EvaluateImmediate();
+		}
 	}
 
 	void EquipmentLoadoutComponent::ResetRuntimeState()
@@ -1115,8 +841,6 @@ namespace HEIN
 		}
 		m_alertFlashTimer = 0.0f;
 		m_alertChannelKey.clear();
-		m_smoothedWalkAlpha = 0.0f;
-		m_smoothedRunAlpha = 0.0f;
 		SyncEquippedVisuals(true);
 	}
 
@@ -1146,6 +870,7 @@ namespace HEIN
 	{
 		IComponent::Deserialize(data);
 		m_channels.clear();
+		m_pendingLegacyStanceMigrations.clear();
 		m_swapPhase = SwapPhase::Idle;
 		m_swapFromIndex = -1;
 		m_swapTargetIndex = -1;
@@ -1162,7 +887,7 @@ namespace HEIN
 				{
 					for (const auto& ej : cj["Entries"])
 					{
-						ch.entries.push_back(LoadoutEntryFromJson(ej));
+						ch.entries.push_back(LoadoutEntryFromJson(ej, m_pendingLegacyStanceMigrations));
 					}
 				}
 				ch.activeIndex = ch.entries.empty()
@@ -1196,135 +921,16 @@ namespace HEIN
 			SyncEquippedVisuals(true);
 			poseEdited = true;
 		}
-		int previewMode = static_cast<int>(m_stancePreviewMode);
-		const char* previewModes[] = { "Auto (Gameplay)", "Idle", "Walk", "Run" };
-		ImGui::SetNextItemWidth(160.0f);
-		if (ImGui::Combo("Preview Stance Pose", &previewMode, previewModes, 4))
-		{
-			m_stancePreviewMode = static_cast<StancePreviewMode>(std::clamp(previewMode, 0, 3));
-			poseEdited = true;
-		}
 
 		auto EditBoneCombo = [&](const char* label, std::string& boneName) -> bool
 		{
 			int currentIdx = ResolveHumanoidBoneIndex(boneName);
 			if (ImGui::Combo(label, &currentIdx, kHumanoidBoneNames, kHumanoidBoneCount))
 			{
-				boneName = GetHumanoidBoneNameSafe(currentIdx);
+				boneName = GetHumanoidBoneName(currentIdx);
 				return true;
 			}
 			return false;
-		};
-
-		auto EditBoneOffsetsSection = [&](
-			const char* sectionLabel,
-			std::vector<BoneRotationOffset>& offsets,
-			const char* copyLabelA = nullptr,
-			const std::vector<BoneRotationOffset>* copySourceA = nullptr,
-			const char* copyLabelB = nullptr,
-			const std::vector<BoneRotationOffset>* copySourceB = nullptr
-		) -> bool
-		{
-			bool changed = false;
-			ImGui::PushID(sectionLabel);
-			if (ImGui::TreeNode(sectionLabel))
-			{
-				if (ImGui::SmallButton("+ Add Bone Offset"))
-				{
-					BoneRotationOffset added;
-					added.bone = HumanoidBone::RightHand;
-					offsets.push_back(added);
-					changed = true;
-				}
-				ImGui::SameLine();
-				if (ImGui::SmallButton("+ Right Arm Chain"))
-				{
-					const HumanoidBone chain[] =
-					{
-						HumanoidBone::RightShoulder,
-						HumanoidBone::RightArm,
-						HumanoidBone::RightForeArm,
-						HumanoidBone::RightHand
-					};
-					for (HumanoidBone targetBone : chain)
-					{
-						bool exists = false;
-						for (const auto& existing : offsets)
-						{
-							if (existing.bone == targetBone)
-							{
-								exists = true;
-								break;
-							}
-						}
-						if (!exists)
-						{
-							BoneRotationOffset added;
-							added.bone = targetBone;
-							offsets.push_back(added);
-							changed = true;
-						}
-					}
-				}
-				if (copyLabelA && copySourceA)
-				{
-					ImGui::SameLine();
-					if (ImGui::SmallButton(copyLabelA))
-					{
-						offsets = *copySourceA;
-						changed = true;
-					}
-				}
-				if (copyLabelB && copySourceB)
-				{
-					ImGui::SameLine();
-					if (ImGui::SmallButton(copyLabelB))
-					{
-						offsets = *copySourceB;
-						changed = true;
-					}
-				}
-
-				int removeOffsetIdx = -1;
-				for (size_t oi = 0; oi < offsets.size(); ++oi)
-				{
-					BoneRotationOffset& off = offsets[oi];
-					ImGui::PushID(static_cast<int>(oi));
-					int bIdx = static_cast<int>(off.bone);
-					ImGui::SetNextItemWidth(125.0f);
-					if (ImGui::Combo("##Bone", &bIdx, kHumanoidBoneNames, kHumanoidBoneCount))
-					{
-						off.bone = static_cast<HumanoidBone>(bIdx);
-						changed = true;
-					}
-					ImGui::SameLine();
-					ImGui::SetNextItemWidth(190.0f);
-					if (ImGui::DragFloat3("##Deg", &off.rotationDeg.x, 0.5f, -180.0f, 180.0f, "%.1f deg"))
-					{
-						changed = true;
-					}
-					ImGui::SameLine();
-					if (ImGui::SmallButton("Zero"))
-					{
-						off.rotationDeg = DirectX::SimpleMath::Vector3::Zero;
-						changed = true;
-					}
-					ImGui::SameLine();
-					if (ImGui::SmallButton("X"))
-					{
-						removeOffsetIdx = static_cast<int>(oi);
-					}
-					ImGui::PopID();
-				}
-				if (removeOffsetIdx >= 0)
-				{
-					offsets.erase(offsets.begin() + removeOffsetIdx);
-					changed = true;
-				}
-				ImGui::TreePop();
-			}
-			ImGui::PopID();
-			return changed;
 		};
 
 		for (size_t ci = 0; ci < m_channels.size(); ++ci)
@@ -1376,39 +982,37 @@ namespace HEIN
 						EditStr("Icon Texture", e.iconTexPath);
 						EditStr("Target State", e.targetStateName);
 						EditStr("Anim Prefix", e.animPrefix);
-						if (EditBoneCombo("Stance Split Bone", e.stanceSplitBone)) poseEdited = true;
-						if (ImGui::Checkbox("Stance Additive", &e.stanceAdditive)) poseEdited = true;
-						if (ImGui::DragFloat("Walk Ref Speed", &e.walkRefSpeed, 0.25f, 0.5f, 60.0f)) poseEdited = true;
-						if (ImGui::DragFloat("Run Speed Threshold", &e.runSpeedThreshold, 0.5f, 0.0f, 100.0f)) poseEdited = true;
+						if (EditStr("Stance Profile Id", e.stanceProfileId)) poseEdited = true;
 
-						ImGui::Separator();
-						ImGui::TextUnformatted("Idle Stance");
-						if (EditStr("Idle Stance Clip", e.stancePoseClip)) poseEdited = true;
-						if (ImGui::SliderFloat("Idle Stance Weight", &e.stanceWeight, 0.0f, 1.0f)) poseEdited = true;
-						if (EditBoneOffsetsSection("Idle Hand/Arm Bone Offsets", e.stanceBoneOffsets)) poseEdited = true;
-
-						ImGui::Separator();
-						ImGui::TextUnformatted("Walk Stance");
-						if (EditStr("Walk Stance Clip (optional)", e.walkStanceClip)) poseEdited = true;
-						if (ImGui::SliderFloat("Walk Stance Weight", &e.walkStanceWeight, 0.0f, 1.0f)) poseEdited = true;
-						if (EditBoneOffsetsSection("Walk Hand/Arm Bone Offsets", e.walkBoneOffsets, "Copy From Idle", &e.stanceBoneOffsets)) poseEdited = true;
-
-						ImGui::Separator();
-						ImGui::TextUnformatted("Run Stance");
-						if (EditStr("Run Stance Clip (optional)", e.runStanceClip)) poseEdited = true;
-						if (ImGui::SliderFloat("Run Stance Weight", &e.runStanceWeight, 0.0f, 1.0f)) poseEdited = true;
-						if (EditBoneOffsetsSection("Run Hand/Arm Bone Offsets", e.runBoneOffsets, "Copy From Idle", &e.stanceBoneOffsets, "Copy From Walk", &e.walkBoneOffsets)) poseEdited = true;
-
-						if (ImGui::TreeNode("Advanced: Run Upper-Body Overlay"))
+						if (m_animator)
 						{
-							if (EditStr("Run Overlay Clip", e.runOverlayClip)) poseEdited = true;
-							if (EditBoneCombo("Run Overlay Split Bone", e.runOverlaySplitBone)) poseEdited = true;
-							if (ImGui::SliderFloat("Run Overlay Weight", &e.runOverlayWeight, 0.0f, 1.0f)) poseEdited = true;
-							if (ImGui::SliderFloat("Run Stance Weight Scale", &e.runStanceWeightScale, 0.0f, 1.0f)) poseEdited = true;
-							ImGui::TreePop();
+							const auto& profiles = m_animator->GetStanceProfiles();
+							if (!profiles.empty())
+							{
+								const char* previewLabel = e.stanceProfileId.empty() ? "[None]" : e.stanceProfileId.c_str();
+								if (ImGui::BeginCombo("Pick Animator Stance", previewLabel))
+								{
+									const bool isNone = e.stanceProfileId.empty();
+									if (ImGui::Selectable("[None]", isNone))
+									{
+										e.stanceProfileId.clear();
+										poseEdited = true;
+									}
+									for (const auto& prof : profiles)
+									{
+										const bool selected = (e.stanceProfileId == prof.id);
+										if (ImGui::Selectable(prof.id.c_str(), selected))
+										{
+											e.stanceProfileId = prof.id;
+											poseEdited = true;
+										}
+									}
+									ImGui::EndCombo();
+								}
+							}
 						}
-						ImGui::Separator();
 
+						ImGui::Separator();
 						EditStr("Draw Clip", e.drawAnimClip);
 						EditStr("Sheathe Clip", e.sheatheAnimClip);
 						EditBoneCombo("Draw Split Bone", e.drawSplitBone);
@@ -1449,14 +1053,11 @@ namespace HEIN
 			ImGui::PopID();
 		}
 
-		// Snap-evaluate pose layers immediately so tweaks show in the viewport even when the Editor is paused.
-		if (poseEdited)
+		// Snap-evaluate stance immediately so loadout tweaks reflect in the paused Editor viewport.
+		if (poseEdited && m_animator)
 		{
-			UpdateStanceAndSwapLayers(true, 0.0f);
-			if (m_model)
-			{
-				m_model->Update(0.0f);
-			}
+			SyncStanceDriver();
+			m_animator->EvaluateImmediate();
 		}
 	}
 #else
