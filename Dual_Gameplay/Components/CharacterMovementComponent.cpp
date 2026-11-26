@@ -159,6 +159,13 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	{
 		m_blackboard->isGrounded = m_rigidBody->IsGrounded();
 	}
+	// Derive blackboard speed directly from configurable Walk/Run gait speeds for actors without a combat state machine.
+	if (m_useGaitSpeeds)
+	{
+		const bool hasMove = (m_blackboard->moveIntent.LengthSquared() > 0.01f);
+		const bool sprintActive = hasMove && m_blackboard->isSprinting && m_blackboard->HasAvailableStamina();
+		m_blackboard->currentSpeed = hasMove ? (sprintActive ? m_runSpeed : m_walkSpeed) : 0.0f;
+	}
 
 	// Pull root-motion state from AnimatorComponent (when an attached SkinnedModelComponent is visible) into CombatBlackBoard.
 	if (!m_animator && m_owner)
@@ -453,6 +460,12 @@ void HEIN::CharacterMovementComponent::OnInspectorGUI(GameContext& /*gameContext
 		ImGui::DragFloat("Min Lock-On Turn Distance", &m_minLockOnTurnDistance, 0.1f, 0.0f, 15.0f);
 		ImGui::DragFloat("Stop Friction", &m_stopFriction, 0.5f, 1.0f, 80.0f);
 		ImGui::SliderFloat("Idle Turn Rate Scale", &m_idleTurnRateScale, 0.0f, 1.0f);
+		ImGui::Checkbox("Use Gait Speeds", &m_useGaitSpeeds);
+		if (m_useGaitSpeeds)
+		{
+			ImGui::DragFloat("Walk Speed", &m_walkSpeed, 0.5f, 1.0f, 150.0f);
+			ImGui::DragFloat("Run Speed", &m_runSpeed, 0.5f, 1.0f, 200.0f);
+		}
 	}
 }
 #else
@@ -474,6 +487,9 @@ nlohmann::json HEIN::CharacterMovementComponent::Serialize()
 	data["StrafeWhileLockedOn"] = m_strafeWhileLockedOn;
 	data["FaceMoveDirectionOnSprint"] = m_faceMoveDirectionOnSprint;
 	data["MinLockOnTurnDistance"] = m_minLockOnTurnDistance;
+	data["UseGaitSpeeds"] = m_useGaitSpeeds;
+	data["WalkSpeed"] = m_walkSpeed;
+	data["RunSpeed"] = m_runSpeed;
 	return data;
 }
 
@@ -492,5 +508,8 @@ void HEIN::CharacterMovementComponent::Deserialize(const nlohmann::json& data)
 	if (data.contains("StrafeWhileLockedOn")) m_strafeWhileLockedOn = data["StrafeWhileLockedOn"];
 	if (data.contains("FaceMoveDirectionOnSprint")) m_faceMoveDirectionOnSprint = data["FaceMoveDirectionOnSprint"];
 	if (data.contains("MinLockOnTurnDistance")) m_minLockOnTurnDistance = data["MinLockOnTurnDistance"];
+	if (data.contains("UseGaitSpeeds")) m_useGaitSpeeds = data["UseGaitSpeeds"];
+	if (data.contains("WalkSpeed")) m_walkSpeed = data["WalkSpeed"];
+	if (data.contains("RunSpeed")) m_runSpeed = data["RunSpeed"];
 }
 } // namespace HEIN

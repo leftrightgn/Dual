@@ -69,6 +69,9 @@ namespace HEIN
 		bool m_strafeWhileLockedOn = true;
 		bool m_faceMoveDirectionOnSprint = true;
 		float m_minLockOnTurnDistance = 2.5f;
+		bool m_useGaitSpeeds = false;
+		float m_walkSpeed = 20.0f;
+		float m_runSpeed = 50.0f;
 
 	private:
 		void ApplyEffectiveVelocityToPhysics(float deltaTime, const DirectX::SimpleMath::Vector3& effectiveVelocity);
@@ -121,6 +124,15 @@ namespace HEIN
 
 		float GetIdleTurnRateScale() const { return m_idleTurnRateScale; }
 		void SetIdleTurnRateScale(float scale) { m_idleTurnRateScale = scale; }
+
+		bool GetUseGaitSpeeds() const { return m_useGaitSpeeds; }
+		void SetUseGaitSpeeds(bool enable) { m_useGaitSpeeds = enable; }
+
+		float GetWalkSpeed() const { return m_walkSpeed; }
+		void SetWalkSpeed(float speed) { m_walkSpeed = speed; }
+
+		float GetRunSpeed() const { return m_runSpeed; }
+		void SetRunSpeed(float speed) { m_runSpeed = speed; }
 
 		void OnInspectorGUI(GameContext& gameContext) override;
 

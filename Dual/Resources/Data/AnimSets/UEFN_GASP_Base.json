@@ -1,0 +1,1014 @@
+{
+    "rigProfile": "UnrealMannequin",
+    "sourceSkeletonModel": "Resources/Models/uefn_mannequin/SKM_UEFN_Mannequin.sdkmesh",
+    "animations": [
+        {
+            "Name": "Idle_turn_left",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle_turn_left.sdkmesh_anim"
+        },
+        {
+            "Name": "Idle_turn_right",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle_turn_right.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v01",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v01.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v02",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v02.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v03",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v03.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v04",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v04.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v05",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v05.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v06",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v06.sdkmesh_anim"
+        },
+        {
+            "Name": "Idle",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Fwd.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_045_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_045_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_045_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_045_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_090_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_090_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_090_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_090_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_135_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_135_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_135_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_135_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_180_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_180_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Turn_180_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Turn_180_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Run_to_Walk_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Walk_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Run_to_Walk_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Walk_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Sprint_to_Walk_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Walk_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Sprint_to_Walk_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Walk_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Small_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Small_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Small_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Small_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Tight_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Tight_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Tight_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Tight_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Wide_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Wide_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Arc_F_Wide_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Wide_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_B",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_B.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_BL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_BL.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_BR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_BR.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Fwd",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Fwd.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_FL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_FL.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_FR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_FR.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_F_L_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_F_L_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_F_R_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_F_R_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_LL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LL.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_LR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LR.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_LR_offset",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LR_offset.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_RL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RL.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_RR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RR.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Loop_RR_offset",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RR_offset.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_BL_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BL_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_BL_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BL_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_BR_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BR_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_BR_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BR_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_B_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_B_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_B_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_B_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_FL_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FL_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_FL_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FL_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_FR_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FR_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_FR_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FR_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_F_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_F_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_F_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_F_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_LL_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LL_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_LL_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LL_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_LR_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LR_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_LR_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LR_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_RL_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RL_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_RL_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RL_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_RR_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RR_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Pivot_RR_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RR_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Start_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Start_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Stop_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_045_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_045_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_045_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_045_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_135_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_135_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_135_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_135_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_L_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_045_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_045_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_045_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_045_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_135_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_135_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_135_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_135_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Walk_Turn_R_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Small_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Small_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Small_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Small_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Tight_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Tight_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Tight_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Tight_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Wide_L",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Wide_L.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Arc_Wide_R",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Arc_Wide_R.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_B",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_B.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_BL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_BL.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_BR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_BR.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_F",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_F.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_FL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_FL.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_FR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_FR.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_F_L_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_F_L_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_F_R_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_F_R_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_LL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_LL.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_LR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_LR.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_LR_offset",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_LR_offset.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_RL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_RL.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_RR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_RR.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_RR_offset",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_RR_offset.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_Strafe_BR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_Strafe_BR.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Loop_Strafe_FL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Loop_Strafe_FL.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_BL_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BL_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_BL_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BL_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_BR_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BR_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_BR_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BR_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_B_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_B_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_B_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_B_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_FL_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FL_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_FL_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FL_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_FR_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FR_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_FR_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FR_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_F_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_F_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_F_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_F_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_LL_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LL_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_LL_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LL_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_LR_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LR_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_LR_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LR_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_RL_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RL_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_RL_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RL_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_RR_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RR_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Pivot_RR_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RR_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Start_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Start_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_BL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_BL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_BL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_BL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_BR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_BR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_BR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_BR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_B_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_B_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_B_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_B_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_LL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_LL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_LL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_LL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_LR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_LR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_LR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_LR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_RL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_RL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_RL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_RL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_RR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_RR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Stop_RR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Stop_RR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_045_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_045_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_045_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_045_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_135_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_135_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_135_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_135_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_L_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_045_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_045_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_045_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_045_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_135_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_135_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_135_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_135_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Run_Turn_R_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Sprint_to_Run_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Run_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Sprint_to_Run_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Run_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Walk_to_Run_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Run_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Walk_to_Run_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Run_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Loop_F",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Loop_FL",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_FL.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Loop_FR",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_FR.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Loop_F_L_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F_L_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Loop_F_R_20",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F_R_20.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Start_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Start_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_FL_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FL_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_FL_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FL_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_FR_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FR_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_FR_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FR_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_F_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_F_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Stop_F_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_F_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_L_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_L_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_L_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_L_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_R_090_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_090_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_R_090_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_090_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_R_180_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_180_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Sprint_Turn_R_180_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_180_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Run_to_Sprint_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Sprint_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Run_to_Sprint_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Sprint_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Walk_to_Sprint_Lfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Sprint_Lfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Transition_Walk_to_Sprint_Rfoot",
+            "Path": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Sprint_Rfoot.sdkmesh_anim"
+        },
+        {
+            "Name": "Idle_Relaxed",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle_Relaxed.sdkmesh_anim"
+        },
+        {
+            "Name": "Dodge",
+            "Path": "Resources/Models/uefn_mannequin/anims/Dodge_Roll.sdkmesh_anim"
+        },
+        {
+            "Name": "Backstep",
+            "Path": "Resources/Models/uefn_mannequin/anims/Backstep_Jump.sdkmesh_anim"
+        }
+    ]
+}

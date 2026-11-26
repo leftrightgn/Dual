@@ -263,6 +263,7 @@
                     "Data": {
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/knight/knight.sdkmesh",
+                        "SkeletonPreset": "Auto",
                         "TextureDir": "Resources/Models/knight/",
                         "UseComputeSkinning": true
                     },
@@ -851,10 +852,13 @@
                         "IdleAnimName": "Idle",
                         "IdleTurnRateScale": 0.25,
                         "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
                         "StopFriction": 24.0,
                         "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": false,
                         "UseLocomotionRootMotion": true,
-                        "WalkAnimName": "Walk"
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
                     },
                     "Type": "CharacterMovementComponent"
                 },
@@ -1165,16 +1169,16 @@
                                 "Path": "Resources/Models/knight/block.sdkmesh_anim"
                             },
                             {
-                                "Name": "Run_Upper",
-                                "Path": "Resources/Models/knight/Knight_Run_Fwd.sdkmesh_anim"
+                                "Name": "Slash1",
+                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
                             },
                             {
                                 "Name": "HoldSword",
                                 "Path": "Resources/Models/knight/Knight_HoldSword_Shoulder.sdkmesh_anim"
                             },
                             {
-                                "Name": "Slash1",
-                                "Path": "Resources/Models/knight/slash1.sdkmesh_anim"
+                                "Name": "Run_Upper",
+                                "Path": "Resources/Models/knight/Knight_Run_Fwd.sdkmesh_anim"
                             },
                             {
                                 "Name": "HoldSword_Shoulder",
@@ -1208,6 +1212,9 @@
                             "FeatureBoneA": "",
                             "FeatureBoneB": "",
                             "MinSameClipJumpDelta": 0.25,
+                            "MotionSetPath": "",
+                            "PastTrajectoryFacingWeight": 0.5,
+                            "PastTrajectoryPositionWeight": 1.0,
                             "RootVelocityWeight": 1.0,
                             "SampleRateHz": 30.0,
                             "SearchInterval": 0.11999999731779099,
@@ -1784,6 +1791,7 @@
                     "Data": {
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/Boss/Boss.sdkmesh",
+                        "SkeletonPreset": "Auto",
                         "TextureDir": "Resources/Models/Boss",
                         "UseComputeSkinning": true
                     },
@@ -2298,10 +2306,13 @@
                         "IdleAnimName": "Idle",
                         "IdleTurnRateScale": 0.25,
                         "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
                         "StopFriction": 24.0,
                         "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": false,
                         "UseLocomotionRootMotion": true,
-                        "WalkAnimName": "Walk"
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
                     },
                     "Type": "CharacterMovementComponent"
                 },
@@ -2575,28 +2586,28 @@
                                 "Path": "Resources/Models/Boss/idle.sdkmesh_anim"
                             },
                             {
-                                "Name": "Walk",
-                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
+                                "Name": "Combo1",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
                             },
                             {
                                 "Name": "Dodge",
                                 "Path": "Resources/Models/Boss/dodgeR.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo1",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                                "Name": "Walk",
+                                "Path": "Resources/Models/Boss/running.sdkmesh_anim"
                             },
                             {
                                 "Name": "Combo2",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Downward.sdkmesh_anim"
                             },
                             {
-                                "Name": "Combo3",
-                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "OneHand",
                                 "Path": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Combo3",
+                                "Path": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
                             },
                             {
                                 "Name": "HeavyAttack",
@@ -3703,10 +3714,13 @@
                         "IdleAnimName": "Idle",
                         "IdleTurnRateScale": 0.25,
                         "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
                         "StopFriction": 24.0,
                         "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": false,
                         "UseLocomotionRootMotion": true,
-                        "WalkAnimName": "Walk"
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
                     },
                     "Type": "CharacterMovementComponent"
                 },
@@ -3750,6 +3764,7 @@
                     "Data": {
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/knight/Treading Water (1).sdkmesh",
+                        "SkeletonPreset": "Auto",
                         "TextureDir": "Resources/Models/knight/",
                         "UseComputeSkinning": true
                     },
@@ -3871,6 +3886,7 @@
                     "Data": {
                         "IsVisible": true,
                         "ModelPath": "Resources/Models/mage/Mage_Character.sdkmesh",
+                        "SkeletonPreset": "Auto",
                         "TextureDir": "Resources/Models/mage/",
                         "UseComputeSkinning": true
                     },
@@ -4616,10 +4632,13 @@
                         "IdleAnimName": "Idle",
                         "IdleTurnRateScale": 0.25,
                         "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
                         "StopFriction": 24.0,
                         "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": false,
                         "UseLocomotionRootMotion": true,
-                        "WalkAnimName": "Walk"
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
                     },
                     "Type": "CharacterMovementComponent"
                 },
@@ -4935,6 +4954,9 @@
                             "FeatureBoneA": "",
                             "FeatureBoneB": "",
                             "MinSameClipJumpDelta": 0.25,
+                            "MotionSetPath": "",
+                            "PastTrajectoryFacingWeight": 0.5,
+                            "PastTrajectoryPositionWeight": 1.0,
                             "RootVelocityWeight": 1.0,
                             "SampleRateHz": 30.0,
                             "SearchInterval": 0.11999999731779099,
@@ -6053,6 +6075,1336 @@
             "IsActive": true,
             "IsVisible": true,
             "Name": "GameObject",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [],
+            "Components": [
+                {
+                    "Data": {
+                        "CurrentHealth": 100.0,
+                        "EnableHitFlash": true,
+                        "HitFlashColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            0.800000011920929
+                        ],
+                        "HitFlashDuration": 0.15000000596046448,
+                        "IsGameplayInvincible": false,
+                        "IsInvincible": false,
+                        "MaxHealth": 100.0
+                    },
+                    "Type": "HealthComponent"
+                },
+                {
+                    "Data": {
+                        "Position": [
+                            415.0,
+                            -79.86000061035156,
+                            -1155.3900146484375
+                        ],
+                        "Rotation": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "Scale": [
+                            0.10000000149011612,
+                            0.10000000149011612,
+                            0.10000000149011612
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "IsVisible": true,
+                        "ModelPath": "Resources/Models/uefn_mannequin/SKM_UEFN_Mannequin.sdkmesh",
+                        "SkeletonPreset": "Auto",
+                        "TextureDir": "Resources/Models/uefn_mannequin/",
+                        "UseComputeSkinning": true
+                    },
+                    "Type": "SkinnedModelComponent"
+                },
+                {
+                    "Data": {
+                        "AllowDistanceCulling": false,
+                        "GravityScale": 1.0,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
+                        "IsKinematic": true,
+                        "Mass": 80.0,
+                        "NeedsInitialSnap": false,
+                        "UseGravity": true
+                    },
+                    "Type": "RigidBodyComponent"
+                },
+                {
+                    "Data": {
+                        "ColliderTag": "PlayerRoot",
+                        "Enabled": true,
+                        "Height": 8.399999618530273,
+                        "IsTrigger": false,
+                        "Layer": 4,
+                        "Mask": 234,
+                        "OffsetX": 0.0,
+                        "OffsetY": 90.0,
+                        "OffsetZ": 0.0,
+                        "Radius": 4.650000095367432,
+                        "RotW": 1.0,
+                        "RotX": 0.0,
+                        "RotY": 0.0,
+                        "RotZ": 0.0
+                    },
+                    "Type": "CapsuleColliderComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveSpellIndex": 0,
+                        "AggroRange": 80.0,
+                        "BaseStaminaRegenDelay": 0.5,
+                        "BlockCooldownDuration": 0.18000000715255737,
+                        "BlockHeldRecoveryRate": 6.0,
+                        "CurrentHealth": 100.0,
+                        "CurrentMana": 100.0,
+                        "CurrentSpeed": 55.0,
+                        "CurrentStamina": 100.0,
+                        "CurrentTurnSpeed": 12.0,
+                        "ExhaustedRegenDelay": 1.2000000476837158,
+                        "GuardBoost": 55.0,
+                        "GuardBreakDelayTimer": 2.0,
+                        "GuardPhysicalAbsorption": 0.8500000238418579,
+                        "HasBeenSeenByPlayer": false,
+                        "HasGuardCapability": false,
+                        "HasMultiParryStagger": false,
+                        "HasSetSpawnPosition": false,
+                        "ManaRecoveryRate": 15.0,
+                        "ManaRegenDelay": 0.5,
+                        "MaxAttackRange": 28.0,
+                        "MaxChargeTime": 1.0,
+                        "MaxHealth": 100.0,
+                        "MaxMana": 100.0,
+                        "MaxStamina": 100.0,
+                        "ParriesRequiredForStagger": 2,
+                        "ParryActiveWindow": 0.20000000298023224,
+                        "ParryDecayDelay": 8.0,
+                        "PartialParryWindow": 0.3199999928474426,
+                        "Phase2HealthThresholdPct": 0.5,
+                        "Phase2ParriesRequired": 3,
+                        "PreferredCombatRange": 25.0,
+                        "ProjectileSocket": "",
+                        "SpawnPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "SpellLoadout": [],
+                        "SprintStaminaDrainPerSec": 10.0,
+                        "StaminaRecoveryRate": 30.0,
+                        "UseMana": false,
+                        "UseStamina": true
+                    },
+                    "Type": "CombatBlackBoard"
+                },
+                {
+                    "Data": {
+                        "AllowLockOnFacing": true,
+                        "AutoCrossfadeLocomotion": false,
+                        "CancelMoveOnStagger": true,
+                        "FaceMoveDirectionOnSprint": true,
+                        "Friction": 8.0,
+                        "IdleAnimName": "Idle",
+                        "IdleTurnRateScale": 0.25,
+                        "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
+                        "StopFriction": 8.0,
+                        "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": true,
+                        "UseLocomotionRootMotion": true,
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
+                    },
+                    "Type": "CharacterMovementComponent"
+                },
+                {
+                    "Data": {
+                        "IsOccupied": false,
+                        "Radius": 25.0
+                    },
+                    "Type": "PossessableComponent"
+                },
+                {
+                    "Data": {
+                        "AutoAcquire": false,
+                        "FactionMask": 1,
+                        "HostileMask": 2,
+                        "IsTargetable": true,
+                        "LockOnOffset": [
+                            0.0,
+                            8.0,
+                            0.0
+                        ],
+                        "MaxTrackingRange": 600.0,
+                        "RetargetInterval": 0.25,
+                        "SwitchHysteresis": 0.800000011920929
+                    },
+                    "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "Enabled": false,
+                        "GlobalIKWeight": 1.0,
+                        "IKChains": [
+                            {
+                                "Effector": "foot_l",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_l",
+                                "Root": "thigh_l",
+                                "Toe": "ball_l",
+                                "Weight": 1.0
+                            },
+                            {
+                                "Effector": "foot_r",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_r",
+                                "Root": "thigh_r",
+                                "Toe": "ball_r",
+                                "Weight": 1.0
+                            }
+                        ]
+                    },
+                    "Type": "ProceduralAnimationComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveStanceProfileId": "",
+                        "AnimPrefix": "",
+                        "Animations": [],
+                        "AutoPredictTrajectory": true,
+                        "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
+                        "DefaultBlendDuration": 0.18000000715255737,
+                        "EnableRootMotion": true,
+                        "LocomotionDriven": true,
+                        "MotionMatchingConfig": {
+                            "BlendDuration": 0.18000000715255737,
+                            "BonePositionWeight": 0.75,
+                            "BoneVelocityWeight": 0.5,
+                            "ContinuingPoseCostBias": -0.6499999761581421,
+                            "DefaultRunSpeed": 50.0,
+                            "DefaultWalkSpeed": 20.0,
+                            "FeatureBoneA": "",
+                            "FeatureBoneB": "",
+                            "MinSameClipJumpDelta": 0.25,
+                            "MotionSetPath": "Resources/Data/AnimSets/UEFN_GASP_MotionDB.json",
+                            "PastTrajectoryFacingWeight": 0.5,
+                            "PastTrajectoryPositionWeight": 1.25,
+                            "RootVelocityWeight": 1.0,
+                            "SampleRateHz": 30.0,
+                            "SearchInterval": 0.10000000149011612,
+                            "TrajectoryFacingWeight": 1.0,
+                            "TrajectoryPositionWeight": 2.0,
+                            "VelocityChangeTrigger": 1.5
+                        },
+                        "PoseSourceType": "MotionMatching",
+                        "RootBoneName": "root",
+                        "RootMotionExtractY": false,
+                        "RootMotionMinSpeed": 0.5,
+                        "StanceProfiles": [],
+                        "TrajectoryResponsiveness": 4.800000190734863,
+                        "TranslationRetargetMode": 0,
+                        "UseInertialization": true
+                    },
+                    "Type": "AnimatorComponent"
+                }
+            ],
+            "EnableFrustumCulling": true,
+            "IsActive": true,
+            "IsVisible": true,
+            "Name": "UEFN_Mannequin_Test",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [],
+            "Components": [
+                {
+                    "Data": {
+                        "CurrentHealth": 100.0,
+                        "EnableHitFlash": true,
+                        "HitFlashColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            0.800000011920929
+                        ],
+                        "HitFlashDuration": 0.15000000596046448,
+                        "IsGameplayInvincible": false,
+                        "IsInvincible": false,
+                        "MaxHealth": 100.0
+                    },
+                    "Type": "HealthComponent"
+                },
+                {
+                    "Data": {
+                        "Position": [
+                            395.0,
+                            -79.86000061035156,
+                            -1155.3900146484375
+                        ],
+                        "Rotation": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "Scale": [
+                            0.10000000149011612,
+                            0.10000000149011612,
+                            0.10000000149011612
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "IsVisible": true,
+                        "ModelPath": "Resources/Models/knight/knight.sdkmesh",
+                        "SkeletonPreset": "Auto",
+                        "TextureDir": "Resources/Models/knight/",
+                        "UseComputeSkinning": true
+                    },
+                    "Type": "SkinnedModelComponent"
+                },
+                {
+                    "Data": {
+                        "AllowDistanceCulling": false,
+                        "GravityScale": 1.0,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
+                        "IsKinematic": true,
+                        "Mass": 80.0,
+                        "NeedsInitialSnap": false,
+                        "UseGravity": true
+                    },
+                    "Type": "RigidBodyComponent"
+                },
+                {
+                    "Data": {
+                        "ColliderTag": "PlayerRoot",
+                        "Enabled": true,
+                        "Height": 8.399999618530273,
+                        "IsTrigger": false,
+                        "Layer": 4,
+                        "Mask": 234,
+                        "OffsetX": 0.0,
+                        "OffsetY": 90.0,
+                        "OffsetZ": 0.0,
+                        "Radius": 4.650000095367432,
+                        "RotW": 1.0,
+                        "RotX": 0.0,
+                        "RotY": 0.0,
+                        "RotZ": 0.0
+                    },
+                    "Type": "CapsuleColliderComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveSpellIndex": 0,
+                        "AggroRange": 80.0,
+                        "BaseStaminaRegenDelay": 0.5,
+                        "BlockCooldownDuration": 0.18000000715255737,
+                        "BlockHeldRecoveryRate": 6.0,
+                        "CurrentHealth": 100.0,
+                        "CurrentMana": 100.0,
+                        "CurrentSpeed": 55.0,
+                        "CurrentStamina": 100.0,
+                        "CurrentTurnSpeed": 12.0,
+                        "ExhaustedRegenDelay": 1.2000000476837158,
+                        "GuardBoost": 55.0,
+                        "GuardBreakDelayTimer": 2.0,
+                        "GuardPhysicalAbsorption": 0.8500000238418579,
+                        "HasBeenSeenByPlayer": false,
+                        "HasGuardCapability": false,
+                        "HasMultiParryStagger": false,
+                        "HasSetSpawnPosition": false,
+                        "ManaRecoveryRate": 15.0,
+                        "ManaRegenDelay": 0.5,
+                        "MaxAttackRange": 28.0,
+                        "MaxChargeTime": 1.0,
+                        "MaxHealth": 100.0,
+                        "MaxMana": 100.0,
+                        "MaxStamina": 100.0,
+                        "ParriesRequiredForStagger": 2,
+                        "ParryActiveWindow": 0.20000000298023224,
+                        "ParryDecayDelay": 8.0,
+                        "PartialParryWindow": 0.3199999928474426,
+                        "Phase2HealthThresholdPct": 0.5,
+                        "Phase2ParriesRequired": 3,
+                        "PreferredCombatRange": 25.0,
+                        "ProjectileSocket": "",
+                        "SpawnPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "SpellLoadout": [],
+                        "SprintStaminaDrainPerSec": 10.0,
+                        "StaminaRecoveryRate": 30.0,
+                        "UseMana": false,
+                        "UseStamina": true
+                    },
+                    "Type": "CombatBlackBoard"
+                },
+                {
+                    "Data": {
+                        "AllowLockOnFacing": true,
+                        "AutoCrossfadeLocomotion": false,
+                        "CancelMoveOnStagger": true,
+                        "FaceMoveDirectionOnSprint": true,
+                        "Friction": 8.0,
+                        "IdleAnimName": "Idle",
+                        "IdleTurnRateScale": 0.25,
+                        "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
+                        "StopFriction": 8.0,
+                        "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": true,
+                        "UseLocomotionRootMotion": true,
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 20.0
+                    },
+                    "Type": "CharacterMovementComponent"
+                },
+                {
+                    "Data": {
+                        "IsOccupied": false,
+                        "Radius": 25.0
+                    },
+                    "Type": "PossessableComponent"
+                },
+                {
+                    "Data": {
+                        "AutoAcquire": false,
+                        "FactionMask": 1,
+                        "HostileMask": 2,
+                        "IsTargetable": true,
+                        "LockOnOffset": [
+                            0.0,
+                            8.0,
+                            0.0
+                        ],
+                        "MaxTrackingRange": 600.0,
+                        "RetargetInterval": 0.25,
+                        "SwitchHysteresis": 0.800000011920929
+                    },
+                    "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "Enabled": false,
+                        "GlobalIKWeight": 1.0,
+                        "IKChains": [
+                            {
+                                "Effector": "mixamorig:LeftFoot",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "mixamorig:LeftLeg",
+                                "Root": "mixamorig:LeftUpLeg",
+                                "Toe": "mixamorig:LeftToe_End",
+                                "Weight": 1.0
+                            },
+                            {
+                                "Effector": "mixamorig:RightFoot",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "mixamorig:RightLeg",
+                                "Root": "mixamorig:RightUpLeg",
+                                "Toe": "mixamorig:RightToe_End",
+                                "Weight": 1.0
+                            }
+                        ]
+                    },
+                    "Type": "ProceduralAnimationComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveStanceProfileId": "",
+                        "AnimPrefix": "",
+                        "Animations": [],
+                        "AutoPredictTrajectory": true,
+                        "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
+                        "DefaultBlendDuration": 0.18000000715255737,
+                        "EnableRootMotion": true,
+                        "LocomotionDriven": true,
+                        "MotionMatchingConfig": {
+                            "BlendDuration": 0.18000000715255737,
+                            "BonePositionWeight": 0.75,
+                            "BoneVelocityWeight": 0.5,
+                            "ContinuingPoseCostBias": -0.6499999761581421,
+                            "DefaultRunSpeed": 50.0,
+                            "DefaultWalkSpeed": 20.0,
+                            "FeatureBoneA": "",
+                            "FeatureBoneB": "",
+                            "MinSameClipJumpDelta": 0.25,
+                            "MotionSetPath": "Resources/Data/AnimSets/UEFN_GASP_MotionDB.json",
+                            "PastTrajectoryFacingWeight": 0.5,
+                            "PastTrajectoryPositionWeight": 1.25,
+                            "RootVelocityWeight": 1.0,
+                            "SampleRateHz": 30.0,
+                            "SearchInterval": 0.10000000149011612,
+                            "TrajectoryFacingWeight": 1.0,
+                            "TrajectoryPositionWeight": 2.0,
+                            "VelocityChangeTrigger": 1.5
+                        },
+                        "PoseSourceType": "MotionMatching",
+                        "RootBoneName": "",
+                        "RootMotionExtractY": false,
+                        "RootMotionMinSpeed": 0.5,
+                        "StanceProfiles": [],
+                        "TrajectoryResponsiveness": 4.800000190734863,
+                        "TranslationRetargetMode": 0,
+                        "UseInertialization": true
+                    },
+                    "Type": "AnimatorComponent"
+                }
+            ],
+            "EnableFrustumCulling": true,
+            "IsActive": true,
+            "IsVisible": true,
+            "Name": "Knight_GASP_Test",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [
+                {
+                    "ActorType": 0,
+                    "Children": [],
+                    "Components": [
+                        {
+                            "Data": {
+                                "CausesStun": false,
+                                "DamageAmount": 10.0,
+                                "DamageType": 0,
+                                "HitstopFrames": 5,
+                                "IsActive": false,
+                                "KnockbackForce": 15.0
+                            },
+                            "Type": "DamageDealerComponent"
+                        },
+                        {
+                            "Data": {
+                                "Position": [
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ],
+                                "Rotation": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "Scale": [
+                                    0.10000000149011612,
+                                    0.10000000149011612,
+                                    0.10000000149011612
+                                ]
+                            },
+                            "Type": "TransformComponent"
+                        },
+                        {
+                            "Data": {
+                                "ColliderTag": "",
+                                "Enabled": true,
+                                "ExtentsX": 6.0,
+                                "ExtentsY": 2.5,
+                                "ExtentsZ": 58.5,
+                                "IsTrigger": true,
+                                "Layer": 2,
+                                "Mask": 40,
+                                "OffsetX": 0.0,
+                                "OffsetY": 0.0,
+                                "OffsetZ": -73.5,
+                                "RotW": 1.0,
+                                "RotX": 0.0,
+                                "RotY": 0.0,
+                                "RotZ": 0.0
+                            },
+                            "Type": "OBBColliderComponent"
+                        },
+                        {
+                            "Data": {
+                                "OwnerTag": "Paragon_Greystone",
+                                "SocketName": "WeaponSocket"
+                            },
+                            "Type": "SocketAttachmentComponent"
+                        },
+                        {
+                            "Data": {
+                                "AssetPath": "Resources/Data/VFX/ColdSteelTrail.json",
+                                "BaseOffset": [
+                                    0.0,
+                                    0.0,
+                                    -15.0
+                                ],
+                                "HasCustomOffsets": true,
+                                "TipOffset": [
+                                    0.0,
+                                    0.0,
+                                    -131.89999389648438
+                                ],
+                                "Type": "ParticleComponent"
+                            },
+                            "Type": "ParticleComponent"
+                        }
+                    ],
+                    "EnableFrustumCulling": true,
+                    "IsActive": true,
+                    "IsVisible": true,
+                    "Name": "Greystone_Blade",
+                    "OwnerID": 33
+                }
+            ],
+            "Components": [
+                {
+                    "Data": {
+                        "CurrentHealth": 100.0,
+                        "EnableHitFlash": true,
+                        "HitFlashColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            0.800000011920929
+                        ],
+                        "HitFlashDuration": 0.15000000596046448,
+                        "IsGameplayInvincible": false,
+                        "IsInvincible": false,
+                        "MaxHealth": 100.0
+                    },
+                    "Type": "HealthComponent"
+                },
+                {
+                    "Data": {
+                        "Position": [
+                            465.0,
+                            -79.86000061035156,
+                            -1155.3900146484375
+                        ],
+                        "Rotation": [
+                            0.0,
+                            -0.9220783114433289,
+                            0.0,
+                            0.3870033621788025
+                        ],
+                        "Scale": [
+                            0.10000000149011612,
+                            0.10000000149011612,
+                            0.10000000149011612
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "IsVisible": true,
+                        "ModelPath": "Resources/Models/greystone/Greystone.sdkmesh",
+                        "SkeletonPreset": "Auto",
+                        "TextureDir": "Resources/Models/greystone/",
+                        "UseComputeSkinning": true
+                    },
+                    "Type": "SkinnedModelComponent"
+                },
+                {
+                    "Data": {
+                        "Sockets": [
+                            {
+                                "BoneName": "sword_bottom",
+                                "Name": "WeaponSocket",
+                                "PosX": 0.0,
+                                "PosY": 0.0,
+                                "PosZ": 0.0,
+                                "RotX": 0.0,
+                                "RotY": 0.0,
+                                "RotZ": 0.0
+                            }
+                        ]
+                    },
+                    "Type": "SocketComponent"
+                },
+                {
+                    "Data": {
+                        "ConfigPath": "Resources/Data/Combat/Greystone_Combat.json",
+                        "defaultState": "Idle"
+                    },
+                    "Type": "CombatStateMachineComponent"
+                },
+                {
+                    "Data": {
+                        "Enabled": false,
+                        "GlobalIKWeight": 1.0,
+                        "IKChains": [
+                            {
+                                "Effector": "foot_l",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_l",
+                                "Root": "thigh_l",
+                                "Toe": "ball_l",
+                                "Weight": 1.0
+                            },
+                            {
+                                "Effector": "foot_r",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_r",
+                                "Root": "thigh_r",
+                                "Toe": "ball_r",
+                                "Weight": 1.0
+                            }
+                        ]
+                    },
+                    "Type": "ProceduralAnimationComponent"
+                },
+                {
+                    "Data": {
+                        "AllowDistanceCulling": false,
+                        "GravityScale": 1.0,
+                        "GroundHoverOffset": 0.0,
+                        "GroundSnapOffset": 0.5,
+                        "IsKinematic": true,
+                        "Mass": 80.0,
+                        "NeedsInitialSnap": false,
+                        "UseGravity": true
+                    },
+                    "Type": "RigidBodyComponent"
+                },
+                {
+                    "Data": {
+                        "ColliderTag": "HeadCollider",
+                        "Enabled": true,
+                        "Height": 9.100000381469727,
+                        "IsTrigger": true,
+                        "Layer": 4,
+                        "Mask": 40,
+                        "OffsetX": 0.0,
+                        "OffsetY": 100.0,
+                        "OffsetZ": 0.0,
+                        "Radius": 5.300000190734863,
+                        "RotW": 1.0,
+                        "RotX": 0.0,
+                        "RotY": 0.0,
+                        "RotZ": 0.0
+                    },
+                    "Type": "CapsuleColliderComponent"
+                },
+                {
+                    "Data": {
+                        "ActivationRange": 20.0,
+                        "AnchorMode": 0,
+                        "Bars": [
+                            {
+                                "AutoBind": true,
+                                "BackgroundTexPath": "",
+                                "BevelIntensity": 1.2899999618530273,
+                                "BgColorA": 0.23529411852359772,
+                                "BgColorB": 0.0,
+                                "BgColorG": 0.0,
+                                "BgColorR": 0.0,
+                                "BorderColorA": 0.7098039388656616,
+                                "BorderColorB": 0.1921568661928177,
+                                "BorderColorG": 0.1921568661928177,
+                                "BorderColorR": 0.21176470816135406,
+                                "BorderTexPath": "",
+                                "ClipTexture": true,
+                                "CurrentValue": 100.0,
+                                "CustomSyncKey": "",
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColorA": 1.0,
+                                "FillColorB": 0.0,
+                                "FillColorG": 0.0,
+                                "FillColorR": 1.0,
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontSize": 1.409999966621399,
+                                "GaugeType": 0,
+                                "LabelColorA": 1.0,
+                                "LabelColorB": 0.0,
+                                "LabelColorG": 0.0,
+                                "LabelColorR": 1.0,
+                                "LowColorA": 1.0,
+                                "LowColorB": 0.10000000149011612,
+                                "LowColorG": 0.10000000149011612,
+                                "LowColorR": 0.8999999761581421,
+                                "LowThreshold": 0.25,
+                                "MaxValue": 100.0,
+                                "MeniscusGlow": 1.6299999952316284,
+                                "Name": "HP",
+                                "OffsetX": 20.0,
+                                "OffsetY": -561.0,
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": true,
+                                "ShowLabel": false,
+                                "ShowValue": false,
+                                "SizeX": 260.0,
+                                "SizeY": 20.0,
+                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
+                                "TextOffsetX": -31.0,
+                                "TextOffsetY": -5.0,
+                                "TrailColorA": 0.949999988079071,
+                                "TrailColorB": 0.25999999046325684,
+                                "TrailColorG": 0.7599999904632568,
+                                "TrailColorR": 0.949999988079071,
+                                "TrailDrainSpeed": 4.0,
+                                "TrailHoldDelay": 0.44999998807907104,
+                                "UseEldenRingShader": true,
+                                "UseProceduralFrame": true
+                            },
+                            {
+                                "AutoBind": true,
+                                "BackgroundTexPath": "",
+                                "BevelIntensity": 0.8500000238418579,
+                                "BgColorA": 0.800000011920929,
+                                "BgColorB": 0.15000000596046448,
+                                "BgColorG": 0.15000000596046448,
+                                "BgColorR": 0.15000000596046448,
+                                "BorderColorA": 0.4156862795352936,
+                                "BorderColorB": 0.0,
+                                "BorderColorG": 0.0,
+                                "BorderColorR": 0.0,
+                                "BorderTexPath": "",
+                                "ClipTexture": true,
+                                "CurrentValue": 100.0,
+                                "CustomSyncKey": "",
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColorA": 1.0,
+                                "FillColorB": 0.0,
+                                "FillColorG": 0.5196078419685364,
+                                "FillColorR": 0.13754326105117798,
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontSize": 1.2200000286102295,
+                                "GaugeType": 1,
+                                "LabelColorA": 1.0,
+                                "LabelColorB": 0.02941155433654785,
+                                "LabelColorG": 1.0,
+                                "LabelColorR": 0.0,
+                                "LowColorA": 1.0,
+                                "LowColorB": 1.0,
+                                "LowColorG": 1.0,
+                                "LowColorR": 1.0,
+                                "LowThreshold": 0.25,
+                                "MaxValue": 100.0,
+                                "MeniscusGlow": 0.6499999761581421,
+                                "Name": "Stamina",
+                                "OffsetX": 20.0,
+                                "OffsetY": -539.0,
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": true,
+                                "ShowLabel": false,
+                                "ShowValue": false,
+                                "SizeX": 200.0,
+                                "SizeY": 20.0,
+                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
+                                "TextOffsetX": -61.0,
+                                "TextOffsetY": -5.0,
+                                "TrailColorA": 0.949999988079071,
+                                "TrailColorB": 0.25999999046325684,
+                                "TrailColorG": 0.7599999904632568,
+                                "TrailColorR": 0.949999988079071,
+                                "TrailDrainSpeed": 4.0,
+                                "TrailHoldDelay": 0.44999998807907104,
+                                "UseEldenRingShader": true,
+                                "UseProceduralFrame": true
+                            },
+                            {
+                                "AutoBind": false,
+                                "BackgroundTexPath": "",
+                                "BevelIntensity": 0.8500000238418579,
+                                "BgColorA": 0.0,
+                                "BgColorB": 0.09019608050584793,
+                                "BgColorG": 0.09019608050584793,
+                                "BgColorR": 0.10196078568696976,
+                                "BorderColorA": 0.0,
+                                "BorderColorB": 0.0,
+                                "BorderColorG": 0.0,
+                                "BorderColorR": 0.0,
+                                "BorderTexPath": "",
+                                "ClipTexture": true,
+                                "CurrentValue": 66.0,
+                                "CustomSyncKey": "",
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColorA": 1.0,
+                                "FillColorB": 0.4117646813392639,
+                                "FillColorG": 0.4117646813392639,
+                                "FillColorR": 0.4117646813392639,
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontSize": 0.800000011920929,
+                                "GaugeType": 4,
+                                "LabelColorA": 1.0,
+                                "LabelColorB": 0.7799999713897705,
+                                "LabelColorG": 0.8799999952316284,
+                                "LabelColorR": 0.9200000166893005,
+                                "LowColorA": 1.0,
+                                "LowColorB": 0.0,
+                                "LowColorG": 0.0,
+                                "LowColorR": 0.0,
+                                "LowThreshold": 0.25,
+                                "MaxValue": 100.0,
+                                "MeniscusGlow": 0.6499999761581421,
+                                "Name": "cover",
+                                "OffsetX": 14.0,
+                                "OffsetY": -573.0,
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": false,
+                                "ShowLabel": false,
+                                "ShowValue": false,
+                                "SizeX": 10.0,
+                                "SizeY": 69.0,
+                                "SpriteFontPath": "",
+                                "TextOffsetX": 0.0,
+                                "TextOffsetY": 0.0,
+                                "TrailColorA": 0.949999988079071,
+                                "TrailColorB": 0.25999999046325684,
+                                "TrailColorG": 0.7599999904632568,
+                                "TrailColorR": 0.949999988079071,
+                                "TrailDrainSpeed": 4.0,
+                                "TrailHoldDelay": 0.44999998807907104,
+                                "UseEldenRingShader": false,
+                                "UseProceduralFrame": false
+                            }
+                        ],
+                        "DeactivationRange": 25.0,
+                        "IsVisible": false,
+                        "RangeTargetActorID": 0,
+                        "ScreenPosX": 50.0,
+                        "ScreenPosY": 600.0,
+                        "UseRangeActivation": false,
+                        "VisibilityMode": 1,
+                        "WorldOffsetX": 0.0,
+                        "WorldOffsetY": 2.5,
+                        "WorldOffsetZ": 0.0
+                    },
+                    "Type": "GaugeComponent"
+                },
+                {
+                    "Data": {
+                        "AllowLockOnFacing": true,
+                        "AutoCrossfadeLocomotion": false,
+                        "CancelMoveOnStagger": true,
+                        "FaceMoveDirectionOnSprint": true,
+                        "Friction": 8.0,
+                        "IdleAnimName": "Idle",
+                        "IdleTurnRateScale": 0.25,
+                        "MinLockOnTurnDistance": 2.5,
+                        "RunSpeed": 50.0,
+                        "StopFriction": 16.0,
+                        "StrafeWhileLockedOn": true,
+                        "UseGaitSpeeds": true,
+                        "UseLocomotionRootMotion": true,
+                        "WalkAnimName": "Walk",
+                        "WalkSpeed": 22.0
+                    },
+                    "Type": "CharacterMovementComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveSpellIndex": 0,
+                        "AggroRange": 80.0,
+                        "BaseStaminaRegenDelay": 0.44999998807907104,
+                        "BlockCooldownDuration": 0.18000000715255737,
+                        "BlockHeldRecoveryRate": 6.0,
+                        "CurrentHealth": 100.0,
+                        "CurrentMana": 100.0,
+                        "CurrentSpeed": 0.0,
+                        "CurrentStamina": 100.0,
+                        "CurrentTurnSpeed": 12.0,
+                        "ExhaustedRegenDelay": 1.2000000476837158,
+                        "GuardBoost": 60.0,
+                        "GuardBreakDelayTimer": 2.0,
+                        "GuardPhysicalAbsorption": 0.8999999761581421,
+                        "HasBeenSeenByPlayer": false,
+                        "HasGuardCapability": true,
+                        "HasMultiParryStagger": false,
+                        "HasSetSpawnPosition": false,
+                        "ManaRecoveryRate": 15.0,
+                        "ManaRegenDelay": 0.5,
+                        "MaxAttackRange": 28.0,
+                        "MaxChargeTime": 1.0,
+                        "MaxHealth": 100.0,
+                        "MaxMana": 100.0,
+                        "MaxStamina": 100.0,
+                        "ParriesRequiredForStagger": 2,
+                        "ParryActiveWindow": 0.20000000298023224,
+                        "ParryDecayDelay": 8.0,
+                        "PartialParryWindow": 0.3199999928474426,
+                        "Phase2HealthThresholdPct": 0.5,
+                        "Phase2ParriesRequired": 3,
+                        "PreferredCombatRange": 25.0,
+                        "ProjectileSocket": "",
+                        "SpawnPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "SpellLoadout": [],
+                        "SprintStaminaDrainPerSec": 10.0,
+                        "StaminaRecoveryRate": 50.5,
+                        "UseMana": false,
+                        "UseStamina": true
+                    },
+                    "Type": "CombatBlackBoard"
+                },
+                {
+                    "Data": null,
+                    "Type": "ShockwaveEmitterComponent"
+                },
+                {
+                    "Data": {
+                        "AssetPath": "Resources/Data/VFX/CombatImpact.json",
+                        "HasCustomOffsets": false,
+                        "Type": "ParticleComponent"
+                    },
+                    "Type": "ParticleComponent"
+                },
+                {
+                    "Data": {
+                        "BlockGuardCue": "Guard_Block",
+                        "Cues": [
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Slash1",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.11999999731779099,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 1.0,
+                                "FilePath": "Resources/Audio/Slash_Swing.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.04100000113248825,
+                                "PlayOnStart": false,
+                                "Volume": 1.5
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Slash2",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.0,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 1.0,
+                                "FilePath": "Resources/Audio/Slash_Swing.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.05000000074505806,
+                                "PlayOnStart": false,
+                                "Volume": 0.9200000166893005
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Slash3",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": true,
+                                "DuckHoldDuration": 0.15000000596046448,
+                                "DuckReleaseSpeed": 3.5,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.550000011920929,
+                                "FilePath": "Resources/Audio/Slash_Swing.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.03999999910593033,
+                                "PlayOnStart": false,
+                                "Volume": 1.0
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "HeavySlam",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": true,
+                                "DuckHoldDuration": 0.2199999988079071,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.44999998807907104,
+                                "FilePath": "Resources/Audio/Slash_Heavy.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.029999999329447746,
+                                "PlayOnStart": false,
+                                "Volume": 1.0499999523162842
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Dodge",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.0,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 1.0,
+                                "FilePath": "Resources/Audio/Dodge_Roll.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.03999999910593033,
+                                "PlayOnStart": false,
+                                "Volume": 0.800000011920929
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Footstep",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.0,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 1.0,
+                                "FilePath": "Resources/Audio/Footstep.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.05999999865889549,
+                                "PlayOnStart": false,
+                                "Volume": 0.009999999776482582
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Clash_Parry",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": true,
+                                "DuckHoldDuration": 0.3499999940395355,
+                                "DuckReleaseSpeed": 2.799999952316284,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.25,
+                                "FilePath": "Resources/Audio/Clash_Parry.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.03999999910593033,
+                                "PlayOnStart": false,
+                                "Volume": 1.100000023841858
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Guard_Block",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": true,
+                                "DuckHoldDuration": 0.14000000059604645,
+                                "DuckReleaseSpeed": 4.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.550000011920929,
+                                "FilePath": "Resources/Audio/Guard_Block.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.05000000074505806,
+                                "PlayOnStart": false,
+                                "Volume": 0.949999988079071
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Guard_Break",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": true,
+                                "DuckHoldDuration": 0.44999998807907104,
+                                "DuckReleaseSpeed": 2.4000000953674316,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.2199999988079071,
+                                "FilePath": "Resources/Audio/Guard_Break.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.029999999329447746,
+                                "PlayOnStart": false,
+                                "Volume": 1.100000023841858
+                            },
+                            {
+                                "Bus": "CombatSFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "Hit_Flesh",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.0,
+                                "DuckReleaseSpeed": 3.0,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 1.0,
+                                "FilePath": "Resources/Audio/Hit_Flesh.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.05000000074505806,
+                                "PlayOnStart": false,
+                                "Volume": 0.949999988079071
+                            }
+                        ],
+                        "FleshHitCue": "Hit_Flesh",
+                        "GuardBreakCue": "Guard_Break",
+                        "HeavyHitCue": "Hit_Flesh",
+                        "ParryClashCue": "Clash_Parry"
+                    },
+                    "Type": "SoundComponent"
+                },
+                {
+                    "Data": {
+                        "IsOccupied": false,
+                        "Radius": 25.0
+                    },
+                    "Type": "PossessableComponent"
+                },
+                {
+                    "Data": {
+                        "AutoAcquire": false,
+                        "FactionMask": 1,
+                        "HostileMask": 2,
+                        "IsTargetable": true,
+                        "LockOnOffset": [
+                            0.0,
+                            8.0,
+                            0.0
+                        ],
+                        "MaxTrackingRange": 600.0,
+                        "RetargetInterval": 0.25,
+                        "SwitchHysteresis": 0.800000011920929
+                    },
+                    "Type": "FactionComponent"
+                },
+                {
+                    "Data": {
+                        "ActiveStanceProfileId": "",
+                        "AnimPrefix": "",
+                        "Animations": [
+                            {
+                                "Name": "Slash1",
+                                "Path": "Resources/Models/greystone/anims/Slash1.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Fall",
+                                "Path": "Resources/Models/greystone/anims/Fall.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Slash2",
+                                "Path": "Resources/Models/greystone/anims/Slash2.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Slash3",
+                                "Path": "Resources/Models/greystone/anims/Slash3.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Block",
+                                "Path": "Resources/Models/greystone/anims/Block.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "GuardCounter",
+                                "Path": "Resources/Models/greystone/anims/GuardCounter.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Jump",
+                                "Path": "Resources/Models/greystone/anims/Jump.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Land",
+                                "Path": "Resources/Models/greystone/anims/Land.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Stun",
+                                "Path": "Resources/Models/greystone/anims/Stun.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Death",
+                                "Path": "Resources/Models/greystone/anims/Death.sdkmesh_anim"
+                            }
+                        ],
+                        "AutoPredictTrajectory": true,
+                        "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
+                        "DefaultBlendDuration": 0.18000000715255737,
+                        "EnableRootMotion": true,
+                        "LocomotionDriven": true,
+                        "MotionMatchingConfig": {
+                            "BlendDuration": 0.18000000715255737,
+                            "BonePositionWeight": 0.75,
+                            "BoneVelocityWeight": 0.5,
+                            "ContinuingPoseCostBias": -0.6499999761581421,
+                            "DefaultRunSpeed": 50.0,
+                            "DefaultWalkSpeed": 22.0,
+                            "FeatureBoneA": "",
+                            "FeatureBoneB": "",
+                            "MinSameClipJumpDelta": 0.25,
+                            "MotionSetPath": "Resources/Data/AnimSets/UEFN_GASP_MotionDB.json",
+                            "PastTrajectoryFacingWeight": 0.5,
+                            "PastTrajectoryPositionWeight": 1.25,
+                            "RootVelocityWeight": 1.0,
+                            "SampleRateHz": 30.0,
+                            "SearchInterval": 0.10000000149011612,
+                            "TrajectoryFacingWeight": 1.0,
+                            "TrajectoryPositionWeight": 2.0,
+                            "VelocityChangeTrigger": 1.5
+                        },
+                        "PoseSourceType": "MotionMatching",
+                        "RootBoneName": "root",
+                        "RootMotionExtractY": false,
+                        "RootMotionMinSpeed": 0.5,
+                        "StanceProfiles": [],
+                        "TrajectoryResponsiveness": 4.800000190734863,
+                        "TranslationRetargetMode": 0,
+                        "UseInertialization": true
+                    },
+                    "Type": "AnimatorComponent"
+                }
+            ],
+            "EnableFrustumCulling": true,
+            "IsActive": true,
+            "IsVisible": true,
+            "Name": "Paragon_Greystone",
             "OwnerID": 0
         }
     ]

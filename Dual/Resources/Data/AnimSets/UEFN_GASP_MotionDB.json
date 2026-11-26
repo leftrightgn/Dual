@@ -1,0 +1,2953 @@
+{
+    "ClipEntries": [
+        {
+            "ClipName": "Idle_turn_left",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Idle_turn_right",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v01",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v02",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v03",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v04",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v05",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Stand_Idle_Break_v06",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": 0.02
+        },
+        {
+            "ClipName": "Idle",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Stand_Turn_045_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_045_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_090_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_090_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_135_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_135_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_180_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Stand_Turn_180_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Run_to_Walk_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Run_to_Walk_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Sprint_to_Walk_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Sprint_to_Walk_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Small_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Small_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Tight_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Tight_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Wide_L",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Arc_F_Wide_R",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Loop_B",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_BL",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_BR",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Fwd",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_FL",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_FR",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_F_L_20",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_F_R_20",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_LL",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_LR",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_LR_offset",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_RL",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_RR",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Loop_RR_offset",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Walk_Pivot_BL_FR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_BL_FR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_BR_FL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_BR_FL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_B_F_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_B_F_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_FL_BR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_FL_BR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_FR_BL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_FR_BL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_F_B_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_F_B_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_LL_RL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_LL_RL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_LR_RR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_LR_RR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_RL_LL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_RL_LL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_RR_LR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Pivot_RR_LR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_BL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_BL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_BR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_BR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_B_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_B_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_FL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_FL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_FR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_FR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_F_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_F_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_LL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_LL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_LR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_LR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_RL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_RL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_RR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Start_RR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_BL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_BL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_BR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_BR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_B_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_B_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_FL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_FL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_FR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_FR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_F_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_F_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_LL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_LL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_LR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_LR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_RL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_RL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_RR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Stop_RR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_045_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_045_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_090_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_090_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_135_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_135_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_180_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_L_180_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_045_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_045_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_090_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_090_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_135_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_135_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_180_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Walk_Turn_R_180_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Small_L",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Small_R",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Tight_L",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Tight_R",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Wide_L",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Arc_Wide_R",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Loop_B",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_BL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_BR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_F",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_FL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_FR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_F_L_20",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_F_R_20",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_LL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_LR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_LR_offset",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_RL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_RR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_RR_offset",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_Strafe_BR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Loop_Strafe_FL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Run_Pivot_BL_FR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_BL_FR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_BR_FL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_BR_FL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_B_F_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_B_F_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_FL_BR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_FL_BR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_FR_BL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_FR_BL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_F_B_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_F_B_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_LL_RL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_LL_RL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_LR_RR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_LR_RR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_RL_LL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_RL_LL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_RR_LR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Pivot_RR_LR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_BL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_BL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_BR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_BR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_B_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_B_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_FL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_FL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_FR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_FR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_F_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_F_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_LL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_LL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_LR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_LR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_RL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_RL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_RR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Start_RR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_BL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_BL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_BR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_BR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_B_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_B_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_FL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_FL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_FR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_FR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_F_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_F_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_LL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_LL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_LR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_LR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_RL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_RL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_RR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Stop_RR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_045_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_045_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_090_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_090_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_135_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_135_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_180_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_L_180_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_045_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_045_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_090_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_090_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_135_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_135_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_180_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Run_Turn_R_180_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Sprint_to_Run_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Sprint_to_Run_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Walk_to_Run_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Walk_to_Run_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Loop_F",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Sprint_Loop_FL",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Sprint_Loop_FR",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Sprint_Loop_F_L_20",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Sprint_Loop_F_R_20",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.0
+        },
+        {
+            "ClipName": "Sprint_Start_FL_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Start_FL_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Start_FR_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Start_FR_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Start_F_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Start_F_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_FL_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_FL_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_FR_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_FR_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_F_Lfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Stop_F_Rfoot",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_L_090_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_L_090_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_L_180_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_L_180_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_R_090_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_R_090_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_R_180_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Sprint_Turn_R_180_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Run_to_Sprint_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Run_to_Sprint_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Walk_to_Sprint_Lfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Transition_Walk_to_Sprint_Rfoot",
+            "Tags": [
+                "Sprint"
+            ],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": false,
+            "CostBias": -0.05
+        },
+        {
+            "ClipName": "Idle_Relaxed",
+            "Tags": [],
+            "FallbackVelocity": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Looping": true,
+            "CostBias": 0.02
+        }
+    ]
+}
