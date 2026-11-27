@@ -1009,6 +1009,14 @@
         {
             "Name": "Backstep",
             "Path": "Resources/Models/uefn_mannequin/anims/Backstep_Jump.sdkmesh_anim"
+        },
+        {
+            "Name": "Jump",
+            "Path": "Resources/Models/uefn_mannequin/anims/Jump.sdkmesh_anim"
+        },
+        {
+            "Name": "Jump_Fwd",
+            "Path": "Resources/Models/uefn_mannequin/anims/Jump_Fwd.sdkmesh_anim"
         }
     ]
 }

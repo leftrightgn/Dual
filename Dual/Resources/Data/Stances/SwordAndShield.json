@@ -1,0 +1,38 @@
+{
+  "ApplyDuringJump": true,
+  "AssetPath": "Resources/Data/Stances/SwordAndShield.json",
+  "FeatherSpine": true,
+  "Id": "SwordAndShield",
+  "Idle": {
+    "BoneOffsets": [],
+    "ClipName": "Stance_Idle",
+    "FreezeClip": false,
+    "MeshSpaceBlend": false,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.0,
+    "Weight": 1.0
+  },
+  "IsAdditive": false,
+  "MeshSpaceMaxTwistDeg": 75.0,
+  "Run": {
+    "BoneOffsets": [],
+    "ClipName": "Stance_Sprint",
+    "FreezeClip": true,
+    "MeshSpaceBlend": false,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.8,
+    "Weight": 1.0
+  },
+  "RunSpeedThreshold": 44.0,
+  "SplitBone": "Spine",
+  "Walk": {
+    "BoneOffsets": [],
+    "ClipName": "",
+    "FreezeClip": false,
+    "MeshSpaceBlend": false,
+    "OverrideSplitBone": false,
+    "ReferenceTime": 0.0,
+    "Weight": 0.0
+  },
+  "WalkRefSpeed": 22.0
+}
