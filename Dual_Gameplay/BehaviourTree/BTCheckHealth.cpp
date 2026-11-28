@@ -20,23 +20,11 @@ namespace HEIN
 	{
 		if (!self) return BTNodeState::Failure;
 
-		float current = 0.0f;
-		float maxH = 0.0f;
+		const auto* health = self->GetComponent<HEIN::HealthComponent>();
+		if (!health) return BTNodeState::Failure;
 
-		if (auto* health = self->GetComponent<HEIN::HealthComponent>())
-		{
-			current = static_cast<float>(health->GetCurrentHealth());
-			maxH = static_cast<float>(health->GetMaxHealth());
-		}
-		else if (auto* combatBB = self->GetComponent<HEIN::CombatBlackBoard>())
-		{
-			current = combatBB->currentHealth;
-			maxH = combatBB->maxHealth;
-		}
-		else
-		{
-			return BTNodeState::Failure;
-		}
+		const float current = static_cast<float>(health->GetCurrentHealth());
+		const float maxH = static_cast<float>(health->GetMaxHealth());
 
 		if (maxH <= 0.0f) return BTNodeState::Failure;
 

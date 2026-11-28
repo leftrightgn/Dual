@@ -1,6 +1,8 @@
 #pragma once
 #include "SimpleMath.h"
 #include "../../External/Engine/Components/IComponent.h"
+#include "../../External/Engine/Components/FactionComponent.h"
+#include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -29,40 +31,27 @@ namespace HEIN
 		Jumping
 	};
 
-	struct SpellSlotEntry
-	{
-		std::string displayName = "Arcane Bolt";
-		std::string targetStateName = "Attack1";
-		std::string iconStyle = "Bolt";
-		std::string iconTexPath = "";
-		std::string keybindLabel = "";
-		float manaCost = 15.0f;
-		float cooldownDuration = 0.0f;
-		float cooldownRemaining = 0.0f;
-		DirectX::SimpleMath::Vector4 accentColor = DirectX::SimpleMath::Vector4(0.30f, 0.80f, 1.0f, 1.0f);
-	};
-
 	/**
 	 * @brief Unified, composable CombatBlackBoard holding locomotion intents, combat stats,
 	 * guard/deflect posture, ranged/spell mana & charge state, and AI combo/stagger data
 	 * usable by any actor archetype (Melee, Archer, Mage, Boss, Ghost).
+	 *
+	 * Single-Source-of-Truth Boundaries:
+	 * - Health lives exclusively in HealthComponent.
+	 * - Lock-on targeting (isLockedOn, targetID, dirToTarget, distanceToTarget) lives in FactionComponent.
+	 * - Spawn tether & aggro range live in BehaviourTreeComponent.
+	 * - Spell & item loadouts live in EquipmentLoadoutComponent.
 	 */
 	struct CombatBlackBoard : public IComponent
 	{
 		// Physical & Locomotion Reality
 		DirectX::SimpleMath::Vector3 currentVelocity = DirectX::SimpleMath::Vector3::Zero;
 		bool isGrounded = true;
-		DirectX::SimpleMath::Vector3 dirToTarget = DirectX::SimpleMath::Vector3::Zero;
-		float distanceToTarget = 0.0f;
 
 		// Root Motion State
 		bool hasRootMotion = false;
 		DirectX::SimpleMath::Vector3 rootMotionVelocity = DirectX::SimpleMath::Vector3::Zero;
 		DirectX::SimpleMath::Vector3 rootMotionDelta = DirectX::SimpleMath::Vector3::Zero;
-
-		// Target Lock-On & Alignment
-		bool isLockedOn = false;
-		HEIN::ActorID lockedTargetID = HEIN::INVALID_ACTOR_ID;
 		bool keepFacingTargetOnDodge = false;
 
 		// Shared Combat & Movement Stats
@@ -76,8 +65,6 @@ namespace HEIN
 		float baseStaminaRegenDelay = 0.5f;
 		float exhaustedRegenDelay = 1.20f;
 		float staminaRegenTimer = 0.0f;
-		float currentHealth = 100.0f;
-		float maxHealth = 100.0f;
 		CombatStance currentStance = CombatStance::Idle;
 		float currentSpeed = 55.0f;
 		float currentTurnSpeed = 25.0f;
@@ -104,11 +91,8 @@ namespace HEIN
 		float targetHealth = 100.0f;
 		bool isTargetAttacking = false;
 
-		// Territorial Leashing & Bounds
+		// AI Leashing & Combat Spacing
 		bool isLeashing = false;
-		bool hasSetSpawnPosition = false;
-		DirectX::SimpleMath::Vector3 spawnPosition = DirectX::SimpleMath::Vector3::Zero;
-		float aggroRange = 80.0f;
 		float preferredCombatRange = 25.0f;
 		float maxAttackRange = 28.0f;
 
@@ -131,6 +115,7 @@ namespace HEIN
 		float chargeRatio = 0.0f;
 		float maxChargeTime = 1.0f;
 		std::string projectileSocket = "";
+		float insufficientManaFlashTimer = 0.0f;
 
 		// Guard, Block & Deflect Capability
 		float guardBoost = 55.0f;
@@ -176,11 +161,6 @@ namespace HEIN
 		std::vector<int> comboPatternBag;
 		int lastComboPatternIndex = -1;
 
-		// Generic Spell / Ability Loadout (Data-Driven Elden Ring Style Quick Slots)
-		std::vector<SpellSlotEntry> spellLoadout;
-		int activeSpellIndex = 0;
-		float insufficientManaFlashTimer = 0.0f;
-
 		CombatBlackBoard(Actor* owner)
 			: IComponent(owner)
 		{
@@ -193,87 +173,6 @@ namespace HEIN
 			if (insufficientManaFlashTimer > 0.0f)
 			{
 				insufficientManaFlashTimer = std::max(0.0f, insufficientManaFlashTimer - deltaTime);
-			}
-			for (auto& spell : spellLoadout)
-			{
-				if (spell.cooldownRemaining > 0.0f)
-				{
-					spell.cooldownRemaining = std::max(0.0f, spell.cooldownRemaining - deltaTime);
-				}
-			}
-		}
-
-		const SpellSlotEntry* GetActiveSpell() const noexcept
-		{
-			if (spellLoadout.empty()) return nullptr;
-			const int idx = std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1);
-			return &spellLoadout[static_cast<size_t>(idx)];
-		}
-
-		const SpellSlotEntry* GetNextSpell() const noexcept
-		{
-			if (spellLoadout.empty()) return nullptr;
-			const int nextIdx = (std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1) + 1)
-				% static_cast<int>(spellLoadout.size());
-			return &spellLoadout[static_cast<size_t>(nextIdx)];
-		}
-
-		void CycleActiveSpell() noexcept
-		{
-			if (spellLoadout.empty()) return;
-			activeSpellIndex = (activeSpellIndex + 1) % static_cast<int>(spellLoadout.size());
-		}
-
-		void ResetSpellSlot() noexcept
-		{
-			activeSpellIndex = 0;
-		}
-
-		void SelectSpellSlot(int slotIndex) noexcept
-		{
-			if (spellLoadout.empty()) return;
-			if (slotIndex >= 0 && slotIndex < static_cast<int>(spellLoadout.size()))
-			{
-				activeSpellIndex = slotIndex;
-			}
-		}
-
-		const SpellSlotEntry* FindSpellByState(const std::string& stateName) const noexcept
-		{
-			if (stateName.empty()) return nullptr;
-			for (const auto& spell : spellLoadout)
-			{
-				if (spell.targetStateName == stateName)
-				{
-					return &spell;
-				}
-			}
-			return nullptr;
-		}
-
-		bool IsSpellOnCooldown(const std::string& stateName) const noexcept
-		{
-			const SpellSlotEntry* spell = FindSpellByState(stateName);
-			return (spell != nullptr && spell->cooldownDuration > 0.0f && spell->cooldownRemaining > 0.0f);
-		}
-
-		void TriggerSpellCooldown(const std::string& stateName) noexcept
-		{
-			if (stateName.empty()) return;
-			for (auto& spell : spellLoadout)
-			{
-				if (spell.targetStateName == stateName && spell.cooldownDuration > 0.0f)
-				{
-					spell.cooldownRemaining = spell.cooldownDuration;
-				}
-			}
-		}
-
-		void ResetSpellCooldowns() noexcept
-		{
-			for (auto& spell : spellLoadout)
-			{
-				spell.cooldownRemaining = 0.0f;
 			}
 		}
 
@@ -347,15 +246,10 @@ namespace HEIN
 		nlohmann::json Serialize() override
 		{
 			nlohmann::json data = IComponent::Serialize();
-			data["CurrentHealth"] = currentHealth;
-			data["MaxHealth"] = maxHealth;
 			data["CurrentSpeed"] = currentSpeed;
 			data["CurrentTurnSpeed"] = currentTurnSpeed;
-			data["AggroRange"] = aggroRange;
 			data["PreferredCombatRange"] = preferredCombatRange;
 			data["MaxAttackRange"] = maxAttackRange;
-			data["SpawnPosition"] = nlohmann::json::array({ spawnPosition.x, spawnPosition.y, spawnPosition.z });
-			data["HasSetSpawnPosition"] = hasSetSpawnPosition;
 			data["UseStamina"] = useStamina;
 			data["MaxStamina"] = maxStamina;
 			data["CurrentStamina"] = currentStamina;
@@ -384,40 +278,16 @@ namespace HEIN
 			data["ManaRegenDelay"] = manaRegenDelay;
 			data["MaxChargeTime"] = maxChargeTime;
 			data["ProjectileSocket"] = projectileSocket;
-			data["ActiveSpellIndex"] = activeSpellIndex;
-			nlohmann::json loadoutArr = nlohmann::json::array();
-			for (const auto& entry : spellLoadout)
-			{
-				nlohmann::json item;
-				item["DisplayName"] = entry.displayName;
-				item["TargetStateName"] = entry.targetStateName;
-				item["IconStyle"] = entry.iconStyle;
-				item["IconTexPath"] = entry.iconTexPath;
-				item["KeybindLabel"] = entry.keybindLabel;
-				item["ManaCost"] = entry.manaCost;
-				item["CooldownDuration"] = entry.cooldownDuration;
-				item["AccentColor"] = { entry.accentColor.x, entry.accentColor.y, entry.accentColor.z, entry.accentColor.w };
-				loadoutArr.push_back(item);
-			}
-			data["SpellLoadout"] = loadoutArr;
 			return data;
 		}
 
 		void Deserialize(const nlohmann::json& data) override
 		{
 			IComponent::Deserialize(data);
-			if (data.contains("CurrentHealth")) currentHealth = data["CurrentHealth"];
-			if (data.contains("MaxHealth")) maxHealth = data["MaxHealth"];
 			if (data.contains("CurrentSpeed")) currentSpeed = data["CurrentSpeed"];
 			if (data.contains("CurrentTurnSpeed")) currentTurnSpeed = data["CurrentTurnSpeed"];
-			if (data.contains("AggroRange")) aggroRange = data["AggroRange"];
 			if (data.contains("PreferredCombatRange")) preferredCombatRange = data["PreferredCombatRange"];
 			if (data.contains("MaxAttackRange")) maxAttackRange = data["MaxAttackRange"];
-			if (data.contains("HasSetSpawnPosition")) hasSetSpawnPosition = data["HasSetSpawnPosition"];
-			if (data.contains("SpawnPosition") && data["SpawnPosition"].is_array() && data["SpawnPosition"].size() == 3)
-			{
-				spawnPosition = DirectX::SimpleMath::Vector3(data["SpawnPosition"][0], data["SpawnPosition"][1], data["SpawnPosition"][2]);
-			}
 			if (data.contains("UseStamina")) useStamina = data["UseStamina"];
 			if (data.contains("MaxStamina")) maxStamina = data["MaxStamina"];
 			else if (data.contains("MaxBlockStamina")) maxStamina = data["MaxBlockStamina"];
@@ -456,41 +326,6 @@ namespace HEIN
 			if (data.contains("ManaRegenDelay")) manaRegenDelay = data["ManaRegenDelay"];
 			if (data.contains("MaxChargeTime")) maxChargeTime = data["MaxChargeTime"];
 			if (data.contains("ProjectileSocket")) projectileSocket = data["ProjectileSocket"];
-			if (data.contains("ActiveSpellIndex") && data["ActiveSpellIndex"].is_number())
-			{
-				activeSpellIndex = data["ActiveSpellIndex"].get<int>();
-			}
-			if (data.contains("SpellLoadout") && data["SpellLoadout"].is_array())
-			{
-				spellLoadout.clear();
-				for (const auto& item : data["SpellLoadout"])
-				{
-					if (!item.is_object()) continue;
-					SpellSlotEntry entry;
-					entry.displayName = item.value("DisplayName", std::string("Spell"));
-					entry.targetStateName = item.value("TargetStateName", std::string("Attack1"));
-					entry.iconStyle = item.value("IconStyle", std::string("Bolt"));
-					entry.iconTexPath = item.value("IconTexPath", std::string(""));
-					entry.keybindLabel = item.value("KeybindLabel", std::string(""));
-					entry.manaCost = item.value("ManaCost", 0.0f);
-					entry.cooldownDuration = item.value("CooldownDuration", 0.0f);
-					entry.cooldownRemaining = 0.0f;
-					if (item.contains("AccentColor") && item["AccentColor"].is_array() && item["AccentColor"].size() >= 4)
-					{
-						entry.accentColor = DirectX::SimpleMath::Vector4(
-							item["AccentColor"][0].get<float>(),
-							item["AccentColor"][1].get<float>(),
-							item["AccentColor"][2].get<float>(),
-							item["AccentColor"][3].get<float>()
-						);
-					}
-					spellLoadout.push_back(entry);
-				}
-				if (!spellLoadout.empty())
-				{
-					activeSpellIndex = std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size()) - 1);
-				}
-			}
 		}
 
 #if HEIN_WITH_EDITOR
@@ -499,7 +334,6 @@ namespace HEIN
 			if (ImGui::CollapsingHeader("CombatBlackBoard", ImGuiTreeNodeFlags_DefaultOpen))
 			{
 				ImGui::TextColored(ImVec4(0.3f, 1.0f, 0.4f, 1.0f), "AI Node: %s", activeNodeName.c_str());
-				ImGui::DragFloat("Health", &currentHealth, 0.5f, 0.0f, 1000.0f);
 				ImGui::Checkbox("Use Stamina", &useStamina);
 				if (useStamina)
 				{
@@ -544,15 +378,16 @@ namespace HEIN
 				}
 				ImGui::DragFloat("Speed", &currentSpeed, 0.5f, 0.0f, 200.0f);
 				ImGui::DragFloat("Turn Speed", &currentTurnSpeed, 0.1f, 0.0f, 50.0f);
-				ImGui::DragFloat("Aggro Range", &aggroRange, 1.0f, 10.0f, 300.0f);
 				ImGui::DragFloat("Preferred Combat Range", &preferredCombatRange, 1.0f, 5.0f, 300.0f);
 				ImGui::DragFloat("Max Attack Range", &maxAttackRange, 1.0f, 5.0f, 400.0f);
-				ImGui::DragFloat3("Spawn Position", &spawnPosition.x, 0.1f);
 				ImGui::Checkbox("Is Grounded", &isGrounded);
 				ImGui::Checkbox("Is Attacking", &isAttacking);
 				ImGui::Checkbox("Is Leashing", &isLeashing);
 				ImGui::Checkbox("Is Jumping", &isJumping);
-				ImGui::Text("Target Distance: %.2f", distanceToTarget);
+				if (const auto* faction = m_owner ? m_owner->GetComponent<FactionComponent>() : nullptr)
+				{
+					ImGui::Text("Target Distance (Faction): %.2f", faction->GetDistanceToTarget());
+				}
 				ImGui::Text("Move Intent: (%.2f, %.2f, %.2f)", moveIntent.x, moveIntent.y, moveIntent.z);
 				ImGui::Text("Look Intent: (%.2f, %.2f, %.2f)", lookIntent.x, lookIntent.y, lookIntent.z);
 				ImGui::Text("Velocity: (%.2f, %.2f, %.2f)", currentVelocity.x, currentVelocity.y, currentVelocity.z);
@@ -583,7 +418,11 @@ namespace HEIN
 							comboIndex + 1,
 							static_cast<int>(activeComboSequence.size()));
 					}
-					const bool isPhase2 = (maxHealth > 0.0f) ? ((currentHealth / maxHealth) <= phase2HealthThresholdPct) : false;
+					const auto* ownerHealth = m_owner ? m_owner->GetComponent<HealthComponent>() : nullptr;
+					const float hpPct = (ownerHealth && ownerHealth->GetMaxHealth() > 0.0f)
+						? (ownerHealth->GetCurrentHealth() / ownerHealth->GetMaxHealth())
+						: 1.0f;
+					const bool isPhase2 = (hpPct <= phase2HealthThresholdPct);
 					const int reqParries = isPhase2 ? phase2ParriesRequired : parriesRequiredForStagger;
 					ImGui::Text("Parry Count: %d / %d (%s)", currentParryCount, reqParries, isPhase2 ? "Phase 2" : "Phase 1");
 					ImGui::DragInt("Parries Required (Phase 1)", &parriesRequiredForStagger, 1, 1, 10);
@@ -609,81 +448,6 @@ namespace HEIN
 					{
 						projectileSocket = socketBuf;
 					}
-				}
-
-				if (ImGui::TreeNode("Spell Loadout (Quick Slots)"))
-				{
-					if (!spellLoadout.empty())
-					{
-						ImGui::SliderInt("Active Spell Index", &activeSpellIndex, 0, static_cast<int>(spellLoadout.size() - 1));
-					}
-					if (ImGui::Button("+ Add Spell Slot"))
-					{
-						spellLoadout.push_back(SpellSlotEntry());
-					}
-					for (size_t i = 0; i < spellLoadout.size(); ++i)
-					{
-						ImGui::PushID(static_cast<int>(i));
-						auto& s = spellLoadout[i];
-						if (ImGui::TreeNode((s.displayName + " -> " + s.targetStateName + "###Spell_" + std::to_string(i)).c_str()))
-						{
-							char nameBuf[64] = {};
-							sprintf_s(nameBuf, "%s", s.displayName.c_str());
-							if (ImGui::InputText("Display Name", nameBuf, sizeof(nameBuf))) s.displayName = nameBuf;
-
-							char stateBuf[64] = {};
-							sprintf_s(stateBuf, "%s", s.targetStateName.c_str());
-							if (ImGui::InputText("Target State", stateBuf, sizeof(stateBuf))) s.targetStateName = stateBuf;
-
-							char texBuf[256] = {};
-							strncpy_s(texBuf, s.iconTexPath.c_str(), sizeof(texBuf) - 1);
-							if (ImGui::InputText("Custom Icon Path", texBuf, sizeof(texBuf))) s.iconTexPath = texBuf;
-
-							char keyBuf[32] = {};
-							strncpy_s(keyBuf, s.keybindLabel.c_str(), sizeof(keyBuf) - 1);
-							if (ImGui::InputText("Key Label Override", keyBuf, sizeof(keyBuf))) s.keybindLabel = keyBuf;
-
-							const char* kIconStyles[] = { "Bolt", "Fan", "Barrier", "Meteor" };
-							int styleIdx = 0;
-							for (int k = 0; k < 4; ++k)
-							{
-								if (s.iconStyle == kIconStyles[k]) { styleIdx = k; break; }
-							}
-							if (ImGui::Combo("Fallback Procedural Crest", &styleIdx, kIconStyles, 4)) s.iconStyle = kIconStyles[styleIdx];
-
-							ImGui::DragFloat("Mana Cost", &s.manaCost, 0.5f, 0.0f, 300.0f);
-							ImGui::DragFloat("Cooldown (s)", &s.cooldownDuration, 0.05f, 0.0f, 60.0f);
-							ImGui::ColorEdit4("Accent Color", &s.accentColor.x);
-
-							if (i > 0 && ImGui::SmallButton("Up"))
-							{
-								std::swap(spellLoadout[i], spellLoadout[i - 1]);
-								ImGui::TreePop();
-								ImGui::PopID();
-								break;
-							}
-							ImGui::SameLine();
-							if (i + 1 < spellLoadout.size() && ImGui::SmallButton("Down"))
-							{
-								std::swap(spellLoadout[i], spellLoadout[i + 1]);
-								ImGui::TreePop();
-								ImGui::PopID();
-								break;
-							}
-							ImGui::SameLine();
-							if (ImGui::SmallButton("Delete"))
-							{
-								spellLoadout.erase(spellLoadout.begin() + static_cast<ptrdiff_t>(i));
-								activeSpellIndex = spellLoadout.empty() ? 0 : std::clamp(activeSpellIndex, 0, static_cast<int>(spellLoadout.size() - 1));
-								ImGui::TreePop();
-								ImGui::PopID();
-								break;
-							}
-							ImGui::TreePop();
-						}
-						ImGui::PopID();
-					}
-					ImGui::TreePop();
 				}
 			}
 		}

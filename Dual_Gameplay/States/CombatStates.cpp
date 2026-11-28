@@ -1,12 +1,14 @@
 #include "pch.h"
 #include "States/CombatStates.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
-#include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
+#include "../../External/Engine/System/ColliderPrimitives.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
+#include "../../External/Engine/Animation/MotionMatchingPoseSource.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/SocketComponent.h"
@@ -28,7 +30,8 @@ namespace HEIN
 static int ResolveLocomotionAxis(Actor* owner, const CombatBlackBoard* bb)
 {
     // Axis indices: Fwd, Bwd, Left, Right
-    if (!owner || !bb || !bb->isLockedOn || bb->dirToTarget.LengthSquared() <= 0.001f)
+    const auto* faction = owner ? owner->GetComponent<FactionComponent>() : nullptr;
+    if (!owner || !bb || !faction || !faction->IsLockedOn() || faction->GetDirToTarget().LengthSquared() <= 0.001f)
     {
         return 0;
     }
@@ -82,21 +85,31 @@ static void PushCombatLocomotionIntent(
 
     const float timeScale = owner ? owner->GetEffectiveTimeScale() : 1.0f;
     const bool hasMoveIntent = (bb->moveIntent.LengthSquared() > 0.01f);
-    const bool activeSprint = bb->isSprinting && hasMoveIntent && bb->HasAvailableStamina();
     const float intentSpeed = (bb->currentSpeed > 0.001f)
         ? (bb->currentSpeed * timeScale)
         : (hasMoveIntent ? timeScale : 0.0f);
+    // Require Sprint clips only when the active state allows running speed so slow guarded states (e.g. Block) use Walk legs.
+    float sprintMinSpeed = 30.0f;
+    if (const auto* mm = animator->GetMotionMatchingPoseSource())
+    {
+        const MotionMatchingConfig& mmCfg = mm->GetConfig();
+        sprintMinSpeed = 0.5f * (mmCfg.defaultWalkSpeed + mmCfg.defaultRunSpeed);
+    }
+    const bool stateAllowsSprint = (bb->currentStance != CombatStance::Blocking) && (intentSpeed >= sprintMinSpeed);
+    const bool activeSprint = stateAllowsSprint && bb->isSprinting && hasMoveIntent && bb->HasAvailableStamina();
 
     LocomotionIntent intent;
     intent.desiredVelocity = bb->moveIntent * intentSpeed;
     intent.currentVelocity = bb->currentVelocity;
     intent.isGrounded = bb->isGrounded;
 
-    const bool hasLockTarget = bb->isLockedOn && bb->dirToTarget.LengthSquared() > 0.001f;
+    const auto* faction = owner ? owner->GetComponent<FactionComponent>() : nullptr;
+    const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
+    const bool hasLockTarget = (faction && faction->IsLockedOn()) && dirToTarget.LengthSquared() > 0.001f;
     intent.orientToMovement = !hasLockTarget;
     if (hasLockTarget)
     {
-        intent.desiredFacing = bb->dirToTarget;
+        intent.desiredFacing = dirToTarget;
     }
     else if (bb->moveIntent.LengthSquared() > 0.001f)
     {
@@ -142,7 +155,7 @@ static std::string SelectDynamicLocomotionClip(
     static constexpr const char* kRunClips[4] = { "Run_Fwd", "Run_Bwd", "Run_Left", "Run_Right" };
     const int axis = ResolveLocomotionAxis(owner, bb);
 
-    if (bb->isSprinting && bb->HasAvailableStamina())
+    if (bb->currentStance != CombatStance::Blocking && bb->currentSpeed >= 30.0f && bb->isSprinting && bb->HasAvailableStamina())
     {
         if (animator->HasAnimation(kRunClips[axis])) return kRunClips[axis];
         if (animator->HasAnimation("Run_Fwd")) return "Run_Fwd";
@@ -210,9 +223,12 @@ static ResolvedEvadePlan ResolveEvadePlan(
 {
     ResolvedEvadePlan plan;
     auto* transform = owner ? owner->GetComponent<TransformComponent>() : nullptr;
+    const auto* faction = owner ? owner->GetComponent<FactionComponent>() : nullptr;
+    const bool isLockedOn = (faction != nullptr && faction->IsLockedOn());
+    const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 
-    DirectX::SimpleMath::Vector3 refFwd = (bb && bb->isLockedOn && bb->dirToTarget.LengthSquared() > 0.001f)
-        ? bb->dirToTarget
+    DirectX::SimpleMath::Vector3 refFwd = (isLockedOn && dirToTarget.LengthSquared() > 0.001f)
+        ? dirToTarget
         : (transform ? transform->GetForward() : DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f));
     refFwd.y = 0.0f;
     if (refFwd.LengthSquared() > 0.001f) refFwd.Normalize();
@@ -228,7 +244,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
 
     const float fwdDot = hasMoveInput ? horizInput.Dot(refFwd) : -1.0f;
     const bool isLockedBackInput =
-        (bb && bb->isLockedOn && !bb->isSprinting &&
+        (bb && isLockedOn && !bb->isSprinting &&
          cfg.lockOnBackBehavior == LockOnBackDodgeBehavior::BackstepHop &&
          fwdDot <= -0.55f);
 
@@ -254,7 +270,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
         plan.direction = -refFwd;
         plan.keepFacingTarget = true;
 
-        if (transform && bb && bb->isLockedOn && cfg.snapYawOnDodgeEnter)
+        if (transform && isLockedOn && cfg.snapYawOnDodgeEnter)
         {
             DirectX::SimpleMath::Vector3 rot = transform->GetRotationEuler();
             rot.y = atan2f(refFwd.x, refFwd.z) + DirectX::XM_PI;
@@ -281,7 +297,7 @@ static ResolvedEvadePlan ResolveEvadePlan(
         plan.keepFacingTarget = !cfg.rotateToDodgeDirection;
         plan.clipName = cfg.animationName;
 
-        if (!cfg.rotateToDodgeDirection && animator && bb && bb->isLockedOn)
+        if (!cfg.rotateToDodgeDirection && animator && bb && isLockedOn)
         {
             bb->moveIntent = plan.direction;
             const int axis = ResolveLocomotionAxis(owner, bb);
@@ -333,54 +349,15 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     m_isInWindupPause = false;
     m_isWeaponHitboxActive = false;
     m_hasSpawnedShockwave = false;
-
-    for (const auto& saved : m_savedColliders)
-    {
-        if (saved.collider)
-        {
-            saved.collider->SetEnabled(saved.enabled);
-            saved.collider->SetOffset(saved.offset);
-            if (auto* cap = dynamic_cast<CapsuleColliderComponent*>(saved.collider))
-            {
-                cap->SetHeight(saved.height);
-                cap->SetRadius(saved.radius);
-            }
-        }
-    }
-    m_savedColliders.clear();
     m_hasQueuedTransition = false;
     m_stopDebounceTimer = 0.0f;
 
-    if (owner && !m_config->colliderModifiers.empty())
+    if (owner)
     {
-        auto allColliders = owner->GetComponents<ColliderComponent>();
-        for (const auto& mod : m_config->colliderModifiers)
+        owner->ForEachComponent<ICollisionShapeProvider>([](ICollisionShapeProvider* provider)
         {
-            if (mod.colliderTag.empty()) continue;
-            std::wstring wTag = HEIN::StringUtils::ToWString(mod.colliderTag);
-            for (auto* col : allColliders)
-            {
-                if (!col || col->GetColliderTag() != wTag) continue;
-                bool alreadySaved = false;
-                for (const auto& s : m_savedColliders)
-                {
-                    if (s.collider == col) { alreadySaved = true; break; }
-                }
-                if (!alreadySaved)
-                {
-                    SavedColliderState s;
-                    s.collider = col;
-                    s.enabled = col->IsEnabled();
-                    s.offset = col->GetOffset();
-                    if (auto* cap = dynamic_cast<CapsuleColliderComponent*>(col))
-                    {
-                        s.height = cap->GetHeight();
-                        s.radius = cap->GetRadius();
-                    }
-                    m_savedColliders.push_back(s);
-                }
-            }
-        }
+            if (provider) provider->ClearRuntimeModifiers();
+        });
     }
 
     if (owner)
@@ -507,7 +484,6 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
 
         if (!m_config->stateName.empty())
         {
-            blackboard->TriggerSpellCooldown(m_config->stateName);
             if (auto* loadout = owner->GetComponent<EquipmentLoadoutComponent>())
             {
                 loadout->TriggerCooldownByState(m_config->stateName);
@@ -592,6 +568,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     {
         const bool locomotionDriven = IsLocomotionDrivenState(*m_config);
         animator->SetLocomotionDriven(locomotionDriven);
+        animator->SetKeepStanceInAction(m_config->IsJumpState());
 
         if (locomotionDriven && blackboard)
         {
@@ -918,10 +895,6 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                         {
                             if (tracking->IsLockedOn()) tid = tracking->GetTargetID();
                         }
-                        if (tid == INVALID_ACTOR_ID && blackboard && blackboard->lockedTargetID != INVALID_ACTOR_ID)
-                        {
-                            tid = blackboard->lockedTargetID;
-                        }
                         if (tid != INVALID_ACTOR_ID)
                         {
                             targetActor = mgr->GetActor(tid);
@@ -1145,19 +1118,12 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         health->SetGameplayInvincible(isInvincible);
     }
 
-    if (!m_savedColliders.empty() && owner != nullptr)
+    if (!m_config->colliderModifiers.empty() && owner != nullptr)
     {
-        for (const auto& saved : m_savedColliders)
+        owner->ForEachComponent<ICollisionShapeProvider>([](ICollisionShapeProvider* provider)
         {
-            if (!saved.collider) continue;
-            saved.collider->SetEnabled(saved.enabled);
-            saved.collider->SetOffset(saved.offset);
-            if (auto* cap = dynamic_cast<CapsuleColliderComponent*>(saved.collider))
-            {
-                cap->SetHeight(saved.height);
-                cap->SetRadius(saved.radius);
-            }
-        }
+            if (provider) provider->ClearRuntimeModifiers();
+        });
 
         float scaleY = 1.0f;
         if (auto* tr = owner->GetComponent<TransformComponent>())
@@ -1165,36 +1131,46 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
             scaleY = std::max(0.0001f, tr->GetScale().y);
         }
         auto* animator = owner->GetComponent<AnimatorComponent>();
-        float rootDeltaY = animator ? animator->GetRootBoneLocalDeltaY() : 0.0f;
+        const float rootDeltaY = animator ? animator->GetRootBoneLocalDeltaY() : 0.0f;
 
         for (const auto& mod : m_config->colliderModifiers)
         {
             if (m_timer < mod.startTime || m_timer > mod.endTime || mod.colliderTag.empty()) continue;
-            std::wstring wTag = HEIN::StringUtils::ToWString(mod.colliderTag);
-            for (const auto& saved : m_savedColliders)
+            const std::wstring wTag = HEIN::StringUtils::ToWString(mod.colliderTag);
+
+            ColliderRuntimeModifier runtimeMod;
+            runtimeMod.hasOverride = true;
+            runtimeMod.enabled = mod.enableCollider;
+            runtimeMod.heightScale = mod.heightScale;
+            runtimeMod.radiusScale = mod.radiusScale;
+            runtimeMod.offsetDelta = mod.offsetDelta;
+            if (mod.followRootMotionY)
             {
-                if (!saved.collider || saved.collider->GetColliderTag() != wTag) continue;
-                saved.collider->SetEnabled(mod.enableCollider);
-
-                float newHeight = saved.height * mod.heightScale;
-                float newRadius = saved.radius * mod.radiusScale;
-                if (auto* cap = dynamic_cast<CapsuleColliderComponent*>(saved.collider))
-                {
-                    cap->SetHeight(newHeight);
-                    cap->SetRadius(newRadius);
-                }
-
-                DirectX::SimpleMath::Vector3 newOffset = saved.offset + mod.offsetDelta;
-                if (mod.followRootMotionY)
-                {
-                    newOffset.y += rootDeltaY;
-                }
-                if (std::abs(mod.heightScale - 1.0f) > 0.001f)
-                {
-                    newOffset.y += (0.5f * (saved.height - newHeight)) / scaleY;
-                }
-                saved.collider->SetOffset(newOffset);
+                runtimeMod.offsetDelta.y += rootDeltaY;
             }
+            if (std::abs(mod.heightScale - 1.0f) > 0.001f)
+            {
+                float baseHeight = 0.0f;
+                float baseRadius = 0.0f;
+                bool foundMetrics = false;
+                owner->ForEachComponent<ICollisionShapeProvider>([&](ICollisionShapeProvider* provider)
+                {
+                    if (!foundMetrics && provider && provider->TryGetBaseCapsuleMetrics(wTag, baseHeight, baseRadius))
+                    {
+                        foundMetrics = true;
+                    }
+                });
+                if (foundMetrics)
+                {
+                    const float newHeight = baseHeight * mod.heightScale;
+                    runtimeMod.offsetDelta.y += (0.5f * (baseHeight - newHeight)) / scaleY;
+                }
+            }
+
+            owner->ForEachComponent<ICollisionShapeProvider>([&](ICollisionShapeProvider* provider)
+            {
+                if (provider) provider->ApplyRuntimeModifierByTag(wTag, runtimeMod);
+            });
         }
     }
 
@@ -1369,24 +1345,21 @@ void HEIN::UniversalCombatState::OnExit(Actor* owner, CombatStateMachineComponen
     m_isWeaponHitboxActive = false;
     m_hasSpawnedShockwave = false;
 
-    for (const auto& saved : m_savedColliders)
+    if (owner)
     {
-        if (saved.collider)
+        owner->ForEachComponent<ICollisionShapeProvider>([](ICollisionShapeProvider* provider)
         {
-            saved.collider->SetEnabled(saved.enabled);
-            saved.collider->SetOffset(saved.offset);
-            if (auto* cap = dynamic_cast<CapsuleColliderComponent*>(saved.collider))
-            {
-                cap->SetHeight(saved.height);
-                cap->SetRadius(saved.radius);
-            }
-        }
+            if (provider) provider->ClearRuntimeModifiers();
+        });
     }
-    m_savedColliders.clear();
 
     if (owner)
     {
         owner->SetLocalTimeScale(1.0f);
+        if (auto* animator = owner->GetComponent<AnimatorComponent>())
+        {
+            animator->SetKeepStanceInAction(false);
+        }
     }
 
     auto* health = owner->GetComponent<HealthComponent>();
@@ -1427,7 +1400,7 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
 
     switch (messageID)
     {
-    case Message::PLAYER_ACTION_ATTACK:
+    case GameplayMessage::COMBAT_ACTION_ATTACK:
     {
         if (blackboard && blackboard->CanGuard() && blackboard->guardCounterWindowTimer > 0.0f)
         {
@@ -1453,20 +1426,20 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
         break;
     }
 
-    case Message::PLAYER_ACTION_DODGE:
+    case GameplayMessage::COMBAT_ACTION_DODGE:
         eventName = "OnDodge";
         break;
 
-    case Message::PLAYER_ACTION_BLOCK:
+    case GameplayMessage::COMBAT_ACTION_BLOCK:
         eventName = "OnBlock";
         break;
 
-    case Message::PLAYER_STOP_BLOCK:
+    case GameplayMessage::COMBAT_STOP_BLOCK:
         eventName = "OnStopBlock";
         fallbackEventName = "OnStop";
         break;
 
-    case Message::ENEMY_ACTION_HEAVY_ATTACK:
+    case GameplayMessage::COMBAT_ACTION_HEAVY_ATTACK:
         eventName = "OnHeavyAttack";
         fallbackEventName = "OnAttack";
         break;
@@ -1482,7 +1455,7 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
         fallbackEventName = "OnHit";
         break;
 
-    case Message::PLAYER_ACTION_JUMP:
+    case GameplayMessage::COMBAT_ACTION_JUMP:
         eventName = "OnJump";
         break;
 
@@ -1536,30 +1509,14 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
         // Dynamic quick-slot spell override via generic EquipmentLoadoutComponent (or legacy CombatBlackBoard::spellLoadout)
         if (!m_config->isAttack && (eventName == "OnAttack" || eventName == "OnForwardAttack" || eventName == "OnBackAttack"))
         {
-            bool overriddenByLoadout = false;
             if (auto* loadout = stateMachine->GetOwner() ? stateMachine->GetOwner()->GetComponent<EquipmentLoadoutComponent>() : nullptr)
             {
-                overriddenByLoadout = loadout->ResolveAttackStateOverride(eventName, t.targetState);
+                loadout->ResolveAttackStateOverride(eventName, t.targetState);
                 if (loadout->IsStateOnCooldown(t.targetState))
                 {
                     return false;
                 }
             }
-            if (!overriddenByLoadout && blackboard && !blackboard->spellLoadout.empty())
-            {
-                if (const SpellSlotEntry* activeSpell = blackboard->GetActiveSpell())
-                {
-                    if (!activeSpell->targetStateName.empty())
-                    {
-                        t.targetState = activeSpell->targetStateName;
-                    }
-                }
-            }
-        }
-
-        if (blackboard && blackboard->IsSpellOnCooldown(t.targetState))
-        {
-            return false;
         }
 
         if (const StateConfig* targetCfg = stateMachine->GetStateConfig(t.targetState))

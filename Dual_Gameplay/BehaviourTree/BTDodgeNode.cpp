@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BTDodgeNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "Components/TransformComponent.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -32,7 +33,10 @@ void BTDodgeNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 		if (blackboard)
 		{
 			blackboard->activeNodeName = GetNodeName();
-			blackboard->isLockedOn = false;
+		}
+		if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+		{
+			faction->SetLockedOn(false);
 		}
 	}
 }
@@ -102,7 +106,8 @@ BTNodeState BTDodgeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 
 	blackboard->activeNodeName = "Dodge Node";
 
-	DirectX::SimpleMath::Vector3 evadeDir = -blackboard->dirToTarget;
+	auto* faction = self->GetComponent<HEIN::FactionComponent>();
+	DirectX::SimpleMath::Vector3 evadeDir = faction ? -faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 	evadeDir.y = 0.0f;
 	if (evadeDir.LengthSquared() > 0.001f)
 	{
@@ -118,7 +123,7 @@ BTNodeState BTDodgeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 
 	blackboard->moveIntent = evadeDir;
 	blackboard->localMoveIntent = DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f);
-	blackboard->isLockedOn = false;
+	if (faction) faction->SetLockedOn(false);
 
 	if (!m_isDodging)
 	{
@@ -132,7 +137,7 @@ BTNodeState BTDodgeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 
 	if (!m_hasDodgeStarted)
 	{
-		Messenger::Dispatch(self->GetID(), Message::PLAYER_ACTION_DODGE);
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_ACTION_DODGE);
 		if (blackboard->currentStance == CombatStance::Dodging)
 		{
 			m_hasDodgeStarted = true;

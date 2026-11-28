@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BTAttackNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -45,16 +46,19 @@ void BTAttackNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 
 	if (m_isHeavyAttack)
 	{
-		Messenger::Dispatch(self->GetID(), Message::ENEMY_ACTION_HEAVY_ATTACK);
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_ACTION_HEAVY_ATTACK);
 	}
 	else
 	{
-		Messenger::Dispatch(self->GetID(), Message::PLAYER_ACTION_ATTACK);
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_ACTION_ATTACK);
 	}
 
 	m_isAttacking = true;
 	blackboard->isAttacking = true;
-	blackboard->isLockedOn = true;
+	if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+	{
+		faction->SetLockedOn(true);
+	}
 }
 
 void BTAttackNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HEIN::ActorID /*targetID*/)
@@ -67,7 +71,10 @@ void BTAttackNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->isAttacking = false;
-			blackboard->isLockedOn = false;
+		}
+		if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+		{
+			faction->SetLockedOn(false);
 		}
 		Messenger::Dispatch(self->GetID(), Message::SET_WEAPON_INACTIVE);
 		Messenger::Dispatch(self->GetID(), Message::RESET_WEAPON_SWING);
@@ -98,9 +105,13 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 	auto* blackboard = self->GetComponent<HEIN::CombatBlackBoard>();
 	if (!blackboard) return BTNodeState::Failure;
 
+	auto* faction = self->GetComponent<HEIN::FactionComponent>();
+	const float distToTarget = faction ? faction->GetDistanceToTarget() : 0.0f;
+	const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
+
 	if (!m_isActive || m_currentState != BTNodeState::Running)
 	{
-		if (blackboard->distanceToTarget > m_minAttackDis)
+		if (distToTarget > m_minAttackDis)
 		{
 			m_isActive = false;
 			m_currentState = BTNodeState::Failure;
@@ -109,7 +120,8 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		OnEnter(self, manager, targetID);
 	}
 
-	if (blackboard->currentHealth <= 0.0f || blackboard->currentStance == HEIN::CombatStance::Staggered)
+	const auto* health = self->GetComponent<HEIN::HealthComponent>();
+	if ((health && health->isDead()) || blackboard->currentStance == HEIN::CombatStance::Staggered)
 	{
 		OnExit(self, manager, targetID);
 		m_isActive = false;
@@ -121,13 +133,16 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		? (m_timer < (m_attackDuration * m_heavyTrackRatio))
 		: (m_timer < m_comboTrackTime || blackboard->currentStance == HEIN::CombatStance::AttackWindup);
 
-	blackboard->isLockedOn = shouldTrackTarget;
+	if (faction)
+	{
+		faction->SetLockedOn(shouldTrackTarget);
+	}
 
 	if (m_isHeavyAttack)
 	{
-		if (m_timer < (m_attackDuration * m_heavyTrackRatio) && blackboard->distanceToTarget > m_lungeDistanceThreshold)
+		if (m_timer < (m_attackDuration * m_heavyTrackRatio) && distToTarget > m_lungeDistanceThreshold)
 		{
-			blackboard->moveIntent = blackboard->dirToTarget;
+			blackboard->moveIntent = dirToTarget;
 			blackboard->currentSpeed = m_lungeSpeed;
 		}
 		else
@@ -137,9 +152,9 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 	}
 	else
 	{
-		if (shouldTrackTarget && blackboard->distanceToTarget > m_stepDistanceThreshold)
+		if (shouldTrackTarget && distToTarget > m_stepDistanceThreshold)
 		{
-			blackboard->moveIntent = blackboard->dirToTarget;
+			blackboard->moveIntent = dirToTarget;
 			blackboard->currentSpeed = m_stepSpeed;
 		}
 		else

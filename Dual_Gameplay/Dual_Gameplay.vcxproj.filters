@@ -163,12 +163,6 @@
     <ClInclude Include="BlackBoard\CombatBlackBoard.h">
       <Filter>BlackBoard</Filter>
     </ClInclude>
-    <ClInclude Include="BlackBoard\PlayerBlackBoard.h">
-      <Filter>BlackBoard</Filter>
-    </ClInclude>
-    <ClInclude Include="BlackBoard\BossBlackBoard.h">
-      <Filter>BlackBoard</Filter>
-    </ClInclude>
     <ClInclude Include="Components\CombatStateMachineComponent.h">
       <Filter>Components</Filter>
     </ClInclude>

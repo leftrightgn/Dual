@@ -82,6 +82,7 @@ namespace HEIN
 		void Start() override;
 	
 		void Update(float deltaTime) override;
+		TickPhase GetTickPhase() const noexcept override { return TickPhase::Locomotion; }
 
 		/// @brief Applies an instantaneous physical impulse vector (e.g. hit knockback) to the character,
 		/// scaling velocity delta by inverse mass from RigidBodyComponent in adherence to Newton's second law.

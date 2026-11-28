@@ -334,7 +334,7 @@ void HEIN::GameFlowStateMachineComponent::OnInspectorGUI(GameContext& gameContex
 				if (GetOwner() && ImGui::Button("+ Attach SoundComponent with BGM Preset"))
 				{
 					soundComp = GetOwner()->AddComponent<SoundComponent>();
-					soundComp->ApplyBGMPreset();
+					soundComp->ApplyPreset("BGM");
 					soundComp->Start();
 				}
 			}

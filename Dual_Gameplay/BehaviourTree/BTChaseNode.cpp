@@ -21,7 +21,10 @@ void BTChaseNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 		if (blackboard)
 		{
 			blackboard->activeNodeName = GetNodeName();
-			blackboard->isLockedOn = true;
+		}
+		if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+		{
+			faction->SetLockedOn(true);
 		}
 	}
 }
@@ -73,12 +76,15 @@ BTNodeState BTChaseNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 	}
 
 	blackboard->activeNodeName = "Chase Node";
+	auto* faction = self->GetComponent<HEIN::FactionComponent>();
+	const float distToTarget = faction ? faction->GetDistanceToTarget() : 0.0f;
+	const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 
-	if (blackboard->distanceToTarget <= m_attackRange)
+	if (distToTarget <= m_attackRange)
 	{
 		blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 		blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-		blackboard->isLockedOn = true;
+		if (faction) faction->SetLockedOn(true);
 		blackboard->activeNodeName = "In Melee Range";
 
 		OnExit(self, manager, targetID);
@@ -87,8 +93,8 @@ BTNodeState BTChaseNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, HE
 		return resultState;
 	}
 
-	blackboard->isLockedOn = true;
-	blackboard->moveIntent = blackboard->dirToTarget;
+	if (faction) faction->SetLockedOn(true);
+	blackboard->moveIntent = dirToTarget;
 	blackboard->currentSpeed = m_walkSpeed;
 
 	m_currentState = BTNodeState::Running;

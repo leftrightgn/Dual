@@ -177,6 +177,7 @@ namespace HEIN
 		 * @param messageID The ID of the received message.
 		 */
 		void OnMessageAccepted(Message::MessageID messageID) override;
+		TickPhase GetTickPhase() const noexcept override { return TickPhase::StateAndLoadout; }
 
 		/**
 		 * @brief Processes buffered messages to check if they trigger state changes or combos.

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BTStrafeNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
 
@@ -27,9 +28,12 @@ void BTStrafeNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 		if (blackboard)
 		{
 			blackboard->activeNodeName = GetNodeName();
-			blackboard->isLockedOn = true;
 		}
-		Messenger::Dispatch(self->GetID(), Message::PLAYER_ENTER_STRAFE);
+		if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+		{
+			faction->SetLockedOn(true);
+		}
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_ENTER_STRAFE);
 	}
 }
 
@@ -43,7 +47,7 @@ void BTStrafeNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 		}
-		Messenger::Dispatch(self->GetID(), Message::PLAYER_EXIT_STRAFE);
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_EXIT_STRAFE);
 		m_strafeRight = !m_strafeRight;
 	}
 	m_timer = 0.0f;
@@ -76,8 +80,9 @@ BTNodeState BTStrafeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, H
 		OnEnter(self, manager, targetID);
 	}
 
+	auto* faction = self->GetComponent<HEIN::FactionComponent>();
 	blackboard->activeNodeName = "Strafe Node";
-	blackboard->isLockedOn = true;
+	if (faction) faction->SetLockedOn(true);
 
 	m_timer += deltaTime;
 
@@ -88,15 +93,17 @@ BTNodeState BTStrafeNode::Tick(HEIN::Actor* self, HEIN::ActorManager* manager, H
 		return BTNodeState::Success;
 	}
 
+	const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Forward;
+	const float distanceToTarget = faction ? faction->GetDistanceToTarget() : m_orbitRadius;
 	DirectX::SimpleMath::Vector3 upVector = DirectX::SimpleMath::Vector3::Up;
 	DirectX::SimpleMath::Vector3 strafeDir = m_strafeRight
-		? blackboard->dirToTarget.Cross(upVector)
-		: upVector.Cross(blackboard->dirToTarget);
+		? dirToTarget.Cross(upVector)
+		: upVector.Cross(dirToTarget);
 
 	strafeDir.Normalize();
 
-	float distanceError = blackboard->distanceToTarget - m_orbitRadius;
-	DirectX::SimpleMath::Vector3 correctionDir = blackboard->dirToTarget * (distanceError * 2.0f);
+	float distanceError = distanceToTarget - m_orbitRadius;
+	DirectX::SimpleMath::Vector3 correctionDir = dirToTarget * (distanceError * 2.0f);
 
 	DirectX::SimpleMath::Vector3 finalMove = strafeDir + correctionDir;
 	finalMove.y = 0.0f;

@@ -15,10 +15,11 @@ HEIN::BTCheckDistance::BTCheckDistance(
 
 HEIN::BTNodeState HEIN::BTCheckDistance::Tick(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HEIN::ActorID /*targetID*/, float /*deltaTime*/)
 {
-	HEIN::CombatBlackBoard* blackboard = self ? self->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
-	if (blackboard == nullptr) return BTNodeState::Failure;
+	const HEIN::FactionComponent* faction = self ? self->GetComponent<HEIN::FactionComponent>() : nullptr;
+	if (faction == nullptr) return BTNodeState::Failure;
 
-	if (blackboard->distanceToTarget >= m_minDistance && blackboard->distanceToTarget <= m_maxDistance)
+	const float dist = faction->GetDistanceToTarget();
+	if (dist >= m_minDistance && dist <= m_maxDistance)
 	{
 		return BTNodeState::Success;
 	}

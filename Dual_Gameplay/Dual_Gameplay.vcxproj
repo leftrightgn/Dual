@@ -133,8 +133,8 @@
     <ClInclude Include="States\CombatStates.h" />
     <ClInclude Include="States\ICombatState.h" />
     <ClInclude Include="BlackBoard\CombatBlackBoard.h" />
-    <ClInclude Include="BlackBoard\PlayerBlackBoard.h" />
-    <ClInclude Include="BlackBoard\BossBlackBoard.h" />
+    <ClInclude Include="Common\GameplayMessages.h" />
+    <ClInclude Include="Combat\CombatAudioHelper.h" />
     <ClInclude Include="Components\CombatStateMachineComponent.h" />
     <ClInclude Include="Components\EquipmentLoadoutComponent.h" />
     <ClInclude Include="Components\ActionSlotHUDComponent.h" />

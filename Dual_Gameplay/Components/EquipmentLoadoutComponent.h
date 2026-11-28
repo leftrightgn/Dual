@@ -110,7 +110,6 @@ namespace HEIN
 		bool m_defaultGuardCapability = false;
 
 		void RefreshCachedComponents();
-		void MigrateLegacyBlackboardSpells();
 		void ApplyEntryVisualsImmediate(const LoadoutEntry* activeEntry);
 		void UpdateChildAttachment(const LoadoutEntry& entry, bool toHandSocket);
 		void SyncStanceDriver();
@@ -129,6 +128,7 @@ namespace HEIN
 
 		void Start() override;
 		void Update(float deltaTime) override;
+		TickPhase GetTickPhase() const noexcept override { return TickPhase::StateAndLoadout; }
 
 		void CycleChannel(const std::string& channelKey, int step = 1);
 		void ResetChannelToFirst(const std::string& channelKey);

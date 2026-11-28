@@ -115,6 +115,7 @@ namespace HEIN
 
 		void Update(float deltaTime) override;
 		void LateUpdate(float deltaTime) override;
+		TickPhase GetTickPhase() const noexcept override { return TickPhase::Intent; }
 
 		std::string GetComponentName() const override { return "BehaviourTreeComponent"; }
 		void OnInspectorGUI(GameContext& gamecontext) override;

@@ -324,16 +324,6 @@ namespace HEIN
 		TransitionData m_queuedTransition;
 		float m_stopDebounceTimer = 0.0f;
 
-		struct SavedColliderState
-		{
-			class ColliderComponent* collider = nullptr;
-			bool enabled = true;
-			float height = 1.0f;
-			float radius = 0.5f;
-			DirectX::SimpleMath::Vector3 offset = DirectX::SimpleMath::Vector3::Zero;
-		};
-		std::vector<SavedColliderState> m_savedColliders;
-
 	public:
 		explicit UniversalCombatState(const StateConfig* config);
 		UniversalCombatState(const StateConfig&) = delete;

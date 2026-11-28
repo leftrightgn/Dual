@@ -42,18 +42,12 @@ void HEIN::BehaviourTreeComponent::EnsureInitialized()
 
 void HEIN::BehaviourTreeComponent::Start()
 {
-	auto* blackboard = GetOwner()->GetComponent<HEIN::CombatBlackBoard>();
-	if (blackboard)
+	if (!m_hasSetSpawnPosition && m_owner)
 	{
-		if (!m_hasSetSpawnPosition && blackboard->hasSetSpawnPosition)
+		if (auto* tr = m_owner->GetComponent<TransformComponent>())
 		{
-			m_spawnPosition = blackboard->spawnPosition;
+			m_spawnPosition = tr->GetPosition();
 			m_hasSetSpawnPosition = true;
-		}
-		else if (m_hasSetSpawnPosition)
-		{
-			blackboard->spawnPosition = m_spawnPosition;
-			blackboard->hasSetSpawnPosition = true;
 		}
 	}
 }
@@ -87,9 +81,12 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
-			blackboard->isLockedOn = false;
 			blackboard->isAttacking = false;
 			blackboard->activeNodeName = "Cinematic (Paused)";
+		}
+		if (auto* pausedFaction = owner->GetComponent<HEIN::FactionComponent>())
+		{
+			pausedFaction->SetLockedOn(false);
 		}
 		return;
 	}
@@ -129,11 +126,10 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 	HEIN::Actor* target = (m_actorManager && m_targetID != INVALID_ACTOR_ID) ? m_actorManager->GetActor(m_targetID) : nullptr;
 	const auto* ownerFaction = owner->GetComponent<HEIN::FactionComponent>();
 	const auto* targetFaction = target ? target->GetComponent<HEIN::FactionComponent>() : nullptr;
-	const auto* targetSkinned = target ? target->GetComponent<HEIN::SkinnedModelComponent>() : nullptr;
 	const auto* targetHealth = target ? target->GetComponent<HEIN::HealthComponent>() : nullptr;
 	const bool isTargetDead = (targetHealth && targetHealth->isDead());
 	const bool isNotHostile = (ownerFaction && targetFaction && !ownerFaction->IsHostileTo(targetFaction));
-	const bool isTargetUntargetable = (targetFaction && !targetFaction->IsTargetable()) || (targetSkinned && targetSkinned->IsGhostMode()) || isTargetDead || isNotHostile;
+	const bool isTargetUntargetable = (targetFaction && !targetFaction->IsTargetable()) || isTargetDead || isNotHostile;
 	bool isTargetInvalid = (target == nullptr || m_targetID == INVALID_ACTOR_ID || !target->IsActive() || isTargetUntargetable);
 
 	if (isTargetInvalid)
@@ -153,7 +149,6 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 				blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 				blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 				blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
-				blackboard->isLockedOn = false;
 			}
 			return;
 		}
@@ -167,7 +162,6 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
-			blackboard->isLockedOn = false;
 			blackboard->isAttacking = false;
 			blackboard->activeNodeName = isTargetUntargetable
 				? "Idle (Ignoring Untargetable)"
@@ -186,7 +180,9 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 	// Handle Owner Incapacitation / Hit Stun / Poise Break
 	if (blackboard)
 	{
-		bool isOwnerIncapacitated = (blackboard->currentStance == CombatStance::Staggered || blackboard->currentHealth <= 0.0f);
+		const auto* ownerHealth = owner->GetComponent<HEIN::HealthComponent>();
+		const bool isOwnerDead = (ownerHealth && ownerHealth->isDead());
+		const bool isOwnerIncapacitated = (blackboard->currentStance == CombatStance::Staggered || isOwnerDead);
 		if (isOwnerIncapacitated)
 		{
 			if (m_rootNode && (m_rootNode->IsActive() || m_rootNode->IsRunning()))
@@ -198,7 +194,7 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->lookIntent = DirectX::SimpleMath::Vector3::Zero;
 			blackboard->isAttacking = false;
-			blackboard->activeNodeName = (blackboard->currentHealth <= 0.0f)
+			blackboard->activeNodeName = isOwnerDead
 				? "Incapacitated (Dead)"
 				: "Incapacitated (Staggered)";
 			return;
@@ -208,31 +204,26 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 	// Execute Active Tree
 	if (m_rootNode && m_actorManager)
 	{
-		HEIN::TransformComponent* myTrans = GetOwner()->GetComponent<HEIN::TransformComponent>();
-		HEIN::TransformComponent* targetTrans = target->GetComponent<HEIN::TransformComponent>();
-
-		if (blackboard && myTrans && targetTrans)
+		if (tracking)
 		{
-			DirectX::SimpleMath::Vector3 dir = targetTrans->GetPosition() - myTrans->GetPosition();
-			dir.y = 0.0f;
-			blackboard->distanceToTarget = dir.Length();
+			tracking->RefreshTargetDirectionAndDistance();
+		}
 
-			if (blackboard->distanceToTarget > 0.001f) dir.Normalize();
-			blackboard->dirToTarget = dir;
-
+		if (blackboard)
+		{
 			if (auto* targetBB = target->GetComponent<HEIN::CombatBlackBoard>())
 			{
 				blackboard->targetStance = targetBB->currentStance;
-				blackboard->targetHealth = targetBB->currentHealth;
 				blackboard->isTargetAttacking = (targetBB->currentStance == CombatStance::OneHand ||
 					targetBB->currentStance == CombatStance::AttackWindup ||
 					targetBB->currentStance == CombatStance::AttackRelese ||
 					targetBB->currentStance == CombatStance::AttackRecovery);
 			}
-		}
+			if (const auto* targetHealthComp = target->GetComponent<HEIN::HealthComponent>())
+			{
+				blackboard->targetHealth = targetHealthComp->GetCurrentHealth();
+			}
 
-		if (blackboard)
-		{
 			blackboard->elapsedCombatTime += deltaTime;
 			if (blackboard->actionCooldownTimer > 0.0f)
 			{
@@ -241,14 +232,6 @@ void HEIN::BehaviourTreeComponent::Update(float deltaTime)
 		}
 
 		m_rootNode->Tick(owner, m_actorManager, m_targetID, deltaTime);
-
-		if (blackboard)
-		{
-			blackboard->isLockedOn = true;
-			blackboard->hasSetSpawnPosition = m_hasSetSpawnPosition;
-			blackboard->spawnPosition = m_spawnPosition;
-			blackboard->aggroRange = m_aggroRange;
-		}
 	}
 }
 
@@ -271,12 +254,20 @@ void HEIN::BehaviourTreeComponent::OnInspectorGUI(GameContext& /*gamecontext*/)
 		ImGui::Checkbox("Open Visual Behaviour Tree View", &m_showNodeEditor);
 		ImGui::Separator();
 		HEIN::CombatBlackBoard* blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
+		const HEIN::FactionComponent* faction = m_owner ? m_owner->GetComponent<HEIN::FactionComponent>() : nullptr;
+		const HEIN::HealthComponent* health = m_owner ? m_owner->GetComponent<HEIN::HealthComponent>() : nullptr;
 		if (blackboard)
 		{
 			ImGui::Text("Active Node: %s", blackboard->activeNodeName.c_str());
-			ImGui::Text("Distance To Target: %.2f", blackboard->distanceToTarget);
-			ImGui::Text("Is Locked On: %s", blackboard->isLockedOn ? "Yes" : "No");
-			ImGui::Text("Current Health: %.2f / 100", blackboard->currentHealth);
+			if (faction)
+			{
+				ImGui::Text("Distance To Target: %.2f", faction->GetDistanceToTarget());
+				ImGui::Text("Is Locked On: %s", faction->IsLockedOn() ? "Yes" : "No");
+			}
+			if (health)
+			{
+				ImGui::Text("Current Health: %.2f / %.2f", health->GetCurrentHealth(), health->GetMaxHealth());
+			}
 			ImGui::Text("Stamina: %.2f / %.2f", blackboard->currentStamina, blackboard->maxStamina);
 			ImGui::Separator();
 		}

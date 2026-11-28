@@ -15,8 +15,6 @@
 #include "BehaviourTree/BTStrafeNode.h"
 
 #include "BlackBoard/CombatBlackBoard.h"
-#include "BlackBoard/PlayerBlackBoard.h"
-#include "BlackBoard/BossBlackBoard.h"
 #include "Components/BehaviourTreeComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CombatStateMachineComponent.h"
@@ -38,7 +36,6 @@
 #include "../../External/Engine/System/DamageSystem.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
-#include "../../External/Engine/Components/BoneLinkComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/AABBColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/MeshColliderComponent.h"
@@ -53,7 +50,6 @@
 #include "../../External/Engine/Components/SocketComponent.h"
 #include "../../External/Engine/Components/StaticModelComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
-#include "../../External/Engine/Components/TwoBoneLinkComponent.h"
 #include "../../External/Engine/Factory/ComponentFactory.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -98,8 +94,25 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<CharacterMovementComponent>("CharacterMovementComponent");
     ComponentFactory::RegisterComponent<PlayerInputComponent>("PlayerInputComponent");
     ComponentFactory::RegisterComponent<CombatBlackBoard>("CombatBlackBoard");
-    ComponentFactory::RegisterComponent<PlayerBlackBoard>("PlayerBlackBoard");
-    ComponentFactory::RegisterComponent<BossBlackBoard>("BossBlackBoard");
+    ComponentFactory::RegisterLegacyCreator("PlayerBlackBoard", [](HEIN::Actor* owner, HEIN::ActorManager*) -> HEIN::IComponent*
+    {
+        auto* bb = owner->AddComponent<CombatBlackBoard>();
+        if (bb)
+        {
+            bb->useStamina = true;
+            bb->hasGuardCapability = true;
+        }
+        return bb;
+    });
+    ComponentFactory::RegisterLegacyCreator("BossBlackBoard", [](HEIN::Actor* owner, HEIN::ActorManager*) -> HEIN::IComponent*
+    {
+        auto* bb = owner->AddComponent<CombatBlackBoard>();
+        if (bb)
+        {
+            bb->hasMultiParryStagger = true;
+        }
+        return bb;
+    });
     ComponentFactory::RegisterComponent<PossessableComponent>("PossessableComponent");
     ComponentFactory::RegisterComponent<ProjectileEmitterComponent>("ProjectileEmitterComponent");
     ComponentFactory::RegisterComponent<ShockwaveEmitterComponent>("ShockwaveEmitterComponent");
@@ -443,7 +456,7 @@ void HEIN::ActorFactory::PossessVessel(
         }
         if (!copiedFromCombatActor)
         {
-            vesselSound->ApplyCombatCharacterPreset();
+            vesselSound->ApplyPreset("CombatCharacter");
         }
     }
 
@@ -545,8 +558,6 @@ void HEIN::ActorFactory::ReleaseVessel(
         bb->isAttacking = false;
         bb->isJumping = false;
         bb->isSprinting = false;
-        bb->isLockedOn = false;
-        bb->lockedTargetID = HEIN::INVALID_ACTOR_ID;
     }
 
     if (auto* faction = vessel->GetComponent<HEIN::FactionComponent>())

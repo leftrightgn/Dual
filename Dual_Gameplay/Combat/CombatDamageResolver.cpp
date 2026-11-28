@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Combat/CombatDamageResolver.h"
+#include "Combat/CombatAudioHelper.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CombatStateMachineComponent.h"
@@ -225,8 +226,8 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 				attackerBB->currentParryCount++;
 				attackerBB->parryDecayTimer = attackerBB->parryDecayDelay;
 
-				float maxHp = attackerBB->maxHealth;
-				float curHp = attackerBB->currentHealth;
+				float maxHp = 100.0f;
+				float curHp = 100.0f;
 				if (auto* attackerHealth = attacker->GetComponent<HealthComponent>())
 				{
 					maxHp = attackerHealth->GetMaxHealth();
@@ -507,15 +508,15 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 
 		if (result.isParried)
 		{
-			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::ParryClash, audioIntensity);
+			PlayCombatImpactSound(*impactSoundComp, CombatImpactSoundType::ParryClash, audioIntensity);
 		}
 		else if (result.isGuardBroken || (bb && bb->isBlockBroken))
 		{
-			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::GuardBreak, audioIntensity);
+			PlayCombatImpactSound(*impactSoundComp, CombatImpactSoundType::GuardBreak, audioIntensity);
 		}
 		else if (result.isBlocked)
 		{
-			impactSoundComp->PlayCombatImpact(CombatImpactSoundType::BlockGuard, audioIntensity);
+			PlayCombatImpactSound(*impactSoundComp, CombatImpactSoundType::BlockGuard, audioIntensity);
 		}
 		else if (applyDamage || request.applyDamageDirectly)
 		{
@@ -525,7 +526,8 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 			}
 			else
 			{
-				impactSoundComp->PlayCombatImpact(
+				PlayCombatImpactSound(
+					*impactSoundComp,
 					(request.isHeavyAttack || request.isComboFinisher || request.isGuardCounterAttack)
 						? CombatImpactSoundType::HeavyHit
 						: CombatImpactSoundType::FleshHit,

@@ -2,6 +2,7 @@
 #include "CharacterMovementComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "../../External/Engine/Animation/DirectionalLocomotionPoseSource.h"
+#include "../../External/Engine/Animation/MotionMatchingPoseSource.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
@@ -328,11 +329,14 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		intent.currentVelocity = m_blackboard->currentVelocity;
 		intent.isGrounded = m_blackboard->isGrounded;
 
-		const bool hasLockTarget = m_blackboard->isLockedOn && m_blackboard->dirToTarget.LengthSquared() > 0.001f;
+		const auto* faction = m_owner ? m_owner->GetComponent<HEIN::FactionComponent>() : nullptr;
+		const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
+		const bool factionLockedOn = (faction != nullptr && faction->IsLockedOn());
+		const bool hasLockTarget = factionLockedOn && dirToTarget.LengthSquared() > 0.001f;
 		intent.orientToMovement = !hasLockTarget;
 		if (hasLockTarget)
 		{
-			intent.desiredFacing = m_blackboard->dirToTarget;
+			intent.desiredFacing = dirToTarget;
 		}
 		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
 		{
@@ -343,8 +347,17 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 			intent.desiredFacing = m_transform->GetForward();
 		}
 
-		// Require Sprint clips only while moving with available stamina so stationary Shift stays Idle.
-		const bool activeSprint = m_blackboard->isSprinting &&
+		// Require Sprint clips only when state speed allows running so slow guarded actions (e.g. Block) keep walking legs.
+		float sprintMinSpeed = 0.5f * (m_walkSpeed + m_runSpeed);
+		if (const auto* mm = m_animator->GetMotionMatchingPoseSource())
+		{
+			const MotionMatchingConfig& mmCfg = mm->GetConfig();
+			sprintMinSpeed = 0.5f * (mmCfg.defaultWalkSpeed + mmCfg.defaultRunSpeed);
+		}
+		const bool isBlocking = (m_blackboard->currentStance == HEIN::CombatStance::Blocking);
+		const bool stateAllowsSprint = !isBlocking && (intentSpeed >= sprintMinSpeed);
+		const bool activeSprint = stateAllowsSprint &&
+			m_blackboard->isSprinting &&
 			(m_blackboard->moveIntent.LengthSquared() > 0.01f) &&
 			m_blackboard->HasAvailableStamina();
 		if (m_sprintTagBit != TagBitset::INVALID_BIT)
@@ -398,20 +411,26 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 			}
 		}
 	}
-	const bool canRotate = (m_blackboard->currentHealth > 0.0f) && (m_blackboard->currentStance != HEIN::CombatStance::Staggered);
+	const auto* health = m_owner ? m_owner->GetComponent<HEIN::HealthComponent>() : nullptr;
+	const bool isAlive = (!health || !health->isDead());
+	const bool canRotate = isAlive && (m_blackboard->currentStance != HEIN::CombatStance::Staggered);
 	if (!canRotate) return;
 
-	const bool isLockedOn = m_blackboard->isLockedOn && m_allowLockOnFacing;
+	const auto* faction = m_owner ? m_owner->GetComponent<HEIN::FactionComponent>() : nullptr;
+	const bool isLockedOn = (faction && faction->IsLockedOn()) && m_allowLockOnFacing;
+	const float distToTarget = faction ? faction->GetDistanceToTarget() : 0.0f;
+	const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 	const bool suppressLockOnForRoll = isDodging && !m_blackboard->keepFacingTargetOnDodge;
-	const bool suppressLockOnForSprint = m_faceMoveDirectionOnSprint && m_blackboard->isSprinting && !isDodging && !m_blackboard->isAttacking && (m_blackboard->moveIntent.LengthSquared() > 0.001f);
+	const bool isBlockingStance = (m_blackboard->currentStance == HEIN::CombatStance::Blocking);
+	const bool suppressLockOnForSprint = m_faceMoveDirectionOnSprint && !isBlockingStance && m_blackboard->isSprinting && !isDodging && !m_blackboard->isAttacking && (m_blackboard->moveIntent.LengthSquared() > 0.001f);
 	const bool faceLockedTarget = isLockedOn && !suppressLockOnForRoll && !suppressLockOnForSprint && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
 	const bool holdFacingDuringDodge = isDodging && m_blackboard->keepFacingTargetOnDodge;
-	const bool beyondMinTurnDist = (m_blackboard->distanceToTarget <= 0.001f) || (m_blackboard->distanceToTarget >= m_minLockOnTurnDistance);
-	if (faceLockedTarget && beyondMinTurnDist && m_blackboard->dirToTarget.LengthSquared() > 0.001f)
+	const bool beyondMinTurnDist = (distToTarget <= 0.001f) || (distToTarget >= m_minLockOnTurnDistance);
+	if (faceLockedTarget && beyondMinTurnDist && dirToTarget.LengthSquared() > 0.001f)
 	{
 		float turnSpeed = (m_blackboard->currentTurnSpeed > 0.0f) ? m_blackboard->currentTurnSpeed : 10.0f;
 		if (isDodging) turnSpeed = std::max(turnSpeed, 24.0f);
-		RotateTowardDirection(m_transform, m_blackboard->dirToTarget, turnSpeed, deltaTime);
+		RotateTowardDirection(m_transform, dirToTarget, turnSpeed, deltaTime);
 	}
 	else if (!holdFacingDuringDodge && m_blackboard->moveIntent.LengthSquared() > 0.001f)
 	{

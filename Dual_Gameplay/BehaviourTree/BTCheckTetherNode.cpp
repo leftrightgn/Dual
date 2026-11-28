@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BTCheckTetherNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Components/BehaviourTreeComponent.h"
 #include "Components/TransformComponent.h"
 
 namespace HEIN
@@ -28,15 +29,16 @@ namespace HEIN
 			return BTNodeState::Success;
 		}
 
-		const float effectiveTether = (blackboard->aggroRange > 0.0f)
-			? blackboard->aggroRange
+		const auto* bt = self->GetComponent<HEIN::BehaviourTreeComponent>();
+		const float effectiveTether = (bt && bt->m_aggroRange > 0.0f)
+			? bt->m_aggroRange
 			: m_maxTetherDistance;
 
-		if (blackboard->hasSetSpawnPosition && effectiveTether > 0.0f)
+		if (bt && bt->m_hasSetSpawnPosition && effectiveTether > 0.0f)
 		{
 			if (auto* selfTransform = self->GetComponent<HEIN::TransformComponent>())
 			{
-				DirectX::SimpleMath::Vector3 selfToSpawn = blackboard->spawnPosition - selfTransform->GetPosition();
+				DirectX::SimpleMath::Vector3 selfToSpawn = bt->m_spawnPosition - selfTransform->GetPosition();
 				selfToSpawn.y = 0.0f;
 				if (selfToSpawn.Length() > effectiveTether)
 				{
@@ -50,10 +52,10 @@ namespace HEIN
 		if (!targetActor) return BTNodeState::Failure;
 
 		HEIN::TransformComponent* targetTransform = targetActor->GetComponent<HEIN::TransformComponent>();
-		if (!targetTransform) return BTNodeState::Failure;
+		if (!targetTransform || !bt || !bt->m_hasSetSpawnPosition) return BTNodeState::Failure;
 
 		DirectX::SimpleMath::Vector3 targetPos = targetTransform->GetPosition();
-		DirectX::SimpleMath::Vector3 targetToSpawn = blackboard->spawnPosition - targetPos;
+		DirectX::SimpleMath::Vector3 targetToSpawn = bt->m_spawnPosition - targetPos;
 		targetToSpawn.y = 0.0f;
 
 		if (effectiveTether > 0.0f && targetToSpawn.Length() > effectiveTether)

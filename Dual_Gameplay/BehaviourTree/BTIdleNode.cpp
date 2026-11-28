@@ -19,7 +19,10 @@ HEIN::BTNodeState HEIN::BTIdleNode::Tick(
 	blackboard->activeNodeName = "Idle / Waiting";
 	blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 	blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-	blackboard->isLockedOn = false;
+	if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+	{
+		faction->SetLockedOn(false);
+	}
 
 	return BTNodeState::Running;
 }

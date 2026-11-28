@@ -1,11 +1,12 @@
 #include "pch.h"
 #include "PlayerInputComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
+#include "../../External/Engine/Common/InputManager.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
-#include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #if HEIN_WITH_EDITOR
@@ -45,6 +46,118 @@ void HEIN::PlayerInputComponent::Start()
 	}
 }
 
+void HEIN::PlayerInputComponent::BroadcastInputActions(const GameContext& gameContext)
+{
+	if (!m_owner || !m_owner->IsActive() || !m_inputEnabled) return;
+	Messenger* messenger = Messenger::GetInstance();
+	if (!messenger) return;
+
+	const ActorID actorID = m_owner->GetID();
+	bool isMoving = false;
+	if (InputManager::IsActionDown(gameContext, InputAction::MoveForward))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_MOVE_FORWARD);
+		isMoving = true;
+	}
+	if (InputManager::IsActionDown(gameContext, InputAction::MoveBackward))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_MOVE_BACKWARD);
+		isMoving = true;
+	}
+	if (InputManager::IsActionDown(gameContext, InputAction::MoveLeft))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_MOVE_LEFT);
+		isMoving = true;
+	}
+	if (InputManager::IsActionDown(gameContext, InputAction::MoveRight))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_MOVE_RIGHT);
+		isMoving = true;
+	}
+	if (!isMoving)
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_STOP_MOVEMENT);
+	}
+
+	if (InputManager::IsActionDown(gameContext, InputAction::Sprint))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_SPRINT_START);
+	}
+	else
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_SPRINT_STOP);
+	}
+
+	if (InputManager::WasActionPressed(gameContext, InputAction::Attack))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_ACTION_ATTACK);
+	}
+	if (InputManager::WasActionPressed(gameContext, InputAction::Dodge))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_ACTION_DODGE);
+	}
+	if (InputManager::WasActionPressed(gameContext, InputAction::Block))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_ACTION_BLOCK);
+	}
+	else if (InputManager::WasActionReleased(gameContext, InputAction::Block))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_STOP_BLOCK);
+	}
+	if (InputManager::WasActionPressed(gameContext, InputAction::ToggleModel))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_TOGGLE_MODEL);
+	}
+	if (InputManager::WasActionPressed(gameContext, InputAction::Jump))
+	{
+		messenger->Notify(actorID, GameplayMessage::COMBAT_ACTION_JUMP);
+	}
+
+	const float dt = static_cast<float>(gameContext.timer.GetElapsedSeconds());
+	const float safeDt = (dt > 0.0f && dt < 0.25f) ? dt : 0.016f;
+
+	// Tap cycles a channel; holding >= 0.45s snaps immediately back to the first slot.
+	auto dispatchTapOrHold = [&](InputAction action, float& timer, bool& fired, Message::MessageID tapMsg, Message::MessageID holdMsg)
+	{
+		if (InputManager::WasActionPressed(gameContext, action))
+		{
+			timer = 0.0f;
+			fired = false;
+		}
+		if (InputManager::IsActionDown(gameContext, action))
+		{
+			timer += safeDt;
+			if (!fired && timer >= 0.45f)
+			{
+				fired = true;
+				messenger->Notify(actorID, holdMsg);
+			}
+		}
+		if (InputManager::WasActionReleased(gameContext, action))
+		{
+			if (!fired)
+			{
+				messenger->Notify(actorID, tapMsg);
+			}
+			timer = 0.0f;
+			fired = false;
+		}
+	};
+
+	dispatchTapOrHold(InputAction::SlotCycleUp, m_cycleUpHoldTimer, m_cycleUpResetFired,
+		GameplayMessage::COMBAT_SLOT_CYCLE_UP, GameplayMessage::COMBAT_SLOT_RESET_UP);
+	dispatchTapOrHold(InputAction::SlotCycleDown, m_cycleDownHoldTimer, m_cycleDownResetFired,
+		GameplayMessage::COMBAT_SLOT_CYCLE_DOWN, GameplayMessage::COMBAT_SLOT_RESET_DOWN);
+
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotCycleLeft)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_CYCLE_LEFT);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotCycleRight)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_CYCLE_RIGHT);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotActivate)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_ACTIVATE);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotSelect1)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_SELECT_1);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotSelect2)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_SELECT_2);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotSelect3)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_SELECT_3);
+	if (InputManager::WasActionPressed(gameContext, InputAction::SlotSelect4)) messenger->Notify(actorID, GameplayMessage::COMBAT_SLOT_SELECT_4);
+}
+
 void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 {
 	if (!m_owner || !m_owner->IsActive() || !m_inputEnabled) return;
@@ -81,38 +194,27 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 		if (worldIntent.LengthSquared() > 0) worldIntent.Normalize();
 		m_blackboard->moveIntent = worldIntent;
 
-		bool isCameraLocked = false;
-		const auto* ownerSkinned = m_owner ? m_owner->GetComponent<HEIN::SkinnedModelComponent>() : nullptr;
-		const bool isGhost = (ownerSkinned && ownerSkinned->IsGhostMode());
-		if (m_owner && !isGhost &&
+		auto* ownerFaction = m_owner ? m_owner->GetComponent<HEIN::FactionComponent>() : nullptr;
+		const bool isNonCombatObserver = (ownerFaction && !ownerFaction->IsTargetable() && ownerFaction->GetHostileMask() == 0u);
+		if (m_owner && !isNonCombatObserver &&
 			cameraController != nullptr && cameraController->GetCurrentCameraType() == HEIN::CameraType::LockOn)
 		{
-			isCameraLocked = true;
 			if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(cameraController->GetCurrentCameraMode()))
 			{
 				HEIN::ActorID lockedId = lockOn->GetTargetID();
-				m_blackboard->lockedTargetID = lockedId;
-				if (auto* tracking = m_owner->GetComponent<HEIN::FactionComponent>())
+				if (ownerFaction)
 				{
-					tracking->SetLockedOn(true);
-					tracking->SetTargetID(lockedId);
+					ownerFaction->SetLockedOn(true);
+					ownerFaction->SetTargetID(lockedId);
+					ownerFaction->RefreshTargetDirectionAndDistance();
 				}
 			}
 		}
-		else
+		else if (ownerFaction)
 		{
-			m_blackboard->lockedTargetID = HEIN::INVALID_ACTOR_ID;
-			m_blackboard->dirToTarget = DirectX::SimpleMath::Vector3::Zero;
-			if (m_owner)
-			{
-				if (auto* tracking = m_owner->GetComponent<HEIN::FactionComponent>())
-				{
-					tracking->SetLockedOn(false);
-					tracking->SetTargetID(HEIN::INVALID_ACTOR_ID);
-				}
-			}
+			ownerFaction->SetLockedOn(false);
+			ownerFaction->SetTargetID(HEIN::INVALID_ACTOR_ID);
 		}
-		m_blackboard->isLockedOn = isCameraLocked;
 
 		m_blackboard->localMoveIntent = localInput;
 		// Gate sprinting on actual movement input so pressing Shift while standing still stays in Idle.
@@ -126,7 +228,7 @@ void HEIN::PlayerInputComponent::ProcessInput(const GameContext& gameContext)
 void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 {
 	if (!m_owner || !m_owner->IsActive() || !m_inputEnabled) return;
-	if (messageID == Message::PLAYER_TOGGLE_MODEL)
+	if (messageID == GameplayMessage::COMBAT_TOGGLE_MODEL)
 	{
 		if (m_owner != nullptr)
 		{
@@ -143,30 +245,17 @@ void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 	{
 		switch (messageID)
 		{
-		case Message::PLAYER_SLOT_CYCLE_UP:    loadout->CycleChannel("Spells"); return;
-		case Message::PLAYER_SLOT_RESET_UP:    loadout->ResetChannelToFirst("Spells"); return;
-		case Message::PLAYER_SLOT_CYCLE_DOWN:  loadout->CycleChannel("Items"); return;
-		case Message::PLAYER_SLOT_RESET_DOWN:  loadout->ResetChannelToFirst("Items"); return;
-		case Message::PLAYER_SLOT_CYCLE_LEFT:  loadout->CycleChannel("LeftHand"); return;
-		case Message::PLAYER_SLOT_CYCLE_RIGHT: loadout->CycleChannel("RightHand"); return;
-		case Message::PLAYER_SLOT_ACTIVATE:    loadout->ActivateChannel("Items"); return;
-		case Message::PLAYER_SLOT_SELECT_1:    loadout->SelectChannelIndex("Spells", 0); return;
-		case Message::PLAYER_SLOT_SELECT_2:    loadout->SelectChannelIndex("Spells", 1); return;
-		case Message::PLAYER_SLOT_SELECT_3:    loadout->SelectChannelIndex("Spells", 2); return;
-		case Message::PLAYER_SLOT_SELECT_4:    loadout->SelectChannelIndex("Spells", 3); return;
-		default: break;
-		}
-	}
-	else if (m_blackboard != nullptr)
-	{
-		switch (messageID)
-		{
-		case Message::PLAYER_SLOT_CYCLE_UP:  m_blackboard->CycleActiveSpell(); return;
-		case Message::PLAYER_SLOT_RESET_UP:  m_blackboard->ResetSpellSlot(); return;
-		case Message::PLAYER_SLOT_SELECT_1:  m_blackboard->SelectSpellSlot(0); return;
-		case Message::PLAYER_SLOT_SELECT_2:  m_blackboard->SelectSpellSlot(1); return;
-		case Message::PLAYER_SLOT_SELECT_3:  m_blackboard->SelectSpellSlot(2); return;
-		case Message::PLAYER_SLOT_SELECT_4:  m_blackboard->SelectSpellSlot(3); return;
+		case GameplayMessage::COMBAT_SLOT_CYCLE_UP:    loadout->CycleChannel("Spells"); return;
+		case GameplayMessage::COMBAT_SLOT_RESET_UP:    loadout->ResetChannelToFirst("Spells"); return;
+		case GameplayMessage::COMBAT_SLOT_CYCLE_DOWN:  loadout->CycleChannel("Items"); return;
+		case GameplayMessage::COMBAT_SLOT_RESET_DOWN:  loadout->ResetChannelToFirst("Items"); return;
+		case GameplayMessage::COMBAT_SLOT_CYCLE_LEFT:  loadout->CycleChannel("LeftHand"); return;
+		case GameplayMessage::COMBAT_SLOT_CYCLE_RIGHT: loadout->CycleChannel("RightHand"); return;
+		case GameplayMessage::COMBAT_SLOT_ACTIVATE:    loadout->ActivateChannel("Items"); return;
+		case GameplayMessage::COMBAT_SLOT_SELECT_1:    loadout->SelectChannelIndex("Spells", 0); return;
+		case GameplayMessage::COMBAT_SLOT_SELECT_2:    loadout->SelectChannelIndex("Spells", 1); return;
+		case GameplayMessage::COMBAT_SLOT_SELECT_3:    loadout->SelectChannelIndex("Spells", 2); return;
+		case GameplayMessage::COMBAT_SLOT_SELECT_4:    loadout->SelectChannelIndex("Spells", 3); return;
 		default: break;
 		}
 	}
@@ -174,13 +263,13 @@ void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 	// Accumulate local directional inputs from messages
 	switch (messageID)
 	{
-	case Message::PLAYER_MOVE_FORWARD:  m_localInput.z += 1.0f; break;
-	case Message::PLAYER_MOVE_BACKWARD: m_localInput.z -= 1.0f; break;
-	case Message::PLAYER_MOVE_LEFT:     m_localInput.x -= 1.0f; break;
-	case Message::PLAYER_MOVE_RIGHT:    m_localInput.x += 1.0f; break;
-	case Message::PLAYER_STOP_MOVEMENT: m_localInput = DirectX::SimpleMath::Vector3::Zero; break;
-	case Message::PLAYER_SPRINT_START:  m_isSprinting = true;  return;
-	case Message::PLAYER_SPRINT_STOP:   m_isSprinting = false; return;
+	case GameplayMessage::COMBAT_MOVE_FORWARD:  m_localInput.z += 1.0f; break;
+	case GameplayMessage::COMBAT_MOVE_BACKWARD: m_localInput.z -= 1.0f; break;
+	case GameplayMessage::COMBAT_MOVE_LEFT:     m_localInput.x -= 1.0f; break;
+	case GameplayMessage::COMBAT_MOVE_RIGHT:    m_localInput.x += 1.0f; break;
+	case GameplayMessage::COMBAT_STOP_MOVEMENT: m_localInput = DirectX::SimpleMath::Vector3::Zero; break;
+	case GameplayMessage::COMBAT_SPRINT_START:  m_isSprinting = true;  return;
+	case GameplayMessage::COMBAT_SPRINT_STOP:   m_isSprinting = false; return;
 	}
 
 	if (!m_stateMachine && m_owner)

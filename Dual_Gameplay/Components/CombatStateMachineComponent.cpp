@@ -1,11 +1,12 @@
 #include "pch.h"
 #include "CombatStateMachineComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "States/CombatStates.h"
 #include "States/ICombatState.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
-#include "../../External/Engine/Components/ColliderComponent/ColliderComponent.h"
+#include "../../External/Engine/System/ColliderPrimitives.h"
 #include "../../External/Engine/Components/DamageDealerComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
@@ -471,22 +472,11 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
             if (blackboard->dodgeCooldownTimer < 0.0f) blackboard->dodgeCooldownTimer = 0.0f;
         }
 
+        // FactionComponent is the sole source of truth for lock-on target state; refresh its spatial vector here.
         if (!m_tracking && m_owner) m_tracking = m_owner->GetComponent<HEIN::FactionComponent>();
-        HEIN::FactionComponent* tracking = m_tracking;
-        if (tracking)
+        if (m_tracking && m_tracking->IsLockedOn())
         {
-            // Auto-acquiring AI pulls target state from the sensor instead of overwriting it
-            if (!tracking->IsAutoAcquireEnabled())
-            {
-                tracking->SetLockedOn(blackboard->isLockedOn);
-            }
-            blackboard->isLockedOn = tracking->IsLockedOn();
-            if (tracking->IsLockedOn())
-            {
-                blackboard->lockedTargetID = tracking->GetTargetID();
-                blackboard->dirToTarget = tracking->GetDirToTarget();
-                blackboard->distanceToTarget = tracking->GetDistanceToTarget();
-            }
+            m_tracking->RefreshTargetDirectionAndDistance();
         }
     }
 
@@ -680,30 +670,30 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         return;
     }
 
-    if (messageID == Message::PLAYER_ACTION_ATTACK ||
-        messageID == Message::ENEMY_ACTION_HEAVY_ATTACK ||
-        messageID == Message::PLAYER_ACTION_BLOCK ||
-        messageID == Message::PLAYER_STOP_BLOCK ||
-        messageID == Message::PLAYER_ACTION_DODGE ||
-        messageID == Message::PLAYER_ACTION_JUMP)
+    if (messageID == GameplayMessage::COMBAT_ACTION_ATTACK ||
+        messageID == GameplayMessage::COMBAT_ACTION_HEAVY_ATTACK ||
+        messageID == GameplayMessage::COMBAT_ACTION_BLOCK ||
+        messageID == GameplayMessage::COMBAT_STOP_BLOCK ||
+        messageID == GameplayMessage::COMBAT_ACTION_DODGE ||
+        messageID == GameplayMessage::COMBAT_ACTION_JUMP)
     {
         if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
         HEIN::CombatBlackBoard* blackboard = m_blackboard;
 
-        if (messageID == Message::PLAYER_ACTION_ATTACK)
+        if (messageID == GameplayMessage::COMBAT_ACTION_ATTACK)
         {
             if (blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina()) return;
         }
-        if (messageID == Message::PLAYER_ACTION_DODGE)
+        if (messageID == GameplayMessage::COMBAT_ACTION_DODGE)
         {
             if (blackboard && blackboard->dodgeCooldownTimer > 0.0f) return;
             if (blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
-        if (messageID == Message::PLAYER_ACTION_BLOCK)
+        if (messageID == GameplayMessage::COMBAT_ACTION_BLOCK)
         {
             if (blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina()) return;
         }
-        if (messageID == Message::PLAYER_ACTION_JUMP)
+        if (messageID == GameplayMessage::COMBAT_ACTION_JUMP)
         {
             if (blackboard && (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping)) return;
             if (blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
@@ -727,29 +717,29 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
     }
 
     Message::MessageID currentMessage = m_messageBuffer.front();
-    if (currentMessage == Message::PLAYER_ACTION_ATTACK ||
-        currentMessage == Message::PLAYER_ACTION_DODGE ||
-        currentMessage == Message::PLAYER_ACTION_JUMP)
+    if (currentMessage == GameplayMessage::COMBAT_ACTION_ATTACK ||
+        currentMessage == GameplayMessage::COMBAT_ACTION_DODGE ||
+        currentMessage == GameplayMessage::COMBAT_ACTION_JUMP)
     {
         if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
         auto* blackboard = m_blackboard;
-        if (currentMessage == Message::PLAYER_ACTION_DODGE && blackboard && blackboard->dodgeCooldownTimer > 0.0f)
+        if (currentMessage == GameplayMessage::COMBAT_ACTION_DODGE && blackboard && blackboard->dodgeCooldownTimer > 0.0f)
         {
             m_messageBuffer.clear();
             return;
         }
-        if (currentMessage == Message::PLAYER_ACTION_JUMP && blackboard &&
+        if (currentMessage == GameplayMessage::COMBAT_ACTION_JUMP && blackboard &&
             (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping))
         {
             m_messageBuffer.clear();
             return;
         }
-        if (currentMessage == Message::PLAYER_ACTION_ATTACK && blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina())
+        if (currentMessage == GameplayMessage::COMBAT_ACTION_ATTACK && blackboard && blackboard->CanGuard() && !blackboard->HasAvailableStamina())
         {
             m_messageBuffer.clear();
             return;
         }
-        if ((currentMessage == Message::PLAYER_ACTION_DODGE || currentMessage == Message::PLAYER_ACTION_JUMP) &&
+        if ((currentMessage == GameplayMessage::COMBAT_ACTION_DODGE || currentMessage == GameplayMessage::COMBAT_ACTION_JUMP) &&
             blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina())
         {
             m_messageBuffer.clear();
@@ -1890,7 +1880,7 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                         if (m_owner && ImGui::Button("+ Attach SoundComponent with Combat Preset"))
                         {
                             soundComp = m_owner->AddComponent<SoundComponent>();
-                            soundComp->ApplyCombatCharacterPreset();
+                            soundComp->ApplyPreset("CombatCharacter");
                             soundComp->Start();
                         }
                     }
@@ -2228,15 +2218,13 @@ void HEIN::CombatStateMachineComponent::OnInspectorGUI(GameContext& /*gameContex
                 std::vector<std::string> actorColliderTags;
                 if (m_owner)
                 {
-                    for (auto* col : m_owner->GetComponents<ColliderComponent>())
+                    m_owner->ForEachComponent<ICollisionShapeProvider>([&](ICollisionShapeProvider* provider)
                     {
-                        if (!col) continue;
-                        std::wstring wTag = col->GetColliderTag();
-                        if (!wTag.empty())
+                        if (provider)
                         {
-                            actorColliderTags.push_back(HEIN::StringUtils::ToString(wTag));
+                            provider->CollectColliderTags(actorColliderTags);
                         }
-                    }
+                    });
                 }
 
                 if (ImGui::Button("+ Add Collider Modifier"))

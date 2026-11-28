@@ -340,8 +340,9 @@ namespace HEIN
 			{
 				Actor* candidate = pair.second.get();
 				if (!candidate || candidate == playerDiedActor) continue;
-				const auto* model = candidate->GetComponent<SkinnedModelComponent>();
-				if ((model && model->IsGhostMode()) || candidate->GetActorType() == ActorType::Ghost)
+				const auto* candidateFaction = candidate->GetComponent<FactionComponent>();
+				const bool isNonCombatObserver = (candidateFaction && !candidateFaction->IsTargetable() && candidateFaction->GetHostileMask() == 0u);
+				if (isNonCombatObserver || candidate->GetActorType() == ActorType::Ghost)
 				{
 					ghost = candidate;
 					break;
@@ -444,10 +445,6 @@ namespace HEIN
 
 				m_isGhost = true;
 
-				if (auto* ghostBB = ghost->GetComponent<CombatBlackBoard>())
-				{
-					ghostBB->isLockedOn = false;
-				}
 				if (auto* ghostTracking = ghost->GetComponent<FactionComponent>())
 				{
 					ghostTracking->SetLockedOn(false);
@@ -506,7 +503,6 @@ namespace HEIN
 					bb->isBlockBroken = false;
 					bb->currentStamina = bb->maxStamina;
 					bb->currentMana = bb->maxMana;
-					bb->ResetSpellCooldowns();
 				}
 
 				if (auto* loadout = actor->GetComponent<EquipmentLoadoutComponent>())

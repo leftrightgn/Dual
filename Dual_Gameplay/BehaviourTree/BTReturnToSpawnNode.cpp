@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "BTReturnToSpawnNode.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
+#include "Components/BehaviourTreeComponent.h"
 #include "Components/TransformComponent.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -22,10 +24,13 @@ void BTReturnToSpawnNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manag
 		if (blackboard)
 		{
 			blackboard->activeNodeName = GetNodeName();
-			blackboard->isLockedOn = false;
 			blackboard->isAttacking = false;
 		}
-		Messenger::Dispatch(self->GetID(), Message::PLAYER_EXIT_STRAFE);
+		if (auto* faction = self->GetComponent<HEIN::FactionComponent>())
+		{
+			faction->SetLockedOn(false);
+		}
+		Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_EXIT_STRAFE);
 	}
 }
 
@@ -61,9 +66,11 @@ BTNodeState BTReturnToSpawnNode::Tick(HEIN::Actor* self, HEIN::ActorManager* man
 	if (!self) return BTNodeState::Failure;
 
 	auto* blackboard = self->GetComponent<HEIN::CombatBlackBoard>();
+	auto* bt = self->GetComponent<HEIN::BehaviourTreeComponent>();
 	auto* transform = self->GetComponent<HEIN::TransformComponent>();
+	auto* faction = self->GetComponent<HEIN::FactionComponent>();
 
-	if (!blackboard || !transform) return BTNodeState::Failure;
+	if (!blackboard || !bt || !transform) return BTNodeState::Failure;
 
 	if (!m_isActive || m_currentState != BTNodeState::Running)
 	{
@@ -71,7 +78,7 @@ BTNodeState BTReturnToSpawnNode::Tick(HEIN::Actor* self, HEIN::ActorManager* man
 	}
 
 	DirectX::SimpleMath::Vector3 currentPos = transform->GetPosition();
-	DirectX::SimpleMath::Vector3 dirToHome = blackboard->spawnPosition - currentPos;
+	DirectX::SimpleMath::Vector3 dirToHome = bt->m_spawnPosition - currentPos;
 	dirToHome.y = 0.0f;
 	float distanceToHome = dirToHome.Length();
 
@@ -80,7 +87,7 @@ BTNodeState BTReturnToSpawnNode::Tick(HEIN::Actor* self, HEIN::ActorManager* man
 		blackboard->activeNodeName = "Idle at Spawn";
 		blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 		blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-		blackboard->isLockedOn = false;
+		if (faction) faction->SetLockedOn(false);
 		blackboard->isLeashing = false;
 
 		OnExit(self, manager, targetID);
@@ -89,7 +96,7 @@ BTNodeState BTReturnToSpawnNode::Tick(HEIN::Actor* self, HEIN::ActorManager* man
 	}
 
 	blackboard->activeNodeName = "Returning to Spawn";
-	blackboard->isLockedOn = false;
+	if (faction) faction->SetLockedOn(false);
 	blackboard->isAttacking = false;
 
 	dirToHome.Normalize();

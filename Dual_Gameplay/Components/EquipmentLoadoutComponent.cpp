@@ -137,39 +137,9 @@ namespace HEIN
 		}
 	}
 
-	void EquipmentLoadoutComponent::MigrateLegacyBlackboardSpells()
-	{
-		if (!m_blackboard || m_blackboard->spellLoadout.empty()) return;
-		LoadoutChannel& spells = GetOrCreateChannel("Spells");
-		if (!spells.entries.empty()) return;
-
-		for (size_t i = 0; i < m_blackboard->spellLoadout.size(); ++i)
-		{
-			const SpellSlotEntry& legacy = m_blackboard->spellLoadout[i];
-			LoadoutEntry entry;
-			entry.id = legacy.targetStateName.empty() ? ("Spell_" + std::to_string(i)) : legacy.targetStateName;
-			entry.displayName = legacy.displayName;
-			entry.iconStyle = legacy.iconStyle;
-			entry.iconTexPath = legacy.iconTexPath;
-			entry.keybindLabel = legacy.keybindLabel;
-			entry.targetStateName = legacy.targetStateName;
-			entry.manaCost = legacy.manaCost;
-			entry.cooldownDuration = legacy.cooldownDuration;
-			entry.cooldownRemaining = legacy.cooldownRemaining;
-			entry.consumableType = LoadoutConsumableType::TriggerCombatState;
-			entry.accentColor = legacy.accentColor;
-			spells.entries.push_back(std::move(entry));
-		}
-		if (!spells.entries.empty())
-		{
-			spells.activeIndex = std::clamp(m_blackboard->activeSpellIndex, 0, static_cast<int>(spells.entries.size()) - 1);
-		}
-	}
-
 	void EquipmentLoadoutComponent::Start()
 	{
 		RefreshCachedComponents();
-		MigrateLegacyBlackboardSpells();
 
 		if (m_animator && !m_pendingLegacyStanceMigrations.empty())
 		{
@@ -447,15 +417,6 @@ namespace HEIN
 			}
 		}
 
-		// Sync legacy SpellLoadout active index if this actor uses CombatBlackBoard spells alongside EquipmentLoadout.
-		if (m_blackboard)
-		{
-			if (const LoadoutChannel* sp = FindChannel("Spells"))
-			{
-				m_blackboard->activeSpellIndex = sp->activeIndex;
-			}
-		}
-
 		if (m_swapPhase != SwapPhase::Idle && m_animator)
 		{
 			if (IsCombatBusyOrRestricted())
@@ -594,11 +555,6 @@ namespace HEIN
 		const LoadoutEntry& toEntry = ch->entries[wrapped];
 		ch->activeIndex = wrapped;
 
-		if (channelKey == "Spells" && m_blackboard)
-		{
-			m_blackboard->activeSpellIndex = wrapped;
-		}
-
 		// Trigger timed Draw/Sheathe only when this entry drives a physical weapon prop, stance profile, or prefix.
 		const bool drivesEquipment =
 			!fromEntry.attachedChildTag.empty() || !toEntry.attachedChildTag.empty() ||
@@ -703,7 +659,6 @@ namespace HEIN
 			{
 				const float nextHp = std::min(m_health->GetMaxHealth(), m_health->GetCurrentHealth() + entry.restoreAmount);
 				m_health->SetCurrentHealth(nextHp);
-				if (m_blackboard) m_blackboard->currentHealth = nextHp;
 				activated = true;
 			}
 			break;

@@ -45,6 +45,12 @@ namespace HEIN
 		/// @brief Component-driven input enable gate (disabling replaces hardcoded ActorType gating).
 		bool m_inputEnabled = true;
 
+		// Per-instance hold timers for tap-to-cycle / hold-to-reset action slots.
+		float m_cycleUpHoldTimer = 0.0f;
+		bool m_cycleUpResetFired = false;
+		float m_cycleDownHoldTimer = 0.0f;
+		bool m_cycleDownResetFired = false;
+
 	public:
 		void SetInputEnabled(bool enabled) noexcept { m_inputEnabled = enabled; }
 		bool IsInputEnabled() const noexcept { return m_inputEnabled; }
@@ -57,12 +63,18 @@ namespace HEIN
 		void Start() override;
 
 		/**
+		 * @brief Reads logical InputManager actions and dispatches actor-agnostic gameplay commands to this actor.
+		 */
+		void BroadcastInputActions(const GameContext& gameContext);
+
+		/**
 		 * @brief Polls the input state and processes movement/camera logic based on the game context.
 		 * @param gameContext Contains the global context including current inputs and time.
 		 */
 		void ProcessInput(const GameContext& gameContext);
 
 		void Update(float /*deltaTime*/) override {}
+		TickPhase GetTickPhase() const noexcept override { return TickPhase::Intent; }
 
 		/**
 		 * @brief Processes messages sent to the observer, converting them to game actions.

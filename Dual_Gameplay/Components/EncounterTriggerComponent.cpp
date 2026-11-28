@@ -48,9 +48,8 @@ static bool IsActiveViewerGhost(const GameContext& gameContext)
 	{
 		return false;
 	}
-	const auto* skinned = viewer->GetComponent<SkinnedModelComponent>();
 	const auto* faction = viewer->GetComponent<FactionComponent>();
-	return (skinned && skinned->IsGhostMode()) || (faction && !faction->IsTargetable());
+	return (faction && !faction->IsTargetable());
 }
 HEIN::EncounterTriggerComponent::EncounterTriggerComponent(Actor* owner)
 	: IComponent(owner)
@@ -332,9 +331,15 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 		bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
 		if (pauseAI)
 		{
-			bb->isLockedOn = false;
 			bb->isAttacking = false;
 			bb->activeNodeName = btNodeLabel;
+		}
+	}
+	if (pauseAI)
+	{
+		if (auto* faction = actor->GetComponent<FactionComponent>())
+		{
+			faction->SetLockedOn(false);
 		}
 	}
 
