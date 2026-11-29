@@ -5,13 +5,11 @@
 #pragma once
 #include "pch.h"
 #include "../../External/Engine/Camera/CameraController.h"
-#include "../../External/Engine/System/ShadowSystem.h"
 #include "../../External/Engine/Components/UIButtonComponent.h"
 #include "../../External/Engine/DebugingTools/DebugDisplayController.h"
-#include "../../External/Engine/Effect/Skybox.h"
 #include "../../External/Engine/Entities/Actor.h"
-#include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Scene/IScene.h"
+#include "../../External/Engine/Scene/SceneWorld.h"
 
 /**
  * @class TitleScene
@@ -39,13 +37,13 @@ private:
     void UnloadEditor(GameContext& gameContext);
     void RenderShadowPhase(GameContext& gameContext, ID3D11DeviceContext* context);
 
-    std::unique_ptr<HEIN::Skybox> m_skybox;
-    HEIN::ShadowSystem m_shadowSystem;
+    HEIN::SceneWorld m_sceneWorld;
+    std::unique_ptr<HEIN::Skybox>& m_skybox = m_sceneWorld.skybox;
+    HEIN::ShadowSystem& m_shadowSystem = m_sceneWorld.shadowSystem;
+    HEIN::ActorManager& m_actorManager = m_sceneWorld.actorManager;
 
     DirectX::SimpleMath::Matrix m_proj;
     DirectX::SimpleMath::Matrix m_world;
-
-    HEIN::ActorManager m_actorManager;
 
     HEIN::ActorID m_cameraID = HEIN::INVALID_ACTOR_ID;
     HEIN::ActorID m_startButtonID = HEIN::INVALID_ACTOR_ID;

@@ -8,7 +8,9 @@
 #include "../../External/Engine/Framework/GameContext.h"
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
+#include <wrl/client.h>
 
 namespace HEIN
 {
@@ -60,13 +62,16 @@ namespace HEIN
 
 		int m_selectedSlotIndex = -1;
 
-		std::unique_ptr<DirectX::SpriteBatch> m_spriteBatch;
 		ID3D11Device* m_cachedDevice = nullptr;
 		std::shared_ptr<DirectX::SpriteFont> m_font;
+		// Per-component resolved texture map avoids per-frame UTF-8->UTF-16 conversions and cache lookups in Draw2D.
+		std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> m_resolvedTextures;
 
+		ID3D11ShaderResourceView* ResolveTextureSRV(ID3D11Device* device, const std::string& path);
 		bool ResolveDisplayEntry(const SlotBoxConfig& box, LoadoutEntry& outEntry, float& outAlertTimer) const;
 		void DrawSlotCard(
 			GameContext& gameContext,
+			DirectX::SpriteBatch* spriteBatch,
 			ID3D11Device* device,
 			const SlotBoxConfig& box,
 			int slotIdx,

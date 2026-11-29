@@ -340,33 +340,27 @@ namespace HEIN
 				return true;
 			}
 		}
-
-		// Graceful fallback for actors using legacy CombatBlackBoard::spellLoadout directly
-		if (box.channelKey == "Spells")
-		{
-			if (const auto* bb = m_owner->GetComponent<CombatBlackBoard>())
-			{
-				outAlertTimer = bb->insufficientManaFlashTimer;
-				if (bb->spellLoadout.empty()) return false;
-				const int idx = box.showFixedIndex ? box.fixedIndex : bb->activeSpellIndex;
-				if (idx < 0 || idx >= static_cast<int>(bb->spellLoadout.size())) return false;
-				const SpellSlotEntry& s = bb->spellLoadout[idx];
-				outEntry.displayName = s.displayName;
-				outEntry.iconStyle = s.iconStyle;
-				outEntry.iconTexPath = s.iconTexPath;
-				outEntry.keybindLabel = s.keybindLabel;
-				outEntry.manaCost = s.manaCost;
-				outEntry.cooldownDuration = s.cooldownDuration;
-				outEntry.cooldownRemaining = s.cooldownRemaining;
-				outEntry.accentColor = s.accentColor;
-				return true;
-			}
-		}
 		return false;
+	}
+
+	ID3D11ShaderResourceView* ActionSlotHUDComponent::ResolveTextureSRV(ID3D11Device* device, const std::string& path)
+	{
+		if (!device || path.empty()) return nullptr;
+		auto it = m_resolvedTextures.find(path);
+		if (it != m_resolvedTextures.end())
+		{
+			return it->second.Get();
+		}
+		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv;
+		TryLoadCachedTextureFile(device, StringUtils::ToWString(path), srv.GetAddressOf());
+		ID3D11ShaderResourceView* raw = srv.Get();
+		m_resolvedTextures.emplace(path, std::move(srv));
+		return raw;
 	}
 
 	void ActionSlotHUDComponent::DrawSlotCard(
 		GameContext& gameContext,
+		DirectX::SpriteBatch* spriteBatch,
 		ID3D11Device* device,
 		const SlotBoxConfig& box,
 		int slotIdx,
@@ -376,6 +370,7 @@ namespace HEIN
 		float /*vpY*/
 	)
 	{
+		if (!spriteBatch) return;
 		LoadoutEntry entry;
 		float alertTimer = 0.0f;
 		const bool hasEntry = ResolveDisplayEntry(box, entry, alertTimer);
@@ -397,18 +392,11 @@ namespace HEIN
 		};
 
 		// Dark recessed card backdrop (optionally textured)
-		ID3D11ShaderResourceView* bgSrv = whiteTex;
-		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> customBg;
-		if (!box.bgTexPath.empty())
-		{
-			if (TryLoadCachedTextureFile(device, StringUtils::ToWString(box.bgTexPath), customBg.GetAddressOf()) && customBg)
-			{
-				bgSrv = customBg.Get();
-			}
-		}
+		ID3D11ShaderResourceView* bgSrv = ResolveTextureSRV(device, box.bgTexPath);
+		if (!bgSrv) bgSrv = whiteTex;
 		DirectX::SimpleMath::Vector4 bgTint = m_bgColor;
 		if (!hasEntry) bgTint.w *= 0.72f;
-		m_spriteBatch->Draw(bgSrv, fullRect, nullptr, bgTint);
+		spriteBatch->Draw(bgSrv, fullRect, nullptr, bgTint);
 
 		// Subtle inner glow tinted by the active item's accent color
 		if (hasEntry)
@@ -422,18 +410,10 @@ namespace HEIN
 			};
 			DirectX::SimpleMath::Vector4 glow = entry.accentColor;
 			glow.w = 0.14f;
-			m_spriteBatch->Draw(whiteTex, glowRect, nullptr, glow);
+			spriteBatch->Draw(whiteTex, glowRect, nullptr, glow);
 
 			// Custom icon texture or procedural crest bitmap
-			Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> customIcon;
-			ID3D11ShaderResourceView* iconSrv = nullptr;
-			if (!entry.iconTexPath.empty())
-			{
-				if (TryLoadCachedTextureFile(device, StringUtils::ToWString(entry.iconTexPath), customIcon.GetAddressOf()) && customIcon)
-				{
-					iconSrv = customIcon.Get();
-				}
-			}
+			ID3D11ShaderResourceView* iconSrv = ResolveTextureSRV(device, entry.iconTexPath);
 			if (!iconSrv)
 			{
 				iconSrv = GetOrCreateProceduralCrest(device, entry.iconStyle);
@@ -460,7 +440,7 @@ namespace HEIN
 					iconTint.z *= 0.35f;
 					iconTint.w *= 0.65f;
 				}
-				m_spriteBatch->Draw(iconSrv, iconRect, nullptr, iconTint);
+				spriteBatch->Draw(iconSrv, iconRect, nullptr, iconTint);
 			}
 
 			// Dark radial/vertical cooldown wipe overlay
@@ -469,7 +449,7 @@ namespace HEIN
 				const float cdFrac = std::clamp(entry.cooldownRemaining / entry.cooldownDuration, 0.0f, 1.0f);
 				const LONG topCut = static_cast<LONG>(y + h * (1.0f - cdFrac));
 				RECT cdRect = { fullRect.left, topCut, fullRect.right, fullRect.bottom };
-				m_spriteBatch->Draw(whiteTex, cdRect, nullptr, DirectX::SimpleMath::Vector4(0.02f, 0.02f, 0.03f, 0.68f));
+				spriteBatch->Draw(whiteTex, cdRect, nullptr, DirectX::SimpleMath::Vector4(0.02f, 0.02f, 0.03f, 0.68f));
 			}
 		}
 		else if (!box.emptyIconStyle.empty())
@@ -483,7 +463,7 @@ namespace HEIN
 					static_cast<LONG>(x + (w + side) * 0.5f),
 					static_cast<LONG>(y + (h + side) * 0.5f)
 				};
-				m_spriteBatch->Draw(ghostCrest, ghostRect, nullptr, DirectX::SimpleMath::Vector4(0.45f, 0.40f, 0.30f, 0.24f));
+				spriteBatch->Draw(ghostCrest, ghostRect, nullptr, DirectX::SimpleMath::Vector4(0.45f, 0.40f, 0.30f, 0.24f));
 			}
 		}
 
@@ -515,12 +495,9 @@ namespace HEIN
 		const std::string& chosenFramePath = (hasEntry && isSelectedInChannel && !box.selectedFrameTexPath.empty())
 			? box.selectedFrameTexPath
 			: box.frameTexPath;
-		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> frameSrv;
-		if (!chosenFramePath.empty() &&
-			TryLoadCachedTextureFile(device, StringUtils::ToWString(chosenFramePath), frameSrv.GetAddressOf()) &&
-			frameSrv)
+		if (ID3D11ShaderResourceView* frameSrv = ResolveTextureSRV(device, chosenFramePath))
 		{
-			m_spriteBatch->Draw(frameSrv.Get(), fullRect, nullptr, borderCol);
+			spriteBatch->Draw(frameSrv, fullRect, nullptr, borderCol);
 		}
 		else
 		{
@@ -530,10 +507,10 @@ namespace HEIN
 			RECT botB = { fullRect.left, fullRect.bottom - bL, fullRect.right, fullRect.bottom };
 			RECT leftB = { fullRect.left, fullRect.top, fullRect.left + bL, fullRect.bottom };
 			RECT rightB = { fullRect.right - bL, fullRect.top, fullRect.right, fullRect.bottom };
-			m_spriteBatch->Draw(whiteTex, topB, nullptr, borderCol);
-			m_spriteBatch->Draw(whiteTex, botB, nullptr, borderCol);
-			m_spriteBatch->Draw(whiteTex, leftB, nullptr, borderCol);
-			m_spriteBatch->Draw(whiteTex, rightB, nullptr, borderCol);
+			spriteBatch->Draw(whiteTex, topB, nullptr, borderCol);
+			spriteBatch->Draw(whiteTex, botB, nullptr, borderCol);
+			spriteBatch->Draw(whiteTex, leftB, nullptr, borderCol);
+			spriteBatch->Draw(whiteTex, rightB, nullptr, borderCol);
 		}
 
 		// Badge text: flask charges / mana cost / key hint / optional title
@@ -548,8 +525,8 @@ namespace HEIN
 			{
 				const std::wstring wHint = StringUtils::ToWString(box.keyHint);
 				const DirectX::SimpleMath::Vector2 hintPos(x + 4.0f * scaleX, y + 3.0f * scaleY);
-				m_font->DrawString(m_spriteBatch.get(), wHint.c_str(), DirectX::SimpleMath::Vector2(hintPos.x + 1.0f, hintPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale);
-				m_font->DrawString(m_spriteBatch.get(), wHint.c_str(), hintPos, m_hintColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale);
+				m_font->DrawString(spriteBatch, wHint.c_str(), DirectX::SimpleMath::Vector2(hintPos.x + 1.0f, hintPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale);
+				m_font->DrawString(spriteBatch, wHint.c_str(), hintPos, m_hintColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale);
 			}
 
 			if (hasEntry)
@@ -567,16 +544,16 @@ namespace HEIN
 				{
 					const DirectX::SimpleMath::Vector2 m = m_font->MeasureString(badge);
 					const DirectX::SimpleMath::Vector2 bPos(x + w - m.x * badgeScale - 5.0f * scaleX, y + h - m.y * badgeScale - 4.0f * scaleY);
-					m_font->DrawString(m_spriteBatch.get(), badge, DirectX::SimpleMath::Vector2(bPos.x + 1.0f, bPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, badgeScale);
-					m_font->DrawString(m_spriteBatch.get(), badge, bPos, m_titleColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, badgeScale);
+					m_font->DrawString(spriteBatch, badge, DirectX::SimpleMath::Vector2(bPos.x + 1.0f, bPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, badgeScale);
+					m_font->DrawString(spriteBatch, badge, bPos, m_titleColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, badgeScale);
 				}
 
 				if (m_showActiveTitle && !entry.displayName.empty())
 				{
 					const std::wstring wTitle = StringUtils::ToWString(entry.displayName);
 					const DirectX::SimpleMath::Vector2 tPos(x, y + h + 2.0f * scaleY);
-					m_font->DrawString(m_spriteBatch.get(), wTitle.c_str(), DirectX::SimpleMath::Vector2(tPos.x + 1.0f, tPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale * 0.95f);
-					m_font->DrawString(m_spriteBatch.get(), wTitle.c_str(), tPos, m_titleColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale * 0.95f);
+					m_font->DrawString(spriteBatch, wTitle.c_str(), DirectX::SimpleMath::Vector2(tPos.x + 1.0f, tPos.y + 1.0f), shadowCol, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale * 0.95f);
+					m_font->DrawString(spriteBatch, wTitle.c_str(), tPos, m_titleColor, 0.0f, DirectX::SimpleMath::Vector2::Zero, hintScale * 0.95f);
 				}
 			}
 		}
@@ -599,13 +576,14 @@ namespace HEIN
 
 		ID3D11DeviceContext* context = gameContext.deviceResources.GetD3DDeviceContext();
 		ID3D11Device* device = gameContext.deviceResources.GetD3DDevice();
-		if (!context || !device) return;
+		DirectX::SpriteBatch* spriteBatch = gameContext.spriteBatch;
+		if (!context || !device || !spriteBatch) return;
 
-		if (!m_spriteBatch || m_cachedDevice != device)
+		if (m_cachedDevice != device)
 		{
 			m_cachedDevice = device;
-			m_spriteBatch = std::make_unique<DirectX::SpriteBatch>(context);
 			m_font.reset();
+			m_resolvedTextures.clear();
 		}
 		if (!m_font && !m_spriteFontPath.empty())
 		{
@@ -630,13 +608,13 @@ namespace HEIN
 		const float scaleX = vp.Width / kRefWidth;
 		const float scaleY = vp.Height / kRefHeight;
 
-		m_spriteBatch->Begin(DirectX::SpriteSortMode_Deferred, gameContext.commonStates.NonPremultiplied());
+		spriteBatch->Begin(DirectX::SpriteSortMode_Deferred, gameContext.commonStates.NonPremultiplied());
 		for (int i = 0; i < static_cast<int>(m_slots.size()); ++i)
 		{
 			if (!m_slots[i].visible) continue;
-			DrawSlotCard(gameContext, device, m_slots[i], i, scaleX, scaleY, vp.TopLeftX, vp.TopLeftY);
+			DrawSlotCard(gameContext, spriteBatch, device, m_slots[i], i, scaleX, scaleY, vp.TopLeftX, vp.TopLeftY);
 		}
-		m_spriteBatch->End();
+		spriteBatch->End();
 	}
 
 	bool ActionSlotHUDComponent::HitTest2D(float refX, float refY)

@@ -4,15 +4,10 @@
 //--------------------------------------------------------------------------------------
 #pragma once
 #include "pch.h"
-#include "../../External/Engine/System/DamageSystem.h"
-#include "../../External/Engine/System/PhysicsSystem.h"
-#include "../../External/Engine/System/ShadowSystem.h"
-#include "../../External/Engine/System/PostProcessSystem.h"
 #include "../../External/Engine/DebugingTools/DebugDisplayController.h"
-#include "../../External/Engine/Effect/Skybox.h"
 #include "../../External/Engine/Entities/Actor.h"
-#include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Scene/IScene.h"
+#include "../../External/Engine/Scene/SceneWorld.h"
 
 #include "../../Components/GameFlowStateMachineComponent.h"
 #include "../../Components/EncounterTriggerComponent.h"
@@ -87,13 +82,15 @@ private:
 
 private:
 
-	std::unique_ptr<HEIN::Skybox> m_skybox;
+	// Engine-level simulation and rendering world bundle (Actors, Physics, Colliders, Damage, Shadows, PostProcess, Skybox)
+	HEIN::SceneWorld m_sceneWorld;
+	std::unique_ptr<HEIN::Skybox>& m_skybox = m_sceneWorld.skybox;
+	HEIN::ActorManager& m_actorManager = m_sceneWorld.actorManager;
+	HEIN::ShadowSystem& m_shadowSystem = m_sceneWorld.shadowSystem;
+	HEIN::PostProcessSystem& m_postProcessSystem = m_sceneWorld.postProcessSystem;
 
 	DirectX::SimpleMath::Matrix m_proj;
 	DirectX::SimpleMath::Matrix m_world;
-
-	std::unique_ptr<HEIN::PhysicsSystem> m_physicsSystem;
-	std::unique_ptr<HEIN::DamageSystem> m_damageSystem;
 
 	DirectX::SimpleMath::Vector3 m_targetPos;
 	DirectX::SimpleMath::Vector3 m_springEyePos;
@@ -104,10 +101,6 @@ private:
 	HEIN::ActorID m_cameraID = HEIN::INVALID_ACTOR_ID;
 
 	HEIN::PossessionSystem m_possessionSystem;
-
-	HEIN::ActorManager m_actorManager;
-	HEIN::ShadowSystem m_shadowSystem;
-	HEIN::PostProcessSystem m_postProcessSystem;
 
 	std::unique_ptr<HEIN::DebugDisplayController> m_debugDisplay;
 	bool m_isPlaying = true;

@@ -5,6 +5,7 @@
 #include "pch.h"
 #include "TitleScene.h"
 #include "../SceneFileHelper.h"
+#include "Combat/CombatAudioHelper.h"
 #include "Factory/ActorFactory.h"
 #include "Framework/GameConstants.h"
 #include "../../External/Engine/Camera/CameraController.h"
@@ -33,13 +34,16 @@ namespace HEIN
 {
 void TitleScene::OnEnter(GameContext& gameContext)
 {
-    gameContext.messenger = HEIN::Messenger::GetInstance();
-    // Initialize Core Pipeline & Shadow System
-    m_shadowSystem.Initialize(gameContext.deviceResources.GetD3DDevice(), GameConstants::Shadow::DefaultMapWidth, GameConstants::Shadow::DefaultMapHeight);
-
-    // Initialize Skybox
-    m_skybox = std::make_unique<HEIN::Skybox>();
-    m_skybox->Initialize(gameContext, L"Resources/Textures/cloudyskybox.dds");
+    HEIN::SceneWorldConfig worldConfig;
+    worldConfig.shadowMapWidth = GameConstants::Shadow::DefaultMapWidth;
+    worldConfig.shadowMapHeight = GameConstants::Shadow::DefaultMapHeight;
+    worldConfig.enablePhysicsAndDamage = false;
+    worldConfig.enablePostProcess = false;
+    worldConfig.enableSkybox = true;
+    worldConfig.resetAudioOnEnter = false;
+    worldConfig.resetMessengerOnEnter = false;
+    worldConfig.skyboxTexturePath = L"Resources/Textures/cloudyskybox.dds";
+    m_sceneWorld.Initialize(gameContext, worldConfig);
 
     // Viewport & Projection Matrix
     D3D11_VIEWPORT viewport = gameContext.deviceResources.GetScreenViewport();
@@ -49,9 +53,6 @@ void TitleScene::OnEnter(GameContext& gameContext)
     // Initialize Component Factory and register all game components for reflection/deserialization
     HEIN::ComponentFactory::Initialize();
     HEIN::ActorFactory::RegisterGameComponents();
-
-    gameContext.actorManager = &m_actorManager;
-    gameContext.shadowSystem = &m_shadowSystem;
 
     bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
     gameContext.gameViewport = isEditorVisible
@@ -192,6 +193,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
 
     // Rebind pointers and camera
     auto startAct = m_actorManager.GetActorByName(L"StartButton");
+    RegisterDualAudioPresets();
     if (startAct)
     {
         m_startButtonID = startAct->GetID();
@@ -199,7 +201,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
         if (!startAct->GetComponent<SoundComponent>())
         {
             auto* sfx = startAct->AddComponent<SoundComponent>();
-            sfx->ApplyUIButtonPreset();
+            sfx->ApplyPreset("UIButton");
         }
     }
     auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
@@ -210,7 +212,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
         if (!exitAct->GetComponent<SoundComponent>())
         {
             auto* sfx = exitAct->AddComponent<SoundComponent>();
-            sfx->ApplyUIButtonPreset();
+            sfx->ApplyPreset("UIButton");
         }
     }
     if (auto* audio = AudioSystem::GetInstance())
@@ -358,26 +360,7 @@ void TitleScene::SaveScene(GameContext& /*gameContext*/)
 void TitleScene::OnExit(GameContext& gameContext)
 {
     UnloadEditor(gameContext);
-    if (auto* audio = AudioSystem::GetInstance())
-    {
-        audio->ResetAllDucking();
-        audio->StopAllLoopingSFX();
-        audio->StopBGM(0.5f);
-    }
-    m_actorManager.ClearAllActors();
-
-    m_skybox.reset();
-    m_shadowSystem.Release();
-
-    gameContext.actorManager = nullptr;
-    gameContext.shadowSystem = nullptr;
-    gameContext.mainCamera = nullptr;
-
-    if (ID3D11DeviceContext* context = gameContext.deviceResources.GetD3DDeviceContext())
-    {
-        context->ClearState();
-        context->Flush();
-    }
+    m_sceneWorld.Shutdown(gameContext, 0.5f);
 }
 
 void TitleScene::Update(GameContext& gameContext)
