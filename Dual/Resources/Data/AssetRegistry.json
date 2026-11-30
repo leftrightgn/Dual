@@ -1,0 +1,3445 @@
+{
+  "Assets": [
+    {
+      "AssetID": 1036436882203477749,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/BGM_Arena.wav"
+    },
+    {
+      "AssetID": 7315300248694619391,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/BGM_GameOver.wav"
+    },
+    {
+      "AssetID": 769146817206724190,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/BGM_Intro.wav"
+    },
+    {
+      "AssetID": 5331880520385280997,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/BGM_Victory.wav"
+    },
+    {
+      "AssetID": 1192059397109950759,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Clash_Parry.wav"
+    },
+    {
+      "AssetID": 2056333933156682875,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Dodge_Roll.wav"
+    },
+    {
+      "AssetID": 324910204780267418,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Footstep.wav"
+    },
+    {
+      "AssetID": 2410307168260601119,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Guard_Block.wav"
+    },
+    {
+      "AssetID": 2034234054443484798,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Guard_Break.wav"
+    },
+    {
+      "AssetID": 6398032368011698493,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Hit_Flesh.wav"
+    },
+    {
+      "AssetID": 960859455692275606,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Slash_Heavy.wav"
+    },
+    {
+      "AssetID": 3122864533383955193,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Slash_Swing.wav"
+    },
+    {
+      "AssetID": 5056456077957854238,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/UI_Click.wav"
+    },
+    {
+      "AssetID": 7989703687295252357,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/UI_Hover.wav"
+    },
+    {
+      "AssetID": 2869717246459341229,
+      "Type": "Audio",
+      "VirtualPath": "Resources/Audio/Wind.wav"
+    },
+    {
+      "AssetID": 2046089114501869301,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/Gideon_Base.json"
+    },
+    {
+      "AssetID": 1239015585634707802,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/Grux_Base.json"
+    },
+    {
+      "AssetID": 7432263469724220217,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/Knight_Base.json"
+    },
+    {
+      "AssetID": 6168537636019988855,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/Mage_Base.json"
+    },
+    {
+      "AssetID": 3552484533753370452,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/Minion_Base.json"
+    },
+    {
+      "AssetID": 4783800231610505280,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json"
+    },
+    {
+      "AssetID": 9113901786276647842,
+      "Type": "MotionDB",
+      "VirtualPath": "Resources/Data/AnimSets/UEFN_GASP_MotionDB.json"
+    },
+    {
+      "AssetID": 6227533011547217368,
+      "Type": "SoundBank",
+      "VirtualPath": "Resources/Data/Audio/BGM_Default.soundbank.json"
+    },
+    {
+      "AssetID": 8563995957533759858,
+      "Type": "SoundBank",
+      "VirtualPath": "Resources/Data/Audio/CombatCharacter.soundbank.json"
+    },
+    {
+      "AssetID": 4907612268045556756,
+      "Type": "SoundBank",
+      "VirtualPath": "Resources/Data/Audio/UIButton.soundbank.json"
+    },
+    {
+      "AssetID": 358585972022237943,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Boss_Combat.json"
+    },
+    {
+      "AssetID": 3398365564988161764,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Gideon_Combat.json"
+    },
+    {
+      "AssetID": 897492469071443416,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Greystone_Combat.json"
+    },
+    {
+      "AssetID": 3881690354700910219,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Grux_Combat.json"
+    },
+    {
+      "AssetID": 5839367104516299282,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Knight_Combat.json"
+    },
+    {
+      "AssetID": 5282892307032628633,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Mage_Combat.json"
+    },
+    {
+      "AssetID": 2903650280048549498,
+      "Type": "Combat",
+      "VirtualPath": "Resources/Data/Combat/Minion_Combat.json"
+    },
+    {
+      "AssetID": 8460969074255543392,
+      "Type": "Foliage",
+      "VirtualPath": "Resources/Data/FoliageData.json"
+    },
+    {
+      "AssetID": 2098047540478452006,
+      "Type": "Scene",
+      "VirtualPath": "Resources/Data/GameScene.json"
+    },
+    {
+      "AssetID": 4739665387466883366,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Data/PlayerProfile.json"
+    },
+    {
+      "AssetID": 7362759463017964855,
+      "Type": "PostProcess",
+      "VirtualPath": "Resources/Data/PostProcess/CustomLook.json"
+    },
+    {
+      "AssetID": 6683175482053676956,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Data/SceneTransition.json"
+    },
+    {
+      "AssetID": 8467074278978259097,
+      "Type": "Stance",
+      "VirtualPath": "Resources/Data/Stances/Greatsword_Shoulder.json"
+    },
+    {
+      "AssetID": 9029762924447939581,
+      "Type": "Stance",
+      "VirtualPath": "Resources/Data/Stances/SwordAndShield.json"
+    },
+    {
+      "AssetID": 9165536377487970967,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Data/TitleAutoSave.json"
+    },
+    {
+      "AssetID": 1486373810083358488,
+      "Type": "Scene",
+      "VirtualPath": "Resources/Data/TitleScene.json"
+    },
+    {
+      "AssetID": 1692577649901356182,
+      "Type": "Scene",
+      "VirtualPath": "Resources/Data/TutorialScene.json"
+    },
+    {
+      "AssetID": 3160322834445768264,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/BloodflameSlashTrail.json"
+    },
+    {
+      "AssetID": 6820050979615094433,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/chargeVFX.json"
+    },
+    {
+      "AssetID": 412192386728878322,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/ColdSteelTrail.json"
+    },
+    {
+      "AssetID": 5064319430972548527,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/CombatImpact.json"
+    },
+    {
+      "AssetID": 6232641942514469356,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/Fireball.json"
+    },
+    {
+      "AssetID": 143253291900437581,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/FireEmbers.json"
+    },
+    {
+      "AssetID": 5752683120472444429,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/GoldenSlashTrail.json"
+    },
+    {
+      "AssetID": 123379756716229533,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/Mage_SpellVFX.json"
+    },
+    {
+      "AssetID": 5925147943722152846,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/MagicCircle.json"
+    },
+    {
+      "AssetID": 7592212313690828050,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/SoulFlame.json"
+    },
+    {
+      "AssetID": 4159284365570377073,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/SoulGhost.json"
+    },
+    {
+      "AssetID": 794257437856638957,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/SoulSlingVFX.json"
+    },
+    {
+      "AssetID": 5656974121618201925,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/StoneDebris.json"
+    },
+    {
+      "AssetID": 6273745996692451782,
+      "Type": "VFX",
+      "VirtualPath": "Resources/Data/VFX/WarpDriveCharge.json"
+    },
+    {
+      "AssetID": 5470949083958800029,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/Cinzel-Bold.spritefont"
+    },
+    {
+      "AssetID": 9085494906908257166,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/Cinzel-Bold24.spritefont"
+    },
+    {
+      "AssetID": 3200862809830941094,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/Cinzel-Bold32.spritefont"
+    },
+    {
+      "AssetID": 5537422603747419743,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/GraenMetal.spritefont"
+    },
+    {
+      "AssetID": 2405629074631740782,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/SegoeUI_18.spritefont"
+    },
+    {
+      "AssetID": 5224792449149685942,
+      "Type": "Font",
+      "VirtualPath": "Resources/Font/Shadows.spritefont"
+    },
+    {
+      "AssetID": 1396993576104445172,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/Boss/axe.sdkmesh"
+    },
+    {
+      "AssetID": 4597585672322700694,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/Boss/axe_DIF2.dds"
+    },
+    {
+      "AssetID": 7753576961481746286,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/Boss/axe_NM2.dds"
+    },
+    {
+      "AssetID": 7755780163733334632,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/Boss/bear_diffuse.dds"
+    },
+    {
+      "AssetID": 5213235851493590201,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/Boss/bear_normal.dds"
+    },
+    {
+      "AssetID": 6935403233735073232,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/Boss/bear_specular.dds"
+    },
+    {
+      "AssetID": 3201327566662206272,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/Boss/Boss.sdkmesh"
+    },
+    {
+      "AssetID": 3733714078892841853,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/dodge.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3670651946600119681,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/dodgeR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 127677946501281773,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3933728381618109004,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Models/Boss/imgui.ini"
+    },
+    {
+      "AssetID": 7078723935933565400,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/layingPose.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7270306045757242382,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/running.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1157383513430758857,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/runRoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6807456307305602385,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/Standing Melee Attack Backhand.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3627963334190047365,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/Standing Melee Attack Downward.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4186603219154355111,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/Standing Melee Attack Horizontal.sdkmesh_anim"
+    },
+    {
+      "AssetID": 183378347001542693,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/Standing Melee Run Jump Attack.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6495337707941073865,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/strafeL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 772604266006454518,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/Boss/strafeR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5044242464915543842,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Block.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4476479650916072662,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastArcaneNova.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1507796551199823696,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastBolt1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2773446822598023060,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastBolt2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7938800219429769075,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastBoltFan3.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3453123727344571677,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastFireball.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8889000221829705890,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/CastMeteorShower.sdkmesh_anim"
+    },
+    {
+      "AssetID": 825173584241298702,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3086939508714219141,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Dodge.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1802710698941373218,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5851873066981784952,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6439558917996436160,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8735320876782938698,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7993007246614120079,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4913696243956085925,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4903893063974552379,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Run_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5555173355750604996,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Run_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5501531209456641498,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3025160773402523617,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5834042350642341466,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6323954070224240483,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Walk_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8997712961893926504,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/gideon/anims/Walk_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8991793275087576280,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/gideon/Gideon.sdkmesh"
+    },
+    {
+      "AssetID": 2085461436739315779,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Beard_D.dds"
+    },
+    {
+      "AssetID": 8497015219503016537,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Beard_N.dds"
+    },
+    {
+      "AssetID": 3550344525256991479,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Beard_S.dds"
+    },
+    {
+      "AssetID": 1840757220187278849,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Eye_D.dds"
+    },
+    {
+      "AssetID": 3671920293039781578,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Eye_N.dds"
+    },
+    {
+      "AssetID": 4946509728211109863,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Eye_S.dds"
+    },
+    {
+      "AssetID": 5279559334245518733,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Head_D.dds"
+    },
+    {
+      "AssetID": 1934350860641532958,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Head_N.dds"
+    },
+    {
+      "AssetID": 1999013466629744541,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Head_S.dds"
+    },
+    {
+      "AssetID": 3222742396121300410,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Horn_D.dds"
+    },
+    {
+      "AssetID": 1248034393711063346,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Horn_N.dds"
+    },
+    {
+      "AssetID": 6920445296343919904,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Horn_S.dds"
+    },
+    {
+      "AssetID": 745283320818040331,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Legs_D.dds"
+    },
+    {
+      "AssetID": 6057537569863865627,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Legs_N.dds"
+    },
+    {
+      "AssetID": 3114573043661627141,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Legs_S.dds"
+    },
+    {
+      "AssetID": 6292329221563003125,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Portal_D.dds"
+    },
+    {
+      "AssetID": 7129722597982125117,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Portal_N.dds"
+    },
+    {
+      "AssetID": 3664820867433673740,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Portal_S.dds"
+    },
+    {
+      "AssetID": 8270243617304600018,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Rings_D.dds"
+    },
+    {
+      "AssetID": 5753734919677478184,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Rings_N.dds"
+    },
+    {
+      "AssetID": 6693296673135031440,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Rings_S.dds"
+    },
+    {
+      "AssetID": 8309759369605244900,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Teeth_D.dds"
+    },
+    {
+      "AssetID": 2477938708732144942,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Teeth_N.dds"
+    },
+    {
+      "AssetID": 1954723278680557181,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_Teeth_S.dds"
+    },
+    {
+      "AssetID": 5983991404292485763,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_UpperBody_D.dds"
+    },
+    {
+      "AssetID": 8946385976812079748,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_UpperBody_N.dds"
+    },
+    {
+      "AssetID": 4604262755310014293,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/gideon/T_Gideon_UpperBody_S.dds"
+    },
+    {
+      "AssetID": 8132275440829963182,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Block.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2602915122151823942,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6070265104823886534,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5702733444385919112,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/GuardCounter.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5332933989162099829,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3510716161280059830,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3700463640883354761,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Slash1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 242466387889445933,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Slash2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6947503849442640818,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Slash3.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7036778754128613179,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Stance_Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6058880200981344509,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Stance_Jog.sdkmesh_anim"
+    },
+    {
+      "AssetID": 943834667854264402,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Stance_Sprint.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5967990636571458205,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/greystone/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1016710990177909238,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/greystone/Greystone.sdkmesh"
+    },
+    {
+      "AssetID": 6428244839547682955,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Arms_D.dds"
+    },
+    {
+      "AssetID": 6540727685084648977,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Arms_N.dds"
+    },
+    {
+      "AssetID": 3871850824451868053,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Arms_S.dds"
+    },
+    {
+      "AssetID": 5671729196424371911,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Eye_D.dds"
+    },
+    {
+      "AssetID": 2136351747737713890,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Eye_S.dds"
+    },
+    {
+      "AssetID": 7841686150703261622,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Flesh_D.dds"
+    },
+    {
+      "AssetID": 3798058190989724680,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Flesh_N.dds"
+    },
+    {
+      "AssetID": 240942550779860197,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Flesh_S.dds"
+    },
+    {
+      "AssetID": 5760424289620682339,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Fur_D.dds"
+    },
+    {
+      "AssetID": 3698762527154692210,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Fur_N.dds"
+    },
+    {
+      "AssetID": 4871258710966764106,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Fur_S.dds"
+    },
+    {
+      "AssetID": 3240462138075403370,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_FurBase_D.dds"
+    },
+    {
+      "AssetID": 6315607624304874580,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_FurBase_N.dds"
+    },
+    {
+      "AssetID": 5047194582378330671,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_FurBase_S.dds"
+    },
+    {
+      "AssetID": 2382758043865222970,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_HeadTorso_D.dds"
+    },
+    {
+      "AssetID": 2533860408210505544,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_HeadTorso_N.dds"
+    },
+    {
+      "AssetID": 2862067100979912218,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_HeadTorso_S.dds"
+    },
+    {
+      "AssetID": 8794594052224410004,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Helm_D.dds"
+    },
+    {
+      "AssetID": 2738838097814181750,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Helm_N.dds"
+    },
+    {
+      "AssetID": 1094347512141157708,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Helm_S.dds"
+    },
+    {
+      "AssetID": 5234492807551522680,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Legs_D.dds"
+    },
+    {
+      "AssetID": 4634938267400184128,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Legs_N.dds"
+    },
+    {
+      "AssetID": 4482312628661887418,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Legs_S.dds"
+    },
+    {
+      "AssetID": 7034001745652009740,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Teeth_D.dds"
+    },
+    {
+      "AssetID": 5106147461358719961,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Teeth_N.dds"
+    },
+    {
+      "AssetID": 2586278968449946331,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Teeth_S.dds"
+    },
+    {
+      "AssetID": 5181038062306968749,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Weapon_D.dds"
+    },
+    {
+      "AssetID": 7069044672504945609,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Weapon_N.dds"
+    },
+    {
+      "AssetID": 5713399681680496071,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/greystone/T_Greystone_Weapon_S.dds"
+    },
+    {
+      "AssetID": 6473857174606611744,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Combo1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 260686126139004053,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Combo2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3587495255198106723,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Combo3.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3658484672459358389,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6151202717147431406,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Dodge.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6537109902943948728,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1680740669119349075,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/HeavyAttack.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7883499606350198293,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/HitReact.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1556507411055610496,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3326921842538006316,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Intro.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1096166833421453335,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8455924624871036282,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2720495236382377215,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/OneHand.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8508346913613825187,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4770087663538937705,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 303522679294572674,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Run_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3920511274738701560,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Run_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1745799230446838559,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6129126926369762381,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5676909781485955188,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8537182263372610281,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Walk_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1449162666286342212,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/grux/anims/Walk_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5858704132752446954,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/grux/Grux.sdkmesh"
+    },
+    {
+      "AssetID": 2537512474322685743,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Accessory_D.dds"
+    },
+    {
+      "AssetID": 4619758407850959085,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Accessory_N.dds"
+    },
+    {
+      "AssetID": 1332628906669445482,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Accessory_S.dds"
+    },
+    {
+      "AssetID": 3941571883999418335,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Armor_D.dds"
+    },
+    {
+      "AssetID": 39148452109708406,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Armor_N.dds"
+    },
+    {
+      "AssetID": 3463664055079143378,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Armor_S.dds"
+    },
+    {
+      "AssetID": 6803549443289907323,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Cloth_D.dds"
+    },
+    {
+      "AssetID": 5054464307630641145,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Cloth_N.dds"
+    },
+    {
+      "AssetID": 5923238538475443009,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Cloth_S.dds"
+    },
+    {
+      "AssetID": 1160797926246429385,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_HeadTorso_D.dds"
+    },
+    {
+      "AssetID": 4071003533114429626,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_HeadTorso_N.dds"
+    },
+    {
+      "AssetID": 1883013313369689539,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_HeadTorso_S.dds"
+    },
+    {
+      "AssetID": 7603878141599145530,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Limbs_D.dds"
+    },
+    {
+      "AssetID": 2858954042783149877,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Limbs_N.dds"
+    },
+    {
+      "AssetID": 4924631785654092309,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Limbs_S.dds"
+    },
+    {
+      "AssetID": 8435992812653729864,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Skin_D.dds"
+    },
+    {
+      "AssetID": 4305778941655017792,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Skin_N.dds"
+    },
+    {
+      "AssetID": 6557892147390690705,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/grux/T_Grux_Skin_S.dds"
+    },
+    {
+      "AssetID": 2636838097485181618,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/block.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4311161175220155809,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/bothH.sdkmesh_anim"
+    },
+    {
+      "AssetID": 651366936500501049,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/knight/coolknight.sdkmesh"
+    },
+    {
+      "AssetID": 8330984300915286562,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 214197697995102565,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Dodge.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1174991073107264180,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/knight/Floating.sdkmesh"
+    },
+    {
+      "AssetID": 4778111707309211137,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Floating.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2526270427766427586,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Hip Hop Dancing.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8411310981108303628,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4079393521588026831,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7161117389375121275,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/knight/knight.sdkmesh"
+    },
+    {
+      "AssetID": 7390556599196118984,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4683458989136521380,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_HoldSword_LowReady.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5924147468168549540,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_HoldSword_Shoulder.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4405491717061504534,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2640047229676769986,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8944793267357016358,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7968415683019545586,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7462707369895787384,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8456399739410846133,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Run_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8624769404671653557,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Run_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2057906829865895541,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Turn_180.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2132775474007599329,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Turn_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3328271208698998422,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Turn_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4710716878017071966,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Backflip.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6004166983653591776,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_DrawSword.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5377402750290529791,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7404251723948690198,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2153683311957793904,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7347430294323818846,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6957807327336916653,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5167378743009415310,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Bwd_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3344222455592802934,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Bwd_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5087091062769442597,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5996416135617615638,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Fwd_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3660757896863258370,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Fwd_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 517849254565758166,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4585833941319948526,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Pivot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4404787109810958696,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4362990764989617029,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Run_Stop.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8142623064849897561,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_SheatheSword.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6564773952445800229,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Turn_180.sdkmesh_anim"
+    },
+    {
+      "AssetID": 525725420406233694,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Turn_Left_90.sdkmesh_anim"
+    },
+    {
+      "AssetID": 385298214959947269,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Turn_Right_90.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4077388534700776408,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 315532142974799525,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Bwd_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3128723804365947241,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Bwd_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2271864535596316304,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 251479536242510623,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Fwd_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7817556494394969019,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Fwd_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4568703704371205,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1796420071024113042,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Pivot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6410017744274772004,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1569950407272070563,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Start.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1568013252371987840,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Unarmed_Walk_Stop.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7794658293950081211,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 187630462533115687,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6046468575666478042,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Walk_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1434347431995424097,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/Knight_Walk_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4492812508523746156,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Paladin_diffuse.dds"
+    },
+    {
+      "AssetID": 9142536256929547598,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Paladin_normal.dds"
+    },
+    {
+      "AssetID": 831628759378752246,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Paladin_specular.dds"
+    },
+    {
+      "AssetID": 2577942028584703867,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/roll.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6410020471379256271,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/RunRoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8179935172344772319,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/slash1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6257368790226240643,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/slash2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5035144355136975454,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/slash3.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3295668741681455872,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/strafeL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 586142364790488028,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/strafeR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4813265649388061910,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/knight/stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7646594749597186878,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Sword.dds"
+    },
+    {
+      "AssetID": 7197429440542988333,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/knight/sword.sdkmesh"
+    },
+    {
+      "AssetID": 9181729133383371448,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Sword_Base_Color.dds"
+    },
+    {
+      "AssetID": 4641949726741149137,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Sword_n.dds"
+    },
+    {
+      "AssetID": 7375440005047328618,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Sword_Normal_DirectX.dds"
+    },
+    {
+      "AssetID": 5476527705583405359,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/knight/Sword_s.dds"
+    },
+    {
+      "AssetID": 7858424772601690399,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/knight/swordCool.sdkmesh"
+    },
+    {
+      "AssetID": 3672264128166512980,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/knight/Treading Water (1).sdkmesh"
+    },
+    {
+      "AssetID": 7236589361181127016,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/mage/Knight_diffuse.dds"
+    },
+    {
+      "AssetID": 5523356019425409316,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/mage/Knight_normal.dds"
+    },
+    {
+      "AssetID": 5432516187585910938,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/mage/Knight_specular.dds"
+    },
+    {
+      "AssetID": 3074178032789480432,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Block.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6739705762041159506,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastArcaneNova.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6903389714654714820,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastBolt1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4197719603724154602,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastBolt2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5094285702518876547,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastBoltFan3.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6112573988696636890,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastFireball.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8208803714606899002,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_CastMeteorShower.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4227141676717947219,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/mage/Mage_Character.sdkmesh"
+    },
+    {
+      "AssetID": 6142446837808774878,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2026807925964421978,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Fall.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1926020742815186457,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6814996206409459904,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6378590346179714846,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Jump_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2860692327570227969,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Land.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5810216635037227833,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6772426747404703431,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2453503287375931608,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Run_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7651479258221894751,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Run_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8620101862797132041,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 993785806616265121,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2998496805556217427,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7952166397736696595,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Walk_Left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6332847301680615470,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/mage/Mage_Walk_Right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3726372944624743921,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Combo1.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3467576242849875123,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Combo2.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5718688923016026937,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Death.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1361531227830709677,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/HeavyAttack.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7443825295487555842,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/HitReact.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6615897379947619014,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1303251280896883517,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2355143640884691511,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8154871289920170363,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4352025693510715578,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/minion/Minion_Dusk_Melee.sdkmesh"
+    },
+    {
+      "AssetID": 1726156984573413207,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_COL.dds"
+    },
+    {
+      "AssetID": 4760460091380116517,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_Core_COL.dds"
+    },
+    {
+      "AssetID": 7178009957830087016,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_Core_N.dds"
+    },
+    {
+      "AssetID": 1464235808901177818,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_Core_RGBAO.dds"
+    },
+    {
+      "AssetID": 5422966269947319939,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_N.dds"
+    },
+    {
+      "AssetID": 1044438110683667469,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/minion/T_Minion_Dusk_Melee_RGBAO.dds"
+    },
+    {
+      "AssetID": 3775678157341824311,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/DO_EgyptianRuins1_Sandstone01.dds"
+    },
+    {
+      "AssetID": 3476265618503518215,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/DO_EgyptianRuins1_Sandstone02.dds"
+    },
+    {
+      "AssetID": 3669953431248901157,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/DO_EgyptianRuins1_Sandstone03.dds"
+    },
+    {
+      "AssetID": 4903858055382338281,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/Image_0.dds"
+    },
+    {
+      "AssetID": 1865279113676590793,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/Image_2.dds"
+    },
+    {
+      "AssetID": 6610834953210851473,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/stage/signs.sdkmesh"
+    },
+    {
+      "AssetID": 2382939731124966521,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/stage/stage.sdkmesh"
+    },
+    {
+      "AssetID": 7511559138705632242,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/stage/stagePillar.sdkmesh"
+    },
+    {
+      "AssetID": 8659021634119927964,
+      "Type": "Collider",
+      "VirtualPath": "Resources/Models/stage/stair.obj"
+    },
+    {
+      "AssetID": 645248008912745567,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/stage/stair.sdkmesh"
+    },
+    {
+      "AssetID": 4406730337874399789,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/Stone_Stair_Case_BaseColor.dds"
+    },
+    {
+      "AssetID": 4356301430443535039,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/Stone_Stair_Case_Normal.dds"
+    },
+    {
+      "AssetID": 2170427129947278981,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/stonetrimColor.dds"
+    },
+    {
+      "AssetID": 1192432233388618684,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/stage/stonetrimNormal.dds"
+    },
+    {
+      "AssetID": 8718326977905893226,
+      "Type": "StaticMesh",
+      "VirtualPath": "Resources/Models/stage/wall.cmo"
+    },
+    {
+      "AssetID": 7497994626900509020,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/statue_stone.dds"
+    },
+    {
+      "AssetID": 8944930820222627398,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Models/training/summon_statue.mtl"
+    },
+    {
+      "AssetID": 8246940188875137018,
+      "Type": "Collider",
+      "VirtualPath": "Resources/Models/training/summon_statue.obj"
+    },
+    {
+      "AssetID": 3227140476975575005,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/training/summon_statue.sdkmesh"
+    },
+    {
+      "AssetID": 1794962200375630792,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_blue.dds"
+    },
+    {
+      "AssetID": 5321804492844786778,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Models/training/whitespace_courtyard.mtl"
+    },
+    {
+      "AssetID": 7046456570772835741,
+      "Type": "Collider",
+      "VirtualPath": "Resources/Models/training/whitespace_courtyard.obj"
+    },
+    {
+      "AssetID": 6594749059583969365,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/training/whitespace_courtyard.sdkmesh"
+    },
+    {
+      "AssetID": 5773984541635970356,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_crimson.dds"
+    },
+    {
+      "AssetID": 8203584816417520701,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_gold.dds"
+    },
+    {
+      "AssetID": 1415182710442736494,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_grid.dds"
+    },
+    {
+      "AssetID": 983502572470771906,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_wall.dds"
+    },
+    {
+      "AssetID": 7509211714048464995,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Backstep_Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1648453660410916409,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Dodge_Roll.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8064005648023801534,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7227736870458943029,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Idle_Relaxed.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2210205204269829715,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Idle_turn_left.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5268546447133616518,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Idle_turn_right.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2703737691546638978,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8615630340403393357,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Jump_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1006121371696382252,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Small_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3472898516113082355,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Small_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2662729451529589394,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Tight_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3722402220846334087,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Tight_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8174233025220433470,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Wide_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8336463707919858296,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Arc_Wide_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2918861416178204734,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_B.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9149551911666535195,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_BL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 44707467080133181,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_BR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3069531416100393449,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_F.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7276859032621880783,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_F_L_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 193433839820090218,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_F_R_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3471998664957391569,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_FL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1898675052310352220,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_FR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6483091725957306676,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_LL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7283679360749985179,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_LR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4003601676890907423,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_LR_offset.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6266425266826705260,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_RL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3784372620418499382,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_RR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1667192618272736425,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_RR_offset.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1434067001272734448,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_Strafe_BR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8096565859970972877,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Loop_Strafe_FL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5255873859075539543,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_B_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9138708389807782347,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_B_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7220110658882366196,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BL_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7884550480079341648,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BL_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1075334339474361157,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BR_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8896943609799377199,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_BR_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9056498117316742345,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_F_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 380387025047636066,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_F_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2076992325117672543,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FL_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6531911060236548443,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FL_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 513737257011889880,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FR_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 678333532396872994,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_FR_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2021822174725052003,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LL_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2301543328299087153,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LL_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4021117656631582589,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LR_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3908842081271095893,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_LR_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8038477684022359484,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RL_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3329052665515252447,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RL_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1652611851744549719,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RR_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9020111248413602180,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Pivot_RR_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8809647343526553571,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1646020306774319574,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4702948735559348528,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3784126994012300554,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5814732106678178765,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5733383892204850637,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8881975749529095772,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3871321898074738383,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8933895865716811480,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 602526052442446833,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8283775068326929288,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5049120849903515614,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1183818079226347984,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8037852007839007918,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1673677263439851461,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3318115715274840978,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3728589190097356283,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4907148489290221284,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4847286417631326958,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3959116855816683239,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Start_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3851510508646714873,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7321898957238941964,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7402496946601255314,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3249274869888400890,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5421981121740599734,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5998381886744739085,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7917089504589686426,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2368214229984401723,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8988381027614698162,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5036298329099016738,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7560290910930843847,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6840496298499915241,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4168825316129527853,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6262402287196404612,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1632365431895578928,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 803898332801636218,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3032737886713512079,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4183987442741244200,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1473009158302904679,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5716428819399981543,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Stop_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8809673091118614019,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_045_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2252818076767182998,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_045_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7818942976552536542,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 57099994372328459,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5202935541390743302,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_135_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8119090881176141464,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_135_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8041810593243562388,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8231645586657760698,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_L_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 835018599696439553,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_045_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 844031106368273220,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_045_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 943326872964031951,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8849782130308726604,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4970966016002663822,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_135_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4805042922023661357,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_135_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4794397061163435034,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7033872472778919189,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Run_Turn_R_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6617980434955825782,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2466844826158265668,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F_L_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7961076557227223837,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_F_R_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4197459868165922653,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_FL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6792412938329676571,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Loop_FR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1927797041694223425,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2958256567853239732,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6856199138958379305,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 531273958077249283,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 991524244737436055,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3816381650665991923,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Start_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 118334173084344678,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2646098819129691243,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5921653643182316248,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 154822325644676094,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8257715316334935462,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5929514557718141880,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Stop_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 701149800948432568,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4270114956808961237,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 701248847372093240,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2313490391263777061,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_L_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 212980167731514388,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5751318463965758719,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4491898392889271597,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3027932912508131119,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Sprint_Turn_R_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7120687030042498082,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v01.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3741980863560981113,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v02.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4083351179999496484,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v03.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1243756906278920491,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v04.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1513909807353666339,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v05.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9090878750704508751,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v06.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5327739907851723772,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_045_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7948397754646160122,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_045_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8290176034364425099,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_090_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4699902710393187458,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_090_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2292977737916176823,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_135_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1289735869391784233,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_135_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7003917038575747270,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_180_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1724525801308218531,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Stand_Turn_180_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8623720623732544585,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Sprint_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1656598125707103680,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Sprint_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7934653884855750160,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Walk_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5043602916247613959,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Run_to_Walk_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5380441379792355029,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Run_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4173557540366160211,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Run_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 238261068809548122,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Walk_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8990586568080045858,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Sprint_to_Walk_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5042556651024544707,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Run_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6940291032466998211,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Run_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6225721314257285154,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Sprint_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1534015154913089970,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Transition_Walk_to_Sprint_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 556097561912730975,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Small_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8580012388873309383,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Small_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7135341166448732145,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Tight_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3385921742329969885,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Tight_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3069913924561937762,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Wide_L.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3619368120660309872,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Arc_F_Wide_R.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1217401740940841893,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6147692261393335753,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_B.sdkmesh_anim"
+    },
+    {
+      "AssetID": 421674708561807846,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_BL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7045866395025963797,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_BR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 552408625855994568,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_F_L_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4752449931099115835,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_F_R_20.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9111184867722095730,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_FL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7146211134786012397,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_FR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7736420177256926483,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 122456073895407865,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1325473644442362082,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_LR_offset.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2986205670374147430,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RL.sdkmesh_anim"
+    },
+    {
+      "AssetID": 321360710348590057,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RR.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5479435472572996345,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Loop_RR_offset.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7355816022875451815,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_B_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3101394561398438704,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_B_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8136750368728629765,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BL_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2679737143821125538,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BL_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7948321881228756501,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BR_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8071654243322921387,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_BR_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5247841717329478061,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_F_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 137185112699087100,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_F_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2052175220447892621,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FL_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1790906650040275095,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FL_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9083607812858824146,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FR_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2077007175142852580,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_FR_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1793736088732254036,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LL_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6675026556309773446,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LL_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7533981724351821709,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LR_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3381220999158783586,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_LR_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4516964638581561261,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RL_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 584295490925104055,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RL_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5285765271840684427,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RR_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8092570815535071533,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Pivot_RR_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6535645158789995462,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4011487847292085749,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1317721840015911906,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5172107862295317879,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1451832654640423588,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9029133493558110891,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6726848612596658466,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4951200515583365930,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7439081465752661100,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 152681670913939691,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4123774503595512688,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7467269775176084166,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5592032984438652467,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8485024356827112903,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5132953895627295735,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4672883169056504252,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6872796381845727312,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5828180037241783191,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6472289449056922814,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7940501225378459011,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Start_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7796129628791395292,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_B_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5234860705150507684,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_B_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1909110780917741961,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1885896430328988071,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 391032251827023138,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5738098618680917768,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_BR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5655942393343058233,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_F_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1609769737199487721,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_F_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2117568487807608126,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6273063506210344792,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3844105614819925467,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6195972841216273239,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_FR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1305692089939019503,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6068308705496120657,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4984849913822637154,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8607141740974803574,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_LR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2720470565477417263,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RL_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3492478496567075127,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RL_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 2895597567379515181,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RR_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8714301097859110366,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Stop_RR_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 3484833721835425759,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_045_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7581213144893029833,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_045_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 6371680674745585308,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4830711565513310461,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8140582554017883137,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_135_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4047594604017829025,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_135_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7473040217479431527,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 4512360114864579776,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_L_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5339171096149360640,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_045_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 7587815502568192537,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_045_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 66905845254493848,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_090_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1661067761309835209,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_090_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 1274497574161419940,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_135_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 614107273093958208,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_135_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 5241207121070112329,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_180_Lfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 8581616341495300641,
+      "Type": "Animation",
+      "VirtualPath": "Resources/Models/uefn_mannequin/anims/Walk_Turn_R_180_Rfoot.sdkmesh_anim"
+    },
+    {
+      "AssetID": 9007221565417837592,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/uefn_mannequin/SKM_UEFN_Mannequin.sdkmesh"
+    },
+    {
+      "AssetID": 6589862487032507000,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/uefn_mannequin/uefn_mannequin_albedo.dds"
+    },
+    {
+      "AssetID": 4691301644749781300,
+      "Type": "Prefab",
+      "VirtualPath": "Resources/Prefabs/Gideon_Mage.prefab.json"
+    },
+    {
+      "AssetID": 790214680636149481,
+      "Type": "Prefab",
+      "VirtualPath": "Resources/Prefabs/Grux_Enemy.prefab.json"
+    },
+    {
+      "AssetID": 1880682108949288617,
+      "Type": "Prefab",
+      "VirtualPath": "Resources/Prefabs/Paragon_Minion.prefab.json"
+    },
+    {
+      "AssetID": 109272572056234543,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/CS_Skinning.cso"
+    },
+    {
+      "AssetID": 3404904322082431589,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/CustomSkinned.cso"
+    },
+    {
+      "AssetID": 5661062600739443105,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/CustomSkinned_PS.cso"
+    },
+    {
+      "AssetID": 6205687452900459402,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/CustomSkinned_VS.cso"
+    },
+    {
+      "AssetID": 2488369485196593555,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Foliage_PS.cso"
+    },
+    {
+      "AssetID": 4050186681314498261,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Foliage_VS.cso"
+    },
+    {
+      "AssetID": 6666457170213718474,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/GaugeUI_PS.cso"
+    },
+    {
+      "AssetID": 1371415073156553432,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/HitEffect_PS.cso"
+    },
+    {
+      "AssetID": 232261601699177715,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/HitEffect_VS.cso"
+    },
+    {
+      "AssetID": 521915588020023338,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Cross_PS.cso"
+    },
+    {
+      "AssetID": 9108154957307863031,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Diamond_PS.cso"
+    },
+    {
+      "AssetID": 8234856600880663057,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Eroded_PS.cso"
+    },
+    {
+      "AssetID": 5741066885025081597,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_FourPointStar_PS.cso"
+    },
+    {
+      "AssetID": 6443172364744980520,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Hexagon_PS.cso"
+    },
+    {
+      "AssetID": 8409309551932918483,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Octagon_PS.cso"
+    },
+    {
+      "AssetID": 2065091031132326850,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_PS.cso"
+    },
+    {
+      "AssetID": 2134088531124309193,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Ring_PS.cso"
+    },
+    {
+      "AssetID": 1592073181390827116,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Square_PS.cso"
+    },
+    {
+      "AssetID": 6648246237920407011,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Streak_PS.cso"
+    },
+    {
+      "AssetID": 2790737101846186818,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Triangle_PS.cso"
+    },
+    {
+      "AssetID": 166828955316853124,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_VS.cso"
+    },
+    {
+      "AssetID": 1225663236602989610,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Particle_Wisp_PS.cso"
+    },
+    {
+      "AssetID": 9017987675552684635,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/PostProcess_Bloom_PS.cso"
+    },
+    {
+      "AssetID": 4659284246833079618,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/PostProcess_Uber_PS.cso"
+    },
+    {
+      "AssetID": 2824937999762028704,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/PostProcess_VolumetricFog_PS.cso"
+    },
+    {
+      "AssetID": 1103159517040057941,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/PostProcess_VS.cso"
+    },
+    {
+      "AssetID": 6147347200072773884,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/SkyboxEffect_PS.cso"
+    },
+    {
+      "AssetID": 2453016605615172534,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/SkyboxEffect_VS.cso"
+    },
+    {
+      "AssetID": 3717525228760615123,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/StaticModel_PS.cso"
+    },
+    {
+      "AssetID": 4692723552214696419,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/StaticModel_VS.cso"
+    },
+    {
+      "AssetID": 2452462861836280890,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Terrain_PS.cso"
+    },
+    {
+      "AssetID": 6591776934026190113,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Terrain_VS.cso"
+    },
+    {
+      "AssetID": 1514110573569515708,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/WeaponTrail_PS.cso"
+    },
+    {
+      "AssetID": 2419410749917534201,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/WeaponTrail_VS.cso"
+    },
+    {
+      "AssetID": 2110572714657579509,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/bar.dds"
+    },
+    {
+      "AssetID": 7348329332721580350,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/border.png.dds"
+    },
+    {
+      "AssetID": 8533209829877033269,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/borderb.dds"
+    },
+    {
+      "AssetID": 2676288031732933795,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/borderg.dds"
+    },
+    {
+      "AssetID": 7170821208521942656,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/cloudyskybox.dds"
+    },
+    {
+      "AssetID": 412521228013013237,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/colormap_with_road.bmp"
+    },
+    {
+      "AssetID": 8880828790148041739,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/dirt01d.dds"
+    },
+    {
+      "AssetID": 632679019397441078,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/download (1).jpg"
+    },
+    {
+      "AssetID": 1575602669289156239,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/download (2).jpg"
+    },
+    {
+      "AssetID": 8651796129355071468,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/exit.dds"
+    },
+    {
+      "AssetID": 1496650720690182081,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/exit1.dds"
+    },
+    {
+      "AssetID": 719132200750046717,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/ExitButton.dds"
+    },
+    {
+      "AssetID": 6182609021639682412,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/ExitButtonSelected.dds"
+    },
+    {
+      "AssetID": 3502599876866950324,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/fill.dds"
+    },
+    {
+      "AssetID": 5841880726467694035,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/fillb.dds"
+    },
+    {
+      "AssetID": 4321259580188151441,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/fillg.dds"
+    },
+    {
+      "AssetID": 5526412778321749445,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/grass_diffuse.dds"
+    },
+    {
+      "AssetID": 5657942257168529751,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/heightmap.r16"
+    },
+    {
+      "AssetID": 9150925307132019172,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/heightmap_with_road.bmp"
+    },
+    {
+      "AssetID": 7361781450756777141,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/nborder.dds"
+    },
+    {
+      "AssetID": 8731204659391954625,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/nborderb.dds"
+    },
+    {
+      "AssetID": 5929331892127622920,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/nborderg.dds"
+    },
+    {
+      "AssetID": 8824409263189017056,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/pic4010.dds"
+    },
+    {
+      "AssetID": 3031032395351254674,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/pic4026.dds"
+    },
+    {
+      "AssetID": 3109023088983454390,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/placeholder_player_idle.dds"
+    },
+    {
+      "AssetID": 7945422692609488909,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/StartButton.dds"
+    },
+    {
+      "AssetID": 3016996999763689335,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/StartButtonSelected.dds"
+    },
+    {
+      "AssetID": 4061525789416904559,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/terrain_alpha.dds"
+    },
+    {
+      "AssetID": 7715228137380607854,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/title.dds"
+    },
+    {
+      "AssetID": 9092072285327892867,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/water.dds"
+    },
+    {
+      "AssetID": 8066333308877740913,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/waternoise.dds"
+    },
+    {
+      "AssetID": 245727416023286603,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/waternormal.dds"
+    },
+    {
+      "AssetID": 4984994247082509552,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Textures/whitespace_skybox.dds"
+    }
+  ],
+  "RegistryVersion": 1
+}

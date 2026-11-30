@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "SceneFileHelper.h"
+#include "../../External/Engine/Assets/AssetRegistry.h"
 #include <commdlg.h>
 #include <filesystem>
 #include <fstream>
@@ -41,11 +42,7 @@ namespace HEIN
 	{
 		namespace fs = std::filesystem;
 		std::error_code ec;
-		std::string target = "Resources/Data/" + filenameUnderResourcesData;
-		if (!fs::exists("Resources", ec) && fs::exists("Dual/Resources", ec))
-		{
-			target = "Dual/Resources/Data/" + filenameUnderResourcesData;
-		}
+		const std::string target = AssetRegistry::ResolveWritePath("Resources/Data/" + filenameUnderResourcesData);
 		fs::create_directories(fs::path(target).parent_path(), ec);
 		return target;
 	}
@@ -58,6 +55,18 @@ namespace HEIN
 	{
 		namespace fs = std::filesystem;
 		std::error_code ec;
+		if (AssetRegistry* registry = AssetRegistry::GetActiveInstance())
+		{
+			for (const std::string& path : candidatePaths)
+			{
+				const fs::path resolved = registry->ResolveDiskPath(path);
+				if (!resolved.empty() && fs::exists(resolved, ec) && ParseJSONFile(resolved, outJson))
+				{
+					if (outLoadedPath) *outLoadedPath = resolved.string();
+					return true;
+				}
+			}
+		}
 		for (const std::string& path : candidatePaths)
 		{
 			if (!fs::exists(path, ec)) continue;
