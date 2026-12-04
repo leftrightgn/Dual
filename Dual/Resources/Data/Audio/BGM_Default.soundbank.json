@@ -1,0 +1,80 @@
+{
+  "EventCueMap": {},
+  "Cues": [
+    {
+      "CueName": "BGM_Arena",
+      "FilePath": "Resources/Audio/BGM_Arena.wav",
+      "Bus": "BGM",
+      "Volume": 0.85,
+      "Pitch": 0.0,
+      "PitchVariance": 0.0,
+      "IsLooping": true,
+      "PlayOnStart": false,
+      "CrossfadeDuration": 1.5,
+      "Is3D": false,
+      "MinDistance": 15.0,
+      "MaxDistance": 160.0,
+      "DuckEnabled": false
+    },
+    {
+      "CueName": "BGM_Intro",
+      "FilePath": "Resources/Audio/BGM_Intro.wav",
+      "Bus": "BGM",
+      "Volume": 0.85,
+      "Pitch": 0.0,
+      "PitchVariance": 0.0,
+      "IsLooping": true,
+      "PlayOnStart": false,
+      "CrossfadeDuration": 1.2,
+      "Is3D": false,
+      "MinDistance": 15.0,
+      "MaxDistance": 160.0,
+      "DuckEnabled": false
+    },
+    {
+      "CueName": "BGM_Victory",
+      "FilePath": "Resources/Audio/BGM_Victory.wav",
+      "Bus": "BGM",
+      "Volume": 0.85,
+      "Pitch": 0.0,
+      "PitchVariance": 0.0,
+      "IsLooping": false,
+      "PlayOnStart": false,
+      "CrossfadeDuration": 0.8,
+      "Is3D": false,
+      "MinDistance": 15.0,
+      "MaxDistance": 160.0,
+      "DuckEnabled": false
+    },
+    {
+      "CueName": "BGM_GameOver",
+      "FilePath": "Resources/Audio/BGM_GameOver.wav",
+      "Bus": "BGM",
+      "Volume": 0.85,
+      "Pitch": 0.0,
+      "PitchVariance": 0.0,
+      "IsLooping": false,
+      "PlayOnStart": false,
+      "CrossfadeDuration": 0.8,
+      "Is3D": false,
+      "MinDistance": 15.0,
+      "MaxDistance": 160.0,
+      "DuckEnabled": false
+    },
+    {
+      "CueName": "Wind_Ambient",
+      "FilePath": "Resources/Audio/Wind.wav",
+      "Bus": "Ambient",
+      "Volume": 0.24,
+      "Pitch": 0.0,
+      "PitchVariance": 0.0,
+      "IsLooping": true,
+      "PlayOnStart": true,
+      "CrossfadeDuration": 1.5,
+      "Is3D": false,
+      "MinDistance": 15.0,
+      "MaxDistance": 160.0,
+      "DuckEnabled": false
+    }
+  ]
+}

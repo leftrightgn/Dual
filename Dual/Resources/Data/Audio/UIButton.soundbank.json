@@ -1,0 +1,27 @@
+{
+  "EventCueMap": {},
+  "Cues": [
+    {
+      "CueName": "UI_Hover",
+      "FilePath": "Resources/Audio/UI_Hover.wav",
+      "Bus": "UISFX",
+      "Volume": 0.75,
+      "Pitch": 0.0,
+      "PitchVariance": 0.02,
+      "IsLooping": false,
+      "PlayOnStart": false,
+      "DuckEnabled": false
+    },
+    {
+      "CueName": "UI_Click",
+      "FilePath": "Resources/Audio/UI_Click.wav",
+      "Bus": "UISFX",
+      "Volume": 0.95,
+      "Pitch": 0.0,
+      "PitchVariance": 0.01,
+      "IsLooping": false,
+      "PlayOnStart": false,
+      "DuckEnabled": false
+    }
+  ]
+}
