@@ -20,11 +20,12 @@
     "FreezeClip": true,
     "MeshSpaceBlend": false,
     "OverrideSplitBone": false,
-    "ReferenceTime": 0.8,
+    "ReferenceTime": 0.800000011920929,
     "Weight": 1.0
   },
   "RunSpeedThreshold": 44.0,
   "SplitBone": "Spine",
+  "StabilizeHeadInMeshSpace": true,
   "Walk": {
     "BoneOffsets": [],
     "ClipName": "",
