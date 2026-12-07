@@ -1,0 +1,313 @@
+{
+    "AssetType": "VFXAsset",
+    "Emitters": [
+        {
+            "AttachToOwner": true,
+            "BlendMode": 1,
+            "BurstCount": 57,
+            "CustomTexturePath": "",
+            "Drag": 0.4000000059604645,
+            "Enabled": true,
+            "EndColor": [
+                0.949999988079071,
+                0.15000000596046448,
+                0.019999999552965164,
+                0.0
+            ],
+            "FadeOutStart": 0.949999988079071,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.30000001192092896,
+            "LifetimeMin": 0.1599999964237213,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": true,
+            "Looping": true,
+            "MidColor": [
+                1.0,
+                0.44999998807907104,
+                0.07999999821186066,
+                0.949999988079071
+            ],
+            "OrientationMode": 1,
+            "ProceduralStyle": 1,
+            "RadialVelocity": 4.25,
+            "RandomInitialRotation": true,
+            "RateOverTime": 8.5,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.7699999809265137,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                4.099999904632568,
+                2.549999952316284,
+                0.0,
+                0.0
+            ],
+            "Shape": 4,
+            "SizeEnd": 0.6100000143051147,
+            "SizeStart": 0.949999988079071,
+            "SlotName": "WarpDrive_SpeedLines",
+            "SpawnRadius": 7.699999809265137,
+            "SpeedMax": 74.5,
+            "SpeedMin": 63.0,
+            "SpreadCone": 2.1500000953674316,
+            "StartColor": [
+                1.0,
+                0.9200000166893005,
+                0.6499999761581421,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.10499999672174454,
+            "TriggerCue": "Default",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": true,
+            "BlendMode": 1,
+            "BurstCount": 3,
+            "CustomTexturePath": "",
+            "Drag": 1.2000000476837158,
+            "Enabled": true,
+            "EndColor": [
+                0.8500000238418579,
+                0.10000000149011612,
+                0.019999999552965164,
+                0.0
+            ],
+            "FadeOutStart": 0.550000011920929,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.3400000035762787,
+            "LifetimeMin": 0.2199999988079071,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                0.36000001430511475,
+                0.05000000074505806,
+                0.75
+            ],
+            "OrientationMode": 3,
+            "ProceduralStyle": 3,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.11999999731779099,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                4.0,
+                1.7999999523162842,
+                0.0,
+                0.0
+            ],
+            "Shape": 3,
+            "SizeEnd": 24.0,
+            "SizeStart": 4.5,
+            "SlotName": "WarpDrive_SonicRings",
+            "SpawnRadius": 0.0,
+            "SpeedMax": 14.0,
+            "SpeedMin": 4.0,
+            "SpreadCone": 0.019999999552965164,
+            "StartColor": [
+                1.0,
+                0.800000011920929,
+                0.3499999940395355,
+                0.949999988079071
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.0,
+            "TriggerCue": "Default",
+            "UseMidColor": true,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": true,
+            "BlendMode": 1,
+            "BurstCount": 66,
+            "CustomTexturePath": "",
+            "Drag": 0.25,
+            "Enabled": true,
+            "EndColor": [
+                1.0,
+                0.5,
+                0.07999999821186066,
+                0.0
+            ],
+            "FadeOutStart": 0.6000000238418579,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.9599999785423279,
+            "LifetimeMin": 0.11999999731779099,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": true,
+            "Looping": true,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 1,
+            "ProceduralStyle": 1,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 23.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.10000000149011612,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                6.5,
+                2.5,
+                0.0,
+                0.0
+            ],
+            "Shape": 0,
+            "SizeEnd": 0.18000000715255737,
+            "SizeStart": 0.8999999761581421,
+            "SlotName": "WarpDrive_InnerSlipstream",
+            "SpawnRadius": 5.5,
+            "SpeedMax": 200.0,
+            "SpeedMin": 150.0,
+            "SpreadCone": 0.05000000074505806,
+            "StartColor": [
+                1.0,
+                0.9800000190734863,
+                0.8500000238418579,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.054999999701976776,
+            "TriggerCue": "Default",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        }
+    ],
+    "ImpactHeightOffset": 0.0,
+    "TrailModule": {
+        "BaseOffset": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "BlendMode": 1,
+        "CoreColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ],
+        "EdgeColor": [
+            1.0,
+            1.0,
+            1.0,
+            0.0
+        ],
+        "EmissiveIntensity": 1.0,
+        "EnablePhase2Boost": false,
+        "Enabled": false,
+        "ErosionStrength": 0.20000000298023224,
+        "HasCustomOffsets": false,
+        "LeadingEdgeSharpness": 1.5,
+        "Lifetime": 0.30000001192092896,
+        "MinVertexDistance": 0.10000000149011612,
+        "NoiseScale": 2.0,
+        "NoiseScrollSpeed": 1.0,
+        "ShaderName": "WeaponTrail_PS",
+        "ShowDebugBladeLine": false,
+        "Subdivisions": 4,
+        "TipFalloffPower": 1.0,
+        "TipOffset": [
+            0.0,
+            0.0,
+            1.5
+        ]
+    },
+    "Version": 2
+}

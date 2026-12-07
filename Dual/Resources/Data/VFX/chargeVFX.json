@@ -1,0 +1,135 @@
+{
+    "AssetType": "VFXAsset",
+    "Emitters": [
+        {
+            "AttachToOwner": true,
+            "BlendMode": 1,
+            "BurstCount": 69,
+            "CustomTexturePath": "",
+            "Drag": 4.599999904632568,
+            "Enabled": true,
+            "EndColor": [
+                0.949999988079071,
+                0.25,
+                0.05000000074505806,
+                0.0
+            ],
+            "FadeOutStart": 0.9800000190734863,
+            "Gravity": -2.5,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 1.0,
+            "LifetimeMin": 1.0,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": true,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 1,
+            "ProceduralStyle": 1,
+            "RadialVelocity": 40.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 15.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.5699999928474426,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                6.699999809265137,
+                2.75,
+                0.0,
+                0.0
+            ],
+            "Shape": 0,
+            "SizeEnd": 2.559999942779541,
+            "SizeStart": 1.9800000190734863,
+            "SlotName": "chargeVFX_Core",
+            "SpawnRadius": 0.0,
+            "SpeedMax": 79.0,
+            "SpeedMin": 12.5,
+            "SpreadCone": 0.699999988079071,
+            "StartColor": [
+                1.0,
+                0.550000011920929,
+                0.15000000596046448,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.125,
+            "TriggerCue": "Default",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        }
+    ],
+    "ImpactHeightOffset": 0.0,
+    "TrailModule": {
+        "BaseOffset": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "BlendMode": 1,
+        "CoreColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ],
+        "EdgeColor": [
+            1.0,
+            1.0,
+            1.0,
+            0.0
+        ],
+        "EmissiveIntensity": 1.0,
+        "EnablePhase2Boost": false,
+        "Enabled": false,
+        "ErosionStrength": 0.20000000298023224,
+        "HasCustomOffsets": false,
+        "LeadingEdgeSharpness": 1.5,
+        "Lifetime": 0.30000001192092896,
+        "MinVertexDistance": 0.10000000149011612,
+        "NoiseScale": 2.0,
+        "NoiseScrollSpeed": 1.0,
+        "ShaderName": "WeaponTrail_PS",
+        "ShowDebugBladeLine": false,
+        "Subdivisions": 4,
+        "TipFalloffPower": 1.0,
+        "TipOffset": [
+            0.0,
+            0.0,
+            1.5
+        ]
+    },
+    "Version": 2
+}

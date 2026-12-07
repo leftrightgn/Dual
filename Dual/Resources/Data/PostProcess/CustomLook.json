@@ -31,38 +31,38 @@
     "EnableVolumetricFog": true,
     "EnableWhiteBalance": true,
     "FilmGrainIntensity": 0.029999999329447746,
-    "FogAnisotropy": 0.7099999785423279,
-    "FogBaseHeight": 100.0,
+    "FogAnisotropy": 0.75,
+    "FogBaseHeight": 65.0,
     "FogColor": [
-        0.4907728135585785,
-        0.5085544586181641,
-        0.5441176891326904
+        0.4638840854167938,
+        0.47102075815200806,
+        0.4852941036224365
     ],
-    "FogDensity": 0.0026000000070780516,
-    "FogHeightFalloff": 0.125,
+    "FogDensity": 0.0024999999441206455,
+    "FogHeightFalloff": 0.11599999666213989,
     "FogInscatterColor": [
-        0.9656862616539001,
-        0.6248558163642883,
-        0.0
+        1.0,
+        0.9896193742752075,
+        0.970588207244873
     ],
     "FogLightShaftIntensity": 4.0,
-    "FogMaxDistance": 642.5,
+    "FogMaxDistance": 1131.0999755859375,
     "FogNoiseAmount": 0.8700000047683716,
     "FogNoiseScale": 0.03999999910593033,
-    "FogRaymarchSteps": 32,
-    "FogStartDistance": 0.0,
+    "FogRaymarchSteps": 8,
+    "FogStartDistance": 8.600000381469727,
     "FogWindSpeed": 0.0,
     "Gain": [
-        1.0,
-        1.0,
-        1.0,
+        0.4721585810184479,
+        0.4600725769996643,
+        0.6931538581848145,
         0.07999999821186066
     ],
     "Gamma": [
-        1.0,
-        1.0,
-        1.0,
-        -0.25
+        0.9168857336044312,
+        0.9167940020561218,
+        0.9167940020561218,
+        0.019999999552965164
     ],
     "HighlightTint": [
         0.5,
@@ -71,12 +71,12 @@
     ],
     "HueShift": 0.0,
     "Lift": [
-        0.0,
-        0.0,
-        0.0,
+        -0.31650757789611816,
+        -0.252413809299469,
+        -0.13983690738677979,
         0.0
     ],
-    "PostExposure": 0.47999998927116394,
+    "PostExposure": 0.7900000214576721,
     "RadialBlurCenter": [
         0.5,
         0.5

@@ -1,193 +1,460 @@
 {
     "AssetType": "VFXAsset",
-    "Version": 1,
-    "ImpactHeightOffset": 8.5,
     "Emitters": [
         {
-            "SlotName": "CrimsonDroplets",
-            "TriggerCue": "OnDamage",
-            "ShaderName": "Particle_PS",
-            "CustomTexturePath": "",
-            "BlendMode": 0,
-            "Shape": 1,
-            "Enabled": true,
-            "Looping": false,
-            "RateOverTime": 0.0,
-            "BurstCount": 48,
-            "SpreadCone": 0.45,
-            "SpawnRadius": 0.1,
-            "LocalOffset": [
-                0.0,
-                0.0,
-                0.0
-            ],
-            "SpeedMin": 6.0,
-            "SpeedMax": 18.0,
-            "LifetimeMin": 0.25,
-            "LifetimeMax": 0.55,
-            "SizeStart": 0.55,
-            "SizeEnd": 0.12,
-            "Gravity": 28.0,
-            "Drag": 0.92,
-            "Turbulence": 0.35,
-            "ProceduralStyle": 0,
-            "StartColor": [
-                0.85,
-                0.05,
-                0.05,
-                1.0
-            ],
-            "EndColor": [
-                0.35,
-                0.01,
-                0.01,
-                0.0
-            ]
-        },
-        {
-            "SlotName": "SteelBlockSparks",
-            "TriggerCue": "OnBlock",
-            "ShaderName": "Particle_PS",
-            "CustomTexturePath": "",
+            "AttachToOwner": false,
             "BlendMode": 1,
-            "Shape": 1,
+            "BurstCount": 89,
+            "CustomTexturePath": "",
+            "Drag": 0.4000000059604645,
             "Enabled": true,
-            "Looping": false,
-            "RateOverTime": 0.0,
-            "BurstCount": 36,
-            "SpreadCone": 0.65,
-            "SpawnRadius": 0.05,
-            "LocalOffset": [
-                0.0,
-                0.0,
+            "EndColor": [
+                1.0,
+                0.44999998807907104,
+                0.05000000074505806,
                 0.0
             ],
-            "SpeedMin": 12.0,
-            "SpeedMax": 26.0,
-            "LifetimeMin": 0.15,
-            "LifetimeMax": 0.35,
-            "SizeStart": 0.35,
-            "SizeEnd": 0.08,
+            "FadeOutStart": 0.7699999809265137,
             "Gravity": 18.0,
-            "Drag": 0.88,
-            "Turbulence": 0.2,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.3499999940395355,
+            "LifetimeMin": 0.15000000596046448,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 0,
             "ProceduralStyle": 1,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.6200000047683716,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                2.0,
+                1.100000023841858,
+                1.100000023841858,
+                0.0
+            ],
+            "Shape": 1,
+            "SizeEnd": 0.5,
+            "SizeStart": 0.7300000190734863,
+            "SlotName": "SteelBlockSparks",
+            "SpawnRadius": 0.05000000074505806,
+            "SpeedMax": 26.0,
+            "SpeedMin": 12.0,
+            "SpreadCone": 0.5899999737739563,
             "StartColor": [
                 1.0,
-                0.85,
-                0.35,
+                0.8500000238418579,
+                0.3499999940395355,
                 1.0
             ],
-            "EndColor": [
-                1.0,
-                0.45,
-                0.05,
-                0.0
-            ]
+            "StartDelay": 0.0,
+            "StretchFactor": 0.03500000014901161,
+            "TriggerCue": "OnBlock",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
         },
         {
-            "SlotName": "ParryShockRing",
-            "TriggerCue": "OnParry",
-            "ShaderName": "Particle_PS",
+            "AttachToOwner": false,
+            "BlendMode": 0,
+            "BurstCount": 80,
             "CustomTexturePath": "",
-            "BlendMode": 1,
-            "Shape": 2,
+            "Drag": 0.0,
             "Enabled": true,
-            "Looping": false,
-            "RateOverTime": 0.0,
-            "BurstCount": 16,
-            "SpreadCone": 0.95,
-            "SpawnRadius": 0.2,
+            "EndColor": [
+                0.3499999940395355,
+                0.009999999776482582,
+                0.009999999776482582,
+                0.0
+            ],
+            "FadeOutStart": 0.3499999940395355,
+            "Gravity": 70.5,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 1.1100000143051147,
+            "LifetimeMin": 0.550000011920929,
             "LocalOffset": [
                 0.0,
                 0.0,
                 0.0
             ],
-            "SpeedMin": 4.0,
-            "SpeedMax": 12.0,
-            "LifetimeMin": 0.2,
-            "LifetimeMax": 0.4,
-            "SizeStart": 0.25,
-            "SizeEnd": 1.85,
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 0,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.1899999976158142,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                1.100000023841858,
+                4.5,
+                0.0,
+                0.0
+            ],
+            "Shape": 1,
+            "SizeEnd": 0.05999999865889549,
+            "SizeStart": 0.38999998569488525,
+            "SlotName": "CrimsonDroplets",
+            "SpawnRadius": 0.3499999940395355,
+            "SpeedMax": 38.0,
+            "SpeedMin": 20.5,
+            "SpreadCone": 0.0,
+            "StartColor": [
+                0.8500000238418579,
+                0.05000000074505806,
+                0.05000000074505806,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.15000000596046448,
+            "TriggerCue": "OnDamage",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": false,
+            "BlendMode": 0,
+            "BurstCount": 22,
+            "CustomTexturePath": "",
+            "Drag": 0.0,
+            "Enabled": true,
+            "EndColor": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "FadeOutStart": 0.5600000023841858,
             "Gravity": 0.0,
-            "Drag": 0.95,
-            "Turbulence": 0.1,
-            "ProceduralStyle": 3,
-            "StartColor": [
-                0.65,
-                0.9,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
                 1.0,
                 1.0
             ],
-            "EndColor": [
-                0.15,
-                0.4,
-                1.0,
+            "ImageUVScroll": [
+                0.0,
                 0.0
-            ]
-        },
-        {
-            "SlotName": "GuardBreakShock",
-            "TriggerCue": "OnGuardBreak",
-            "ShaderName": "Particle_PS",
-            "CustomTexturePath": "",
-            "BlendMode": 1,
-            "Shape": 0,
-            "Enabled": true,
-            "Looping": false,
-            "RateOverTime": 0.0,
-            "BurstCount": 60,
-            "SpreadCone": 1.0,
-            "SpawnRadius": 0.3,
+            ],
+            "LifetimeMax": 0.2199999988079071,
+            "LifetimeMin": 0.2199999988079071,
             "LocalOffset": [
                 0.0,
                 0.0,
                 0.0
             ],
-            "SpeedMin": 10.0,
-            "SpeedMax": 24.0,
-            "LifetimeMin": 0.3,
-            "LifetimeMax": 0.7,
-            "SizeStart": 0.6,
-            "SizeEnd": 0.1,
-            "Gravity": 12.0,
-            "Drag": 0.9,
-            "Turbulence": 0.4,
-            "ProceduralStyle": 3,
-            "StartColor": [
-                1.0,
-                0.95,
-                0.7,
-                1.0
-            ],
-            "EndColor": [
-                1.0,
-                0.2,
+            "LocalRotationDeg": [
+                0.0,
                 0.0,
                 0.0
-            ]
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 0,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 15.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.28999999165534973,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                3.200000047683716,
+                2.200000047683716,
+                0.6000000238418579,
+                2.0
+            ],
+            "Shape": 1,
+            "SizeEnd": 0.3499999940395355,
+            "SizeStart": 0.5799999833106995,
+            "SlotName": "OnDamage_Trail_5",
+            "SpawnRadius": 0.20000000298023224,
+            "SpeedMax": 6.0,
+            "SpeedMin": 2.0,
+            "SpreadCone": 0.699999988079071,
+            "StartColor": [
+                1.0,
+                0.0,
+                0.0,
+                0.949999988079071
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.0,
+            "TriggerCue": "OnDamage",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": false,
+            "BlendMode": 1,
+            "BurstCount": 16,
+            "CustomTexturePath": "",
+            "Drag": 0.949999988079071,
+            "Enabled": true,
+            "EndColor": [
+                0.15000000596046448,
+                0.4000000059604645,
+                1.0,
+                0.0
+            ],
+            "FadeOutStart": 0.0,
+            "Gravity": 0.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.4000000059604645,
+            "LifetimeMin": 0.20000000298023224,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 3,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.0,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                1.149999976158142,
+                1.850000023841858,
+                0.7799999713897705,
+                0.0
+            ],
+            "Shape": 2,
+            "SizeEnd": 1.850000023841858,
+            "SizeStart": 0.25,
+            "SlotName": "ParryShockRing",
+            "SpawnRadius": 0.20000000298023224,
+            "SpeedMax": 12.0,
+            "SpeedMin": 4.0,
+            "SpreadCone": 0.949999988079071,
+            "StartColor": [
+                0.6499999761581421,
+                0.8999999761581421,
+                1.0,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.03500000014901161,
+            "TriggerCue": "OnParry",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
+        },
+        {
+            "AttachToOwner": false,
+            "BlendMode": 1,
+            "BurstCount": 60,
+            "CustomTexturePath": "",
+            "Drag": 0.8999999761581421,
+            "Enabled": true,
+            "EndColor": [
+                1.0,
+                0.20000000298023224,
+                0.0,
+                0.0
+            ],
+            "FadeOutStart": 0.0,
+            "Gravity": 12.0,
+            "ImageAlphaMode": 0,
+            "ImageDissolveStrength": 0.0,
+            "ImageFlipbookCols": 1,
+            "ImageFlipbookCycles": 1.0,
+            "ImageFlipbookRows": 1,
+            "ImageRevealAngleDeg": 0.0,
+            "ImageRevealEnd": 0.44999998807907104,
+            "ImageRevealMode": 0,
+            "ImageRevealSoftness": 0.05999999865889549,
+            "ImageRevealStart": 0.0,
+            "ImageReverseWipe": false,
+            "ImageUVDistort": 0.0,
+            "ImageUVScale": [
+                1.0,
+                1.0
+            ],
+            "ImageUVScroll": [
+                0.0,
+                0.0
+            ],
+            "LifetimeMax": 0.699999988079071,
+            "LifetimeMin": 0.30000001192092896,
+            "LocalOffset": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LocalRotationDeg": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "LockShapeRadius": false,
+            "Looping": false,
+            "MidColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "OrientationMode": 0,
+            "ProceduralStyle": 3,
+            "RadialVelocity": 0.0,
+            "RandomInitialRotation": false,
+            "RateOverTime": 0.0,
+            "RotationSpeedDeg": 0.0,
+            "ScaleInPortion": 0.0,
+            "ShaderName": "Particle_PS",
+            "ShaderParams": [
+                1.149999976158142,
+                1.850000023841858,
+                0.7799999713897705,
+                0.0
+            ],
+            "Shape": 0,
+            "SizeEnd": 0.10000000149011612,
+            "SizeStart": 0.6000000238418579,
+            "SlotName": "GuardBreakShock",
+            "SpawnRadius": 0.30000001192092896,
+            "SpeedMax": 24.0,
+            "SpeedMin": 10.0,
+            "SpreadCone": 1.0,
+            "StartColor": [
+                1.0,
+                0.949999988079071,
+                0.699999988079071,
+                1.0
+            ],
+            "StartDelay": 0.0,
+            "StretchFactor": 0.03500000014901161,
+            "TriggerCue": "OnGuardBreak",
+            "UseMidColor": false,
+            "VortexOrbitSpeed": 0.0
         }
     ],
+    "ImpactHeightOffset": 8.5,
     "TrailModule": {
-        "Enabled": false,
-        "HasCustomOffsets": false,
-        "ShowDebugBladeLine": false,
-        "EnablePhase2Boost": false,
-        "ShaderName": "WeaponTrail_PS",
-        "BlendMode": 1,
         "BaseOffset": [
             0.0,
             0.0,
             0.0
         ],
-        "TipOffset": [
-            0.0,
-            0.0,
-            1.5
-        ],
-        "Lifetime": 0.3,
-        "Subdivisions": 4,
-        "MinVertexDistance": 0.1,
+        "BlendMode": 1,
         "CoreColor": [
             1.0,
             1.0,
@@ -201,10 +468,24 @@
             0.0
         ],
         "EmissiveIntensity": 1.0,
-        "TipFalloffPower": 1.0,
+        "EnablePhase2Boost": false,
+        "Enabled": false,
+        "ErosionStrength": 0.20000000298023224,
+        "HasCustomOffsets": false,
+        "LeadingEdgeSharpness": 1.5,
+        "Lifetime": 0.30000001192092896,
+        "MinVertexDistance": 0.10000000149011612,
         "NoiseScale": 2.0,
         "NoiseScrollSpeed": 1.0,
-        "ErosionStrength": 0.2,
-        "LeadingEdgeSharpness": 1.5
-    }
+        "ShaderName": "WeaponTrail_PS",
+        "ShowDebugBladeLine": false,
+        "Subdivisions": 4,
+        "TipFalloffPower": 1.0,
+        "TipOffset": [
+            0.0,
+            0.0,
+            1.5
+        ]
+    },
+    "Version": 2
 }
