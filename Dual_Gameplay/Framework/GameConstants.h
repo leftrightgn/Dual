@@ -71,24 +71,26 @@ namespace GameConstants
 
         // Timers & Cooldowns
         constexpr float Phase2HealthThreshold = 0.50f;
-        constexpr float ReactiveDodgeCooldown = 1.25f;
+        constexpr float ReactiveDodgeCooldown = 6.50f;
         constexpr float DodgeActionDuration = 1.20f;
         constexpr float P1GuardBreakCooldown = 0.80f;
         constexpr float P2GuardBreakCooldown = 0.50f;
-        constexpr float P1HeavyCooldown = 3.00f;
-        constexpr float P2HeavyCooldown = 2.00f;
-        constexpr float P1ComboCooldown = 2.00f;
+        constexpr float P1HeavyCooldown = 1.20f;
+        constexpr float P2HeavyCooldown = 0.75f;
+        constexpr float P1ComboCooldown = 1.15f;
         constexpr float P2ComboCooldown = 0.40f;
         constexpr float HeavyAttackDuration = 3.20f;
+        constexpr float HeavyLungeCutoffTime = 0.95f;
+        constexpr float HeavyRecoveryPauseDuration = 0.55f;
         constexpr float ComboAttackDuration = 6.00f;
         constexpr float EarlySwingMissTimeout = 1.25f;
         constexpr float AttackStateMinCheckTime = 0.40f;
         constexpr float HeavyTrackRatio = 0.60f;
         constexpr float ComboTrackTime = 0.45f;
-        constexpr float Phase1StrafeDuration = 2.00f;
-        constexpr float Phase2StrafeDuration = 1.20f;
-        constexpr float Phase1AttackPacingCooldown = 1.80f;
-        constexpr float Phase2AttackPacingCooldown = 0.80f;
+        constexpr float Phase1StrafeDuration = 1.10f;
+        constexpr float Phase2StrafeDuration = 0.70f;
+        constexpr float Phase1AttackPacingCooldown = 0.80f;
+        constexpr float Phase2AttackPacingCooldown = 0.40f;
     }
 
     namespace Weapons

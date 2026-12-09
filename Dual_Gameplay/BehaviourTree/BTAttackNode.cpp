@@ -28,6 +28,8 @@ void BTAttackNode::OnEnter(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, H
 {
 	m_timer = 0.0f;
 	m_isAttacking = false;
+	m_inHeavyRecovery = false;
+	m_heavyRecoveryTimer = 0.0f;
 	m_isActive = true;
 	m_currentState = BTNodeState::Running;
 
@@ -76,10 +78,12 @@ void BTAttackNode::OnExit(HEIN::Actor* self, HEIN::ActorManager* /*manager*/, HE
 		{
 			faction->SetLockedOn(false);
 		}
-		Messenger::Dispatch(self->GetID(), Message::SET_WEAPON_INACTIVE);
-		Messenger::Dispatch(self->GetID(), Message::RESET_WEAPON_SWING);
+		Messenger::Dispatch(self->GetID(), Message::HITBOX_DEACTIVATE);
+		Messenger::Dispatch(self->GetID(), Message::HITBOX_RESET);
 	}
 	m_isAttacking = false;
+	m_inHeavyRecovery = false;
+	m_heavyRecoveryTimer = 0.0f;
 	m_timer = 0.0f;
 }
 
@@ -94,6 +98,8 @@ void BTAttackNode::Reset()
 {
 	m_timer = 0.0f;
 	m_isAttacking = false;
+	m_inHeavyRecovery = false;
+	m_heavyRecoveryTimer = 0.0f;
 	m_isActive = false;
 	m_currentState = BTNodeState::Failure;
 }
@@ -129,8 +135,35 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		return BTNodeState::Failure;
 	}
 
+	// Hold the actor firmly planted in place after a heavy stampede/slam so it pauses before moving again.
+	if (m_inHeavyRecovery)
+	{
+		blackboard->activeNodeName = "Heavy Recovery Pause";
+		blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+		blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+		blackboard->currentSpeed = 0.0f;
+		blackboard->isAttacking = false;
+		if (faction)
+		{
+			faction->SetLockedOn(false);
+		}
+		m_heavyRecoveryTimer -= deltaTime;
+		if (m_heavyRecoveryTimer <= 0.0f)
+		{
+			if (m_postAttackCooldown > 0.0f)
+			{
+				blackboard->actionCooldownTimer = m_postAttackCooldown;
+			}
+			OnExit(self, manager, targetID);
+			m_isActive = false;
+			m_currentState = BTNodeState::Success;
+			return BTNodeState::Success;
+		}
+		return BTNodeState::Running;
+	}
+
 	bool shouldTrackTarget = m_isHeavyAttack
-		? (m_timer < (m_attackDuration * m_heavyTrackRatio))
+		? (m_timer < GameConstants::BossAI::HeavyLungeCutoffTime && m_timer < (m_attackDuration * m_heavyTrackRatio))
 		: (m_timer < m_comboTrackTime || blackboard->currentStance == HEIN::CombatStance::AttackWindup);
 
 	if (faction)
@@ -140,7 +173,7 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 
 	if (m_isHeavyAttack)
 	{
-		if (m_timer < (m_attackDuration * m_heavyTrackRatio) && distToTarget > m_lungeDistanceThreshold)
+		if (shouldTrackTarget && distToTarget > m_lungeDistanceThreshold)
 		{
 			blackboard->moveIntent = dirToTarget;
 			blackboard->currentSpeed = m_lungeSpeed;
@@ -148,6 +181,7 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 		else
 		{
 			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+			blackboard->currentSpeed = 0.0f;
 		}
 	}
 	else
@@ -191,6 +225,24 @@ HEIN::BTNodeState HEIN::BTAttackNode::Tick(HEIN::Actor* self, HEIN::ActorManager
 
 	if (isComplete)
 	{
+		// After a heavy stampede finishes its slam, pause briefly in place before handing control back to Strafe/Chase.
+		if (m_isHeavyAttack && m_postHeavyPauseDuration > 0.0f)
+		{
+			m_inHeavyRecovery = true;
+			m_heavyRecoveryTimer = m_postHeavyPauseDuration;
+			blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+			blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+			blackboard->currentSpeed = 0.0f;
+			blackboard->isAttacking = false;
+			if (faction)
+			{
+				faction->SetLockedOn(false);
+			}
+			Messenger::Dispatch(self->GetID(), GameplayMessage::COMBAT_STOP_MOVEMENT);
+			Messenger::Dispatch(self->GetID(), Message::HITBOX_DEACTIVATE);
+			Messenger::Dispatch(self->GetID(), Message::HITBOX_RESET);
+			return BTNodeState::Running;
+		}
 		if (m_postAttackCooldown > 0.0f)
 		{
 			blackboard->actionCooldownTimer = m_postAttackCooldown;

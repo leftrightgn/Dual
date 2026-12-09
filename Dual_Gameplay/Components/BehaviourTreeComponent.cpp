@@ -251,6 +251,14 @@ void HEIN::BehaviourTreeComponent::OnInspectorGUI(GameContext& /*gamecontext*/)
 	if (ImGui::CollapsingHeader("BehaviourTree Component", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		ImGui::Checkbox("Pause Behaviour Tree", &m_isPaused);
+		const char* profileNames[] = { "FullCombat", "TelegraphedSparring", "ThreatLaneSentry", "BeginnerDummy" };
+		int profileIdx = static_cast<int>(m_aiProfile);
+		if (ImGui::Combo("AI Profile", &profileIdx, profileNames, IM_ARRAYSIZE(profileNames)))
+		{
+			m_aiProfile = static_cast<EnemyAIProfile>(profileIdx);
+			m_rootNode.reset();
+			EnsureInitialized();
+		}
 		ImGui::Checkbox("Open Visual Behaviour Tree View", &m_showNodeEditor);
 		ImGui::Separator();
 		HEIN::CombatBlackBoard* blackboard = m_owner ? m_owner->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
@@ -423,6 +431,7 @@ nlohmann::json HEIN::BehaviourTreeComponent::Serialize()
 	data["spawnPosition"] = nlohmann::json::array({ m_spawnPosition.x, m_spawnPosition.y, m_spawnPosition.z });
 	data["aggroRange"] = m_aggroRange;
 	data["hasSetSpawnPosition"] = m_hasSetSpawnPosition;
+	data["aiProfile"] = static_cast<int>(m_aiProfile);
 	return data;
 }
 
@@ -439,6 +448,11 @@ void HEIN::BehaviourTreeComponent::Deserialize(const nlohmann::json& data)
 	if (data.contains("hasSetSpawnPosition"))
 	{
 		m_hasSetSpawnPosition = data["hasSetSpawnPosition"];
+	}
+	if (data.contains("aiProfile"))
+	{
+		const int raw = data["aiProfile"].get<int>();
+		m_aiProfile = (raw >= 0 && raw <= 3) ? static_cast<EnemyAIProfile>(raw) : EnemyAIProfile::FullCombat;
 	}
 }
 } // namespace HEIN

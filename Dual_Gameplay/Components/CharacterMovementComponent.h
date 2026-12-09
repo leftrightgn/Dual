@@ -72,6 +72,7 @@ namespace HEIN
 		bool m_useGaitSpeeds = false;
 		float m_walkSpeed = 20.0f;
 		float m_runSpeed = 50.0f;
+		bool m_movementEnabled = true;
 
 	private:
 		void ApplyEffectiveVelocityToPhysics(float deltaTime, const DirectX::SimpleMath::Vector3& effectiveVelocity);
@@ -93,6 +94,8 @@ namespace HEIN
 
 		DirectX::SimpleMath::Vector3 GetImpulseVelocity() const { return m_impulseVelocity; }
 		void ClearImpulse() { m_impulseVelocity = DirectX::SimpleMath::Vector3::Zero; }
+		bool IsMovementEnabled() const { return m_movementEnabled; }
+		void SetMovementEnabled(bool enabled) { m_movementEnabled = enabled; }
 
 		const std::string& GetWalkAnimName() const { return m_walkAnimName; }
 		void SetWalkAnimName(const std::string& name) { m_walkAnimName = name; }

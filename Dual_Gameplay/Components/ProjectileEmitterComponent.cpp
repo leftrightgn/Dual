@@ -16,6 +16,7 @@
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Framework/Game.h"
 #include "../../External/Engine/Message/Messenger.h"
+#include "../../External/Engine/Assets/AssetRegistry.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
 #endif
@@ -1006,7 +1007,7 @@ void ProjectileEmitterComponent::DrawProjectile3DMesh(
 		if (it == res.customModels.end())
 		{
 			std::wstring wPath = HEIN::StringUtils::ToWString(proj.modelPath);
-			std::vector<std::wstring> candidates = { wPath, L"Dual/" + wPath, L"../Dual/" + wPath };
+			std::vector<std::wstring> candidates = { HEIN::AssetRegistry::ResolvePathW(wPath), wPath };
 			std::unique_ptr<DirectX::Model> loaded;
 			DirectX::EffectFactory fxFactory(device);
 			for (const auto& cand : candidates)

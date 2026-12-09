@@ -9,6 +9,14 @@
 
 namespace HEIN
 {
+	// Generic serialized AI tree preset so any combat actor can switch between full boss/minion AI and sparring roles.
+	enum class EnemyAIProfile : int
+	{
+		FullCombat = 0,
+		TelegraphedSparring = 1,
+		ThreatLaneSentry = 2,
+		BeginnerDummy = 3
+	};
 	/**
 	 * @class BehaviourTreeComponent
 	 * @brief Acts as the "Brain" of the AI, executing a hierarchical set of conditions and tasks (Behaviour Tree).
@@ -102,13 +110,12 @@ namespace HEIN
 		bool m_hasSetSpawnPosition = false;
 		DirectX::SimpleMath::Vector3 m_spawnPosition = DirectX::SimpleMath::Vector3::Zero;
 		float m_aggroRange = 80.0f;
-
+		EnemyAIProfile m_aiProfile = EnemyAIProfile::FullCombat;
 		bool m_isPaused = false;
 
-
-
+		EnemyAIProfile GetAIProfile() const noexcept { return m_aiProfile; }
+		void SetAIProfile(EnemyAIProfile profile) noexcept { m_aiProfile = profile; }
 		void SetPaused(bool paused) { m_isPaused = paused; }
-
 		bool IsPaused() const { return m_isPaused; }
 
 

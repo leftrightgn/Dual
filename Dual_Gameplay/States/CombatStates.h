@@ -35,7 +35,9 @@ namespace HEIN
 		Stun = 5,
 		Jump = 6,
 		GuardCounter = 7,
-		Death = 8
+		Death = 8,
+		Fall = 9,
+		Land = 10
 	};
 
 	enum class StateEffectType
@@ -232,6 +234,14 @@ namespace HEIN
 		std::vector<StateEffectConfig> effects;
 		/// @brief Desired apex jump height in world units (0.0f = fall back to enterImpulse.y).
 		float jumpHeight = 0.0f;
+		/// @brief Keeps the upper-body weapon stance layer active during this non-locomotion state.
+		bool keepStanceInAction = false;
+		/// @brief Appends _Fwd/_Bwd/_Left/_Right to animationName when moving if a matching clip exists.
+		bool useDirectionalVariants = false;
+		/// @brief Optional clip start time in seconds (skips pre-action anticipation frames when > 0).
+		float animStartTime = 0.0f;
+		/// @brief Forces the victim straight into Stun state on hit (bypasses anti-combo burst and breaks normal guard).
+		bool forceStunOnHit = false;
 		DirectX::SimpleMath::Vector3 enterImpulse = DirectX::SimpleMath::Vector3::Zero;
 		std::vector<StateColliderModifier> colliderModifiers;
 
@@ -250,7 +260,7 @@ namespace HEIN
 
 		bool IsDodgeState() const
 		{
-			if (IsDeathState() || IsStunState() || IsBlockState() || IsAttackState() || IsJumpState())
+			if (IsDeathState() || IsStunState() || IsBlockState() || IsAttackState() || IsJumpState() || IsFallState() || IsLandState())
 			{
 				return false;
 			}
@@ -265,6 +275,21 @@ namespace HEIN
 		bool IsJumpState() const
 		{
 			return stateTypeEnum == CombatStateType::Jump;
+		}
+
+		bool IsFallState() const
+		{
+			return stateTypeEnum == CombatStateType::Fall;
+		}
+
+		bool IsLandState() const
+		{
+			return stateTypeEnum == CombatStateType::Land;
+		}
+
+		bool IsAirborneState() const
+		{
+			return IsJumpState() || IsFallState();
 		}
 
 		bool isDeath = false;

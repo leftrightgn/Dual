@@ -40,7 +40,7 @@ namespace HEIN
 	 * - Health lives exclusively in HealthComponent.
 	 * - Lock-on targeting (isLockedOn, targetID, dirToTarget, distanceToTarget) lives in FactionComponent.
 	 * - Spawn tether & aggro range live in BehaviourTreeComponent.
-	 * - Spell & item loadouts live in EquipmentLoadoutComponent.
+	 * - Spell loadouts live in EquipmentLoadoutComponent.
 	 */
 	struct CombatBlackBoard : public IComponent
 	{
@@ -53,6 +53,7 @@ namespace HEIN
 		DirectX::SimpleMath::Vector3 rootMotionVelocity = DirectX::SimpleMath::Vector3::Zero;
 		DirectX::SimpleMath::Vector3 rootMotionDelta = DirectX::SimpleMath::Vector3::Zero;
 		bool keepFacingTargetOnDodge = false;
+		bool isMovementDirectionLocked = false;
 
 		// Shared Combat & Movement Stats
 		bool useStamina = false;
@@ -64,7 +65,9 @@ namespace HEIN
 		float blockHeldRecoveryRate = 6.0f;
 		float baseStaminaRegenDelay = 0.5f;
 		float exhaustedRegenDelay = 1.20f;
+		float sprintResumeStaminaThreshold = 20.0f;
 		float staminaRegenTimer = 0.0f;
+		bool lockMovementOnZeroStamina = true;
 		CombatStance currentStance = CombatStance::Idle;
 		float currentSpeed = 55.0f;
 		float currentTurnSpeed = 25.0f;
@@ -72,6 +75,16 @@ namespace HEIN
 		bool isAttacking = false;
 		bool isJumping = false;
 		bool isSprinting = false;
+		bool isSprintExhausted = false;
+		int maxAirJumps = 0;
+		int airJumpsUsed = 0;
+		float ungroundedTimer = 0.0f;
+
+		// Allow jumping while grounded, or while air-jump budget remains.
+		bool CanJump() const noexcept
+		{
+			return isGrounded || (airJumpsUsed < maxAirJumps);
+		}
 
 		DirectX::SimpleMath::Vector3 moveIntent = DirectX::SimpleMath::Vector3::Zero;
 		DirectX::SimpleMath::Vector3 localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
@@ -161,6 +174,21 @@ namespace HEIN
 		std::vector<int> comboPatternBag;
 		int lastComboPatternIndex = -1;
 
+		// Soul Slingshot Surge & Parry Cooldown Reset (generic across any combat actor)
+		float soulSurgeTimer = 0.0f;
+		float soulSurgeDamageMultiplier = 1.0f;
+		float soulSurgeStaminaDamageMultiplier = 1.0f;
+		bool parryResetSwapPending = false;
+
+		// Non-lethal sparring mode: prevents lethal blows below 1 HP and auto-heals after brief downtime.
+		bool nonLethalCombat = false;
+		// Protects targets from dropping below 1 HP on this actor's hits while still letting this actor be defeated.
+		bool nonLethalOutgoing = false;
+		float outgoingDamageMultiplier = 1.0f;
+		float practiceAutoHealDelay = 2.0f;
+		float practiceRecoveryTimer = 0.0f;
+		bool wasMovementStaminaLocked = false;
+
 		CombatBlackBoard(Actor* owner)
 			: IComponent(owner)
 		{
@@ -173,6 +201,31 @@ namespace HEIN
 			if (insufficientManaFlashTimer > 0.0f)
 			{
 				insufficientManaFlashTimer = std::max(0.0f, insufficientManaFlashTimer - deltaTime);
+			}
+			// Decay temporary post-swap surge buff back to baseline once its timer runs out.
+			if (soulSurgeTimer > 0.0f)
+			{
+				soulSurgeTimer = std::max(0.0f, soulSurgeTimer - deltaTime);
+				if (soulSurgeTimer <= 0.0f)
+				{
+					soulSurgeDamageMultiplier = 1.0f;
+					soulSurgeStaminaDamageMultiplier = 1.0f;
+				}
+			}
+			// Auto-restore health on non-lethal sparring actors once combat pauses briefly.
+			if (nonLethalCombat && practiceRecoveryTimer > 0.0f)
+			{
+				practiceRecoveryTimer = std::max(0.0f, practiceRecoveryTimer - deltaTime);
+				if (practiceRecoveryTimer <= 0.0f && m_owner)
+				{
+					if (auto* health = m_owner->GetComponent<HealthComponent>())
+					{
+						if (health->GetCurrentHealth() < health->GetMaxHealth())
+						{
+							health->SetCurrentHealth(health->GetMaxHealth());
+						}
+					}
+				}
 			}
 		}
 
@@ -219,10 +272,28 @@ namespace HEIN
 			return !isBlockBroken && currentStamina > 0.0f;
 		}
 
+		// Gate sprinting on available stamina and exhaustion recovery without ever affecting normal walking.
+		bool CanSprint() const noexcept
+		{
+			if (!useStamina) return true;
+			return !isSprintExhausted && HasAvailableStamina();
+		}
+
+		// Lock movement while stamina is depleted (or guard-broken) to push the player toward a Soul Sling swap.
+		bool IsMovementStaminaLocked() const noexcept
+		{
+			if (!useStamina || !lockMovementOnZeroStamina) return false;
+			return isBlockBroken || currentStamina <= 0.0f;
+		}
+
 		void ConsumeStamina(float cost, float regenDelay = -1.0f) noexcept
 		{
 			if (!useStamina || cost <= 0.0f) return;
 			currentStamina = std::max(minStaminaFloor, currentStamina - cost);
+			if (currentStamina <= 0.0f)
+			{
+				isSprintExhausted = true;
+			}
 			staminaRegenTimer = (currentStamina <= 0.0f)
 				? exhaustedRegenDelay
 				: ((regenDelay >= 0.0f) ? regenDelay : baseStaminaRegenDelay);
@@ -248,6 +319,7 @@ namespace HEIN
 			nlohmann::json data = IComponent::Serialize();
 			data["CurrentSpeed"] = currentSpeed;
 			data["CurrentTurnSpeed"] = currentTurnSpeed;
+			data["MaxAirJumps"] = maxAirJumps;
 			data["PreferredCombatRange"] = preferredCombatRange;
 			data["MaxAttackRange"] = maxAttackRange;
 			data["UseStamina"] = useStamina;
@@ -258,6 +330,8 @@ namespace HEIN
 			data["BlockHeldRecoveryRate"] = blockHeldRecoveryRate;
 			data["BaseStaminaRegenDelay"] = baseStaminaRegenDelay;
 			data["ExhaustedRegenDelay"] = exhaustedRegenDelay;
+			data["SprintResumeStaminaThreshold"] = sprintResumeStaminaThreshold;
+			data["LockMovementOnZeroStamina"] = lockMovementOnZeroStamina;
 			data["HasGuardCapability"] = hasGuardCapability;
 			data["GuardBoost"] = guardBoost;
 			data["BlockCooldownDuration"] = blockCooldownDuration;
@@ -278,6 +352,10 @@ namespace HEIN
 			data["ManaRegenDelay"] = manaRegenDelay;
 			data["MaxChargeTime"] = maxChargeTime;
 			data["ProjectileSocket"] = projectileSocket;
+			data["NonLethalCombat"] = nonLethalCombat;
+			data["NonLethalOutgoing"] = nonLethalOutgoing;
+			data["OutgoingDamageMultiplier"] = outgoingDamageMultiplier;
+			data["PracticeAutoHealDelay"] = practiceAutoHealDelay;
 			return data;
 		}
 
@@ -286,6 +364,7 @@ namespace HEIN
 			IComponent::Deserialize(data);
 			if (data.contains("CurrentSpeed")) currentSpeed = data["CurrentSpeed"];
 			if (data.contains("CurrentTurnSpeed")) currentTurnSpeed = data["CurrentTurnSpeed"];
+			if (data.contains("MaxAirJumps")) maxAirJumps = std::max(0, data["MaxAirJumps"].get<int>());
 			if (data.contains("PreferredCombatRange")) preferredCombatRange = data["PreferredCombatRange"];
 			if (data.contains("MaxAttackRange")) maxAttackRange = data["MaxAttackRange"];
 			if (data.contains("UseStamina")) useStamina = data["UseStamina"];
@@ -303,6 +382,8 @@ namespace HEIN
 			if (data.contains("BaseStaminaRegenDelay")) baseStaminaRegenDelay = data["BaseStaminaRegenDelay"];
 			else if (data.contains("DodgeRegenDelay")) baseStaminaRegenDelay = data["DodgeRegenDelay"];
 			if (data.contains("ExhaustedRegenDelay")) exhaustedRegenDelay = data["ExhaustedRegenDelay"];
+			if (data.contains("SprintResumeStaminaThreshold")) sprintResumeStaminaThreshold = data["SprintResumeStaminaThreshold"];
+			if (data.contains("LockMovementOnZeroStamina")) lockMovementOnZeroStamina = data["LockMovementOnZeroStamina"];
 
 			if (data.contains("HasGuardCapability")) hasGuardCapability = data["HasGuardCapability"];
 			if (data.contains("GuardBoost")) guardBoost = data["GuardBoost"];
@@ -326,6 +407,10 @@ namespace HEIN
 			if (data.contains("ManaRegenDelay")) manaRegenDelay = data["ManaRegenDelay"];
 			if (data.contains("MaxChargeTime")) maxChargeTime = data["MaxChargeTime"];
 			if (data.contains("ProjectileSocket")) projectileSocket = data["ProjectileSocket"];
+			if (data.contains("NonLethalCombat")) nonLethalCombat = data["NonLethalCombat"];
+			if (data.contains("NonLethalOutgoing")) nonLethalOutgoing = data["NonLethalOutgoing"];
+			if (data.contains("OutgoingDamageMultiplier")) outgoingDamageMultiplier = std::clamp(data["OutgoingDamageMultiplier"].get<float>(), 0.05f, 5.0f);
+			if (data.contains("PracticeAutoHealDelay")) practiceAutoHealDelay = std::max(0.1f, data["PracticeAutoHealDelay"].get<float>());
 		}
 
 #if HEIN_WITH_EDITOR
@@ -351,6 +436,8 @@ namespace HEIN
 					ImGui::DragFloat("Sprint Stamina Drain (/s)", &sprintStaminaDrainPerSec, 0.5f, 0.0f, 100.0f, "%.1f pts/sec");
 					ImGui::DragFloat("Base Stamina Regen Delay (s)", &baseStaminaRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
 					ImGui::DragFloat("Exhausted Regen Delay (s)", &exhaustedRegenDelay, 0.05f, 0.0f, 5.0f, "%.2fs");
+					ImGui::DragFloat("Sprint Resume Threshold", &sprintResumeStaminaThreshold, 1.0f, 0.0f, maxStamina, "%.0f");
+					ImGui::Checkbox("Lock Movement At 0 Stamina", &lockMovementOnZeroStamina);
 					ImGui::Text("Active Regen Timer: %.2fs", staminaRegenTimer);
 
 					ImGui::Text("Quick Recovery Presets:");
@@ -384,6 +471,7 @@ namespace HEIN
 				ImGui::Checkbox("Is Attacking", &isAttacking);
 				ImGui::Checkbox("Is Leashing", &isLeashing);
 				ImGui::Checkbox("Is Jumping", &isJumping);
+				ImGui::DragInt("Max Air Jumps", &maxAirJumps, 1, 0, 5);
 				if (const auto* faction = m_owner ? m_owner->GetComponent<FactionComponent>() : nullptr)
 				{
 					ImGui::Text("Target Distance (Faction): %.2f", faction->GetDistanceToTarget());
@@ -434,6 +522,13 @@ namespace HEIN
 					ImGui::TreePop();
 				}
 
+				ImGui::Checkbox("Non-Lethal Sparring Mode", &nonLethalCombat);
+				ImGui::Checkbox("Non-Lethal Outgoing Hits", &nonLethalOutgoing);
+				ImGui::DragFloat("Outgoing Damage Scale", &outgoingDamageMultiplier, 0.05f, 0.05f, 5.0f, "%.2fx");
+				if (nonLethalCombat)
+				{
+					ImGui::DragFloat("Practice Auto-Heal Delay (s)", &practiceAutoHealDelay, 0.1f, 0.2f, 15.0f, "%.1fs");
+				}
 				ImGui::Checkbox("Use Mana", &useMana);
 				if (useMana)
 				{

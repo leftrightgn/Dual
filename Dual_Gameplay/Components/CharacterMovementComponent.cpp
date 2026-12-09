@@ -117,6 +117,12 @@ void HEIN::CharacterMovementComponent::ApplyEffectiveVelocityToPhysics(
 	{
 		if (std::abs(m_impulseVelocity.y) > 0.01f)
 		{
+			if (m_impulseVelocity.y > 0.01f)
+			{
+				// Immediately clear grounded state on upward jump launch so floor clamping never cancels takeoff.
+				m_rigidBody->SetGrounded(false);
+				if (m_blackboard) m_blackboard->isGrounded = false;
+			}
 			m_rigidBody->SetVelocity(DirectX::SimpleMath::Vector3(effectiveVelocity.x, m_impulseVelocity.y, effectiveVelocity.z));
 			m_impulseVelocity.y = 0.0f;
 		}
@@ -133,6 +139,8 @@ void HEIN::CharacterMovementComponent::ApplyEffectiveVelocityToPhysics(
 
 void HEIN::CharacterMovementComponent::Update(float deltaTime)
 {
+	if (!m_movementEnabled) return;
+
 	if (m_owner)
 	{
 		if (!m_blackboard) m_blackboard = m_owner->GetComponent<HEIN::CombatBlackBoard>();
@@ -159,12 +167,28 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	if (m_rigidBody != nullptr)
 	{
 		m_blackboard->isGrounded = m_rigidBody->IsGrounded();
+		// Clear mid-air jump budget and fall debounce once solidly back on the ground.
+		if (m_blackboard->isGrounded && !m_blackboard->isJumping)
+		{
+			m_blackboard->airJumpsUsed = 0;
+			m_blackboard->ungroundedTimer = 0.0f;
+		}
 	}
+	// Zero voluntary ground locomotion when stamina is completely spent (knockback impulses still resolve cleanly).
+	const bool isStaminaMoveLocked = m_blackboard->IsMovementStaminaLocked();
+	if (isStaminaMoveLocked && !m_blackboard->isAttacking && !m_blackboard->isJumping &&
+		m_blackboard->currentStance != HEIN::CombatStance::Dodging)
+	{
+		m_blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+		m_blackboard->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+		m_blackboard->isSprinting = false;
+	}
+
 	// Derive blackboard speed directly from configurable Walk/Run gait speeds for actors without a combat state machine.
 	if (m_useGaitSpeeds)
 	{
 		const bool hasMove = (m_blackboard->moveIntent.LengthSquared() > 0.01f);
-		const bool sprintActive = hasMove && m_blackboard->isSprinting && m_blackboard->HasAvailableStamina();
+		const bool sprintActive = hasMove && m_blackboard->isSprinting && m_blackboard->CanSprint();
 		m_blackboard->currentSpeed = hasMove ? (sprintActive ? m_runSpeed : m_walkSpeed) : 0.0f;
 	}
 
@@ -280,6 +304,34 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 				}
 			}
 		}
+		else if (isLocomotionMoving && !isActionRootMotion && timeScale > 0.001f)
+		{
+			const auto* lockFaction = m_owner ? m_owner->GetComponent<HEIN::FactionComponent>() : nullptr;
+			const bool isLockedOnWalk = (lockFaction != nullptr && lockFaction->IsLockedOn()) &&
+				m_strafeWhileLockedOn &&
+				!(m_faceMoveDirectionOnSprint && m_blackboard->isSprinting && m_blackboard->CanSprint());
+
+			const float rootHorizSpeed = std::sqrt(clipVelocity.x * clipVelocity.x + clipVelocity.z * clipVelocity.z);
+			if (isLockedOnWalk)
+			{
+				// Steer lock-on strafe velocity immediately along player moveIntent so Left/Right walking never stalls behind root-motion crossfades.
+				DirectX::SimpleMath::Vector3 desiredDir(m_blackboard->moveIntent.x, 0.0f, m_blackboard->moveIntent.z);
+				if (desiredDir.LengthSquared() > 0.0001f)
+				{
+					desiredDir.Normalize();
+					const float responsiveSpeed = std::max(rootHorizSpeed, std::min(m_blackboard->currentSpeed, m_walkSpeed) * timeScale);
+					clipVelocity.x = desiredDir.x * responsiveSpeed;
+					clipVelocity.z = desiredDir.z * responsiveSpeed;
+				}
+			}
+			else if (rootHorizSpeed < 1.0f)
+			{
+				// Prevent zero-speed stalls when a locomotion handoff clip reports near-zero horizontal root motion.
+				const float fallbackSpeed = std::min(m_blackboard->currentSpeed, m_walkSpeed) * timeScale;
+				clipVelocity.x = m_blackboard->moveIntent.x * fallbackSpeed;
+				clipVelocity.z = m_blackboard->moveIntent.z * fallbackSpeed;
+			}
+		}
 		m_blackboard->currentVelocity = clipVelocity;
 		DirectX::SimpleMath::Vector3 effectiveVelocity = m_blackboard->currentVelocity + m_impulseVelocity;
 		ApplyEffectiveVelocityToPhysics(deltaTime, effectiveVelocity);
@@ -292,10 +344,13 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 			m_blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
 		}
 
-		// Scale desired velocity by local time-scale so anticipation wind-up pause (0.0f) also pauses forward lunge
-		DirectX::SimpleMath::Vector3 desiredVelocity = (strictRootMotionLocomotion && !isActionRootMotion)
+		// Scale desired velocity by local time-scale; when moving without active root motion (e.g. sprint-to-walk transition), keep walking smoothly instead of stalling at zero.
+		const float fallbackMoveSpeed = (strictRootMotionLocomotion && !isActionRootMotion)
+			? std::min(m_blackboard->currentSpeed, m_walkSpeed)
+			: m_blackboard->currentSpeed;
+		DirectX::SimpleMath::Vector3 desiredVelocity = (strictRootMotionLocomotion && !isActionRootMotion && !isLocomotionMoving)
 			? DirectX::SimpleMath::Vector3::Zero
-			: (m_blackboard->moveIntent * (m_blackboard->currentSpeed * timeScale));
+			: (m_blackboard->moveIntent * (fallbackMoveSpeed * timeScale));
 
 		if (timeScale <= 0.001f)
 		{
@@ -333,19 +388,6 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 		const bool factionLockedOn = (faction != nullptr && faction->IsLockedOn());
 		const bool hasLockTarget = factionLockedOn && dirToTarget.LengthSquared() > 0.001f;
-		intent.orientToMovement = !hasLockTarget;
-		if (hasLockTarget)
-		{
-			intent.desiredFacing = dirToTarget;
-		}
-		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
-		{
-			intent.desiredFacing = m_blackboard->moveIntent;
-		}
-		else
-		{
-			intent.desiredFacing = m_transform->GetForward();
-		}
 
 		// Require Sprint clips only when state speed allows running so slow guarded actions (e.g. Block) keep walking legs.
 		float sprintMinSpeed = 0.5f * (m_walkSpeed + m_runSpeed);
@@ -359,7 +401,24 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 		const bool activeSprint = stateAllowsSprint &&
 			m_blackboard->isSprinting &&
 			(m_blackboard->moveIntent.LengthSquared() > 0.01f) &&
-			m_blackboard->HasAvailableStamina();
+			m_blackboard->CanSprint();
+
+		// Keep facing synced with character yaw rotation: face locked target during strafe, face movement during sprint.
+		const bool lockStrafeActive = hasLockTarget && !(m_faceMoveDirectionOnSprint && activeSprint);
+		intent.orientToMovement = !lockStrafeActive;
+		if (lockStrafeActive)
+		{
+			intent.desiredFacing = dirToTarget;
+		}
+		else if (m_blackboard->moveIntent.LengthSquared() > 0.001f)
+		{
+			intent.desiredFacing = m_blackboard->moveIntent;
+		}
+		else
+		{
+			intent.desiredFacing = m_transform->GetForward();
+		}
+
 		if (m_sprintTagBit != TagBitset::INVALID_BIT)
 		{
 			if (activeSprint)
@@ -371,7 +430,7 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 				intent.forbiddenTags.SetBit(m_sprintTagBit);
 			}
 		}
-		if (hasLockTarget && m_strafeTagBit != TagBitset::INVALID_BIT)
+		if (lockStrafeActive && m_strafeTagBit != TagBitset::INVALID_BIT)
 		{
 			intent.requiredTags.SetBit(m_strafeTagBit);
 		}
@@ -422,8 +481,10 @@ void HEIN::CharacterMovementComponent::Update(float deltaTime)
 	const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
 	const bool suppressLockOnForRoll = isDodging && !m_blackboard->keepFacingTargetOnDodge;
 	const bool isBlockingStance = (m_blackboard->currentStance == HEIN::CombatStance::Blocking);
-	const bool suppressLockOnForSprint = m_faceMoveDirectionOnSprint && !isBlockingStance && m_blackboard->isSprinting && !isDodging && !m_blackboard->isAttacking && (m_blackboard->moveIntent.LengthSquared() > 0.001f);
-	const bool faceLockedTarget = isLockedOn && !suppressLockOnForRoll && !suppressLockOnForSprint && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
+	const bool suppressLockOnForSprint = m_faceMoveDirectionOnSprint && !isBlockingStance && m_blackboard->isSprinting && m_blackboard->CanSprint() && !isDodging && !m_blackboard->isAttacking && (m_blackboard->moveIntent.LengthSquared() > 0.001f);
+	// Committed straight-line charges lock their initial heading instead of tracking the target mid-charge.
+	const bool suppressLockOnForCharge = m_blackboard->isMovementDirectionLocked;
+	const bool faceLockedTarget = isLockedOn && !suppressLockOnForRoll && !suppressLockOnForSprint && !suppressLockOnForCharge && (m_strafeWhileLockedOn || m_blackboard->isAttacking || m_blackboard->moveIntent.LengthSquared() <= 0.001f);
 	const bool holdFacingDuringDodge = isDodging && m_blackboard->keepFacingTargetOnDodge;
 	const bool beyondMinTurnDist = (distToTarget <= 0.001f) || (distToTarget >= m_minLockOnTurnDistance);
 	if (faceLockedTarget && beyondMinTurnDist && dirToTarget.LengthSquared() > 0.001f)

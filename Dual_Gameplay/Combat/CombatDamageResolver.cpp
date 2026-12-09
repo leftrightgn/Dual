@@ -2,6 +2,7 @@
 #include "Combat/CombatDamageResolver.h"
 #include "Combat/CombatAudioHelper.h"
 #include "BlackBoard/CombatBlackBoard.h"
+#include "Common/GameplayMessages.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/CombatStateMachineComponent.h"
 #include "States/CombatStates.h"
@@ -92,7 +93,7 @@ static void NotifyAttackConfirmed(Actor* attacker)
 	{
 		attBB->lastAttackHit = true;
 	}
-	Messenger::Dispatch(attacker->GetID(), Message::ATTACK_HIT_CONFIRMED);
+	Messenger::Dispatch(attacker->GetID(), Message::DAMAGE_DEALT);
 }
 
 static void TriggerTargetStun(Actor* victim, CombatStateMachineComponent* sm, bool changeStateDirectly)
@@ -101,8 +102,9 @@ static void TriggerTargetStun(Actor* victim, CombatStateMachineComponent* sm, bo
 	if (changeStateDirectly && sm)
 	{
 		sm->ChangeState("Stun", GameConstants::Combat::StunStateTransitionDuration);
+		sm->ApplyPendingState();
 	}
-	Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
+	Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_HIT_STUN);
 }
 CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request)
 {
@@ -160,6 +162,16 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 	auto* attackerSM = attacker ? attacker->GetComponent<CombatStateMachineComponent>() : nullptr;
 	auto* attackerBB = attacker ? attacker->GetComponent<CombatBlackBoard>() : nullptr;
 
+	// Apply per-actor damage scale (e.g. beginner sparring) and active Soul Surge bonus on any attacker.
+	if (attackerBB)
+	{
+		result.finalDamage *= std::clamp(attackerBB->outgoingDamageMultiplier, 0.05f, 5.0f);
+		if (attackerBB->soulSurgeTimer > 0.0f)
+		{
+			result.finalDamage *= std::max(1.0f, attackerBB->soulSurgeDamageMultiplier);
+		}
+	}
+
 	float baseForce = request.knockbackForce;
 	if (baseForce <= 0.0f) baseForce = GameConstants::Combat::DefaultKnockbackForce;
 	float impulseMagnitude = baseForce;
@@ -183,10 +195,13 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 		result.isGuardBroken = true;
 		bb->currentStamina = 0.0f;
 		bb->isBlockBroken = true;
+		bb->isSprintExhausted = true;
 		bb->deflectStacks = 0;
 		bb->guardCounterWindowTimer = 0.0f;
 		bb->staminaRegenTimer = bb->guardBreakDelayTimer;
 		skipHitStun = false;
+		TriggerTargetStun(victim, sm, true);
+		Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_GUARD_BREAK);
 		notifyAttackerConfirmOnce();
 	}
 	else if (request.allowGuard && victimCanBlockNow && !bb->isBlockBroken && bb->currentStamina > 0.0f)
@@ -215,6 +230,8 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 			bb->currentStamina = std::min(bb->maxStamina, bb->currentStamina + bb->parryStaminaRestore);
 			bb->deflectStacks = std::min(bb->maxDeflectStacks, bb->deflectStacks + 1);
 			bb->guardCounterWindowTimer = bb->guardCounterWindowDuration;
+			bb->parryResetSwapPending = true;
+			Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_PERFECT_PARRY);
 
 			if (dealer)
 			{
@@ -240,7 +257,7 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 				if (attackerBB->currentParryCount >= requiredParries)
 				{
 					attackerBB->currentParryCount = 0;
-					Messenger::Dispatch(attacker->GetID(), Message::HIT_STUN);
+					Messenger::Dispatch(attacker->GetID(), GameplayMessage::COMBAT_HIT_STUN);
 				}
 				else
 				{
@@ -249,7 +266,7 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 			}
 			else if (attacker)
 			{
-				Messenger::Dispatch(attacker->GetID(), Message::HIT_STUN);
+				Messenger::Dispatch(attacker->GetID(), GameplayMessage::COMBAT_HIT_STUN);
 			}
 		}
 		else if (isTierB)
@@ -265,6 +282,7 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 				// Guard break fallback
 				bb->currentStamina = 0.0f;
 				bb->isBlockBroken = true;
+				bb->isSprintExhausted = true;
 				bb->guardCounterWindowTimer = 0.0f;
 				bb->deflectStacks = 0;
 				bb->staminaRegenTimer = bb->guardBreakDelayTimer;
@@ -275,11 +293,28 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 				applyDamage = true;
 				skipHitStun = false;
 				TriggerTargetStun(victim, sm, true);
+				Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_GUARD_BREAK);
 				impulseMagnitude = baseForce * bb->guardBreakPushbackMultiplier;
 			}
 			else
 			{
+				// Distinguish anti-spam parry lockout from a slightly late partial parry.
+				const Message::MessageID partialMsg = (bb->parryLockoutTimer > 0.0f)
+					? GameplayMessage::COMBAT_PARTIAL_PARRY_LOCKOUT
+					: GameplayMessage::COMBAT_PARTIAL_PARRY;
+				Messenger::Dispatch(victim->GetID(), partialMsg);
+
 				result.finalDamage = request.baseDamage * bb->partialParryChipDamageRatio;
+				if (attackerBB)
+				{
+					result.finalDamage *= std::clamp(attackerBB->outgoingDamageMultiplier, 0.05f, 5.0f);
+				}
+				const bool isNonLethalExchange = (attackerBB && (attackerBB->nonLethalCombat || attackerBB->nonLethalOutgoing)) || (bb && bb->nonLethalCombat);
+				if (isNonLethalExchange && health && result.finalDamage > 0.0f)
+				{
+					const float maxAllowed = std::max(0.0f, health->GetCurrentHealth() - 1.0f);
+					result.finalDamage = std::min(result.finalDamage, maxAllowed);
+				}
 				if (health && result.finalDamage > 0.0f)
 				{
 					health->ApplyDamage(result.finalDamage);
@@ -304,6 +339,7 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 			{
 				bb->currentStamina = 0.0f;
 				bb->isBlockBroken = true;
+				bb->isSprintExhausted = true;
 				bb->guardCounterWindowTimer = 0.0f;
 				bb->deflectStacks = 0;
 				bb->staminaRegenTimer = bb->guardBreakDelayTimer;
@@ -314,11 +350,22 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 				applyDamage = true;
 				skipHitStun = false;
 				TriggerTargetStun(victim, sm, true);
+				Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_GUARD_BREAK);
 				impulseMagnitude = baseForce * bb->guardBreakPushbackMultiplier;
 			}
 			else
 			{
-				const float chipDamage = request.baseDamage * request.blockedChipMultiplier;
+				float chipDamage = request.baseDamage * request.blockedChipMultiplier;
+				if (attackerBB)
+				{
+					chipDamage *= std::clamp(attackerBB->outgoingDamageMultiplier, 0.05f, 5.0f);
+				}
+				const bool isNonLethalExchange = (attackerBB && (attackerBB->nonLethalCombat || attackerBB->nonLethalOutgoing)) || (bb && bb->nonLethalCombat);
+				if (isNonLethalExchange && health && chipDamage > 0.0f)
+				{
+					const float maxAllowed = std::max(0.0f, health->GetCurrentHealth() - 1.0f);
+					chipDamage = std::min(chipDamage, maxAllowed);
+				}
 				if (chipDamage > 0.0f && health)
 				{
 					health->ApplyDamage(chipDamage);
@@ -344,6 +391,18 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 		bb->consecutiveHitsTaken = 0;
 	}
 
+	// Prevent lethal blows below 1 HP when attacker deals non-lethal hits or defender is in non-lethal sparring mode.
+	const bool isNonLethalHit = (attackerBB && (attackerBB->nonLethalCombat || attackerBB->nonLethalOutgoing)) || (bb && bb->nonLethalCombat);
+	if (isNonLethalHit && applyDamage && health && result.finalDamage > 0.0f)
+	{
+		const float maxAllowed = std::max(0.0f, health->GetCurrentHealth() - 1.0f);
+		result.finalDamage = std::min(result.finalDamage, maxAllowed);
+	}
+	if (bb && bb->nonLethalCombat && (applyDamage || result.finalDamage > 0.0f))
+	{
+		bb->practiceRecoveryTimer = bb->practiceAutoHealDelay;
+	}
+
 	if (request.applyDamageDirectly && applyDamage)
 	{
 		if (result.finalDamage > 0.0f && health)
@@ -365,9 +424,9 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 		bb->consecutiveHitsTaken++;
 		if (bb->consecutiveHitsTaken >= 3)
 		{
+			// Prevent infinite stunlock on repeated light hits without shoving the attacker out of melee range.
 			bb->consecutiveHitsTaken = 0;
 			skipHitStun = true;
-			ApplyImpulseToActor(attacker, -dir * 60.0f, false);
 		}
 	}
 
@@ -383,7 +442,11 @@ CombatHitResult CombatDamageResolver::ResolveHit(const CombatHitRequest& request
 			const int gcHitstop = attackerBB ? attackerBB->guardCounterHitstopFrames : 9;
 			dealer->SetHitstopFrames(gcHitstop);
 		}
-		Messenger::Dispatch(victim->GetID(), Message::HIT_STUN);
+		Messenger::Dispatch(victim->GetID(), GameplayMessage::COMBAT_HIT_STUN);
+		if (attacker)
+		{
+			Messenger::Dispatch(attacker->GetID(), GameplayMessage::COMBAT_GUARD_COUNTER);
+		}
 		skipHitStun = false;
 	}
 
@@ -558,18 +621,29 @@ bool CombatDamageResolver::ResolveMeleeInterceptor(
 	request.victim = victim;
 	request.dealer = dealer;
 	request.baseDamage = inOutDamage;
-	request.baseStaminaDamage = attackerConfig ? attackerConfig->staminaDamage : GameConstants::Combat::DefaultStaminaDamage;
+	const auto* attackerBB = attacker ? attacker->GetComponent<CombatBlackBoard>() : nullptr;
+	const float surgeStaminaMult = (attackerBB && attackerBB->soulSurgeTimer > 0.0f)
+		? std::max(1.0f, attackerBB->soulSurgeStaminaDamageMultiplier)
+		: 1.0f;
+	request.baseStaminaDamage = (attackerConfig ? attackerConfig->staminaDamage : GameConstants::Combat::DefaultStaminaDamage) * surgeStaminaMult;
 	request.knockbackForce = dealer ? dealer->GetKnockbackForce() : GameConstants::Combat::DefaultKnockbackForce;
 	request.respectBlockCooldown = true;
 	request.allowGuard = true;
 	request.allowDeflectAndParry = true;
+	const bool forceStun = (attackerConfig && attackerConfig->forceStunOnHit);
+	const auto* victimBB = victim->GetComponent<CombatBlackBoard>();
+	const bool victimHasPoise = (victimBB != nullptr && victimBB->UsesMultiParryStagger());
 	request.isHeavyAttack = (attackerConfig && attackerConfig->staminaDamage >= GameConstants::Combat::HeavyAttackStaminaThreshold);
 	request.isComboFinisher = (attackerStateType == CombatStateType::ComboFinisher) ||
 	                          (attackerConfig && attackerConfig->comboPermutationStep >= 3);
 	request.isGuardCounterAttack = (attackerSM && attackerSM->IsGuardCounter()) || (attackerStateType == CombatStateType::GuardCounter);
+	const bool breaksPoise = forceStun || request.isComboFinisher || request.isGuardCounterAttack;
+	request.isUnblockable = forceStun;
 	request.applyDamageDirectly = false;
-	request.changeStunStateDirectly = false;
-	request.triggerStunOnUnblocked = true;
+	// Poised actors (e.g. bosses) resist stun from light attacks; only finishers, guard counters, or forceStunOnHit stun them.
+	request.applyAntiComboBurst = !(forceStun || (victimHasPoise && breaksPoise));
+	request.changeStunStateDirectly = forceStun || (victimHasPoise && breaksPoise);
+	request.triggerStunOnUnblocked = victimHasPoise ? breaksPoise : true;
 	request.blockedChipMultiplier = 0.0f;
 
 	const CombatHitResult outcome = ResolveHit(request);

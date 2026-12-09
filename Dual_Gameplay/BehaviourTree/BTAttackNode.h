@@ -29,6 +29,9 @@ namespace HEIN
 		bool m_isAttacking;
 		bool m_isHeavyAttack;
 		float m_postAttackCooldown;
+		bool m_inHeavyRecovery = false;
+		float m_heavyRecoveryTimer = 0.0f;
+		float m_postHeavyPauseDuration = GameConstants::BossAI::HeavyRecoveryPauseDuration;
 
 		float m_heavyTrackRatio = GameConstants::BossAI::HeavyTrackRatio;
 		float m_comboTrackTime = GameConstants::BossAI::ComboTrackTime;

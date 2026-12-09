@@ -17,6 +17,7 @@
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "Components/CombatStateMachineComponent.h"
+#include "Components/BehaviourTreeComponent.h"
 #include "Components/CharacterMovementComponent.h"
 #include "Components/EncounterTriggerComponent.h"
 #include "Components/ProjectileEmitterComponent.h"
@@ -96,7 +97,7 @@ static void PushCombatLocomotionIntent(
         sprintMinSpeed = 0.5f * (mmCfg.defaultWalkSpeed + mmCfg.defaultRunSpeed);
     }
     const bool stateAllowsSprint = (bb->currentStance != CombatStance::Blocking) && (intentSpeed >= sprintMinSpeed);
-    const bool activeSprint = stateAllowsSprint && bb->isSprinting && hasMoveIntent && bb->HasAvailableStamina();
+    const bool activeSprint = stateAllowsSprint && bb->isSprinting && hasMoveIntent && bb->CanSprint();
 
     LocomotionIntent intent;
     intent.desiredVelocity = bb->moveIntent * intentSpeed;
@@ -106,8 +107,10 @@ static void PushCombatLocomotionIntent(
     const auto* faction = owner ? owner->GetComponent<FactionComponent>() : nullptr;
     const DirectX::SimpleMath::Vector3 dirToTarget = faction ? faction->GetDirToTarget() : DirectX::SimpleMath::Vector3::Zero;
     const bool hasLockTarget = (faction && faction->IsLockedOn()) && dirToTarget.LengthSquared() > 0.001f;
-    intent.orientToMovement = !hasLockTarget;
-    if (hasLockTarget)
+    // Match CharacterMovementComponent facing: strafe while walking locked-on, face move direction while sprinting.
+    const bool lockStrafeActive = hasLockTarget && !activeSprint;
+    intent.orientToMovement = !lockStrafeActive;
+    if (lockStrafeActive)
     {
         intent.desiredFacing = dirToTarget;
     }
@@ -132,7 +135,7 @@ static void PushCombatLocomotionIntent(
             intent.forbiddenTags.SetBit(s_sprintBit);
         }
     }
-    if (hasLockTarget && s_strafeBit != TagBitset::INVALID_BIT)
+    if (lockStrafeActive && s_strafeBit != TagBitset::INVALID_BIT)
     {
         intent.requiredTags.SetBit(s_strafeBit);
     }
@@ -155,7 +158,7 @@ static std::string SelectDynamicLocomotionClip(
     static constexpr const char* kRunClips[4] = { "Run_Fwd", "Run_Bwd", "Run_Left", "Run_Right" };
     const int axis = ResolveLocomotionAxis(owner, bb);
 
-    if (bb->currentStance != CombatStance::Blocking && bb->currentSpeed >= 30.0f && bb->isSprinting && bb->HasAvailableStamina())
+    if (bb->currentStance != CombatStance::Blocking && bb->currentSpeed >= 30.0f && bb->isSprinting && bb->CanSprint())
     {
         if (animator->HasAnimation(kRunClips[axis])) return kRunClips[axis];
         if (animator->HasAnimation("Run_Fwd")) return "Run_Fwd";
@@ -180,7 +183,7 @@ static bool TryDirectionalMoveTransition(
 
     const char* candidates[6] = {};
     int count = 0;
-    const bool activeSprint = bb->isSprinting && (bb->moveIntent.LengthSquared() > 0.01f) && bb->HasAvailableStamina();
+    const bool activeSprint = bb->isSprinting && (bb->moveIntent.LengthSquared() > 0.01f) && bb->CanSprint();
     if (activeSprint)
     {
         candidates[count++] = kSprintKeys[axis];
@@ -367,7 +370,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         if (m_config->isAttack)
         {
             // One Attack = One Time Damage: clear the weapon's hit registry at the start of every new swing
-            Messenger::Dispatch(owner->GetID(), Message::RESET_WEAPON_SWING);
+            Messenger::Dispatch(owner->GetID(), Message::HITBOX_RESET);
         }
     }
 
@@ -380,6 +383,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     if (blackboard)
     {
         blackboard->keepFacingTargetOnDodge = false;
+        blackboard->isMovementDirectionLocked = false;
         // Reset active parry timer and anti-combo consecutive hits counter
         if (blackboard->CanGuard())
         {
@@ -399,7 +403,20 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
         bool isBlockState = m_config->IsBlockState();
         bool isDodgeState = m_config->IsDodgeState();
         bool isJumpState = m_config->IsJumpState();
+        bool isFallState = m_config->IsFallState();
+        bool isLandState = m_config->IsLandState();
         bool isStunState = m_config->IsStunState();
+
+        // Spend an air-jump charge if launching while already airborne, and clear charges on touchdown.
+        if (isJumpState && !blackboard->isGrounded)
+        {
+            blackboard->airJumpsUsed++;
+        }
+        else if (isLandState)
+        {
+            blackboard->airJumpsUsed = 0;
+            blackboard->ungroundedTimer = 0.0f;
+        }
 
         blackboard->isAttacking = m_config->isAttack;
         blackboard->isJumping = isJumpState;
@@ -445,7 +462,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
                 }
             }
         }
-        else if (isJumpState)
+        else if (isJumpState || isFallState)
         {
             blackboard->currentStance = CombatStance::Jumping;
             if (blackboard->UsesMultiParryStagger()) blackboard->comboIndex = 0;
@@ -495,18 +512,78 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
             blackboard->moveIntent = DirectX::SimpleMath::Vector3::Zero;
             blackboard->currentSpeed = 0.0f;
             blackboard->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+            // Freeze AI, release lock-on targeting, and stop sliding while the death animation plays out.
+            if (owner)
+            {
+                if (auto* bt = owner->GetComponent<BehaviourTreeComponent>())
+                {
+                    bt->SetPaused(true);
+                }
+                if (auto* faction = owner->GetComponent<FactionComponent>())
+                {
+                    faction->SetLockedOn(false);
+                    faction->AddTargetLock(owner);
+                }
+                if (auto* cm = owner->GetComponent<CharacterMovementComponent>())
+                {
+                    cm->ClearImpulse();
+                }
+                if (auto* rb = owner->GetComponent<RigidBodyComponent>())
+                {
+                    rb->SetHorizontalVelocity(DirectX::SimpleMath::Vector3::Zero);
+                }
+            }
         }
-        else if (m_config->lockMovementDirection || isDodgeState)
+        else if (isDodgeState)
         {
             ResolvedEvadePlan plan = ResolveEvadePlan(owner, blackboard, *m_config, animator);
             m_isBackstep = plan.isBackstep;
             m_lockedDirection = plan.direction;
             blackboard->keepFacingTargetOnDodge = plan.keepFacingTarget;
             blackboard->moveIntent = m_lockedDirection;
-            if (isDodgeState)
+            evadeClipOverride = plan.clipName;
+            evadeFallbackClip = plan.usedFallbackClip;
+        }
+        else if (m_config->lockMovementDirection && !isStunState && m_config->moveSpeed > 0.01f)
+        {
+            // Committed straight-line charge (e.g. bull rush / dash attack): pick direction once on enter and hold it.
+            DirectX::SimpleMath::Vector3 chargeDir = DirectX::SimpleMath::Vector3::Zero;
+            if (auto* faction = owner ? owner->GetComponent<FactionComponent>() : nullptr)
             {
-                evadeClipOverride = plan.clipName;
-                evadeFallbackClip = plan.usedFallbackClip;
+                faction->RefreshTargetDirectionAndDistance();
+                chargeDir = faction->GetDirToTarget();
+                chargeDir.y = 0.0f;
+            }
+            if (chargeDir.LengthSquared() <= 0.001f && blackboard->moveIntent.LengthSquared() > 0.001f)
+            {
+                chargeDir = blackboard->moveIntent;
+                chargeDir.y = 0.0f;
+            }
+            auto* transform = owner ? owner->GetComponent<TransformComponent>() : nullptr;
+            if (chargeDir.LengthSquared() <= 0.001f && transform)
+            {
+                chargeDir = transform->GetForward();
+                chargeDir.y = 0.0f;
+            }
+            if (chargeDir.LengthSquared() > 0.001f)
+            {
+                chargeDir.Normalize();
+            }
+            else
+            {
+                chargeDir = DirectX::SimpleMath::Vector3::Forward;
+            }
+
+            m_lockedDirection = chargeDir;
+            blackboard->isMovementDirectionLocked = true;
+            blackboard->moveIntent = m_lockedDirection;
+            if (transform)
+            {
+                DirectX::SimpleMath::Vector3 rot = transform->GetRotationEuler();
+                rot.y = atan2f(m_lockedDirection.x, m_lockedDirection.z) + DirectX::XM_PI;
+                rot.x = 0.0f;
+                rot.z = 0.0f;
+                transform->SetRotationEuler(rot);
             }
         }
 
@@ -568,7 +645,8 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
     {
         const bool locomotionDriven = IsLocomotionDrivenState(*m_config);
         animator->SetLocomotionDriven(locomotionDriven);
-        animator->SetKeepStanceInAction(m_config->IsJumpState());
+        // Only layer ground upper-body weapon stance onto an action when explicitly requested by data.
+        animator->SetKeepStanceInAction(m_config->keepStanceInAction);
 
         if (locomotionDriven && blackboard)
         {
@@ -583,7 +661,7 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
                 primaryClip = SelectDynamicLocomotionClip(owner, blackboard, animator, resolvedAnim);
             }
             else if (blackboard &&
-                     m_config->IsJumpState() &&
+                     m_config->useDirectionalVariants &&
                      blackboard->moveIntent.LengthSquared() > 0.01f &&
                      !resolvedAnim.empty())
             {
@@ -595,11 +673,34 @@ void HEIN::UniversalCombatState::OnEnter(Actor* owner, CombatStateMachineCompone
                     primaryClip = dirClip;
                 }
             }
-            const bool restartPrimary = m_config->useLocomotionBase ? false : !m_config->isLooping;
+            const bool loopPrimary = m_config->isLooping;
+            const bool restartPrimary = m_config->useLocomotionBase ? false : !loopPrimary;
 
             if (!primaryClip.empty())
             {
-                animator->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+                if (m_config->animStartTime > 0.001f)
+                {
+                    const ClipHandle clipHandle = animator->GetClipHandle(primaryClip);
+                    if (clipHandle.IsValid())
+                    {
+                        PoseSourceCommand cmd;
+                        cmd.clip = clipHandle;
+                        cmd.blendDuration = blendDuration;
+                        cmd.seekTime = m_config->animStartTime;
+                        cmd.looping = loopPrimary;
+                        cmd.forceRestart = restartPrimary;
+                        cmd.hasCommand = true;
+                        animator->ApplyPoseSourceCommand(cmd);
+                    }
+                    else
+                    {
+                        animator->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+                    }
+                }
+                else
+                {
+                    animator->CrossfadeAnimation(primaryClip, blendDuration, restartPrimary);
+                }
             }
         }
 
@@ -1010,7 +1111,7 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
                 }
                 else if (effect.type == StateEffectType::ResetWeaponSwing)
                 {
-                    Messenger::Dispatch(owner->GetID(), Message::RESET_WEAPON_SWING);
+                    Messenger::Dispatch(owner->GetID(), Message::HITBOX_RESET);
                 }
                 else if (effect.type == StateEffectType::SoundCue)
                 {
@@ -1068,7 +1169,9 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     if (blackboard)
     {
         const bool inBackstepPlantPhase = m_isBackstep && (m_actualDuration > 0.01f) && (m_timer >= m_actualDuration * 0.72f);
-        if (inBackstepPlantPhase)
+        // Brake committed straight-line charges (e.g. Boss stampede) cleanly once the active hitbox window finishes.
+        const bool inChargePlantPhase = m_config->isAttack && m_config->lockMovementDirection && (m_config->hitboxEnd > 0.0f) && (m_timer >= m_config->hitboxEnd);
+        if (inBackstepPlantPhase || inChargePlantPhase)
         {
             blackboard->currentSpeed = 0.0f;
             blackboard->currentTurnSpeed = m_config->turnSpeed;
@@ -1093,18 +1196,10 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
     {
         if (auto* animator = owner->GetComponent<AnimatorComponent>())
         {
-            // Keep cinematic locks intact until EncounterTriggerComponent re-enables locomotion.
+            // Keep cinematic or scripted clip locks intact until locomotion driving is re-enabled.
             if (animator->IsLocomotionDriven())
             {
                 PushCombatLocomotionIntent(owner, blackboard, animator);
-            }
-            else if (m_config->useLocomotionBase)
-            {
-                const std::string desiredBase = SelectDynamicLocomotionClip(owner, blackboard, animator, m_config->animationName);
-                if (!desiredBase.empty() && animator->HasAnimation(desiredBase))
-                {
-                    animator->CrossfadeAnimation(desiredBase, 0.14f, false);
-                }
             }
         }
     }
@@ -1226,10 +1321,109 @@ void HEIN::UniversalCombatState::Update(Actor* owner, CombatStateMachineComponen
         return;
     }
 
+    // Helper: transition cleanly into Land (or fallback to movement/Idle if the actor defines no Land state).
+    auto tryTransitionToLand = [&]() -> bool
+    {
+        if (blackboard)
+        {
+            blackboard->airJumpsUsed = 0;
+            blackboard->ungroundedTimer = 0.0f;
+        }
+        auto itLand = m_config->transitions.find("OnLand");
+        if (itLand != m_config->transitions.end() && stateMachine->HasState(itLand->second.targetState))
+        {
+            stateMachine->ChangeState(itLand->second.targetState, itLand->second.blendDuration);
+            return true;
+        }
+        if (stateMachine->HasState("Land"))
+        {
+            stateMachine->ChangeState("Land", 0.08f);
+            return true;
+        }
+        if (blackboard && (blackboard->localMoveIntent.LengthSquared() > 0.1f || blackboard->moveIntent.LengthSquared() > 0.1f))
+        {
+            if (TryDirectionalMoveTransition(owner, stateMachine, m_config, blackboard))
+            {
+                return true;
+            }
+        }
+        stateMachine->ChangeState("Idle", 0.12f);
+        return true;
+    };
+
+    // Helper: transition cleanly into Fall if the actor defines a Fall state.
+    auto tryTransitionToFall = [&]() -> bool
+    {
+        auto itFall = m_config->transitions.find("OnFall");
+        if (itFall != m_config->transitions.end() && stateMachine->HasState(itFall->second.targetState))
+        {
+            stateMachine->ChangeState(itFall->second.targetState, itFall->second.blendDuration);
+            return true;
+        }
+        if (stateMachine->HasState("Fall"))
+        {
+            stateMachine->ChangeState("Fall", 0.12f);
+            return true;
+        }
+        return false;
+    };
+
+    // Airborne Jump takeoff: wait past takeoff grace before checking touchdown, and enter Fall if still mid-air when Jump ends.
+    if (m_config->IsJumpState() && blackboard)
+    {
+        constexpr float kJumpTakeoffGrace = 0.12f;
+        if (m_timer >= kJumpTakeoffGrace && blackboard->isGrounded)
+        {
+            tryTransitionToLand();
+            return;
+        }
+        if (m_timer >= m_actualDuration && !blackboard->isGrounded)
+        {
+            tryTransitionToFall();
+            // Never return to ground locomotion while still in mid-air.
+            return;
+        }
+    }
+
+    // Airborne Fall loop: stay in full-body Fall pose until grounded, then transition straight into Land.
+    if (m_config->IsFallState())
+    {
+        if (blackboard && blackboard->isGrounded)
+        {
+            tryTransitionToLand();
+        }
+        return;
+    }
+
+    // Ledge drop from any looping ground locomotion state: enter Fall only after brief debounce and real downward fall speed.
+    if (IsLocomotionDrivenState(*m_config) && blackboard)
+    {
+        if (!blackboard->isGrounded)
+        {
+            blackboard->ungroundedTimer += deltaTime;
+            constexpr float kFallDebounceSeconds = 0.14f;
+            constexpr float kMinFallVelocityY = -10.0f;
+            const auto* rb = owner ? owner->GetComponent<RigidBodyComponent>() : nullptr;
+            const bool isFallingDownward = (!rb || rb->GetVelocity().y <= kMinFallVelocityY);
+            if (blackboard->ungroundedTimer >= kFallDebounceSeconds && isFallingDownward)
+            {
+                if (tryTransitionToFall())
+                {
+                    return;
+                }
+            }
+        }
+        else
+        {
+            blackboard->ungroundedTimer = 0.0f;
+        }
+    }
+
     // Movement cancellation for non-looping states (e.g. holding W cancels attack recovery window)
-    // Dodge and Stun states must NOT be movement-cancelled; transitions with hasExitTime must wait for exit time
+    // Dodge, Stun, Block, and airborne Jump states must NOT be movement-cancelled; transitions with hasExitTime must wait for exit time
     bool isStun = m_config->IsStunState();
-    if (!m_config->isLooping && !isDodge && !isStun && !isBlock && blackboard && blackboard->moveIntent.LengthSquared() > 0.1f)
+    bool isAirborne = m_config->IsAirborneState();
+    if (!m_config->isLooping && !isDodge && !isStun && !isBlock && !isAirborne && blackboard && blackboard->moveIntent.LengthSquared() > 0.1f)
     {
         auto itMove = m_config->transitions.find("OnMove");
         if (itMove != m_config->transitions.end())
@@ -1372,6 +1566,7 @@ void HEIN::UniversalCombatState::OnExit(Actor* owner, CombatStateMachineComponen
     if (blackboard)
     {
         blackboard->keepFacingTargetOnDodge = false;
+        blackboard->isMovementDirectionLocked = false;
         blackboard->isAttacking = false;
         blackboard->isJumping = false;
     }
@@ -1444,13 +1639,13 @@ bool HEIN::UniversalCombatState::HandleMessage(Actor* owner, CombatStateMachineC
         fallbackEventName = "OnAttack";
         break;
 
-    case Message::ATTACK_HIT_CONFIRMED:
+    case Message::DAMAGE_DEALT:
         if (blackboard) blackboard->lastAttackHit = true;
         eventName = "OnHit";
         fallbackEventName = "OnNextCombo";
         break;
 
-    case Message::HIT_STUN:
+    case GameplayMessage::COMBAT_HIT_STUN:
         eventName = "OnStun";
         fallbackEventName = "OnHit";
         break;

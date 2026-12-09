@@ -15,6 +15,7 @@
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
+#include "../../External/Engine/Assets/AssetRegistry.h"
 #if HEIN_WITH_EDITOR
 #include "ImGui/imgui.h"
 #include "ImGui/imNodes.h"
@@ -36,6 +37,8 @@ namespace HEIN
         case CombatStateType::Jump: return "Jump";
         case CombatStateType::GuardCounter: return "GuardCounter";
         case CombatStateType::Death: return "Death";
+        case CombatStateType::Fall: return "Fall";
+        case CombatStateType::Land: return "Land";
         default: return "Normal";
         }
     }
@@ -50,6 +53,8 @@ namespace HEIN
         if (str == "Jump") return CombatStateType::Jump;
         if (str == "GuardCounter") return CombatStateType::GuardCounter;
         if (str == "Death") return CombatStateType::Death;
+        if (str == "Fall") return CombatStateType::Fall;
+        if (str == "Land") return CombatStateType::Land;
         return CombatStateType::Normal;
     }
 
@@ -197,6 +202,10 @@ namespace HEIN
         stateJson["activeWeaponSlot"] = cfg.activeWeaponSlot;
         stateJson["comboPermutationStep"] = cfg.comboPermutationStep;
         stateJson["jumpHeight"] = cfg.jumpHeight;
+        stateJson["keepStanceInAction"] = cfg.keepStanceInAction;
+        stateJson["useDirectionalVariants"] = cfg.useDirectionalVariants;
+        stateJson["animStartTime"] = cfg.animStartTime;
+        stateJson["forceStunOnHit"] = cfg.forceStunOnHit;
         stateJson["enterImpulse"] = { cfg.enterImpulse.x, cfg.enterImpulse.y, cfg.enterImpulse.z };
 
         stateJson["colliderModifiers"] = nlohmann::json::array();
@@ -281,6 +290,8 @@ void HEIN::CombatStateMachineComponent::Start()
 
 void HEIN::CombatStateMachineComponent::Update(float deltaTime)
 {
+    if (!m_simulationEnabled) return;
+
     float rawDt = (m_owner != nullptr && m_owner->GetUnscaledDeltaTime() > 0.0f)
         ? m_owner->GetUnscaledDeltaTime()
         : deltaTime;
@@ -329,7 +340,7 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
         {
             Messenger::Dispatch(
                 m_owner->GetID(),
-                hitboxActive ? Message::SET_WEAPON_ACTIVE : Message::SET_WEAPON_INACTIVE
+                hitboxActive ? Message::HITBOX_ACTIVATE : Message::HITBOX_DEACTIVATE
             );
         }
     }
@@ -356,8 +367,7 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
         {
             if (blackboard->CanGuard() && IsBlocking())
             {
-                blackboard->blockActiveTimer += deltaTime;
-
+                // blockActiveTimer is already ticked once per frame in UniversalCombatState::Update.
                 if (blackboard->blockCooldownTimer <= 0.0f && blackboard->currentStamina < blackboard->maxStamina)
                 {
                     blackboard->currentStamina = std::min(
@@ -383,7 +393,7 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
                 if (!isStaminaRegenLocked)
                 {
                     const bool isActivelySprinting = blackboard->isSprinting &&
-                                                     blackboard->HasAvailableStamina() &&
+                                                     blackboard->CanSprint() &&
                                                      (blackboard->moveIntent.LengthSquared() > 0.01f) &&
                                                      (blackboard->sprintStaminaDrainPerSec > 0.0f);
                     if (isActivelySprinting)
@@ -397,12 +407,14 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
                             : blackboard->baseStaminaRegenDelay;
                         if (blackboard->currentStamina <= 0.0f)
                         {
+                            // Latch sprint exhausted so holding Shift drops cleanly into normal walk until stamina recovers.
+                            blackboard->isSprintExhausted = true;
                             blackboard->isSprinting = false;
                         }
                     }
                     else
                     {
-                        if (blackboard->isSprinting && !blackboard->HasAvailableStamina())
+                        if (blackboard->isSprinting && !blackboard->CanSprint())
                         {
                             blackboard->isSprinting = false;
                         }
@@ -423,6 +435,11 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
                                 blackboard->isBlockBroken = false;
                             }
                         }
+                        const float resumeThreshold = std::clamp(blackboard->sprintResumeStaminaThreshold, 0.0f, blackboard->maxStamina);
+                        if (blackboard->isSprintExhausted && !blackboard->isBlockBroken && blackboard->currentStamina >= resumeThreshold)
+                        {
+                            blackboard->isSprintExhausted = false;
+                        }
                     }
                 }
             }
@@ -431,6 +448,14 @@ void HEIN::CombatStateMachineComponent::Update(float deltaTime)
         {
             blackboard->currentStamina = blackboard->maxStamina;
         }
+
+        // Notify listeners once when an actor enters zero-stamina movement lock.
+        const bool isNowStaminaLocked = blackboard->IsMovementStaminaLocked();
+        if (isNowStaminaLocked && !blackboard->wasMovementStaminaLocked && m_owner)
+        {
+            Messenger::Dispatch(m_owner->GetID(), GameplayMessage::COMBAT_STAMINA_EXHAUSTED);
+        }
+        blackboard->wasMovementStaminaLocked = isNowStaminaLocked;
 
         if (blackboard->CanGuard())
         {
@@ -563,6 +588,10 @@ void HEIN::CombatStateMachineComponent::SyncWeaponSlotFilters(const std::string&
     m_lastSyncedChildCount = m_owner ? m_owner->GetChildren().size() : 0;
 
     if (!m_owner) return;
+    if (auto* selfDD = m_owner->GetComponent<DamageDealerComponent>())
+    {
+        selfDD->SetActiveSlotFilter(activeSlot);
+    }
     if (ActorManager* mgr = m_owner->GetActorManager())
     {
         for (ActorID childID : m_owner->GetChildren())
@@ -633,7 +662,7 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         return;
     }
 
-    if (messageID == Message::ATTACK_HIT_CONFIRMED)
+    if (messageID == Message::DAMAGE_DEALT)
     {
         if (!m_blackboard && m_owner) m_blackboard = m_owner->GetComponent<CombatBlackBoard>();
         if (m_blackboard)
@@ -647,7 +676,7 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         return;
     }
 
-    if (messageID == Message::HIT_STUN)
+    if (messageID == GameplayMessage::COMBAT_HIT_STUN)
     {
         if (!m_health && m_owner) m_health = m_owner->GetComponent<HealthComponent>();
         if (m_health && m_health->isDead()) return;
@@ -695,7 +724,8 @@ void HEIN::CombatStateMachineComponent::OnMessageAccepted(Message::MessageID mes
         }
         if (messageID == GameplayMessage::COMBAT_ACTION_JUMP)
         {
-            if (blackboard && (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping)) return;
+            // Block mid-air jumps unless the actor still has remaining air-jump budget.
+            if (blackboard && (blackboard->isJumping || !blackboard->CanJump())) return;
             if (blackboard && blackboard->useStamina && !blackboard->HasAvailableStamina()) return;
         }
 
@@ -729,7 +759,7 @@ void HEIN::CombatStateMachineComponent::ProcessBuffer(float deltaTime)
             return;
         }
         if (currentMessage == GameplayMessage::COMBAT_ACTION_JUMP && blackboard &&
-            (blackboard->isJumping || blackboard->currentStance == CombatStance::Jumping))
+            (blackboard->isJumping || !blackboard->CanJump()))
         {
             m_messageBuffer.clear();
             return;
@@ -787,23 +817,29 @@ bool HEIN::CombatStateMachineComponent::IsGuardCounter() const
     return false;
 }
 
+bool HEIN::CombatStateMachineComponent::IsInDeathState() const
+{
+    const StateConfig* cfg = GetCurrentStateConfig();
+    return (m_currentState != nullptr && cfg != nullptr && cfg->IsDeathState());
+}
+
+bool HEIN::CombatStateMachineComponent::HasFinishedDeathAnimation() const
+{
+    if (!IsInDeathState()) return false;
+    if (const auto* universal = dynamic_cast<const UniversalCombatState*>(m_currentState))
+    {
+        return universal->GetTimer() >= universal->GetActualDuration();
+    }
+    return true;
+}
+
 bool HEIN::CombatStateMachineComponent::LoadFromConfigFile(const std::string& path)
 {
-    std::vector<std::string> candidates = {
-        path,
-        "Dual/" + path,
-        "../" + path,
-        "../Dual/" + path
-    };
-
-    std::ifstream file;
-    for (const auto& c : candidates)
+    const std::string resolved = AssetRegistry::ResolvePath(path);
+    std::ifstream file(resolved);
+    if (!file.is_open() && resolved != path)
     {
-        file.open(c);
-        if (file.is_open())
-        {
-            break;
-        }
+        file.open(path);
     }
 
     if (!file.is_open())
@@ -837,14 +873,7 @@ bool HEIN::CombatStateMachineComponent::SaveToConfigFile(const std::string& path
     if (targetPath.empty()) return false;
 
     std::error_code ec;
-    std::string writePath = targetPath;
-    if (!std::filesystem::exists("Resources", ec) && std::filesystem::exists("Dual/Resources", ec))
-    {
-        if (writePath.find("Dual/") != 0)
-        {
-            writePath = "Dual/" + writePath;
-        }
-    }
+    const std::string writePath = AssetRegistry::ResolveWritePath(targetPath);
     std::filesystem::create_directories(std::filesystem::path(writePath).parent_path(), ec);
 
     std::ofstream file(writePath);
@@ -1013,6 +1042,14 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             {
                 cfg.stateTypeEnum = CombatStateType::Jump;
             }
+            else if (cfg.stateType == "Fall" || cfg.stateName == "Fall")
+            {
+                cfg.stateTypeEnum = CombatStateType::Fall;
+            }
+            else if (cfg.stateType == "Land" || cfg.stateName == "Land")
+            {
+                cfg.stateTypeEnum = CombatStateType::Land;
+            }
             else if (cfg.stateType == "Death" || cfg.stateName == "Death" || cfg.isDeath)
             {
                 cfg.stateTypeEnum = CombatStateType::Death;
@@ -1035,6 +1072,10 @@ void HEIN::CombatStateMachineComponent::DeserializeStatesFromJSON(const nlohmann
             if (stateJson.contains("activeWeaponSlot") && stateJson["activeWeaponSlot"].is_string()) cfg.activeWeaponSlot = stateJson["activeWeaponSlot"].get<std::string>();
             if (stateJson.contains("comboPermutationStep")) cfg.comboPermutationStep = stateJson["comboPermutationStep"].get<int>();
             if (stateJson.contains("jumpHeight")) cfg.jumpHeight = stateJson["jumpHeight"].get<float>();
+            if (stateJson.contains("keepStanceInAction")) cfg.keepStanceInAction = stateJson["keepStanceInAction"].get<bool>();
+            if (stateJson.contains("useDirectionalVariants")) cfg.useDirectionalVariants = stateJson["useDirectionalVariants"].get<bool>();
+            if (stateJson.contains("animStartTime")) cfg.animStartTime = stateJson["animStartTime"].get<float>();
+            if (stateJson.contains("forceStunOnHit")) cfg.forceStunOnHit = stateJson["forceStunOnHit"].get<bool>();
             if (stateJson.contains("enterImpulse") && stateJson["enterImpulse"].is_array() && stateJson["enterImpulse"].size() == 3)
             {
                 cfg.enterImpulse.x = stateJson["enterImpulse"][0].get<float>();
@@ -1523,7 +1564,7 @@ static bool RenderCommonStateProperties(StateConfig& cfg)
 
     ImGui::Separator();
     ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1.0f), "=== Combat State Role, Cost & Effects ===");
-    const char* stateRoleItems[] = { "Normal", "Attack", "ComboFinisher", "Block", "Dodge", "Stun", "Jump", "GuardCounter", "Death" };
+    const char* stateRoleItems[] = { "Normal", "Attack", "ComboFinisher", "Block", "Dodge", "Stun", "Jump", "GuardCounter", "Death", "Fall", "Land" };
     int currentRoleIdx = static_cast<int>(cfg.stateTypeEnum);
     if (ImGui::Combo("Combat State Role", &currentRoleIdx, stateRoleItems, IM_ARRAYSIZE(stateRoleItems)))
     {
@@ -1534,10 +1575,14 @@ static bool RenderCommonStateProperties(StateConfig& cfg)
         cfg.isDeath = cfg.IsDeathState();
         configChanged = true;
     }
+    if (ImGui::Checkbox("Keep Stance In Action", &cfg.keepStanceInAction)) configChanged = true;
+    if (ImGui::Checkbox("Use Directional Variants (_Fwd/_Bwd/_Left/_Right)", &cfg.useDirectionalVariants)) configChanged = true;
+    if (ImGui::DragFloat("Anim Start Time (s)", &cfg.animStartTime, 0.01f, 0.0f, 5.0f, "%.2f")) configChanged = true;
     if (RenderStateResourceAndSlotControls(cfg)) configChanged = true;
 
     if (cfg.isAttack)
     {
+        if (ImGui::Checkbox("Force Stun On Hit", &cfg.forceStunOnHit)) configChanged = true;
         if (ImGui::DragFloat("Stamina Damage (On Shield)", &cfg.staminaDamage, 1.0f, 0.0f, 200.0f, "%.0f")) configChanged = true;
         if (ImGui::SliderInt("Combo Step (-1=Auto, 0=Opener, 1=Mid, 2=Finisher)", &cfg.comboPermutationStep, -1, 2)) configChanged = true;
 

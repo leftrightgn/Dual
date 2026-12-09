@@ -80,6 +80,7 @@ namespace HEIN
 		size_t m_lastSyncedChildCount = 0;
 		bool m_hasNotifiedWeaponState = false;
 		bool m_lastNotifiedWeaponActive = false;
+		bool m_simulationEnabled = true;
 
 		/**
 		 * @brief Path to the standalone combat configuration asset JSON (e.g. "Resources/Data/Combat/Knight_Combat.json").
@@ -194,6 +195,8 @@ namespace HEIN
 		bool IsWeaponHitboxActive() const;
 		int GetCurrentHitstopFrames() const;
 		bool IsGuardCounter() const;
+		bool IsInDeathState() const;
+		bool HasFinishedDeathAnimation() const;
 		const StateConfig* GetCurrentStateConfig() const
 		{
 			auto it = m_stateConfigs.find(m_currentStateName);
@@ -217,6 +220,8 @@ namespace HEIN
 		
 		const std::string& GetCurrentStateName() const { return m_currentStateName; }
 		const std::unordered_map<std::string, StateConfig>& GetConfigs() const { return m_stateConfigs; }
+		bool IsSimulationEnabled() const { return m_simulationEnabled; }
+		void SetSimulationEnabled(bool enabled) { m_simulationEnabled = enabled; }
 
 		// --- Modular Asset Configuration ---
 		const std::string& GetConfigPath() const { return m_configPath; }
