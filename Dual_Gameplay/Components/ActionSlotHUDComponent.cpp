@@ -6,6 +6,7 @@
 #include "../../External/Engine/Components/StaticModelComponent.h"
 #include "../../External/Engine/Components/UIButtonComponent.h"
 #include "../../External/Engine/DebugingTools/DebugUIManager.h"
+#include "../../External/Engine/DebugingTools/AssetPickerWidget.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Framework/Game.h"
 #if HEIN_WITH_EDITOR
@@ -135,23 +136,6 @@ namespace HEIN
 					const float dKnuckle = std::abs(v + 0.18f);
 					if (palm || wrist || (std::abs(u) < 0.32f && dKnuckle < 0.10f)) alpha = 0.88f;
 				}
-				else if (key == "FlaskHP" || key == "FlaskMP")
-				{
-					// Ornate Souls-like corked glass flask with neck collar and bellied body
-					const float dBelly = std::sqrt((u * 1.15f) * (u * 1.15f) + ((v - 0.16f) * 1.05f) * ((v - 0.16f) * 1.05f));
-					const bool neck = (std::abs(u) < 0.15f && v < -0.18f && v > -0.54f);
-					const bool rim = (std::abs(u) < 0.24f && v >= -0.56f && v <= -0.46f);
-					const bool cork = (std::abs(u) < 0.10f && v < -0.54f && v > -0.72f);
-					if (dBelly < 0.44f || neck || rim || cork)
-					{
-						const bool liquid = (v > 0.04f && dBelly < 0.36f);
-						alpha = liquid ? 1.0f : ((dBelly > 0.35f && dBelly < 0.44f) || rim || cork || neck ? 0.78f : 0.30f);
-					}
-					else if (dBelly < 0.56f)
-					{
-						alpha = 0.22f * (1.0f - (dBelly - 0.44f) / 0.12f);
-					}
-				}
 				else if (key == "Bolt")
 				{
 					const float dMain = DistToSegment(u, v, -0.02f, -0.68f, -0.02f, 0.65f);
@@ -225,56 +209,24 @@ namespace HEIN
 	ActionSlotHUDComponent::ActionSlotHUDComponent(Actor* owner)
 		: IComponent(owner)
 	{
-		ApplyEldenRingCrossPreset();
+		ApplySingleSpellSlotPreset();
 	}
 
-	void ActionSlotHUDComponent::ApplyEldenRingCrossPreset()
+	void ActionSlotHUDComponent::ApplySingleSpellSlotPreset(const std::string& channelKey)
 	{
 		m_slots.clear();
 
-		SlotBoxConfig topSpells;
-		topSpells.id = "TopSpells";
-		topSpells.channelKey = "Spells";
-		topSpells.posX = 88.0f;
-		topSpells.posY = 480.0f;
-		topSpells.width = 54.0f;
-		topSpells.height = 64.0f;
-		topSpells.keyHint = "C";
-		topSpells.emptyIconStyle = "Empty";
-		m_slots.push_back(std::move(topSpells));
-
-		SlotBoxConfig bottomItems;
-		bottomItems.id = "BottomItems";
-		bottomItems.channelKey = "Items";
-		bottomItems.posX = 88.0f;
-		bottomItems.posY = 616.0f;
-		bottomItems.width = 54.0f;
-		bottomItems.height = 64.0f;
-		bottomItems.keyHint = "V/R";
-		bottomItems.emptyIconStyle = "Empty";
-		m_slots.push_back(std::move(bottomItems));
-
-		SlotBoxConfig leftHand;
-		leftHand.id = "LeftHand";
-		leftHand.channelKey = "LeftHand";
-		leftHand.posX = 28.0f;
-		leftHand.posY = 548.0f;
-		leftHand.width = 54.0f;
-		leftHand.height = 64.0f;
-		leftHand.keyHint = "Z";
-		leftHand.emptyIconStyle = "Shield";
-		m_slots.push_back(std::move(leftHand));
-
-		SlotBoxConfig rightHand;
-		rightHand.id = "RightHand";
-		rightHand.channelKey = "RightHand";
-		rightHand.posX = 148.0f;
-		rightHand.posY = 548.0f;
-		rightHand.width = 54.0f;
-		rightHand.height = 64.0f;
-		rightHand.keyHint = "X";
-		rightHand.emptyIconStyle = "Sword";
-		m_slots.push_back(std::move(rightHand));
+		// Position a single active spell card cleanly beside the bottom-left SoulSling icon.
+		SlotBoxConfig activeSpell;
+		activeSpell.id = "ActiveSpell";
+		activeSpell.channelKey = channelKey;
+		activeSpell.posX = 132.0f;
+		activeSpell.posY = 588.0f;
+		activeSpell.width = 64.0f;
+		activeSpell.height = 68.0f;
+		activeSpell.keyHint = "C";
+		activeSpell.emptyIconStyle = "Empty";
+		m_slots.push_back(std::move(activeSpell));
 	}
 
 	void ActionSlotHUDComponent::ApplyHorizontalBarPreset(const std::string& channelKey, int count)
@@ -433,13 +385,6 @@ namespace HEIN
 					static_cast<LONG>(iy + side)
 				};
 				DirectX::SimpleMath::Vector4 iconTint = entry.iconTexPath.empty() ? entry.accentColor : DirectX::SimpleMath::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
-				if (entry.maxCharges > 0 && entry.currentCharges <= 0)
-				{
-					iconTint.x *= 0.35f;
-					iconTint.y *= 0.35f;
-					iconTint.z *= 0.35f;
-					iconTint.w *= 0.65f;
-				}
 				spriteBatch->Draw(iconSrv, iconRect, nullptr, iconTint);
 			}
 
@@ -513,7 +458,7 @@ namespace HEIN
 			spriteBatch->Draw(whiteTex, rightB, nullptr, borderCol);
 		}
 
-		// Badge text: flask charges / mana cost / key hint / optional title
+		// Badge text: mana cost / key hint / optional title
 		if (m_font)
 		{
 			const float baseScale = std::min(scaleX, scaleY) * m_fontScale;
@@ -532,11 +477,7 @@ namespace HEIN
 			if (hasEntry)
 			{
 				wchar_t badge[32] = L"";
-				if (entry.maxCharges > 0)
-				{
-					swprintf_s(badge, L"%d", entry.currentCharges);
-				}
-				else if (entry.manaCost > 0.0f)
+				if (entry.manaCost > 0.0f)
 				{
 					swprintf_s(badge, L"%.0f", entry.manaCost);
 				}
@@ -837,10 +778,10 @@ namespace HEIN
 				s.channelKey = sj.value("ChannelKey", std::string("Spells"));
 				s.showFixedIndex = sj.value("ShowFixedIndex", false);
 				s.fixedIndex = sj.value("FixedIndex", 0);
-				s.posX = sj.value("PosX", 88.0f);
-				s.posY = sj.value("PosY", 480.0f);
-				s.width = std::max(16.0f, sj.value("Width", 54.0f));
-				s.height = std::max(16.0f, sj.value("Height", 64.0f));
+				s.posX = sj.value("PosX", 132.0f);
+				s.posY = sj.value("PosY", 588.0f);
+				s.width = std::max(16.0f, sj.value("Width", 64.0f));
+				s.height = std::max(16.0f, sj.value("Height", 68.0f));
 				s.visible = sj.value("Visible", true);
 				s.hideWhenEmpty = sj.value("HideWhenEmpty", false);
 				s.keyHint = sj.value("KeyHint", std::string(""));
@@ -850,13 +791,17 @@ namespace HEIN
 				s.selectedFrameTexPath = sj.value("SelectedFrameTexPath", std::string(""));
 				m_slots.push_back(std::move(s));
 			}
+			if (m_slots.empty())
+			{
+				ApplySingleSpellSlotPreset();
+			}
 		}
 		else if (data.contains("SlotGroupKey") || data.contains("SlotSize"))
 		{
 			// Graceful migration from legacy QuickSlotHUDComponent JSON scenes
 			const std::string groupKey = data.value("SlotGroupKey", std::string("Spells"));
-			const float px = data.value("PosX", 48.0f);
-			const float py = data.value("PosY", 530.0f);
+			const float px = data.value("PosX", 132.0f);
+			const float py = data.value("PosY", 588.0f);
 			const float sz = std::clamp(data.value("SlotSize", 64.0f), 20.0f, 160.0f);
 			const float gap = data.value("SlotGap", 8.0f);
 			const int layout = data.value("Layout", 0);
@@ -879,12 +824,12 @@ namespace HEIN
 			}
 			else
 			{
-				ApplyEldenRingCrossPreset();
+				ApplySingleSpellSlotPreset(groupKey);
 			}
 		}
 		else
 		{
-			ApplyEldenRingCrossPreset();
+			ApplySingleSpellSlotPreset();
 		}
 
 		m_selectedSlotIndex = -1;
@@ -892,7 +837,7 @@ namespace HEIN
 	}
 
 #if HEIN_WITH_EDITOR
-	void ActionSlotHUDComponent::OnInspectorGUI(GameContext& /*gameContext*/)
+	void ActionSlotHUDComponent::OnInspectorGUI(GameContext& gameContext)
 	{
 		if (!ImGui::CollapsingHeader("Action Slot HUD Component", ImGuiTreeNodeFlags_DefaultOpen)) return;
 
@@ -917,25 +862,15 @@ namespace HEIN
 		ImGui::Checkbox("Show Key Hints", &m_showKeyHints);
 		ImGui::Checkbox("Show Active Title", &m_showActiveTitle);
 
-		if (ImGui::SmallButton("Preset: 4-Way Cross")) ApplyEldenRingCrossPreset();
+		if (ImGui::SmallButton("Preset: Single Spell")) ApplySingleSpellSlotPreset("Spells");
 		ImGui::SameLine();
 		if (ImGui::SmallButton("Preset: Bar (4)")) ApplyHorizontalBarPreset("Spells", 4);
 		ImGui::SameLine();
 		if (ImGui::SmallButton("Preset: 2x2 Grid")) ApplyGrid2x2Preset("Spells");
 
-		const auto& fonts = UIButtonComponent::GetDiscoveredFontPaths();
-		if (ImGui::BeginCombo("SpriteFont", m_spriteFontPath.c_str()))
+		if (AssetPickerWidget::DrawAssetSlot("SpriteFont Asset", m_spriteFontPath, AssetType::Font, gameContext))
 		{
-			for (const auto& wPath : fonts)
-			{
-				const std::string nPath = StringUtils::ToString(wPath);
-				if (ImGui::Selectable(nPath.c_str(), nPath == m_spriteFontPath))
-				{
-					m_spriteFontPath = nPath;
-					m_font.reset();
-				}
-			}
-			ImGui::EndCombo();
+			m_font.reset();
 		}
 
 		ImGui::DragFloat("Border Thickness", &m_borderThickness, 0.25f, 1.0f, 10.0f);
@@ -986,9 +921,9 @@ namespace HEIN
 				ImGui::Checkbox("Hide When Empty", &s.hideWhenEmpty);
 				EditField("Key Hint", s.keyHint);
 				EditField("Empty Icon Style", s.emptyIconStyle);
-				EditField("Bg Texture", s.bgTexPath);
-				EditField("Frame Texture", s.frameTexPath);
-				EditField("Selected Frame Tex", s.selectedFrameTexPath);
+				AssetPickerWidget::DrawAssetSlot("Bg Texture", s.bgTexPath, AssetType::Texture, gameContext);
+				AssetPickerWidget::DrawAssetSlot("Frame Texture", s.frameTexPath, AssetType::Texture, gameContext);
+				AssetPickerWidget::DrawAssetSlot("Selected Frame Tex", s.selectedFrameTexPath, AssetType::Texture, gameContext);
 				if (ImGui::SmallButton("Delete Slot")) deleteIdx = i;
 				ImGui::TreePop();
 			}

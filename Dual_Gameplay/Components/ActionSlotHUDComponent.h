@@ -36,8 +36,8 @@ namespace HEIN
 		std::string selectedFrameTexPath;
 	};
 
-	// Game-layer Souls-like action slot HUD supporting the Elden Ring 4-way cross,
-	// arbitrary horizontal/grid strips, procedural/custom crests, and per-slot ImGuizmo authoring.
+	// Game-layer action slot HUD supporting spell slot strips, single-card cycling,
+	// procedural/custom crests, and per-slot ImGuizmo authoring.
 	class ActionSlotHUDComponent : public IComponent, public IGizmoEditable
 	{
 	private:
@@ -111,7 +111,7 @@ namespace HEIN
 		void Deserialize(const nlohmann::json& data) override;
 		void OnInspectorGUI(GameContext& gameContext) override;
 
-		void ApplyEldenRingCrossPreset();
+		void ApplySingleSpellSlotPreset(const std::string& channelKey = "Spells");
 		void ApplyHorizontalBarPreset(const std::string& channelKey = "Spells", int count = 4);
 		void ApplyGrid2x2Preset(const std::string& channelKey = "Spells");
 

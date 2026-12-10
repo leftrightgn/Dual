@@ -14,17 +14,7 @@ namespace HEIN
 	class CombatStateMachineComponent;
 	class HealthComponent;
 
-	// Effect executed when an active slot entry is triggered (flasks, buffs, or state actions).
-	enum class LoadoutConsumableType
-	{
-		None = 0,
-		HealHP = 1,
-		RestoreMana = 2,
-		RestoreStamina = 3,
-		TriggerCombatState = 4
-	};
-
-	// Generic data-driven equipment, spell, or item entry inside any named loadout channel.
+	// Generic data-driven spell or stance entry inside any named loadout channel.
 	struct LoadoutEntry
 	{
 		std::string id;
@@ -50,13 +40,8 @@ namespace HEIN
 		std::string equippedSocketName = "WeaponSocket";
 		std::string holsterSocketName = "HolsterSocket";
 		bool hideWhenUnequipped = false;
-		bool grantsGuardCapability = false;
 
-		// Consumable / cooldown parameters
-		LoadoutConsumableType consumableType = LoadoutConsumableType::None;
-		float restoreAmount = 45.0f;
-		int maxCharges = 0;
-		int currentCharges = 0;
+		// Spell resource / cooldown parameters
 		float manaCost = 0.0f;
 		float cooldownDuration = 0.0f;
 		float cooldownRemaining = 0.0f;
@@ -64,7 +49,7 @@ namespace HEIN
 		DirectX::SimpleMath::Vector4 accentColor = DirectX::SimpleMath::Vector4(0.85f, 0.72f, 0.36f, 1.0f);
 	};
 
-	// Named slot cycle ring (e.g. "Spells", "Items", "RightHand", "LeftHand", or custom keys).
+	// Named slot cycle ring (e.g. "Spells" or custom keys).
 	struct LoadoutChannel
 	{
 		std::string key;
@@ -72,8 +57,8 @@ namespace HEIN
 		int activeIndex = 0;
 	};
 
-	// Multi-channel loadout manager driving weapon sockets, timed Draw/Sheathe swaps,
-	// stance profile activation, consumable charges, spell overrides, and cooldowns for any actor.
+	// Multi-channel loadout manager driving spell overrides, stance profile activation,
+	// socket visuals, and cooldowns for any actor.
 	class EquipmentLoadoutComponent : public IComponent
 	{
 	private:
@@ -99,15 +84,11 @@ namespace HEIN
 		int m_swapFromIndex = -1;
 		int m_swapTargetIndex = -1;
 		bool m_swapSocketSwapped = false;
-		std::string m_visualActiveChannelKey = "RightHand";
+		std::string m_visualActiveChannelKey = "Spells";
 
-		// Brief HUD pulse timer when an activation fails (e.g., 0 flask charges).
+		// Brief HUD pulse timer when a cast/slot action fails (e.g., insufficient mana or cooldown).
 		std::string m_alertChannelKey;
 		float m_alertFlashTimer = 0.0f;
-
-		// Cached baseline guard flag for actors that do not configure hand weapon entries.
-		bool m_hasCapturedDefaultGuard = false;
-		bool m_defaultGuardCapability = false;
 
 		void RefreshCachedComponents();
 		void ApplyEntryVisualsImmediate(const LoadoutEntry* activeEntry);
@@ -133,7 +114,6 @@ namespace HEIN
 		void CycleChannel(const std::string& channelKey, int step = 1);
 		void ResetChannelToFirst(const std::string& channelKey);
 		void SelectChannelIndex(const std::string& channelKey, int index);
-		bool ActivateChannel(const std::string& channelKey);
 
 		LoadoutChannel* FindChannelMutable(const std::string& channelKey);
 		const LoadoutChannel* FindChannel(const std::string& channelKey) const;

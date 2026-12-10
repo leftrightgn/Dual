@@ -35,6 +35,12 @@ namespace HEIN
 
 		static void ReleaseVessel(
 			Actor* vessel,
+			ActorManager& actorManager,
+			bool allowFinishActiveAction = false
+		);
+
+		static void SettleReleasedVesselDormant(
+			Actor* vessel,
 			ActorManager& actorManager
 		);
 	};

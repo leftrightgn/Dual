@@ -96,6 +96,24 @@ void HEIN::EncounterTriggerComponent::Update(float deltaTime)
 	if (m_isPlayingCutscene)
 	{
 		m_encounterTimer += deltaTime;
+		// Play non-looping intro animations (e.g. boss roar) cleanly to the end of the clip, then crossfade once into Idle.
+		if (!m_loopIntroAnim && m_introAnimStarted && !m_introAnimFinished && !m_introAnimName.empty() && m_introAnimName != "Idle" && GetOwner())
+		{
+			if (auto* animator = GetOwner()->GetComponent<AnimatorComponent>())
+			{
+				const float introDur = animator->GetAnimationDuration(m_introAnimName);
+				const float clipTime = animator->GetCurrentAnimationTime();
+				const float finishThreshold = std::max(0.05f, introDur - 0.08f);
+				if (introDur > 0.05f && (clipTime >= finishThreshold || m_encounterTimer >= introDur + 0.10f))
+				{
+					m_introAnimFinished = true;
+					if (animator->HasAnimation("Idle"))
+					{
+						animator->CrossfadeAnimation("Idle", 0.22f, false);
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -141,6 +159,8 @@ void HEIN::EncounterTriggerComponent::StartEncounter(GameContext& gameContext)
 	m_hasTriggered = true;
 	m_isPlayingCutscene = true;
 	m_encounterTimer = 0.0f;
+	m_introAnimStarted = false;
+	m_introAnimFinished = false;
 
 	if (m_freezeOnTrigger)
 	{
@@ -190,6 +210,15 @@ void HEIN::EncounterTriggerComponent::StartEncounter(GameContext& gameContext)
 void HEIN::EncounterTriggerComponent::EndEncounter(GameContext& gameContext)
 {
 	m_isPlayingCutscene = false;
+
+	// Restore the player's locomotion driving immediately when control returns (boss wakes after wake delay).
+	if (m_freezeOnTrigger && gameContext.actorManager && gameContext.activeViewerActorID != 0)
+	{
+		if (auto* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID)))
+		{
+			UnfreezeActorFromCinematic(viewer, false, true);
+		}
+	}
 
 	// - Hold boss AI paused while camera transitions back behind the player
 	m_isWakingUp = true;
@@ -292,6 +321,8 @@ void HEIN::EncounterTriggerComponent::ResetEncounter()
 	m_isWakingUp = false;
 	m_wakeTimer = 0.0f;
 	m_encounterTimer = 0.0f;
+	m_introAnimStarted = false;
+	m_introAnimFinished = false;
 
 	if (m_enabled && m_freezeOnTrigger && GetOwner())
 	{
@@ -311,7 +342,8 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 	Actor* actor,
 	bool pauseAI,
 	const std::string& introAnim,
-	const std::string& btNodeLabel
+	const std::string& btNodeLabel,
+	bool loopIntroAnim
 )
 {
 	if (!actor) return;
@@ -358,6 +390,8 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 		if (combat->GetCurrentStateName() != "Idle")
 		{
 			combat->ChangeState("Idle", 0.1f);
+			// Apply immediately so Idle::OnEnter never overwrites the one-shot intro clip on the next frame.
+			combat->ApplyPendingState();
 		}
 	}
 
@@ -368,7 +402,15 @@ void HEIN::EncounterTriggerComponent::FreezeActorForCinematic(
 			animator->SetLocomotionDriven(false);
 			if (animator->HasAnimation(introAnim))
 			{
-				animator->ChangeAnimation(introAnim);
+				// Use CrossfadeAnimation for both looping and one-shot clips so per-frame freezes never reset the inertializer.
+				if (loopIntroAnim)
+				{
+					animator->CrossfadeAnimation(introAnim, 0.14f, false);
+				}
+				else
+				{
+					animator->CrossfadeAnimation(introAnim, 0.10f, true);
+				}
 			}
 		}
 	}
@@ -476,10 +518,18 @@ void HEIN::EncounterTriggerComponent::DrawDebugTriggerVolume(
 
 void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameContext)
 {
-	// - Freeze local encounter actor AI and motion
+	// Trigger the intro animation only once at cutscene start; subsequent per-frame freezes keep motion locked without re-looping the intro clip.
 	if (GetOwner())
 	{
-		FreezeActorForCinematic(GetOwner(), true, m_introAnimName);
+		std::string animToApply = "";
+		bool loopFlag = true;
+		if (!m_introAnimStarted)
+		{
+			m_introAnimStarted = true;
+			animToApply = m_introAnimName;
+			loopFlag = m_loopIntroAnim || (m_introAnimName == "Idle");
+		}
+		FreezeActorForCinematic(GetOwner(), true, animToApply, "Cinematic (Paused)", loopFlag);
 		SetGameplayInvincibleState(GetOwner(), this, true);
 	}
 
@@ -488,18 +538,27 @@ void HEIN::EncounterTriggerComponent::FreezeEncounterActors(GameContext& gameCon
 	{
 		if (auto* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID)))
 		{
-			FreezeActorForCinematic(viewer, false, "Idle");
+			FreezeActorForCinematic(viewer, false, "Idle", "Cinematic (Paused)", true);
 		}
 	}
 }
 
-void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& /*gameContext*/)
+void HEIN::EncounterTriggerComponent::UnfreezeEncounterActors(GameContext& gameContext)
 {
 	// - Unpause local encounter actor AI
 	if (GetOwner())
 	{
 		UnfreezeActorFromCinematic(GetOwner(), true, true);
 		SetGameplayInvincibleState(GetOwner(), this, false);
+	}
+
+	// Restore viewer locomotion driving that FreezeEncounterActors disabled for the cutscene.
+	if (gameContext.actorManager && gameContext.activeViewerActorID != 0)
+	{
+		if (auto* viewer = gameContext.actorManager->GetActor(static_cast<ActorID>(gameContext.activeViewerActorID)))
+		{
+			UnfreezeActorFromCinematic(viewer, false, true);
+		}
 	}
 }
 
@@ -556,6 +615,7 @@ if (ImGui::InputText("Intro Anim Name", animBuffer, sizeof(animBuffer)))
 {
 	m_introAnimName = animBuffer;
 }
+ImGui::Checkbox("Loop Intro Anim", &m_loopIntroAnim);
 
 char bgmBuffer[64];
 strcpy_s(bgmBuffer, m_encounterBgmCue.c_str());
@@ -604,6 +664,7 @@ nlohmann::json HEIN::EncounterTriggerComponent::Serialize()
 	data["MaxDuration"] = m_maxDuration;
 	data["CinematicTrackName"] = m_cinematicTrackName;
 	data["IntroAnimName"] = m_introAnimName;
+	data["LoopIntroAnim"] = m_loopIntroAnim;
 	data["EncounterBgmCue"] = m_encounterBgmCue;
 	data["EnableLockOnOnEnd"] = m_enableLockOnOnEnd;
 	data["EnableProximityLockOn"] = m_enableProximityLockOn;
@@ -642,6 +703,9 @@ void HEIN::EncounterTriggerComponent::Deserialize(const nlohmann::json& data)
 
 	if (data.contains("IntroAnimName") && data["IntroAnimName"].is_string())
 		m_introAnimName = data["IntroAnimName"].get<std::string>();
+
+	if (data.contains("LoopIntroAnim") && data["LoopIntroAnim"].is_boolean())
+		m_loopIntroAnim = data["LoopIntroAnim"].get<bool>();
 
 	if (data.contains("EncounterBgmCue") && data["EncounterBgmCue"].is_string())
 		m_encounterBgmCue = data["EncounterBgmCue"].get<std::string>();

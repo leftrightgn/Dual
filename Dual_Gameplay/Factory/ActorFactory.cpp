@@ -26,6 +26,10 @@
 #include "Components/EncounterTriggerComponent.h"
 #include "Components/EquipmentLoadoutComponent.h"
 #include "Components/ActionSlotHUDComponent.h"
+#include "Components/ContextualHintComponent.h"
+#include "Components/ScenePortalComponent.h"
+#include "Components/InteractableSpawnerComponent.h"
+#include "Components/PhasedEncounterComponent.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -43,6 +47,7 @@
 #include "../../External/Engine/Components/DamageDealerComponent.h"
 #include "../../External/Engine/Components/FactionComponent.h"
 #include "../../External/Engine/Components/GaugeComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/ProceduralAnimationComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
@@ -53,12 +58,27 @@
 #include "../../External/Engine/Factory/ComponentFactory.h"
 #include "../../External/Engine/Message/Message.h"
 #include "../../External/Engine/Message/Messenger.h"
+#include "../../External/Engine/Assets/AssetRegistry.h"
+#include <filesystem>
 #include <utility>
 
 namespace HEIN
 {
 HEIN::ActorID HEIN::ActorFactory::CreateStage(ActorManager& actorManager, GameContext& gameContext)
 {
+    // Prefer an authored StageFloor prefab when present in the Content Browser.
+    const std::string stagePrefab = "Resources/Prefabs/StageFloor.prefab.json";
+    std::error_code ec;
+    const std::string resolvedPrefab = AssetRegistry::ResolvePath(stagePrefab);
+    if (!resolvedPrefab.empty() && std::filesystem::exists(resolvedPrefab, ec))
+    {
+        const AssetRef prefabRef{ INVALID_ASSET_ID, stagePrefab };
+        if (Actor* spawned = actorManager.InstantiatePrefab(prefabRef, gameContext))
+        {
+            return spawned->GetID();
+        }
+    }
+
     // STAGE ROOT
     HEIN::Actor* stageRoot = actorManager.CreateActor(L"StageRoot");
     HEIN::TransformComponent* rootTran = stageRoot->AddComponent<HEIN::TransformComponent>();
@@ -70,7 +90,11 @@ HEIN::ActorID HEIN::ActorFactory::CreateStage(ActorManager& actorManager, GameCo
     floorActor->AddComponent<HEIN::TransformComponent>();
 
     HEIN::StaticModelComponent* floorModel = floorActor->AddComponent<HEIN::StaticModelComponent>();
-    floorModel->Initialize(gameContext, L"Resources/Models/stage/floor1.sdkmesh", L"Resources/Models/stage");
+    floorModel->Initialize(
+        gameContext,
+        AssetRegistry::ResolvePathW(L"Resources/Models/stage/floor1.sdkmesh").c_str(),
+        AssetRegistry::ResolvePathW(L"Resources/Models/stage").c_str()
+    );
     floorModel->m_castShadows = false;
     HEIN::MeshColliderComponent* floorPhysics = floorActor->AddComponent<HEIN::MeshColliderComponent>();
     floorPhysics->LoadFromObj(L"Resources/Models/stage/floor1.obj");
@@ -120,6 +144,10 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<EncounterTriggerComponent>("EncounterTriggerComponent");
     ComponentFactory::RegisterComponent<EquipmentLoadoutComponent>("EquipmentLoadoutComponent");
     ComponentFactory::RegisterComponent<ActionSlotHUDComponent>("ActionSlotHUDComponent");
+    ComponentFactory::RegisterComponent<ContextualHintComponent>("ContextualHintComponent");
+    ComponentFactory::RegisterComponent<ScenePortalComponent>("ScenePortalComponent");
+    ComponentFactory::RegisterComponent<InteractableSpawnerComponent>("InteractableSpawnerComponent");
+    ComponentFactory::RegisterComponent<PhasedEncounterComponent>("PhasedEncounterComponent");
     ComponentFactory::RegisterAlias("QuickSlotHUDComponent", "ActionSlotHUDComponent");
     ComponentFactory::RegisterAlias("SpellSlotHUDComponent", "ActionSlotHUDComponent");
 
@@ -130,6 +158,41 @@ void HEIN::ActorFactory::RegisterGameComponents()
     FactionComponent::SetChannelName(1, "Enemy / Boss");
     FactionComponent::SetChannelName(2, "Faction C / Rival");
     FactionComponent::SetChannelName(3, "Neutral / Prop");
+
+    // Register zero-dependency data bindings for unified UIComponent gauges.
+    UIBindingRegistry::RegisterRangeProvider("Health", [](Actor* target, float& outCurrent, float& outMax) -> bool
+    {
+        if (!target) return false;
+        if (const auto* health = target->GetComponent<HealthComponent>())
+        {
+            outCurrent = std::max(0.0f, health->GetCurrentHealth());
+            outMax = std::max(1.0f, health->GetMaxHealth());
+            return true;
+        }
+        return false;
+    });
+    UIBindingRegistry::RegisterRangeProvider("Stamina", [](Actor* target, float& outCurrent, float& outMax) -> bool
+    {
+        if (!target) return false;
+        if (const auto* bb = target->GetComponent<CombatBlackBoard>())
+        {
+            outCurrent = std::max(0.0f, bb->currentStamina);
+            outMax = std::max(1.0f, bb->maxStamina);
+            return true;
+        }
+        return false;
+    });
+    UIBindingRegistry::RegisterRangeProvider("Mana", [](Actor* target, float& outCurrent, float& outMax) -> bool
+    {
+        if (!target) return false;
+        if (const auto* bb = target->GetComponent<CombatBlackBoard>())
+        {
+            outCurrent = std::max(0.0f, bb->currentMana);
+            outMax = std::max(1.0f, bb->maxMana);
+            return true;
+        }
+        return false;
+    });
 
     // UI pulls Stamina and Mana directly from unified CombatBlackBoard
     GaugeComponent::SetExternalSyncHandler([](Actor* target, GaugeType type, float& outCurrent, float& outMax) -> bool {
@@ -214,25 +277,80 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
         enemyActor->AddComponent<HEIN::ProceduralAnimationComponent>(actorManager);
     }
 
+    HEIN::BehaviourTreeComponent* btComp = enemyActor->GetComponent<HEIN::BehaviourTreeComponent>();
+    if (!btComp)
+    {
+        btComp = enemyActor->AddComponent<HEIN::BehaviourTreeComponent>();
+    }
+    const EnemyAIProfile aiProfile = btComp->GetAIProfile();
+
     std::unique_ptr<HEIN::BTSelector> aiBrain = std::make_unique<HEIN::BTSelector>();
 
-    // ---------------------------------------------------------
-    // LEASHING SEQUENCE (Out of Bound Safety)
-    // ---------------------------------------------------------
+    // Leashing sequence keeps any enemy or sparring partner tethered inside its configured aggro radius.
     std::unique_ptr<HEIN::BTSequence> leashSequence = std::make_unique<HEIN::BTSequence>();
-    leashSequence->AddChild(std::make_unique<HEIN::BTCheckTetherNode>(60.0f));
-    leashSequence->AddChild(std::make_unique<HEIN::BTReturnToSpawnNode>(25.0f));
+    leashSequence->AddChild(std::make_unique<HEIN::BTCheckTetherNode>(btComp->m_aggroRange));
+    leashSequence->AddChild(std::make_unique<HEIN::BTReturnToSpawnNode>(28.0f));
     aiBrain->AddChild(std::move(leashSequence));
 
-    // ---------------------------------------------------------
-    // REACTIVE COUNTER-PLAY
-    // ---------------------------------------------------------
-    // If the player starts swinging in close quarters, the boss dodge (halved cooldown)
-    std::unique_ptr<HEIN::BTSequence> reactiveDodge = std::make_unique<HEIN::BTSequence>();
-    reactiveDodge->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, 20.0f));
-    reactiveDodge->AddChild(std::make_unique<HEIN::BTCheckTargetStance>(true));  // is targetAttacking
-    reactiveDodge->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::ReactiveDodgeCooldown, std::make_unique<HEIN::BTDodgeNode>(GameConstants::BossAI::DodgeActionDuration)));
-    aiBrain->AddChild(std::move(reactiveDodge));
+    if (aiProfile == EnemyAIProfile::BeginnerDummy)
+    {
+        // Slow, heavily telegraphed beginner sparring opponent with wide recovery pauses so new players read timings easily.
+        std::unique_ptr<HEIN::BTSequence> dummySwing = std::make_unique<HEIN::BTSequence>();
+        dummySwing->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, maxAtkRange));
+        dummySwing->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
+        dummySwing->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(2.85f, std::make_unique<HEIN::BTAttackNode>(1.85f, maxAtkRange, false, 2.65f)));
+        aiBrain->AddChild(std::move(dummySwing));
+
+        std::unique_ptr<HEIN::BTSequence> dummyStrafe = std::make_unique<HEIN::BTSequence>();
+        dummyStrafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, preferredRange + 10.0f));
+        dummyStrafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(16.0f, preferredRange + 2.0f, 1.35f, true));
+        aiBrain->AddChild(std::move(dummyStrafe));
+
+        aiBrain->AddChild(std::make_unique<HEIN::BTChaseNode>(preferredRange + 4.0f, 30.0f, true));
+        aiBrain->AddChild(std::make_unique<HEIN::BTIdleNode>());
+        btComp->Initialize(std::move(aiBrain), actorManager, targetID);
+        return;
+    }
+
+    if (aiProfile == EnemyAIProfile::TelegraphedSparring)
+    {
+        // Rhythmic, telegraphed swings with generous recovery gaps for practicing Block, Perfect Parry, and Guard Counter.
+        std::unique_ptr<HEIN::BTSequence> sparSwing = std::make_unique<HEIN::BTSequence>();
+        sparSwing->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, maxAtkRange));
+        sparSwing->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
+        sparSwing->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(2.15f, std::make_unique<HEIN::BTAttackNode>(1.7f, maxAtkRange, false, 2.05f)));
+        aiBrain->AddChild(std::move(sparSwing));
+
+        std::unique_ptr<HEIN::BTSequence> sparStrafe = std::make_unique<HEIN::BTSequence>();
+        sparStrafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, preferredRange + 8.0f));
+        sparStrafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(21.0f, preferredRange, 1.10f, true));
+        aiBrain->AddChild(std::move(sparStrafe));
+
+        aiBrain->AddChild(std::make_unique<HEIN::BTChaseNode>(preferredRange, 38.0f, true));
+        aiBrain->AddChild(std::make_unique<HEIN::BTIdleNode>());
+        btComp->Initialize(std::move(aiBrain), actorManager, targetID);
+        return;
+    }
+
+    if (aiProfile == EnemyAIProfile::ThreatLaneSentry)
+    {
+        // Bounded lane guardian that steps and swings steadily to create clear Red-Tether and Near-Miss opportunities.
+        std::unique_ptr<HEIN::BTSequence> laneSwing = std::make_unique<HEIN::BTSequence>();
+        laneSwing->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, maxAtkRange * 1.15f));
+        laneSwing->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
+        laneSwing->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(1.80f, std::make_unique<HEIN::BTAttackNode>(1.75f, maxAtkRange * 1.15f, false, 1.65f)));
+        aiBrain->AddChild(std::move(laneSwing));
+
+        std::unique_ptr<HEIN::BTSequence> laneStrafe = std::make_unique<HEIN::BTSequence>();
+        laneStrafe->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, strafeRange));
+        laneStrafe->AddChild(std::make_unique<HEIN::BTStrafeNode>(28.0f, preferredRange, 1.25f, true));
+        aiBrain->AddChild(std::move(laneStrafe));
+
+        aiBrain->AddChild(std::make_unique<HEIN::BTChaseNode>(preferredRange, 44.0f, true));
+        aiBrain->AddChild(std::make_unique<HEIN::BTIdleNode>());
+        btComp->Initialize(std::move(aiBrain), actorManager, targetID);
+        return;
+    }
 
     // ---------------------------------------------------------
     // Enraged Berserker (Health <= 50%)
@@ -241,6 +359,14 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
     phase2Branch->AddChild(std::make_unique<HEIN::BTCheckHealth>(0.0f, GameConstants::BossAI::Phase2HealthThreshold));
 
     std::unique_ptr<HEIN::BTSelector> phase2Combat = std::make_unique<HEIN::BTSelector>();
+
+    // Phase 2 occasional disengage dodge gated on pacing cooldown so it never input-reads frame 1 of player swings
+    std::unique_ptr<HEIN::BTSequence> reactiveDodge = std::make_unique<HEIN::BTSequence>();
+    reactiveDodge->AddChild(std::make_unique<HEIN::BTCheckDistance>(0.0f, 18.0f));
+    reactiveDodge->AddChild(std::make_unique<HEIN::BTCheckTargetStance>(true));
+    reactiveDodge->AddChild(std::make_unique<HEIN::BTCheckActionCooldown>());
+    reactiveDodge->AddChild(std::make_unique<HEIN::BTCooldownDecorator>(GameConstants::BossAI::ReactiveDodgeCooldown, std::make_unique<HEIN::BTDodgeNode>(GameConstants::BossAI::DodgeActionDuration)));
+    phase2Combat->AddChild(std::move(reactiveDodge));
 
     // Shield-Crush Heavy Attack (If player is blocking in close range)
     std::unique_ptr<HEIN::BTSequence> p2GuardBreak = std::make_unique<HEIN::BTSequence>();
@@ -323,11 +449,6 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
     // =========================================================================
     aiBrain->AddChild(std::make_unique<HEIN::BTIdleNode>());
 
-    HEIN::BehaviourTreeComponent* btComp = enemyActor->GetComponent<HEIN::BehaviourTreeComponent>();
-    if (!btComp)
-    {
-        btComp = enemyActor->AddComponent<HEIN::BehaviourTreeComponent>();
-    }
     btComp->Initialize(std::move(aiBrain), actorManager, targetID);
 }
 
@@ -354,10 +475,11 @@ void HEIN::ActorFactory::PossessVessel(
     faction->SetLockedOn(false);
     faction->SetTargetID(HEIN::INVALID_ACTOR_ID);
 
-    // Stand upright
+    // Preserve natural facing yaw on entry (PossessionSystem aligns toward locked-on hostile when active).
     if (auto* transform = vessel->GetComponent<HEIN::TransformComponent>())
     {
-        transform->SetRotationEuler(DirectX::SimpleMath::Vector3(0.0f, 0.0f, 0.0f));
+        const DirectX::SimpleMath::Vector3 euler = transform->GetRotationEuler();
+        transform->SetRotationEuler(DirectX::SimpleMath::Vector3(0.0f, euler.y, 0.0f));
     }
 
     // Make mortal: preserve vessel's own current health, only restore if dead
@@ -416,6 +538,7 @@ void HEIN::ActorFactory::PossessVessel(
             bb->useStamina = true;
         }
         bb->isBlockBroken = false;
+        bb->isSprintExhausted = false;
         bb->currentStamina = bb->maxStamina;
         bb->currentMana = bb->maxMana;
 
@@ -424,9 +547,18 @@ void HEIN::ActorFactory::PossessVessel(
             vessel->AddComponent<HEIN::ProjectileEmitterComponent>(&actorManager);
         }
     }
-    if (!vessel->GetComponent<HEIN::CharacterMovementComponent>())
+    auto* cm = vessel->GetComponent<HEIN::CharacterMovementComponent>();
+    if (!cm)
     {
-        vessel->AddComponent<HEIN::CharacterMovementComponent>();
+        cm = vessel->AddComponent<HEIN::CharacterMovementComponent>();
+    }
+    if (cm)
+    {
+        cm->SetMovementEnabled(true);
+    }
+    if (auto* sm = vessel->GetComponent<HEIN::CombatStateMachineComponent>())
+    {
+        sm->SetSimulationEnabled(true);
     }
 
     // Ensure vessel has a SoundComponent configured for combat SFX and reactive impact cues
@@ -502,9 +634,74 @@ void HEIN::ActorFactory::PossessVessel(
     }
 
     vessel->Start();
+    actorManager.InvalidateComponentCache();
 }
 
 void HEIN::ActorFactory::ReleaseVessel(
+    Actor* vessel,
+    ActorManager& actorManager,
+    bool allowFinishActiveAction
+)
+{
+    if (!vessel) return;
+
+    if (auto* input = vessel->GetComponent<HEIN::PlayerInputComponent>())
+    {
+        input->SetInputEnabled(false);
+    }
+
+    if (auto* gauge = vessel->GetComponent<HEIN::GaugeComponent>())
+    {
+        gauge->SetVisible(false);
+    }
+
+    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
+    {
+        actionHud->SetVisible(false);
+    }
+
+    if (auto* bb = vessel->GetComponent<HEIN::CombatBlackBoard>())
+    {
+        bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->lookIntent = DirectX::SimpleMath::Vector3::Zero;
+        bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+        bb->isJumping = false;
+        bb->isSprinting = false;
+    }
+
+    if (auto* possessable = vessel->GetComponent<HEIN::PossessableComponent>())
+    {
+        possessable->SetOccupied(false);
+    }
+
+    auto* sm = vessel->GetComponent<HEIN::CombatStateMachineComponent>();
+    const bool keepActionLingering = allowFinishActiveAction && sm != nullptr && sm->IsAttacking();
+    if (keepActionLingering)
+    {
+        // Let the vacated vessel finish its active attack/spell while briefly holding aggro as a bait shell.
+        if (auto* health = vessel->GetComponent<HEIN::HealthComponent>())
+        {
+            health->SetGameplayInvincible(true);
+        }
+        if (auto* cm = vessel->GetComponent<HEIN::CharacterMovementComponent>())
+        {
+            cm->ClearImpulse();
+            cm->SetMovementEnabled(false);
+        }
+        if (auto* rb = vessel->GetComponent<HEIN::RigidBodyComponent>())
+        {
+            rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+            rb->SetKinematic(true);
+        }
+        actorManager.InvalidateComponentCache();
+        return;
+    }
+
+    SettleReleasedVesselDormant(vessel, actorManager);
+}
+
+void HEIN::ActorFactory::SettleReleasedVesselDormant(
     Actor* vessel,
     ActorManager& actorManager
 )
@@ -522,26 +719,14 @@ void HEIN::ActorFactory::ReleaseVessel(
         {
             faction->SetTargetable(false);
         }
-    }
-
-    if (auto* input = vessel->GetComponent<HEIN::PlayerInputComponent>())
-    {
-        input->SetInputEnabled(false);
+        faction->SetAutoAcquire(false);
+        faction->SetLockedOn(false);
+        faction->SetTargetID(HEIN::INVALID_ACTOR_ID);
     }
 
     if (auto* health = vessel->GetComponent<HEIN::HealthComponent>())
     {
         health->SetGameplayInvincible(true);
-    }
-
-    if (auto* gauge = vessel->GetComponent<HEIN::GaugeComponent>())
-    {
-        gauge->SetVisible(false);
-    }
-
-    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
-    {
-        actionHud->SetVisible(false);
     }
 
     if (auto* procAnim = vessel->GetComponent<HEIN::ProceduralAnimationComponent>())
@@ -551,20 +736,7 @@ void HEIN::ActorFactory::ReleaseVessel(
 
     if (auto* bb = vessel->GetComponent<HEIN::CombatBlackBoard>())
     {
-        bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-        bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-        bb->lookIntent = DirectX::SimpleMath::Vector3::Zero;
-        bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
         bb->isAttacking = false;
-        bb->isJumping = false;
-        bb->isSprinting = false;
-    }
-
-    if (auto* faction = vessel->GetComponent<HEIN::FactionComponent>())
-    {
-        faction->SetAutoAcquire(false);
-        faction->SetLockedOn(false);
-        faction->SetTargetID(HEIN::INVALID_ACTOR_ID);
     }
 
     if (auto* rb = vessel->GetComponent<HEIN::RigidBodyComponent>())
@@ -576,15 +748,21 @@ void HEIN::ActorFactory::ReleaseVessel(
     if (auto* cm = vessel->GetComponent<HEIN::CharacterMovementComponent>())
     {
         cm->ClearImpulse();
+        cm->SetMovementEnabled(false);
     }
 
     if (auto* sm = vessel->GetComponent<HEIN::CombatStateMachineComponent>())
     {
         sm->ChangeState("Idle", 0.1f);
         sm->ApplyPendingState();
+        sm->SetSimulationEnabled(false);
     }
 
-    if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
+    if (auto* possessable = vessel->GetComponent<HEIN::PossessableComponent>())
+    {
+        possessable->ApplyDormantAnimation(0.15f);
+    }
+    else if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
     {
         animator->ChangeAnimation("Idle");
     }
@@ -598,11 +776,6 @@ void HEIN::ActorFactory::ReleaseVessel(
                 damageDealer->SetActive(false);
             }
         }
-    }
-
-    if (auto* possessable = vessel->GetComponent<HEIN::PossessableComponent>())
-    {
-        possessable->SetOccupied(false);
     }
 
     actorManager.InvalidateComponentCache();

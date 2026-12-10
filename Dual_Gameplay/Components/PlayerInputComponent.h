@@ -45,11 +45,9 @@ namespace HEIN
 		/// @brief Component-driven input enable gate (disabling replaces hardcoded ActorType gating).
 		bool m_inputEnabled = true;
 
-		// Per-instance hold timers for tap-to-cycle / hold-to-reset action slots.
+		// Per-instance hold timer for tap-to-cycle / hold-to-reset spell slots.
 		float m_cycleUpHoldTimer = 0.0f;
 		bool m_cycleUpResetFired = false;
-		float m_cycleDownHoldTimer = 0.0f;
-		bool m_cycleDownResetFired = false;
 
 	public:
 		void SetInputEnabled(bool enabled) noexcept { m_inputEnabled = enabled; }

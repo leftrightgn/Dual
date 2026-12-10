@@ -20,6 +20,9 @@ namespace HEIN
 
 		std::string m_cinematicTrackName = "Boss_Intro";
 		std::string m_introAnimName = "Idle";
+		bool m_loopIntroAnim = false;
+		bool m_introAnimStarted = false;
+		bool m_introAnimFinished = false;
 		std::string m_encounterBgmCue = "BGM_Arena";
 
 		bool m_enableLockOnOnEnd = false;
@@ -65,7 +68,8 @@ namespace HEIN
 			Actor* actor,
 			bool pauseAI = false,
 			const std::string& introAnim = "Idle",
-			const std::string& btNodeLabel = "Cinematic (Paused)"
+			const std::string& btNodeLabel = "Cinematic (Paused)",
+			bool loopIntroAnim = true
 		);
 		static void UnfreezeActorFromCinematic(
 			Actor* actor,

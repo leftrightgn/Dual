@@ -6,7 +6,6 @@
 #include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/HealthComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
-#include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #if HEIN_WITH_EDITOR
@@ -66,11 +65,6 @@ namespace HEIN
 		entry.equippedSocketName = j.value("EquippedSocketName", std::string("WeaponSocket"));
 		entry.holsterSocketName = j.value("HolsterSocketName", std::string("HolsterSocket"));
 		entry.hideWhenUnequipped = j.value("HideWhenUnequipped", false);
-		entry.grantsGuardCapability = j.value("GrantsGuardCapability", false);
-		entry.consumableType = static_cast<LoadoutConsumableType>(std::clamp(j.value("ConsumableType", 0), 0, 4));
-		entry.restoreAmount = std::max(0.0f, j.value("RestoreAmount", 45.0f));
-		entry.maxCharges = std::max(0, j.value("MaxCharges", 0));
-		entry.currentCharges = std::clamp(j.value("CurrentCharges", entry.maxCharges), 0, std::max(entry.maxCharges, j.value("CurrentCharges", entry.maxCharges)));
 		entry.manaCost = std::max(0.0f, j.value("ManaCost", 0.0f));
 		entry.cooldownDuration = std::max(0.0f, j.value("CooldownDuration", 0.0f));
 		entry.cooldownRemaining = 0.0f;
@@ -106,11 +100,6 @@ namespace HEIN
 		j["EquippedSocketName"] = entry.equippedSocketName;
 		j["HolsterSocketName"] = entry.holsterSocketName;
 		j["HideWhenUnequipped"] = entry.hideWhenUnequipped;
-		j["GrantsGuardCapability"] = entry.grantsGuardCapability;
-		j["ConsumableType"] = static_cast<int>(entry.consumableType);
-		j["RestoreAmount"] = entry.restoreAmount;
-		j["MaxCharges"] = entry.maxCharges;
-		j["CurrentCharges"] = entry.currentCharges;
 		j["ManaCost"] = entry.manaCost;
 		j["CooldownDuration"] = entry.cooldownDuration;
 		j["AccentColor"] = { entry.accentColor.x, entry.accentColor.y, entry.accentColor.z, entry.accentColor.w };
@@ -130,11 +119,6 @@ namespace HEIN
 		if (!m_animator) m_animator = m_owner->GetComponent<AnimatorComponent>();
 		if (!m_stateMachine) m_stateMachine = m_owner->GetComponent<CombatStateMachineComponent>();
 		if (!m_health) m_health = m_owner->GetComponent<HealthComponent>();
-		if (m_blackboard && !m_hasCapturedDefaultGuard)
-		{
-			m_hasCapturedDefaultGuard = true;
-			m_defaultGuardCapability = m_blackboard->hasGuardCapability;
-		}
 	}
 
 	void EquipmentLoadoutComponent::Start()
@@ -243,15 +227,11 @@ namespace HEIN
 	{
 		RefreshCachedComponents();
 
-		// Synchronize child socket state across hand channels without leaving non-selected props stuck in hand.
-		const LoadoutEntry* rightActive = GetActiveEntry("RightHand");
-		const LoadoutEntry* leftActive = GetActiveEntry("LeftHand");
-
-		auto SyncChannelProps = [&](const std::string& key, const LoadoutEntry* selected)
+		// Synchronize attached child props for every configured channel generically.
+		for (const auto& ch : m_channels)
 		{
-			const LoadoutChannel* ch = FindChannel(key);
-			if (!ch) return;
-			for (const auto& candidate : ch->entries)
+			const LoadoutEntry* selected = GetActiveEntry(ch.key);
+			for (const auto& candidate : ch.entries)
 			{
 				if (candidate.attachedChildTag.empty()) continue;
 				const bool isSelectedTag = (selected != nullptr &&
@@ -266,33 +246,12 @@ namespace HEIN
 			{
 				UpdateChildAttachment(*selected, true);
 			}
-		};
+		}
 
-		SyncChannelProps("RightHand", rightActive);
-		SyncChannelProps("LeftHand", leftActive);
-
-		const LoadoutEntry* visualEntry = activeEntry ? activeEntry : (rightActive ? rightActive : leftActive);
+		const LoadoutEntry* visualEntry = activeEntry ? activeEntry : GetActiveEntry(m_visualActiveChannelKey);
 		if (m_animator)
 		{
 			m_animator->SetAnimPrefix(visualEntry ? visualEntry->animPrefix : "");
-		}
-
-		// Only drive guard capability dynamically when at least one hand channel is configured.
-		const LoadoutChannel* rightCh = FindChannel("RightHand");
-		const LoadoutChannel* leftCh = FindChannel("LeftHand");
-		const bool hasHandChannels = (rightCh && !rightCh->entries.empty()) || (leftCh && !leftCh->entries.empty());
-		if (m_blackboard)
-		{
-			if (hasHandChannels)
-			{
-				m_blackboard->hasGuardCapability =
-					(rightActive && rightActive->grantsGuardCapability) ||
-					(leftActive && leftActive->grantsGuardCapability);
-			}
-			else if (m_hasCapturedDefaultGuard)
-			{
-				m_blackboard->hasGuardCapability = m_defaultGuardCapability;
-			}
 		}
 
 		SyncStanceDriver();
@@ -378,8 +337,10 @@ namespace HEIN
 		if (!m_animator) return;
 
 		const LoadoutEntry* activeEntry = GetActiveEntry(m_visualActiveChannelKey);
-		if (!activeEntry) activeEntry = GetActiveEntry("RightHand");
-		if (!activeEntry) activeEntry = GetActiveEntry("LeftHand");
+		if (!activeEntry && !m_channels.empty())
+		{
+			activeEntry = GetActiveEntry(m_channels.front().key);
+		}
 
 		if (!activeEntry || activeEntry->stanceProfileId.empty())
 		{
@@ -631,92 +592,6 @@ namespace HEIN
 		SelectChannelIndex(channelKey, 0);
 	}
 
-	bool EquipmentLoadoutComponent::ActivateChannel(const std::string& channelKey)
-	{
-		RefreshCachedComponents();
-		LoadoutChannel* ch = FindChannelMutable(channelKey);
-		if (!ch || ch->entries.empty()) return false;
-
-		const int idx = std::clamp(ch->activeIndex, 0, static_cast<int>(ch->entries.size()) - 1);
-		LoadoutEntry& entry = ch->entries[idx];
-
-		if (entry.cooldownRemaining > 0.001f)
-		{
-			TriggerAlertFlash(channelKey);
-			return false;
-		}
-		if (entry.maxCharges > 0 && entry.currentCharges <= 0)
-		{
-			TriggerAlertFlash(channelKey);
-			return false;
-		}
-
-		bool activated = false;
-		switch (entry.consumableType)
-		{
-		case LoadoutConsumableType::HealHP:
-			if (m_health && !m_health->isDead())
-			{
-				const float nextHp = std::min(m_health->GetMaxHealth(), m_health->GetCurrentHealth() + entry.restoreAmount);
-				m_health->SetCurrentHealth(nextHp);
-				activated = true;
-			}
-			break;
-		case LoadoutConsumableType::RestoreMana:
-			if (m_blackboard)
-			{
-				m_blackboard->currentMana = std::min(m_blackboard->maxMana, m_blackboard->currentMana + entry.restoreAmount);
-				activated = true;
-			}
-			break;
-		case LoadoutConsumableType::RestoreStamina:
-			if (m_blackboard)
-			{
-				m_blackboard->currentStamina = std::min(m_blackboard->maxStamina, m_blackboard->currentStamina + entry.restoreAmount);
-				activated = true;
-			}
-			break;
-		case LoadoutConsumableType::TriggerCombatState:
-			if (m_stateMachine && !entry.targetStateName.empty())
-			{
-				if (entry.manaCost > 0.0f && m_blackboard && m_blackboard->useMana && !m_blackboard->HasAvailableMana(entry.manaCost))
-				{
-					TriggerAlertFlash(channelKey);
-					return false;
-				}
-				if (entry.manaCost > 0.0f && m_blackboard && m_blackboard->useMana)
-				{
-					m_blackboard->ConsumeMana(entry.manaCost);
-				}
-				m_stateMachine->ChangeState(entry.targetStateName, 0.15f);
-				activated = true;
-			}
-			break;
-		case LoadoutConsumableType::None:
-		default:
-			break;
-		}
-
-		if (!activated) return false;
-
-		if (entry.maxCharges > 0)
-		{
-			entry.currentCharges = std::max(0, entry.currentCharges - 1);
-		}
-		if (entry.cooldownDuration > 0.0f)
-		{
-			entry.cooldownRemaining = entry.cooldownDuration;
-		}
-		if (m_owner)
-		{
-			if (auto* soundComp = m_owner->GetComponent<SoundComponent>())
-			{
-				soundComp->PlayCueOrFallbackPath("Flask", AudioBus::CombatSFX, 0.85f);
-			}
-		}
-		return true;
-	}
-
 	bool EquipmentLoadoutComponent::ResolveAttackStateOverride(const std::string& eventName, std::string& inOutTargetState) const
 	{
 		if (eventName != "OnAttack" && eventName != "OnForwardAttack" && eventName != "OnBackAttack")
@@ -788,10 +663,6 @@ namespace HEIN
 			for (auto& entry : ch.entries)
 			{
 				entry.cooldownRemaining = 0.0f;
-				if (entry.maxCharges > 0)
-				{
-					entry.currentCharges = entry.maxCharges;
-				}
 			}
 		}
 		m_alertFlashTimer = 0.0f;
@@ -830,7 +701,7 @@ namespace HEIN
 		m_swapFromIndex = -1;
 		m_swapTargetIndex = -1;
 		m_swapSocketSwapped = false;
-		m_visualActiveChannelKey = data.value("VisualActiveChannelKey", std::string("RightHand"));
+		m_visualActiveChannelKey = data.value("VisualActiveChannelKey", std::string("Spells"));
 
 		if (data.contains("Channels") && data["Channels"].is_array())
 		{
@@ -977,17 +848,6 @@ namespace HEIN
 						EditStr("Equipped Socket", e.equippedSocketName);
 						EditStr("Holster Socket", e.holsterSocketName);
 						ImGui::Checkbox("Hide When Unequipped", &e.hideWhenUnequipped);
-						ImGui::Checkbox("Grants Guard", &e.grantsGuardCapability);
-
-						int cType = static_cast<int>(e.consumableType);
-						const char* cTypes[] = { "None", "HealHP", "RestoreMana", "RestoreStamina", "TriggerCombatState" };
-						if (ImGui::Combo("Consumable Type", &cType, cTypes, 5))
-						{
-							e.consumableType = static_cast<LoadoutConsumableType>(cType);
-						}
-						ImGui::DragFloat("Restore Amount", &e.restoreAmount, 1.0f, 0.0f, 999.0f);
-						ImGui::DragInt("Max Charges", &e.maxCharges, 1, 0, 99);
-						ImGui::DragInt("Current Charges", &e.currentCharges, 1, 0, 99);
 						ImGui::DragFloat("Mana Cost", &e.manaCost, 1.0f, 0.0f, 500.0f);
 						ImGui::DragFloat("Cooldown (s)", &e.cooldownDuration, 0.1f, 0.0f, 60.0f);
 						ImGui::ColorEdit4("Accent Color", &e.accentColor.x);
