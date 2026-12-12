@@ -36,6 +36,9 @@
     <Filter Include="Systems">
       <UniqueIdentifier>{d9e0f1a2-b3c4-5d6e-7f8a-9b0c1d2e3f4a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Common">
+      <UniqueIdentifier>{602c1b52-cafd-418a-976a-5de24a4b082c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -70,6 +73,21 @@
     </ClCompile>
     <ClCompile Include="Components\ActionSlotHUDComponent.cpp">
       <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\ContextualHintComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\InteractableSpawnerComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\PhasedEncounterComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\ScenePortalComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\PlayerProfile.cpp">
+      <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Components\GameFlowStateMachineComponent.cpp">
       <Filter>Components</Filter>
@@ -142,6 +160,9 @@
     <ClInclude Include="Scene\TitleScene\TitleScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Scene\TutorialScene\TutorialScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Factory\ActorFactory.h">
       <Filter>Factory</Filter>
     </ClInclude>
@@ -170,6 +191,18 @@
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\ActionSlotHUDComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\ContextualHintComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\InteractableSpawnerComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\PhasedEncounterComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\ScenePortalComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\GameFlowStateMachineComponent.h">
@@ -231,6 +264,15 @@
     </ClInclude>
     <ClInclude Include="Components\ProjectileEmitterComponent.h">
       <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Combat\CombatAudioHelper.h">
+      <Filter>Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\GameplayMessages.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\PlayerProfile.h">
+      <Filter>Common</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

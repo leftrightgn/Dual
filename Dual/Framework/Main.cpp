@@ -6,6 +6,7 @@
 #include "../../External/Engine/Framework/Game.h"
 #include "Factory/ActorFactory.h"
 #include "Scene/GameScene/GameScene.h"
+#include "Scene/TutorialScene/TutorialScene.h"
 #include "Scene/TitleScene/TitleScene.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui_impl_win32.h"
@@ -145,6 +146,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
             // Register game scenes. The Game class uses a string-based mapping to instantiate these scenes when requested.
             g_game->RegisterScene<HEIN::TitleScene>("TitleScene");
+            g_game->RegisterScene<HEIN::TutorialScene>("TutorialScene");
             g_game->RegisterScene<GameScene>("GameScene");
 
             // Load the initial scene
@@ -174,7 +176,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     {
         FILE* fp = nullptr;
         fopen_s(&fp, "crash_log.txt", "w");
-        if (fp) {
+        if (fp)
+        {
             fprintf(fp, "Crash: %s\n", e.what());
             fclose(fp);
         }

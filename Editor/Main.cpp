@@ -8,6 +8,7 @@
 #include "../External/Engine/ImGui/imgui_impl_win32.h"
 #include "Factory/ActorFactory.h"
 #include "Scene/GameScene/GameScene.h"
+#include "Scene/TutorialScene/TutorialScene.h"
 #include "Scene/TitleScene/TitleScene.h"
 
 using namespace DirectX;
@@ -137,6 +138,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
             // Register game scenes with scene manager
             g_game->RegisterScene<HEIN::TitleScene>("TitleScene");
+            g_game->RegisterScene<HEIN::TutorialScene>("TutorialScene");
             g_game->RegisterScene<GameScene>("GameScene");
 
             // Dedicated Level Editor opens directly into GameScene for world editing
