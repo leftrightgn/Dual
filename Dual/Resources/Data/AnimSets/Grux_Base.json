@@ -1,0 +1,98 @@
+{
+  "rigProfile": "UnrealMannequin",
+  "sourceSkeletonModel": "Resources/Models/grux/Grux.sdkmesh",
+  "animations": [
+    {
+      "Name": "Idle",
+      "Path": "Resources/Models/grux/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk",
+      "Path": "Resources/Models/grux/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Fwd",
+      "Path": "Resources/Models/grux/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Bwd",
+      "Path": "Resources/Models/grux/anims/Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Left",
+      "Path": "Resources/Models/grux/anims/Walk_Left.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Right",
+      "Path": "Resources/Models/grux/anims/Walk_Right.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Fwd",
+      "Path": "Resources/Models/grux/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Bwd",
+      "Path": "Resources/Models/grux/anims/Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Left",
+      "Path": "Resources/Models/grux/anims/Run_Left.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Right",
+      "Path": "Resources/Models/grux/anims/Run_Right.sdkmesh_anim"
+    },
+    {
+      "Name": "Jump",
+      "Path": "Resources/Models/grux/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "Name": "Fall",
+      "Path": "Resources/Models/grux/anims/Fall.sdkmesh_anim"
+    },
+    {
+      "Name": "Land",
+      "Path": "Resources/Models/grux/anims/Land.sdkmesh_anim"
+    },
+    {
+      "Name": "Combo1",
+      "Path": "Resources/Models/grux/anims/Combo1.sdkmesh_anim"
+    },
+    {
+      "Name": "Combo2",
+      "Path": "Resources/Models/grux/anims/Combo2.sdkmesh_anim"
+    },
+    {
+      "Name": "Combo3",
+      "Path": "Resources/Models/grux/anims/Combo3.sdkmesh_anim"
+    },
+    {
+      "Name": "HeavyAttack",
+      "Path": "Resources/Models/grux/anims/HeavyAttack.sdkmesh_anim"
+    },
+    {
+      "Name": "OneHand",
+      "Path": "Resources/Models/grux/anims/OneHand.sdkmesh_anim"
+    },
+    {
+      "Name": "Dodge",
+      "Path": "Resources/Models/grux/anims/Dodge.sdkmesh_anim"
+    },
+    {
+      "Name": "Stun",
+      "Path": "Resources/Models/grux/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "Name": "HitReact",
+      "Path": "Resources/Models/grux/anims/HitReact.sdkmesh_anim"
+    },
+    {
+      "Name": "Death",
+      "Path": "Resources/Models/grux/anims/Death.sdkmesh_anim"
+    },
+    {
+      "Name": "Intro",
+      "Path": "Resources/Models/grux/anims/Intro.sdkmesh_anim"
+    }
+  ]
+}

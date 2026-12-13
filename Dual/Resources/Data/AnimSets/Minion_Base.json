@@ -1,0 +1,70 @@
+{
+  "rigProfile": "UnrealMannequin",
+  "sourceSkeletonModel": "Resources/Models/minion/Minion_Dusk_Melee.sdkmesh",
+  "animations": [
+    {
+      "Name": "Idle",
+      "Path": "Resources/Models/minion/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk",
+      "Path": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Fwd",
+      "Path": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Bwd",
+      "Path": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Left",
+      "Path": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Right",
+      "Path": "Resources/Models/minion/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Fwd",
+      "Path": "Resources/Models/minion/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Bwd",
+      "Path": "Resources/Models/minion/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Left",
+      "Path": "Resources/Models/minion/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Right",
+      "Path": "Resources/Models/minion/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Combo1",
+      "Path": "Resources/Models/minion/anims/Combo1.sdkmesh_anim"
+    },
+    {
+      "Name": "Combo2",
+      "Path": "Resources/Models/minion/anims/Combo2.sdkmesh_anim"
+    },
+    {
+      "Name": "HeavyAttack",
+      "Path": "Resources/Models/minion/anims/HeavyAttack.sdkmesh_anim"
+    },
+    {
+      "Name": "HitReact",
+      "Path": "Resources/Models/minion/anims/HitReact.sdkmesh_anim"
+    },
+    {
+      "Name": "Stun",
+      "Path": "Resources/Models/minion/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "Name": "Death",
+      "Path": "Resources/Models/minion/anims/Death.sdkmesh_anim"
+    }
+  ]
+}

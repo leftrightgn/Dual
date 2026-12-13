@@ -1,0 +1,17 @@
+newmtl Mat_StatueStone
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.25 0.25 0.25
+Ns 32
+d 1
+illum 2
+map_Kd statue_stone.dds
+
+newmtl Mat_StatueGold
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.6 0.6 0.6
+Ns 128
+d 1
+illum 2
+map_Kd whitespace_gold.dds

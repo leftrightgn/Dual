@@ -195,6 +195,16 @@
                     "triggerEvent": "OnSprintRight",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -265,14 +275,14 @@
                     "windowStart": 1.05
                 },
                 "OnBlock": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.08,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Block",
                     "triggerEvent": "OnBlock",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowEnd": 1.35,
+                    "windowStart": 0.78
                 },
                 "OnDodge": {
                     "blendDuration": 0.10000000149011612,
@@ -343,24 +353,34 @@
             "strikeSpeedMultiplier": 1.149999976158142,
             "transitions": {
                 "OnAttack": {
-                    "blendDuration": 0.15000000596046448,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.12,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Slash1",
                     "triggerEvent": "OnAttack",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.55
+                },
+                "OnBlock": {
+                    "blendDuration": 0.08,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
+                    "requireHit": false,
+                    "targetState": "Block",
+                    "triggerEvent": "OnBlock",
+                    "windowEnd": 999.0,
+                    "windowStart": 0.52
                 },
                 "OnMove": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Fwd",
                     "triggerEvent": "OnMove",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnStop": {
                     "blendDuration": 0.20000000298023224,
@@ -373,104 +393,104 @@
                     "windowStart": 0.0
                 },
                 "OnStrafe": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Left",
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnMoveFwd": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Fwd",
                     "triggerEvent": "OnMoveFwd",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnMoveBwd": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Bwd",
                     "triggerEvent": "OnMoveBwd",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnMoveLeft": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Left",
                     "triggerEvent": "OnMoveLeft",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnMoveRight": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Walk_Right",
                     "triggerEvent": "OnMoveRight",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnSprint": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Run_Fwd",
                     "triggerEvent": "OnSprint",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnSprintFwd": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Run_Fwd",
                     "triggerEvent": "OnSprintFwd",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnSprintBwd": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Run_Bwd",
                     "triggerEvent": "OnSprintBwd",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnSprintLeft": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Run_Left",
                     "triggerEvent": "OnSprintLeft",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 },
                 "OnSprintRight": {
-                    "blendDuration": 0.2,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.16,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Run_Right",
                     "triggerEvent": "OnSprintRight",
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowStart": 0.58
                 }
             },
             "turnSpeed": 10.0,
@@ -686,6 +706,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -759,14 +789,14 @@
                     "windowStart": 0.55
                 },
                 "OnBlock": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.08,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Block",
                     "triggerEvent": "OnBlock",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowEnd": 1.0,
+                    "windowStart": 0.48
                 },
                 "OnDodge": {
                     "blendDuration": 0.10000000149011612,
@@ -857,14 +887,14 @@
                     "windowStart": 0.55
                 },
                 "OnBlock": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
+                    "blendDuration": 0.08,
+                    "canInterrupt": true,
+                    "hasExitTime": false,
                     "requireHit": false,
                     "targetState": "Block",
                     "triggerEvent": "OnBlock",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "windowEnd": 1.05,
+                    "windowStart": 0.48
                 },
                 "OnDodge": {
                     "blendDuration": 0.10000000149011612,
@@ -1082,181 +1112,52 @@
             "isLooping": false,
             "jumpHeight": 7.5,
             "lockMovementDirection": false,
-            "moveSpeed": 25.0,
+            "moveSpeed": 22.0,
             "name": "Jump",
             "secondaryAnimationName": "",
             "staminaCost": 10.0,
             "staminaDamage": 20.0,
             "staminaRegenDelay": -1.0,
-            "stateDuration": 0.75,
+            "stateDuration": 0.55,
             "strikeSpeedMultiplier": 1.149999976158142,
             "transitions": {
-                "Exit": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": false,
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnFall",
                     "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Idle",
-                    "triggerEvent": "",
+                    "windowStart": 0.0,
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnAttack": {
-                    "blendDuration": 0.20000000298023224,
                     "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Slash1",
-                    "triggerEvent": "OnAttack",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "requireHit": false
                 },
-                "OnBlock": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Block",
-                    "triggerEvent": "OnBlock",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnDodge": {
-                    "blendDuration": 0.20000000298023224,
-                    "canInterrupt": true,
+                "OnLand": {
+                    "targetState": "Land",
+                    "blendDuration": 0.08,
+                    "triggerEvent": "OnLand",
                     "hasExitTime": false,
-                    "requireHit": false,
-                    "targetState": "Dodge",
-                    "triggerEvent": "OnDodge",
+                    "windowStart": 0.12,
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "canInterrupt": true,
+                    "requireHit": false
                 },
-                "OnMove": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
+                "Exit": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "",
                     "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Fwd",
-                    "triggerEvent": "OnMove",
+                    "windowStart": 0.0,
                     "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnStop": {
-                    "blendDuration": 0.20000000298023224,
                     "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Idle",
-                    "triggerEvent": "OnStop",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnMoveFwd": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Fwd",
-                    "triggerEvent": "OnMoveFwd",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnMoveBwd": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Bwd",
-                    "triggerEvent": "OnMoveBwd",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnMoveLeft": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Left",
-                    "triggerEvent": "OnMoveLeft",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnMoveRight": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Right",
-                    "triggerEvent": "OnMoveRight",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnSprint": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Run_Fwd",
-                    "triggerEvent": "OnSprint",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnSprintFwd": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Run_Fwd",
-                    "triggerEvent": "OnSprintFwd",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnSprintBwd": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Run_Bwd",
-                    "triggerEvent": "OnSprintBwd",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnSprintLeft": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Run_Left",
-                    "triggerEvent": "OnSprintLeft",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnSprintRight": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Run_Right",
-                    "triggerEvent": "OnSprintRight",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
-                },
-                "OnStrafe": {
-                    "blendDuration": 0.18,
-                    "canInterrupt": false,
-                    "hasExitTime": true,
-                    "requireHit": false,
-                    "targetState": "Walk_Left",
-                    "triggerEvent": "OnStrafe",
-                    "windowEnd": 999.0,
-                    "windowStart": 0.0
+                    "requireHit": false
                 }
             },
             "turnSpeed": 10.0,
             "type": "DataDriven",
             "windupPauseDuration": 0.0,
             "windupPauseStart": 0.1599999964237213,
-            "windupTimeScale": 0.0
+            "windupTimeScale": 0.0,
+            "keepStanceInAction": false
         },
         {
             "animationName": "GuardCounter",
@@ -1691,6 +1592,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -1906,6 +1817,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -2121,6 +2042,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -2336,6 +2267,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -2551,6 +2492,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -2766,6 +2717,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -2981,6 +2942,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -3196,6 +3167,16 @@
                     "triggerEvent": "OnStrafe",
                     "windowEnd": 999.0,
                     "windowStart": 0.0
+                },
+                "OnFall": {
+                    "targetState": "Fall",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "OnFall",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
                 }
             },
             "turnSpeed": 12.0,
@@ -3206,6 +3187,222 @@
             "useLocomotionBase": false,
             "overlayLoops": true,
             "overlaySplitBone": "Spine"
+        },
+        {
+            "name": "Fall",
+            "type": "DataDriven",
+            "combatStateType": "Fall",
+            "animationName": "Fall",
+            "secondaryAnimationName": "",
+            "useLocomotionBase": false,
+            "overlayLoops": true,
+            "overlaySplitBone": "Spine",
+            "moveSpeed": 18.0,
+            "stateDuration": 1.23,
+            "turnSpeed": 8.0,
+            "isLooping": true,
+            "isAttack": false,
+            "isBlock": false,
+            "isGuardCounter": false,
+            "isDeath": false,
+            "keepStanceInAction": false,
+            "lockMovementDirection": false,
+            "invincibilityStart": 0.0,
+            "invincibilityEnd": 0.0,
+            "windupPauseStart": 0.16,
+            "windupPauseDuration": 0.0,
+            "windupTimeScale": 0.0,
+            "strikeSpeedMultiplier": 1.0,
+            "hitstopFrames": 5,
+            "hitboxStart": 0.0,
+            "hitboxEnd": 0.0,
+            "staminaCost": 0.0,
+            "manaCost": 0.0,
+            "staminaRegenDelay": -1.0,
+            "staminaDamage": 0.0,
+            "activeWeaponSlot": "",
+            "comboPermutationStep": -1,
+            "jumpHeight": 0.0,
+            "enterImpulse": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "colliderModifiers": [],
+            "effects": [],
+            "comboAnimationNames": [],
+            "comboEndTimes": [],
+            "comboWindowStarts": [],
+            "comboBlendDurations": [],
+            "comboExitBlendDuration": 0.2,
+            "transitions": {
+                "OnLand": {
+                    "targetState": "Land",
+                    "blendDuration": 0.08,
+                    "triggerEvent": "OnLand",
+                    "hasExitTime": false,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
+                }
+            }
+        },
+        {
+            "name": "Land",
+            "type": "DataDriven",
+            "combatStateType": "Land",
+            "animationName": "Land",
+            "secondaryAnimationName": "",
+            "useLocomotionBase": false,
+            "overlayLoops": true,
+            "overlaySplitBone": "Spine",
+            "moveSpeed": 10.0,
+            "stateDuration": 0.22,
+            "turnSpeed": 12.0,
+            "isLooping": false,
+            "isAttack": false,
+            "isBlock": false,
+            "isGuardCounter": false,
+            "isDeath": false,
+            "keepStanceInAction": false,
+            "lockMovementDirection": false,
+            "invincibilityStart": 0.0,
+            "invincibilityEnd": 0.0,
+            "windupPauseStart": 0.16,
+            "windupPauseDuration": 0.0,
+            "windupTimeScale": 0.0,
+            "strikeSpeedMultiplier": 1.0,
+            "hitstopFrames": 5,
+            "hitboxStart": 0.0,
+            "hitboxEnd": 0.0,
+            "staminaCost": 0.0,
+            "manaCost": 0.0,
+            "staminaRegenDelay": -1.0,
+            "staminaDamage": 0.0,
+            "activeWeaponSlot": "",
+            "comboPermutationStep": -1,
+            "jumpHeight": 0.0,
+            "enterImpulse": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "colliderModifiers": [],
+            "effects": [
+                {
+                    "type": "SoundCue",
+                    "triggerTime": 0.02,
+                    "assetKey": "Footstep"
+                }
+            ],
+            "comboAnimationNames": [],
+            "comboEndTimes": [],
+            "comboWindowStarts": [],
+            "comboBlendDurations": [],
+            "comboExitBlendDuration": 0.16,
+            "transitions": {
+                "Exit": {
+                    "targetState": "Idle",
+                    "blendDuration": 0.16,
+                    "triggerEvent": "",
+                    "hasExitTime": true,
+                    "windowStart": 0.0,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnMove": {
+                    "targetState": "Walk_Fwd",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnMove",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnMoveFwd": {
+                    "targetState": "Walk_Fwd",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnMoveFwd",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnMoveBwd": {
+                    "targetState": "Walk_Bwd",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnMoveBwd",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnMoveLeft": {
+                    "targetState": "Walk_Left",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnMoveLeft",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnMoveRight": {
+                    "targetState": "Walk_Right",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnMoveRight",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnSprint": {
+                    "targetState": "Run_Fwd",
+                    "blendDuration": 0.14,
+                    "triggerEvent": "OnSprint",
+                    "hasExitTime": false,
+                    "windowStart": 0.1,
+                    "windowEnd": 999.0,
+                    "canInterrupt": false,
+                    "requireHit": false
+                },
+                "OnAttack": {
+                    "targetState": "Slash1",
+                    "blendDuration": 0.1,
+                    "triggerEvent": "OnAttack",
+                    "hasExitTime": false,
+                    "windowStart": 0.08,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
+                },
+                "OnDodge": {
+                    "targetState": "Dodge",
+                    "blendDuration": 0.08,
+                    "triggerEvent": "OnDodge",
+                    "hasExitTime": false,
+                    "windowStart": 0.05,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
+                },
+                "OnJump": {
+                    "targetState": "Jump",
+                    "blendDuration": 0.1,
+                    "triggerEvent": "OnJump",
+                    "hasExitTime": false,
+                    "windowStart": 0.12,
+                    "windowEnd": 999.0,
+                    "canInterrupt": true,
+                    "requireHit": false
+                }
+            }
         }
     ]
 }

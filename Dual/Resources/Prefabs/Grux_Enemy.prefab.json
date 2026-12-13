@@ -1,0 +1,1155 @@
+{
+    "PrefabVersion": 1,
+    "PrefabAssetID": 0,
+    "RootActor": {
+        "ActorType": 2,
+        "Children": [
+            {
+                "ActorType": 0,
+                "Children": [],
+                "Components": [
+                    {
+                        "Type": "DamageDealerComponent",
+                        "Data": {
+                            "CausesStun": true,
+                            "DamageAmount": 20.0,
+                            "DamageType": 0,
+                            "HitstopFrames": 5,
+                            "IsActive": false,
+                            "KnockbackForce": 60.0
+                        }
+                    },
+                    {
+                        "Type": "TransformComponent",
+                        "Data": {
+                            "Position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "Scale": [
+                                0.138,
+                                0.138,
+                                0.138
+                            ]
+                        }
+                    },
+                    {
+                        "Type": "CapsuleColliderComponent",
+                        "Data": {
+                            "ColliderTag": "",
+                            "Enabled": true,
+                            "Height": 115.0,
+                            "IsTrigger": true,
+                            "Layer": 32,
+                            "Mask": 20,
+                            "OffsetX": 0.0,
+                            "OffsetY": 92.0,
+                            "OffsetZ": 0.0,
+                            "Radius": 28.0,
+                            "RotW": 1.0,
+                            "RotX": 0.0,
+                            "RotY": 0.0,
+                            "RotZ": 0.0
+                        }
+                    },
+                    {
+                        "Type": "SocketAttachmentComponent",
+                        "Data": {
+                            "OwnerTag": "Enemy",
+                            "SocketName": "WeaponSocket"
+                        }
+                    },
+                    {
+                        "Type": "ParticleComponent",
+                        "Data": {
+                            "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
+                            "BaseOffset": [
+                                0.0,
+                                25.0,
+                                0.0
+                            ],
+                            "HasCustomOffsets": true,
+                            "TipOffset": [
+                                0.0,
+                                155.0,
+                                0.0
+                            ],
+                            "Type": "ParticleComponent"
+                        }
+                    }
+                ],
+                "EnableFrustumCulling": true,
+                "IsActive": true,
+                "IsVisible": true,
+                "Name": "Grux_Club_R",
+                "OwnerID": 4
+            },
+            {
+                "ActorType": 0,
+                "Children": [],
+                "Components": [
+                    {
+                        "Type": "DamageDealerComponent",
+                        "Data": {
+                            "CausesStun": true,
+                            "DamageAmount": 20.0,
+                            "DamageType": 0,
+                            "HitstopFrames": 5,
+                            "IsActive": false,
+                            "KnockbackForce": 60.0
+                        }
+                    },
+                    {
+                        "Type": "TransformComponent",
+                        "Data": {
+                            "Position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "Scale": [
+                                0.138,
+                                0.138,
+                                0.138
+                            ]
+                        }
+                    },
+                    {
+                        "Type": "CapsuleColliderComponent",
+                        "Data": {
+                            "ColliderTag": "",
+                            "Enabled": true,
+                            "Height": 115.0,
+                            "IsTrigger": true,
+                            "Layer": 32,
+                            "Mask": 20,
+                            "OffsetX": 0.0,
+                            "OffsetY": -92.0,
+                            "OffsetZ": 0.0,
+                            "Radius": 28.0,
+                            "RotW": 1.0,
+                            "RotX": 0.0,
+                            "RotY": 0.0,
+                            "RotZ": 0.0
+                        }
+                    },
+                    {
+                        "Type": "SocketAttachmentComponent",
+                        "Data": {
+                            "OwnerTag": "Enemy",
+                            "SocketName": "WeaponSocket_L"
+                        }
+                    },
+                    {
+                        "Type": "ParticleComponent",
+                        "Data": {
+                            "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
+                            "BaseOffset": [
+                                0.0,
+                                -25.0,
+                                0.0
+                            ],
+                            "HasCustomOffsets": true,
+                            "TipOffset": [
+                                0.0,
+                                -155.0,
+                                0.0
+                            ],
+                            "Type": "ParticleComponent"
+                        }
+                    }
+                ],
+                "EnableFrustumCulling": true,
+                "IsActive": true,
+                "IsVisible": true,
+                "Name": "Grux_Club_L",
+                "OwnerID": 4
+            }
+        ],
+        "Components": [
+            {
+                "Data": {
+                    "CurrentHealth": 100.0,
+                    "EnableHitFlash": true,
+                    "HitFlashColor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        0.800000011920929
+                    ],
+                    "HitFlashDuration": 0.15000000596046448,
+                    "IsGameplayInvincible": false,
+                    "IsInvincible": false,
+                    "MaxHealth": 100.0
+                },
+                "Type": "HealthComponent"
+            },
+            {
+                "Data": {
+                    "Position": [
+                        -203.6259765625,
+                        -109.04473114013672,
+                        -1692.1876220703125
+                    ],
+                    "Rotation": [
+                        0.0,
+                        -0.8971466422080994,
+                        0.0,
+                        0.44173285365104675
+                    ],
+                    "Scale": [
+                        0.138,
+                        0.138,
+                        0.138
+                    ]
+                },
+                "Type": "TransformComponent"
+            },
+            {
+                "Data": {
+                    "IsVisible": true,
+                    "ModelPath": "Resources/Models/grux/Grux.sdkmesh",
+                    "SkeletonPreset": "Auto",
+                    "TextureDir": "Resources/Models/grux/",
+                    "UseComputeSkinning": true
+                },
+                "Type": "SkinnedModelComponent"
+            },
+            {
+                "Data": {
+                    "DefaultIsTrigger": true,
+                    "DefaultLayer": 8,
+                    "DefaultMask": 4294967295,
+                    "Entries": [
+                        {
+                            "BindMode": "SingleBone",
+                            "BoneAName": "head",
+                            "BoneBName": "",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.8,
+                            "HumanoidBoneA": "Head",
+                            "HumanoidBoneB": "Head",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 3.6,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "HeadCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "spine_03",
+                            "BoneBName": "pelvis",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "Spine2",
+                            "HumanoidBoneB": "Hips",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 6.8,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "BodyCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "upperarm_r",
+                            "BoneBName": "lowerarm_r",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "RightArm",
+                            "HumanoidBoneB": "RightForeArm",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.8,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "RarmCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "lowerarm_r",
+                            "BoneBName": "hand_r",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "RightForeArm",
+                            "HumanoidBoneB": "RightHand",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.2,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "RforearmCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "upperarm_l",
+                            "BoneBName": "lowerarm_l",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "LeftArm",
+                            "HumanoidBoneB": "LeftForeArm",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.8,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "LarmCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "lowerarm_l",
+                            "BoneBName": "hand_l",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "LeftForeArm",
+                            "HumanoidBoneB": "LeftHand",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.2,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "LforearmCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "thigh_r",
+                            "BoneBName": "calf_r",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "RightUpLeg",
+                            "HumanoidBoneB": "RightLeg",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 3.2,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "RupLegCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "calf_r",
+                            "BoneBName": "foot_r",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "RightLeg",
+                            "HumanoidBoneB": "RightFoot",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.6,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "RlegCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "thigh_l",
+                            "BoneBName": "calf_l",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "LeftUpLeg",
+                            "HumanoidBoneB": "LeftLeg",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 3.2,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "LupLegCollider"
+                        },
+                        {
+                            "BindMode": "TwoBoneSpan",
+                            "BoneAName": "calf_l",
+                            "BoneBName": "foot_l",
+                            "Enabled": true,
+                            "Extents": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ],
+                            "Height": 1.0,
+                            "HumanoidBoneA": "LeftLeg",
+                            "HumanoidBoneB": "LeftFoot",
+                            "IsTrigger": true,
+                            "Layer": 8,
+                            "LocalOffset": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "LocalRotationEuler": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Mask": 4294967295,
+                            "Radius": 2.6,
+                            "RefMode": "Humanoid",
+                            "Shape": "Capsule",
+                            "SpanHeightScale": 1.0,
+                            "Tag": "LlegCollider"
+                        }
+                    ],
+                    "RigPresetPath": ""
+                },
+                "Type": "SkeletalColliderComponent"
+            },
+            {
+                "Data": {
+                    "Sockets": [
+                        {
+                            "BoneName": "weapon_r",
+                            "Name": "WeaponSocket",
+                            "PosX": 0.0,
+                            "PosY": 0.0,
+                            "PosZ": 0.0,
+                            "RotX": 0.0,
+                            "RotY": 0.0,
+                            "RotZ": 0.0
+                        },
+                        {
+                            "BoneName": "weapon_l",
+                            "Name": "WeaponSocket_L",
+                            "PosX": 0.0,
+                            "PosY": 0.0,
+                            "PosZ": 0.0,
+                            "RotX": 0.0,
+                            "RotY": 0.0,
+                            "RotZ": 0.0
+                        }
+                    ]
+                },
+                "Type": "SocketComponent"
+            },
+            {
+                "Data": {
+                    "AllowDistanceCulling": false,
+                    "GravityScale": 1.0,
+                    "GroundHoverOffset": 0.0,
+                    "GroundSnapOffset": 0.5,
+                    "IsKinematic": false,
+                    "Mass": 220.0,
+                    "NeedsInitialSnap": false,
+                    "UseGravity": true
+                },
+                "Type": "RigidBodyComponent"
+            },
+            {
+                "Data": {
+                    "ColliderTag": "EnemyRoot",
+                    "Enabled": true,
+                    "Height": 14.0,
+                    "IsTrigger": false,
+                    "Layer": 8,
+                    "Mask": 198,
+                    "OffsetX": 0.0,
+                    "OffsetY": 112.0,
+                    "OffsetZ": 0.0,
+                    "Radius": 8.5,
+                    "RotW": 1.0,
+                    "RotX": 0.0,
+                    "RotY": 0.0,
+                    "RotZ": 0.0
+                },
+                "Type": "CapsuleColliderComponent"
+            },
+            {
+                "Data": {
+                    "aggroRange": 200.0,
+                    "hasSetSpawnPosition": true,
+                    "spawnPosition": [
+                        -203.6259765625,
+                        -109.43873596191406,
+                        -1692.1876220703125
+                    ]
+                },
+                "Type": "BehaviourTreeComponent"
+            },
+            {
+                "Data": {
+                    "ConfigPath": "Resources/Data/Combat/Grux_Combat.json",
+                    "defaultState": "Idle"
+                },
+                "Type": "CombatStateMachineComponent"
+            },
+            {
+                "Data": {
+                    "Enabled": true,
+                    "GlobalIKWeight": 1.0,
+                    "IKChains": [
+                        {
+                            "Effector": "foot_l",
+                            "HeightOffset": 0.0,
+                            "IsFoot": true,
+                            "Mid": "calf_l",
+                            "Root": "thigh_l",
+                            "Toe": "",
+                            "Weight": 1.0
+                        },
+                        {
+                            "Effector": "foot_r",
+                            "HeightOffset": 0.0,
+                            "IsFoot": true,
+                            "Mid": "calf_r",
+                            "Root": "thigh_r",
+                            "Toe": "",
+                            "Weight": 1.0
+                        }
+                    ]
+                },
+                "Type": "ProceduralAnimationComponent"
+            },
+            {
+                "Data": {
+                    "ActivationRange": 150.0,
+                    "AnchorMode": 0,
+                    "Bars": [
+                        {
+                            "AutoBind": true,
+                            "BackgroundTexPath": "",
+                            "BevelIntensity": 0.8500000238418579,
+                            "BgColorA": 0.8799999952316284,
+                            "BgColorB": 0.07000000029802322,
+                            "BgColorG": 0.07000000029802322,
+                            "BgColorR": 0.07999999821186066,
+                            "BorderColorA": 0.0,
+                            "BorderColorB": 1.0,
+                            "BorderColorG": 1.0,
+                            "BorderColorR": 1.0,
+                            "BorderTexPath": "",
+                            "ClipTexture": true,
+                            "CurrentValue": 100.0,
+                            "CustomSyncKey": "",
+                            "DamageDisplayDuration": 1.7999999523162842,
+                            "FillColorA": 1.0,
+                            "FillColorB": 0.10999999940395355,
+                            "FillColorG": 0.10999999940395355,
+                            "FillColorR": 0.6800000071525574,
+                            "FillEndPoint": 1.0,
+                            "FillRightToLeft": false,
+                            "FillStartPoint": 0.0,
+                            "FillTexMatchesFrame": true,
+                            "FillTexPath": "",
+                            "FontSize": 0.800000011920929,
+                            "GaugeType": 0,
+                            "LabelColorA": 1.0,
+                            "LabelColorB": 1.0,
+                            "LabelColorG": 1.0,
+                            "LabelColorR": 1.0,
+                            "LowColorA": 1.0,
+                            "LowColorB": 0.04282008111476898,
+                            "LowColorG": 0.04282008111476898,
+                            "LowColorR": 0.4852941036224365,
+                            "LowThreshold": 0.25,
+                            "MaxValue": 100.0,
+                            "MeniscusGlow": 0.6499999761581421,
+                            "Name": "HP",
+                            "OffsetX": 253.0,
+                            "OffsetY": 81.0,
+                            "ShowDamageNumbers": false,
+                            "ShowDamageTrail": true,
+                            "ShowLabel": false,
+                            "ShowValue": false,
+                            "SizeX": 704.0,
+                            "SizeY": 20.0,
+                            "SpriteFontPath": "",
+                            "TextOffsetX": 0.0,
+                            "TextOffsetY": 0.0,
+                            "TrailColorA": 0.949999988079071,
+                            "TrailColorB": 0.25999999046325684,
+                            "TrailColorG": 0.7599999904632568,
+                            "TrailColorR": 0.949999988079071,
+                            "TrailDrainSpeed": 4.0,
+                            "TrailHoldDelay": 0.44999998807907104,
+                            "UseEldenRingShader": true,
+                            "UseProceduralFrame": true
+                        }
+                    ],
+                    "DeactivationRange": 160.0,
+                    "IsVisible": true,
+                    "RangeTargetActorID": 0,
+                    "ScreenPosX": 50.0,
+                    "ScreenPosY": 600.0,
+                    "UseRangeActivation": true,
+                    "VisibilityMode": 0,
+                    "WorldOffsetX": 0.0,
+                    "WorldOffsetY": 2.5,
+                    "WorldOffsetZ": 0.0
+                },
+                "Type": "GaugeComponent"
+            },
+            {
+                "Data": {
+                    "BaseStaminaRegenDelay": 0.5,
+                    "BlockCooldownDuration": 0.18000000715255737,
+                    "BlockHeldRecoveryRate": 6.0,
+                    "CurrentMana": 100.0,
+                    "CurrentSpeed": 0.0,
+                    "CurrentStamina": 100.0,
+                    "CurrentTurnSpeed": 10.0,
+                    "ExhaustedRegenDelay": 1.2000000476837158,
+                    "GuardBoost": 55.0,
+                    "GuardBreakDelayTimer": 2.0,
+                    "GuardPhysicalAbsorption": 0.8500000238418579,
+                    "HasBeenSeenByPlayer": false,
+                    "HasGuardCapability": false,
+                    "HasMultiParryStagger": true,
+                    "ManaRecoveryRate": 15.0,
+                    "ManaRegenDelay": 0.5,
+                    "MaxAirJumps": 0,
+                    "MaxAttackRange": 34.0,
+                    "MaxChargeTime": 1.0,
+                    "MaxMana": 100.0,
+                    "MaxStamina": 100.0,
+                    "ParriesRequiredForStagger": 2,
+                    "ParryActiveWindow": 0.20000000298023224,
+                    "ParryDecayDelay": 8.0,
+                    "PartialParryWindow": 0.3199999928474426,
+                    "Phase2HealthThresholdPct": 0.5,
+                    "Phase2ParriesRequired": 3,
+                    "PreferredCombatRange": 28.0,
+                    "ProjectileSocket": "",
+                    "SprintStaminaDrainPerSec": 10.0,
+                    "StaminaRecoveryRate": 40.0,
+                    "UseMana": false,
+                    "UseStamina": false
+                },
+                "Type": "CombatBlackBoard"
+            },
+            {
+                "Data": {
+                    "AllowLockOnFacing": true,
+                    "AutoCrossfadeLocomotion": false,
+                    "CancelMoveOnStagger": true,
+                    "FaceMoveDirectionOnSprint": true,
+                    "Friction": 8.0,
+                    "IdleAnimName": "Idle",
+                    "IdleTurnRateScale": 0.25,
+                    "MinLockOnTurnDistance": 2.5,
+                    "RunSpeed": 48.0,
+                    "StopFriction": 24.0,
+                    "StrafeWhileLockedOn": true,
+                    "UseGaitSpeeds": false,
+                    "UseLocomotionRootMotion": true,
+                    "WalkAnimName": "Walk_Fwd",
+                    "WalkSpeed": 24.0
+                },
+                "Type": "CharacterMovementComponent"
+            },
+            {
+                "Data": null,
+                "Type": "ShockwaveEmitterComponent"
+            },
+            {
+                "Data": {
+                    "AIWakeDelay": 1.2000000476837158,
+                    "CinematicTrackName": "Boss_Intro",
+                    "DrawDebugRange": false,
+                    "EnableLockOnOnEnd": false,
+                    "EnableProximityLockOn": false,
+                    "Enabled": true,
+                    "EncounterBgmCue": "BGM_Arena",
+                    "FreezeOnTrigger": true,
+                    "HasTriggered": false,
+                    "IntroAnimName": "Intro",
+                    "LockOnDistance": 45.0,
+                    "MaxDuration": 8.5,
+                    "TriggerDistance": 195.0,
+                    "TriggerVictoryOnDeath": true,
+                    "LoopIntroAnim": false
+                },
+                "Type": "EncounterTriggerComponent"
+            },
+            {
+                "Data": {
+                    "AssetPath": "Resources/Data/VFX/CombatImpact.json",
+                    "HasCustomOffsets": false,
+                    "Type": "ParticleComponent"
+                },
+                "Type": "ParticleComponent"
+            },
+            {
+                "Data": {
+                    "Cues": [
+                        {
+                            "AudioAsset": {
+                                "AssetID": 3122864533383955193,
+                                "Path": "Resources/Audio/Slash_Swing.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Slash1",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": false,
+                            "DuckHoldDuration": 0.0,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 1.0,
+                            "FilePath": "Resources/Audio/Slash_Swing.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.05000000074505806,
+                            "PlayOnStart": false,
+                            "Volume": 0.8999999761581421
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 3122864533383955193,
+                                "Path": "Resources/Audio/Slash_Swing.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Slash2",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": false,
+                            "DuckHoldDuration": 0.0,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 1.0,
+                            "FilePath": "Resources/Audio/Slash_Swing.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.05000000074505806,
+                            "PlayOnStart": false,
+                            "Volume": 0.9200000166893005
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 3122864533383955193,
+                                "Path": "Resources/Audio/Slash_Swing.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Slash3",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": true,
+                            "DuckHoldDuration": 0.15000000596046448,
+                            "DuckReleaseSpeed": 3.5,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 0.550000011920929,
+                            "FilePath": "Resources/Audio/Slash_Swing.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.03999999910593033,
+                            "PlayOnStart": false,
+                            "Volume": 1.0
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 960859455692275606,
+                                "Path": "Resources/Audio/Slash_Heavy.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "HeavySlam",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": true,
+                            "DuckHoldDuration": 0.2199999988079071,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 0.44999998807907104,
+                            "FilePath": "Resources/Audio/Slash_Heavy.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.029999999329447746,
+                            "PlayOnStart": false,
+                            "Volume": 1.0499999523162842
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 2056333933156682875,
+                                "Path": "Resources/Audio/Dodge_Roll.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Dodge",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": false,
+                            "DuckHoldDuration": 0.0,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 1.0,
+                            "FilePath": "Resources/Audio/Dodge_Roll.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.03999999910593033,
+                            "PlayOnStart": false,
+                            "Volume": 0.800000011920929
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 324910204780267418,
+                                "Path": "Resources/Audio/Footstep.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Footstep",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": false,
+                            "DuckHoldDuration": 0.0,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 1.0,
+                            "FilePath": "Resources/Audio/Footstep.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.05999999865889549,
+                            "PlayOnStart": false,
+                            "Volume": 0.11999999731779099
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 1192059397109950759,
+                                "Path": "Resources/Audio/Clash_Parry.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Clash_Parry",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": true,
+                            "DuckHoldDuration": 0.3499999940395355,
+                            "DuckReleaseSpeed": 2.799999952316284,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 0.25,
+                            "FilePath": "Resources/Audio/Clash_Parry.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.03999999910593033,
+                            "PlayOnStart": false,
+                            "Volume": 1.100000023841858
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 2410307168260601119,
+                                "Path": "Resources/Audio/Guard_Block.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Guard_Block",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": true,
+                            "DuckHoldDuration": 0.14000000059604645,
+                            "DuckReleaseSpeed": 4.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 0.550000011920929,
+                            "FilePath": "Resources/Audio/Guard_Block.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.05000000074505806,
+                            "PlayOnStart": false,
+                            "Volume": 0.949999988079071
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 2034234054443484798,
+                                "Path": "Resources/Audio/Guard_Break.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Guard_Break",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": true,
+                            "DuckHoldDuration": 0.44999998807907104,
+                            "DuckReleaseSpeed": 2.4000000953674316,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 0.2199999988079071,
+                            "FilePath": "Resources/Audio/Guard_Break.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.029999999329447746,
+                            "PlayOnStart": false,
+                            "Volume": 1.100000023841858
+                        },
+                        {
+                            "AudioAsset": {
+                                "AssetID": 6398032368011698493,
+                                "Path": "Resources/Audio/Hit_Flesh.wav"
+                            },
+                            "Bus": "CombatSFX",
+                            "CrossfadeDuration": 1.2000000476837158,
+                            "CueName": "Hit_Flesh",
+                            "DuckAttackSpeed": 28.0,
+                            "DuckEnabled": false,
+                            "DuckHoldDuration": 0.0,
+                            "DuckReleaseSpeed": 3.0,
+                            "DuckTargetBus": "BGM",
+                            "DuckTargetVolume": 1.0,
+                            "FilePath": "Resources/Audio/Hit_Flesh.wav",
+                            "Is3D": false,
+                            "IsLooping": false,
+                            "MaxDistance": 160.0,
+                            "MinDistance": 15.0,
+                            "Pitch": 0.0,
+                            "PitchVariance": 0.05000000074505806,
+                            "PlayOnStart": false,
+                            "Volume": 0.949999988079071
+                        }
+                    ],
+                    "EventCueMap": {
+                        "BlockGuard": "Guard_Block",
+                        "FleshHit": "Hit_Flesh",
+                        "GuardBreak": "Guard_Break",
+                        "HeavyHit": "Hit_Flesh",
+                        "ParryClash": "Clash_Parry"
+                    }
+                },
+                "Type": "SoundComponent"
+            },
+            {
+                "Data": {
+                    "AutoAcquire": true,
+                    "FactionMask": 2,
+                    "HostileMask": 1,
+                    "IsTargetable": true,
+                    "LockOnOffset": [
+                        0.0,
+                        18.0,
+                        0.0
+                    ],
+                    "MaxTrackingRange": 600.0,
+                    "RetargetInterval": 0.25,
+                    "SwitchHysteresis": 0.800000011920929
+                },
+                "Type": "FactionComponent"
+            },
+            {
+                "Data": {
+                    "ActiveStanceProfileId": "",
+                    "AnimPrefix": "",
+                    "Animations": [],
+                    "AutoPredictTrajectory": true,
+                    "BaseAnimSetPath": "Resources/Data/AnimSets/Grux_Base.json",
+                    "DefaultBlendDuration": 0.1599999964237213,
+                    "DirectionalConfig": {
+                        "BlendDuration": 0.1599999964237213,
+                        "IdleClip": "Idle",
+                        "MoveSpeedThreshold": 0.05000000074505806,
+                        "RunClips": [
+                            "Run_Fwd",
+                            "Run_Bwd",
+                            "Run_Left",
+                            "Run_Right"
+                        ],
+                        "SprintTag": "Sprint",
+                        "StrafeTag": "Strafe",
+                        "WalkClips": [
+                            "Walk_Fwd",
+                            "Walk_Bwd",
+                            "Walk_Left",
+                            "Walk_Right"
+                        ],
+                        "WalkFallbackClip": "Walk_Fwd"
+                    },
+                    "EnableRootMotion": true,
+                    "LocomotionDriven": true,
+                    "PoseSourceType": "Directional",
+                    "RootBoneName": "root",
+                    "RootMotionExtractY": false,
+                    "RootMotionMinSpeed": 0.5,
+                    "StanceProfiles": [],
+                    "TrajectoryResponsiveness": 12.0,
+                    "TranslationRetargetMode": 0,
+                    "UseInertialization": true
+                },
+                "Type": "AnimatorComponent"
+            }
+        ],
+        "EnableFrustumCulling": true,
+        "IsActive": true,
+        "IsVisible": true,
+        "Name": "Enemy",
+        "OwnerID": 0
+    }
+}

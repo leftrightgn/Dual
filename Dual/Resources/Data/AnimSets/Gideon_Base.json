@@ -1,0 +1,70 @@
+{
+  "rigProfile": "UnrealMannequin",
+  "sourceSkeletonModel": "Resources/Models/gideon/Gideon.sdkmesh",
+  "animations": [
+    {
+      "Name": "Idle",
+      "Path": "Resources/Models/gideon/anims/Idle.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk",
+      "Path": "Resources/Models/gideon/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Fwd",
+      "Path": "Resources/Models/gideon/anims/Walk_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Bwd",
+      "Path": "Resources/Models/gideon/anims/Walk_Bwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Left",
+      "Path": "Resources/Models/gideon/anims/Walk_Right.sdkmesh_anim"
+    },
+    {
+      "Name": "Walk_Right",
+      "Path": "Resources/Models/gideon/anims/Walk_Left.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Fwd",
+      "Path": "Resources/Models/gideon/anims/Run_Fwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Bwd",
+      "Path": "Resources/Models/gideon/anims/Run_Bwd.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Left",
+      "Path": "Resources/Models/gideon/anims/Run_Right.sdkmesh_anim"
+    },
+    {
+      "Name": "Run_Right",
+      "Path": "Resources/Models/gideon/anims/Run_Left.sdkmesh_anim"
+    },
+    {
+      "Name": "Jump",
+      "Path": "Resources/Models/gideon/anims/Jump.sdkmesh_anim"
+    },
+    {
+      "Name": "Fall",
+      "Path": "Resources/Models/gideon/anims/Fall.sdkmesh_anim"
+    },
+    {
+      "Name": "Land",
+      "Path": "Resources/Models/gideon/anims/Land.sdkmesh_anim"
+    },
+    {
+      "Name": "Dodge",
+      "Path": "Resources/Models/uefn_mannequin/anims/Dodge_Roll.sdkmesh_anim"
+    },
+    {
+      "Name": "Stun",
+      "Path": "Resources/Models/gideon/anims/Stun.sdkmesh_anim"
+    },
+    {
+      "Name": "Death",
+      "Path": "Resources/Models/gideon/anims/Death.sdkmesh_anim"
+    }
+  ]
+}
