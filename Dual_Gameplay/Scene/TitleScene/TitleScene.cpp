@@ -6,6 +6,7 @@
 #include "TitleScene.h"
 #include "../SceneFileHelper.h"
 #include "Combat/CombatAudioHelper.h"
+#include "Common/PlayerProfile.h"
 #include "Factory/ActorFactory.h"
 #include "Framework/GameConstants.h"
 #include "../../External/Engine/Camera/CameraController.h"
@@ -65,11 +66,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
     nlohmann::json j;
     const std::vector<std::string> candidates = {
         "Resources/Data/TitleScene.json",
-        "Dual/Resources/Data/TitleScene.json",
-        "../Dual/Resources/Data/TitleScene.json",
-        "Resources/Data/TitleAutoSave.json",
-        "Dual/Resources/Data/TitleAutoSave.json",
-        "../Dual/Resources/Data/TitleAutoSave.json"
+        "Resources/Data/TitleAutoSave.json"
     };
     if (SceneFileHelper::LoadJSONFromCandidates(candidates, j) && j.contains("Actors") && !j["Actors"].empty())
     {
@@ -204,6 +201,34 @@ void TitleScene::OnEnter(GameContext& gameContext)
             sfx->ApplyPreset("UIButton");
         }
     }
+    auto trainingAct = m_actorManager.GetActorByName(L"TrainingButton");
+    if (!trainingAct && m_startButton)
+    {
+        // Auto-create a matching Elden-style TRAINING button if an older TitleScene.json lacks one.
+        trainingAct = m_actorManager.CreateActor(L"TrainingButton");
+        trainingAct->AddComponent<HEIN::TransformComponent>();
+        auto* trainBtn = trainingAct->AddComponent<HEIN::UIButtonComponent>();
+        trainBtn->SetElementType(HEIN::UIElementType::Button);
+        trainBtn->SetText("TRAINING");
+        trainBtn->SetSpriteFontPath(L"Resources/Font/Cinzel-Bold.spritefont", gameContext.deviceResources.GetD3DDevice());
+        trainBtn->SetFontSize(0.83f);
+        trainBtn->SetUseEldenStyle(true);
+        const auto startPos = m_startButton->GetPosition();
+        trainBtn->SetPosition(SimpleMath::Vector2(startPos.x, startPos.y + 84.0f));
+        trainBtn->SetSize(SimpleMath::Vector2(260.0f, 64.0f));
+        trainBtn->Initialize(gameContext, nullptr, nullptr, nullptr);
+        trainingAct->Start();
+    }
+    if (trainingAct)
+    {
+        m_trainingButtonID = trainingAct->GetID();
+        m_trainingButton = trainingAct->GetComponent<UIButtonComponent>();
+        if (!trainingAct->GetComponent<SoundComponent>())
+        {
+            auto* sfx = trainingAct->AddComponent<SoundComponent>();
+            sfx->ApplyPreset("UIButton");
+        }
+    }
     auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
     if (exitAct)
     {
@@ -215,9 +240,33 @@ void TitleScene::OnEnter(GameContext& gameContext)
             sfx->ApplyPreset("UIButton");
         }
     }
-    if (auto* audio = AudioSystem::GetInstance())
+    // Trigger title BGM via a SoundBank-backed SoundComponent cue instead of hardcoding a raw .wav path.
+    SoundComponent* bgmSound = nullptr;
+    for (const auto& pair : m_actorManager.GetAllActors())
     {
-        audio->PlayBGM("Resources/Audio/BGM_Intro.wav", 0.55f, 0.0f, 1.2f);
+        if (pair.second)
+        {
+            if (auto* sc = pair.second->GetComponent<SoundComponent>())
+            {
+                if (sc->HasCue("BGM_Intro"))
+                {
+                    bgmSound = sc;
+                    break;
+                }
+            }
+        }
+    }
+    if (!bgmSound)
+    {
+        if (auto* bgmActor = m_actorManager.CreateActor(L"TitleBGM"))
+        {
+            bgmSound = bgmActor->AddComponent<SoundComponent>();
+            bgmSound->ApplyPreset("BGM");
+        }
+    }
+    if (bgmSound)
+    {
+        bgmSound->PlayCue("BGM_Intro", 0.65f);
     }
     auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
     if (camAct)
@@ -441,6 +490,8 @@ void TitleScene::Update(GameContext& gameContext)
 
                 auto startAct = m_actorManager.GetActorByName(L"StartButton");
                 if (startAct) { m_startButtonID = startAct->GetID(); m_startButton = startAct->GetComponent<HEIN::UIButtonComponent>(); }
+                auto trainingAct = m_actorManager.GetActorByName(L"TrainingButton");
+                if (trainingAct) { m_trainingButtonID = trainingAct->GetID(); m_trainingButton = trainingAct->GetComponent<HEIN::UIButtonComponent>(); }
                 auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
                 if (exitAct) { m_exitButtonID = exitAct->GetID(); m_exitButton = exitAct->GetComponent<HEIN::UIButtonComponent>(); }
                 auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
@@ -466,9 +517,11 @@ void TitleScene::Update(GameContext& gameContext)
             gameContext.mainCamera = nullptr;
             m_actorManager.ClearAllActors();
             m_startButtonID = HEIN::INVALID_ACTOR_ID;
+            m_trainingButtonID = HEIN::INVALID_ACTOR_ID;
             m_exitButtonID = HEIN::INVALID_ACTOR_ID;
             m_cameraID = HEIN::INVALID_ACTOR_ID;
             m_startButton = nullptr;
+            m_trainingButton = nullptr;
             m_exitButton = nullptr;
             m_cameraController = nullptr;
         }
@@ -524,6 +577,14 @@ void TitleScene::Update(GameContext& gameContext)
     }
     m_startButton = startActor ? startActor->GetComponent<HEIN::UIButtonComponent>() : nullptr;
 
+    HEIN::Actor* trainingActor = m_actorManager.GetActor(m_trainingButtonID);
+    if (!trainingActor)
+    {
+        trainingActor = m_actorManager.GetActorByName(L"TrainingButton");
+        if (trainingActor) m_trainingButtonID = trainingActor->GetID();
+    }
+    m_trainingButton = trainingActor ? trainingActor->GetComponent<HEIN::UIButtonComponent>() : nullptr;
+
     HEIN::Actor* exitActor = m_actorManager.GetActor(m_exitButtonID);
     if (!exitActor)
     {
@@ -552,12 +613,25 @@ void TitleScene::Update(GameContext& gameContext)
         bool isTransitioning = (gameContext.sceneManager != nullptr && gameContext.sceneManager->IsTransitioning());
         bool startPressed = !isTransitioning && gameContext.showUI &&
             (m_startButton && m_startButton->IsClicked());
+        bool trainingPressed = !isTransitioning && gameContext.showUI &&
+            (m_trainingButton && m_trainingButton->IsClicked());
+
+        if (trainingPressed)
+        {
+            if (gameContext.sceneManager)
+            {
+                gameContext.sceneManager->LoadScene("TutorialScene");
+                return;
+            }
+        }
 
         if (startPressed)
         {
             if (gameContext.sceneManager)
             {
-                gameContext.sceneManager->LoadScene("GameScene");
+                // Send first-time players into the White-Space Training Ground; returning players go straight to GameScene.
+                const std::string nextScene = PlayerProfile::HasCompletedTutorial() ? "GameScene" : "TutorialScene";
+                gameContext.sceneManager->LoadScene(nextScene);
                 return;
             }
         }

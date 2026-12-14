@@ -25,6 +25,14 @@ namespace HEIN
 		AllColliders = 2
 	};
 
+	struct GameSceneConfig
+	{
+		std::string sceneFileName = "GameScene.json";
+		std::string sceneRelativePath = "Resources/Data/GameScene.json";
+		std::wstring skyboxTexturePath = L"Resources/Textures/cloudyskybox.dds";
+		bool triggerVictoryWhenAllHostilesDie = true;
+	};
+
 	/**
 	 * @class GameScene
 	 * @brief Coordinates the gameplay world, executing ECS pipeline phases.
@@ -35,6 +43,10 @@ namespace HEIN
 	class GameScene : public IScene
 {
 public:
+	explicit GameScene(const GameSceneConfig& config = GameSceneConfig())
+		: m_sceneConfig(config)
+	{
+	}
 
 	void OnEnter(GameContext& gameContext) override;
 	void OnExit(GameContext& gameContext) override;
@@ -47,7 +59,9 @@ private:
 	// --- ECS Update Pipeline Phases ---
 	void ProcessInputPhase(GameContext& gameContext);
 	void UpdateViewportCursorAndFocus(GameContext& gameContext);
-	void UpdateGhostPossessionSystem(GameContext& gameContext);
+	void UpdateGhostPossessionSystem(GameContext& gameContext, float rawDt, float worldDt);
+	void SyncTransitCamera(GameContext& gameContext);
+	void QueueSoulTetherVisuals(GameContext& gameContext);
 	void UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float deltaTime);
 	void ProcessSimulationPhase(GameContext& gameContext, float deltaTime);
 	void ProcessLifecyclePhase(GameContext& gameContext, float deltaTime);
@@ -61,6 +75,7 @@ private:
 	void UnloadEditor(GameContext& gameContext);
 	void HandleEditorActions(GameContext& gameContext);
 	void LoadSceneData(GameContext& gameContext);
+	std::string SerializeSanitizedScene();
 
 	// --- Entity & Component Accessors ---
 	float GetDeathAnimDuration() const { return m_possessionSystem.GetDeathAnimDuration(); }
@@ -76,6 +91,27 @@ private:
 	void TriggerGameOver(GameContext& gameContext);
 	void ChangeFlowState(GameFlowState newState, GameContext& gameContext);
 	void ResetMatch(GameContext& gameContext);
+	bool IsMatchEnded() const { return m_flowState == GameFlowState::Victory || m_flowState == GameFlowState::GameOver || m_isVictory || m_isGameOver; }
+	std::wstring ResolveEndScreenFontPath() const;
+	void PrepareEndScreenActorAndCamera(GameContext& gameContext);
+	void ActivateEndScreenBanner(
+		GameContext& gameContext,
+		HEIN::ActorID& bannerID,
+		const wchar_t* bannerName,
+		const char* fallbackText,
+		const DirectX::SimpleMath::Vector4& fallbackColor,
+		const std::wstring& defaultFontPath
+	);
+	void ActivateEndScreenButton(
+		GameContext& gameContext,
+		HEIN::ActorID& buttonID,
+		const wchar_t* buttonName,
+		const char* fallbackText,
+		const DirectX::SimpleMath::Vector2& fallbackPos,
+		const DirectX::SimpleMath::Vector2& fallbackSize,
+		const std::wstring& defaultFontPath
+	);
+	void UpdateEndScreenFlow(GameContext& gameContext, float deltaTime, float& timer, bool allowRetry);
 
 	HEIN::GameFlowStateMachineComponent* GetGameFlowComponent();
 	HEIN::EncounterTriggerComponent* GetActiveEncounterComponent();
@@ -101,6 +137,10 @@ private:
 	HEIN::ActorID m_cameraID = HEIN::INVALID_ACTOR_ID;
 
 	HEIN::PossessionSystem m_possessionSystem;
+	float m_rawDeltaTime = 0.016f;
+	float m_tetherPulseTime = 0.0f;
+	float m_tetherVfxEmitTimer = 0.0f;
+	HEIN::ActorID m_lastTetherVfxActorID = HEIN::INVALID_ACTOR_ID;
 
 	std::unique_ptr<HEIN::DebugDisplayController> m_debugDisplay;
 	bool m_isPlaying = true;
@@ -118,6 +158,8 @@ private:
 	bool m_hasPlayedIntro = false;
 	bool m_isVictory = false;
 	float m_victoryTimer = 0.0f;
+	bool m_isGameOver = false;
+	float m_gameOverTimer = 0.0f;
 	HEIN::ActorID m_victoryBannerID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_backToTitleButtonID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_retryButtonID = HEIN::INVALID_ACTOR_ID;
@@ -126,6 +168,7 @@ private:
 HEIN::ActorID m_gameManagerID = HEIN::INVALID_ACTOR_ID;
 HEIN::ActorID m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;
 float m_standingCameraHeight = 15.0f;
+GameSceneConfig m_sceneConfig;
 };
 } // namespace HEIN
 

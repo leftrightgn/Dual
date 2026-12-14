@@ -47,9 +47,11 @@ private:
 
     HEIN::ActorID m_cameraID = HEIN::INVALID_ACTOR_ID;
     HEIN::ActorID m_startButtonID = HEIN::INVALID_ACTOR_ID;
+    HEIN::ActorID m_trainingButtonID = HEIN::INVALID_ACTOR_ID;
     HEIN::ActorID m_exitButtonID = HEIN::INVALID_ACTOR_ID;
 
     HEIN::UIButtonComponent* m_startButton = nullptr;
+    HEIN::UIButtonComponent* m_trainingButton = nullptr;
     HEIN::UIButtonComponent* m_exitButton = nullptr;
     HEIN::CameraController* m_cameraController = nullptr;
 

@@ -15,6 +15,10 @@
 #include "Components/BehaviourTreeComponent.h"
 #include "Components/PossessableComponent.h"
 #include "Components/EquipmentLoadoutComponent.h"
+#include "Components/ContextualHintComponent.h"
+#include "Components/ScenePortalComponent.h"
+#include "Components/InteractableSpawnerComponent.h"
+#include "Components/PhasedEncounterComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "Factory/ActorFactory.h"
 #include "Framework/GameConstants.h"
@@ -24,11 +28,13 @@
 #include "../../../External/Engine/Camera/SpringCameraMode.h"
 #include "../../../External/Engine/Camera/LockOnCameraMode.h"
 #include "../../../External/Engine/Camera/CinematicMode.h"
+#include "../../../External/Engine/Camera/TransitCameraMode.h"
 #include "../../../External/Engine/Components/TransformComponent.h"
 #include "../../../External/Engine/Components/FactionComponent.h"
 #include "../../../External/Engine/Components/AnimatorComponent.h"
 #include "../../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../../External/Engine/Components/LightComponent.h"
+#include "../../../External/Engine/Components/UIComponent.h"
 #include "../../../External/Engine/FrameWork/GameContext.h"
 #include "../../../External/Engine/Scene/SceneManager.h"
 #include "../../External/Engine/Components/UIButtonComponent.h"
@@ -87,7 +93,7 @@ void GameScene::OnEnter(GameContext& gameContext)
     worldConfig.enableSkybox = true;
     worldConfig.resetAudioOnEnter = true;
     worldConfig.resetMessengerOnEnter = true;
-    worldConfig.skyboxTexturePath = L"Resources/Textures/cloudyskybox.dds";
+    worldConfig.skyboxTexturePath = m_sceneConfig.skyboxTexturePath;
     m_sceneWorld.Initialize(gameContext, worldConfig);
 
     gameContext.activeViewerActorID = m_playerID;
@@ -103,6 +109,8 @@ void GameScene::OnEnter(GameContext& gameContext)
     m_gameManagerID = HEIN::INVALID_ACTOR_ID;
     m_isVictory = false;
     m_victoryTimer = 0.0f;
+    m_isGameOver = false;
+    m_gameOverTimer = 0.0f;
     m_victoryBannerID = HEIN::INVALID_ACTOR_ID;
     m_backToTitleButtonID = HEIN::INVALID_ACTOR_ID;
     m_playerID = HEIN::INVALID_ACTOR_ID;
@@ -169,15 +177,14 @@ void GameScene::OnEnter(GameContext& gameContext)
 
 void GameScene::SaveScene(GameContext& /*gameContext*/)
 {
-    HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
-    HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
-    const std::string serialized = m_actorManager.Serialize().dump(4);
-    HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath("GameScene.json") });
+    const std::string serialized = SerializeSanitizedScene();
+    HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath(m_sceneConfig.sceneFileName) });
 }
 
 void GameScene::OnExit(GameContext& gameContext)
 {
     // Unload editor resources and detach debug views before shutting down the world
+    m_postProcessSystem.ClearRuntimeOverride();
     UnloadEditor(gameContext);
 
     m_hitboxDebugScope = HitboxDebugScope::Off;
@@ -214,6 +221,9 @@ void GameScene::Update(GameContext& gameContext)
     gameContext.postProcessSystem = &m_postProcessSystem;
 
     float deltaTime = static_cast<float>(gameContext.timer.GetElapsedSeconds());
+    m_rawDeltaTime = std::clamp(deltaTime, 0.0f, 0.05f);
+    m_tetherPulseTime += m_rawDeltaTime;
+    m_tetherVfxEmitTimer = (std::max)(0.0f, m_tetherVfxEmitTimer - m_rawDeltaTime);
     m_postProcessSystem.Update(deltaTime);
 
     bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
@@ -330,7 +340,7 @@ void GameScene::Render(GameContext& gameContext)
     GameContext::FrameTimingStats::SmoothSample(gameContext.frameTimings.renderShadowMs, static_cast<double>(t2.QuadPart - t1.QuadPart) * toMs);
     GameContext::FrameTimingStats::SmoothSample(gameContext.frameTimings.renderMainMs, static_cast<double>(t3.QuadPart - t2.QuadPart) * toMs);
     // Ghost possession prompt is managed directly by scene UI actor (PossessPrompt)
-    // Victory banner and return button are managed directly by scene UI actors (VictoryBanner and BackToTitleButton)
+    // Victory and GameOver banners/buttons are managed directly by scene UI actors (VictoryBanner, GameOverBanner, BackToTitleButton, RetryButton)
 // Hitbox Debugger Badge Overlay
     if (gameContext.showUI && !gameContext.isSceneViewPass && m_hitboxDebugScope != HitboxDebugScope::Off)
     {
@@ -561,7 +571,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         }
         else
 #endif
-        if (m_flowState == GameFlowState::Intro || m_flowState == GameFlowState::Victory || m_flowState == GameFlowState::GameOver || m_isVictory || !m_isGameViewFocused || m_focusJustAcquired)
+        if (m_flowState == GameFlowState::Intro || IsMatchEnded() || !m_isGameViewFocused || m_focusJustAcquired)
         {
             HEIN::CameraInputState cameraInput;
             cameraInput.mouseX = 0.0f;
@@ -610,7 +620,7 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
                 }
             }
 
-            if (cameraSwitchRequested)
+            if (cameraSwitchRequested && !m_possessionSystem.IsSlingshotActive())
             {
                 if (targetCameraType == HEIN::CameraType::Spring)
                 {
@@ -630,13 +640,44 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
                             DirectX::SimpleMath::Vector3::Forward,
                             camera->GetRotation()
                         );
+                        const float lockRange = std::max(260.0f, camera->GetLockOnCameraConfig().maxLockRange);
                         HEIN::ActorID bestTarget = HEIN::LockOnCameraMode::FindBestLockOnTarget(
                             &m_actorManager,
                             player ? player->GetID() : HEIN::INVALID_ACTOR_ID,
                             camPos,
                             camForward,
-                            260.0f
+                            lockRange
                         );
+                        // Fallback to the nearest valid hostile within lock range if the Boss is slightly outside the forward cone.
+                        if (bestTarget == HEIN::INVALID_ACTOR_ID && player != nullptr)
+                        {
+                            const auto* playerTrans = player->GetComponent<HEIN::TransformComponent>();
+                            const auto* playerFaction = player->GetComponent<HEIN::FactionComponent>();
+                            if (playerTrans != nullptr)
+                            {
+                                float nearestDistSq = lockRange * lockRange;
+                                for (HEIN::FactionComponent* candFaction : m_actorManager.GetActiveComponents<HEIN::FactionComponent>())
+                                {
+                                    if (!candFaction || !candFaction->IsTargetable()) continue;
+                                    HEIN::Actor* cand = candFaction->GetOwner();
+                                    if (!cand || cand == player || !cand->IsActive()) continue;
+                                    if (playerFaction != nullptr && !playerFaction->IsHostileTo(candFaction)) continue;
+                                    if (const auto* health = cand->GetComponent<HEIN::HealthComponent>())
+                                    {
+                                        if (health->isDead()) continue;
+                                    }
+                                    if (const auto* candTrans = cand->GetComponent<HEIN::TransformComponent>())
+                                    {
+                                        const float dSq = DirectX::SimpleMath::Vector3::DistanceSquared(playerTrans->GetPosition(), candTrans->GetPosition());
+                                        if (dSq < nearestDistSq)
+                                        {
+                                            nearestDistSq = dSq;
+                                            bestTarget = cand->GetID();
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         if (bestTarget != HEIN::INVALID_ACTOR_ID)
                         {
                             camera->RequestSwitch(HEIN::CameraType::LockOn);
@@ -669,8 +710,9 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
     }
 
     // Player Input Processing: Requires active Play Mode, valid player actor, and focused Game View
-    bool canControlPlayer = m_isPlaying && player != nullptr && !m_possessionSystem.IsDying() && 
-                            m_flowState == GameFlowState::Gameplay && !m_isVictory && 
+    bool canControlPlayer = m_isPlaying && player != nullptr && !m_possessionSystem.IsDying() &&
+                            !m_possessionSystem.IsSlingshotActive() &&
+                            m_flowState == GameFlowState::Gameplay && !IsMatchEnded() &&
                             !isSceneViewOnly && m_isGameViewFocused;
 
     if (canControlPlayer)
@@ -715,12 +757,15 @@ void GameScene::ProcessInputPhase(GameContext& gameContext)
         {
             if (animator->HasAnimation("Idle"))
             {
-                animator->ChangeAnimation("Idle");
+                animator->CrossfadeAnimation("Idle", 0.12f, false);
             }
         }
     }
 
-    UpdateGhostPossessionSystem(gameContext);
+    const float rawDt = m_isPlaying ? m_rawDeltaTime : 0.0f;
+    const float worldDt = rawDt * m_possessionSystem.GetWorldTimeScale();
+    UpdateGhostPossessionSystem(gameContext, rawDt, worldDt);
+    QueueSoulTetherVisuals(gameContext);
 }
 
 void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
@@ -740,30 +785,32 @@ void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
         else
         {
             m_isPlaying = true;
-            m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
+            m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !IsMatchEnded());
         }
     }
     else
     {
-        m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !m_isVictory);
+        m_isGameViewFocused = ((m_flowState == GameFlowState::Gameplay || m_flowState == GameFlowState::Intro) && !IsMatchEnded());
     }
 
     gameContext.isGameViewFocused = m_isGameViewFocused;
 
-    // Intro Cutscene Input: allow player to skip intro cutscene with Space, Enter, or Escape
+    // Intro Cutscene Input: allow player to skip intro cutscene with Space, Enter, or Escape (keep Q free for Soul Sling).
     if (m_flowState == GameFlowState::Intro)
     {
 #if HEIN_WITH_EDITOR
         bool skipIntro = ImGui::IsKeyPressed(ImGuiKey_Space) || ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Escape) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess);
+            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump);
 #else
         bool skipIntro = HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Jump) ||
-            HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Possess) ||
             HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Escape);
 #endif
         if (skipIntro)
         {
+            if (auto* enc = GetActiveEncounterComponent())
+            {
+                enc->SkipCutscene(gameContext);
+            }
             ChangeFlowState(GameFlowState::Gameplay, gameContext);
         }
     }
@@ -834,35 +881,415 @@ void GameScene::UpdateViewportCursorAndFocus(GameContext& gameContext)
     }
 }
 
-void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext)
+void GameScene::UpdateGhostPossessionSystem(GameContext& gameContext, float rawDt, float worldDt)
 {
     HEIN::Actor* player = GetPlayerActor();
+    HEIN::ActorID lockedTargetID = HEIN::INVALID_ACTOR_ID;
+    if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
+    {
+        if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
+        {
+            lockedTargetID = lockOn->GetTargetID();
+        }
+    }
+    if (lockedTargetID == HEIN::INVALID_ACTOR_ID && player != nullptr)
+    {
+        if (const auto* playerFaction = player->GetComponent<HEIN::FactionComponent>())
+        {
+            if (playerFaction->IsLockedOn() && playerFaction->GetTargetID() != HEIN::INVALID_ACTOR_ID)
+            {
+                lockedTargetID = playerFaction->GetTargetID();
+            }
+        }
+    }
+
+    const HEIN::SlingshotVisualState prevSlingshotVis = m_possessionSystem.GetVisualState();
+    const bool prevHadRegTarget = m_possessionSystem.HasRegisteredTargetVessel(m_actorManager, player);
+    bool slingCompletedThisFrame = false;
+    bool possessedOrAttunedThisFrame = false;
+    float slingFlightDist = 0.0f;
+
+    HEIN::PossessionCallbacks callbacks;
+    callbacks.onSlingshotPhaseChanged = [&](HEIN::SlingshotPhase newPhase)
+    {
+        HEIN::CameraController* camera = GetActiveCameraController(gameContext);
+        if (!camera) return;
+
+        if (newPhase == HEIN::SlingshotPhase::Aiming || newPhase == HEIN::SlingshotPhase::InFlight || newPhase == HEIN::SlingshotPhase::Intercepted)
+        {
+            if (camera->GetCurrentCameraType() != HEIN::CameraType::Transit)
+            {
+                camera->SetBlendDuration(0.14f);
+                camera->RequestPush(HEIN::CameraType::Transit);
+                camera->ApplyRequest();
+            }
+            SyncTransitCamera(gameContext);
+        }
+        else if (newPhase == HEIN::SlingshotPhase::None)
+        {
+            if (camera->GetCurrentCameraType() == HEIN::CameraType::Transit)
+            {
+                camera->SetBlendDuration(0.18f);
+                camera->RequestPop(HEIN::CameraType::Transit);
+                camera->ApplyRequest();
+            }
+        }
+    };
+
+    callbacks.onVesselPossessed = [&](HEIN::Actor* possessedVessel, bool preserveLockOn, HEIN::ActorID savedLockTargetID, bool /*wasNearMiss*/)
+    {
+        if (!possessedVessel) return;
+        possessedOrAttunedThisFrame = true;
+        if (prevSlingshotVis.phase == HEIN::SlingshotPhase::InFlight)
+        {
+            slingCompletedThisFrame = true;
+            slingFlightDist = DirectX::SimpleMath::Vector3::Distance(prevSlingshotVis.startPos, prevSlingshotVis.endPos);
+        }
+        m_playerID = possessedVessel->GetID();
+        gameContext.activeViewerActorID = m_playerID;
+
+        if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
+        {
+            // Capture the bullet-cam pose so landing smoothly whip-blends into Lock-On instead of hard-cutting.
+            const HEIN::CameraData prevCamSnap = camera->GetCameraData();
+            SetupCameraModes(gameContext, camera, possessedVessel->GetComponent<HEIN::SkinnedModelComponent>());
+
+            HEIN::ActorID desiredLockID = savedLockTargetID;
+            if (desiredLockID == HEIN::INVALID_ACTOR_ID && preserveLockOn)
+            {
+                if (HEIN::Actor* enemy = GetEnemyActor())
+                {
+                    desiredLockID = enemy->GetID();
+                }
+            }
+            if (desiredLockID != HEIN::INVALID_ACTOR_ID && m_actorManager.GetActor(desiredLockID) != nullptr)
+            {
+                camera->RequestSwitch(HEIN::CameraType::LockOn);
+                camera->ApplyRequest();
+                if (auto* lockOn = dynamic_cast<HEIN::LockOnCameraMode*>(camera->GetCurrentCameraMode()))
+                {
+                    lockOn->SetTargetID(desiredLockID);
+                    lockOn->SnapOrbitBehindOwner();
+                }
+            }
+            else
+            {
+                camera->RequestSwitch(HEIN::CameraType::Spring);
+                camera->ApplyRequest();
+            }
+            camera->StartBlendFromSnapshot(prevCamSnap, 0.22f);
+            camera->UpdateMouseMode();
+        }
+    };
+
+    callbacks.onSoulGameOver = [&]()
+    {
+        if (m_flowState != GameFlowState::GameOver)
+        {
+            ChangeFlowState(GameFlowState::GameOver, gameContext);
+        }
+    };
+
     m_possessionSystem.UpdatePossessionInput(
         gameContext,
         m_actorManager,
         player,
-        m_isPlaying,
-        [&](HEIN::Actor* possessedVessel)
+        m_isPlaying && m_flowState == GameFlowState::Gameplay && !IsMatchEnded(),
+        rawDt,
+        worldDt,
+        lockedTargetID,
+        callbacks
+    );
+
+    // Sync live Soul Sling HUD indicator state (ready, cooldown, aiming tension, line threat, zero-stamina alert).
+    HEIN::Actor* activePlayer = GetPlayerActor();
+    const auto* activeBB = activePlayer ? activePlayer->GetComponent<HEIN::CombatBlackBoard>() : nullptr;
+    const bool isStaminaLocked = (activeBB != nullptr && activeBB->IsMovementStaminaLocked());
+    const bool hasRegTarget = m_possessionSystem.HasRegisteredTargetVessel(m_actorManager, activePlayer);
+    const HEIN::SlingshotVisualState& vis = m_possessionSystem.GetVisualState();
+    // Drive the spectral blue Soul Realm post-process look smoothly during Hold-Q slow-mo, flight, intercept, and live Ghost roam.
+    const bool inGameplay = m_isPlaying && m_flowState == GameFlowState::Gameplay && !IsMatchEnded();
+    const float slowMoFactor = std::clamp((1.0f - m_possessionSystem.GetWorldTimeScale()) / 0.75f, 0.0f, 1.0f);
+    const bool isLiveGhost = m_possessionSystem.IsGhost() || (activePlayer != nullptr && IsActorGhostMode(activePlayer));
+    const float realmTargetWeight = inGameplay
+        ? std::max(slowMoFactor, isLiveGhost ? 0.48f : 0.0f)
+        : 0.0f;
+
+    if (realmTargetWeight > 0.001f)
+    {
+        HEIN::PostProcessSettings soulRealm;
+        soulRealm.enablePostProcess = true;
+        soulRealm.enableWhiteBalance = true;
+        soulRealm.temperature = -72.0f;
+        soulRealm.tint = -8.0f;
+        soulRealm.enableColorGrading = true;
+        soulRealm.postExposure = -0.14f;
+        soulRealm.contrast = 1.12f;
+        soulRealm.saturation = 0.52f;
+        soulRealm.colorFilter = { 0.52f, 0.82f, 1.32f };
+        soulRealm.enableSplitToning = true;
+        soulRealm.shadowTint = { 0.08f, 0.22f, 0.52f };
+        soulRealm.highlightTint = { 0.45f, 0.88f, 1.00f };
+        soulRealm.splitBalance = -0.15f;
+        soulRealm.enableBloom = true;
+        soulRealm.bloomThreshold = 0.85f;
+        soulRealm.bloomIntensity = 0.48f;
+        soulRealm.bloomTint = { 0.42f, 0.82f, 1.00f };
+        soulRealm.enableVignette = true;
+        soulRealm.vignetteSmoothness = 0.62f;
+        const bool showDangerVignette = vis.isLineThreatened || vis.phase == HEIN::SlingshotPhase::Intercepted;
+        soulRealm.vignetteIntensity = showDangerVignette ? 0.56f : 0.46f;
+        soulRealm.vignetteColor = showDangerVignette
+            ? DirectX::SimpleMath::Vector3(0.46f, 0.03f, 0.06f)
+            : DirectX::SimpleMath::Vector3(0.02f, 0.14f, 0.34f);
+        soulRealm.enableChromaticAberration = true;
+        soulRealm.chromaticAberration = 0.0045f;
+        soulRealm.enableRadialBlur = (vis.phase == HEIN::SlingshotPhase::InFlight || vis.phase == HEIN::SlingshotPhase::Intercepted);
+        soulRealm.radialBlurStrength = soulRealm.enableRadialBlur ? 0.045f : 0.0f;
+        m_postProcessSystem.SetRuntimeOverride(realmTargetWeight, soulRealm);
+    }
+    else
+    {
+        m_postProcessSystem.ClearRuntimeOverride();
+    }
+
+    // Sync unified UIComponent "SoulSling" IconSlot (zero-dependency engine UI widget).
+    const float cdRem = m_possessionSystem.GetSwapCooldownRemaining();
+    const float cdMax = m_possessionSystem.GetBaseSwapCooldown();
+    const bool isActiveSling = (vis.phase == HEIN::SlingshotPhase::Aiming || vis.phase == HEIN::SlingshotPhase::InFlight);
+    const bool isReady = hasRegTarget && (cdRem <= 0.01f) && (vis.phase == HEIN::SlingshotPhase::None);
+    const bool isDanger = (isActiveSling && vis.isLineThreatened) || vis.phase == HEIN::SlingshotPhase::Intercepted;
+    const float aimRemBar = (vis.phase == HEIN::SlingshotPhase::Aiming) ? (1.0f - vis.aimTensionRatio) : 0.0f;
+    const std::string statusTag = (isReady && isStaminaLocked) ? "SLING" : "";
+
+    for (HEIN::UIComponent* uiComp : m_actorManager.GetActiveComponents<HEIN::UIComponent>())
+    {
+        if (!uiComp || !uiComp->FindElement("SoulSling")) continue;
+        uiComp->SetPulseTime(m_tetherPulseTime);
+        uiComp->SetIconState("SoulSling", isReady, isActiveSling, isStaminaLocked, isDanger, cdRem, cdMax, aimRemBar, statusTag);
+    }
+
+    // Feed generic runtime observations into any ContextualHintComponent for non-blocking Soul-Whisper prompts.
+    const auto hintComponents = m_actorManager.GetActiveComponents<HEIN::ContextualHintComponent>();
+    if (!hintComponents.empty())
+    {
+        HEIN::HintObservationContext hintCtx;
+        hintCtx.isGameplayActive = inGameplay;
+        hintCtx.isGhost = isLiveGhost;
+        hintCtx.hasRegisteredTargetVessel = hasRegTarget;
+        hintCtx.isStaminaLocked = isStaminaLocked;
+        hintCtx.isSlingshotActive = isActiveSling;
+        hintCtx.justCompletedSling = slingCompletedThisFrame;
+        hintCtx.justPossessedOrAttuned = possessedOrAttunedThisFrame || (!prevHadRegTarget && hasRegTarget);
+        hintCtx.lastSlingDistance = slingFlightDist;
+        hintCtx.observedActorID = activePlayer ? activePlayer->GetID() : HEIN::INVALID_ACTOR_ID;
+
+        // Compute world torso center for any nearby possessable vessel so the clean Unreal-style center dot renders over it.
+        const HEIN::ActorID nearbyVesselID = m_possessionSystem.GetTargetVesselID();
+        if (vis.phase == HEIN::SlingshotPhase::None && !m_possessionSystem.IsDying() && nearbyVesselID != HEIN::INVALID_ACTOR_ID)
         {
-            if (!possessedVessel) return;
-            m_playerID = possessedVessel->GetID();
-            gameContext.activeViewerActorID = m_playerID;
-
-            if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
+            if (HEIN::Actor* nearbyVessel = m_actorManager.GetActor(nearbyVesselID))
             {
-                SetupCameraModes(gameContext, camera, possessedVessel->GetComponent<HEIN::SkinnedModelComponent>());
-            }
-
-            // Notify all active AI behaviour trees of the newly possessed player vessel
-            for (HEIN::BehaviourTreeComponent* bt : m_actorManager.GetActiveComponents<HEIN::BehaviourTreeComponent>())
-            {
-                if (bt)
+                if (const auto* vt = nearbyVessel->GetComponent<HEIN::TransformComponent>())
                 {
-                    bt->SetTargetID(m_playerID);
+                    DirectX::SimpleMath::Vector3 centerOffset(0.0f, 9.5f, 0.0f);
+                    if (const auto* vf = nearbyVessel->GetComponent<HEIN::FactionComponent>())
+                    {
+                        const DirectX::SimpleMath::Vector3 lockOff = vf->GetLockOnOffset();
+                        if (lockOff.LengthSquared() > 0.01f) centerOffset = lockOff;
+                    }
+                    hintCtx.hasNearbyPossessTarget = true;
+                    hintCtx.nearbyPossessWorldPos = vt->GetPosition() + centerOffset;
+                    if (const auto* vp = nearbyVessel->GetComponent<HEIN::PossessableComponent>())
+                    {
+                        hintCtx.nearbyPossessIsRegistered = vp->IsRegistered() || vp->IsOccupied();
+                    }
                 }
             }
         }
-    );
+
+        if (activePlayer)
+        {
+            if (const auto* activeFaction = activePlayer->GetComponent<HEIN::FactionComponent>())
+            {
+                hintCtx.isLockedOn = activeFaction->IsLockedOn();
+                const HEIN::ActorID lockedEnemyID = activeFaction->GetTargetID();
+                if (hintCtx.isLockedOn && lockedEnemyID != HEIN::INVALID_ACTOR_ID)
+                {
+                    if (HEIN::Actor* lockedEnemy = m_actorManager.GetActor(lockedEnemyID))
+                    {
+                        const auto* eh = lockedEnemy->GetComponent<HEIN::HealthComponent>();
+                        if (!eh || !eh->isDead())
+                        {
+                            if (const auto* et = lockedEnemy->GetComponent<HEIN::TransformComponent>())
+                            {
+                                DirectX::SimpleMath::Vector3 lockOff(0.0f, 10.0f, 0.0f);
+                                if (const auto* ef = lockedEnemy->GetComponent<HEIN::FactionComponent>())
+                                {
+                                    const DirectX::SimpleMath::Vector3 fOff = ef->GetLockOnOffset();
+                                    if (fOff.LengthSquared() > 0.01f) lockOff = fOff;
+                                }
+                                hintCtx.hasLockedTarget = true;
+                                hintCtx.lockedTargetWorldPos = et->GetPosition() + lockOff;
+                            }
+                        }
+                    }
+                }
+            }
+            if (const auto* activeLoadout = activePlayer->GetComponent<HEIN::EquipmentLoadoutComponent>())
+            {
+                const HEIN::LoadoutChannel* spellCh = activeLoadout->FindChannel("Spells");
+                hintCtx.hasSpellChannel = (spellCh != nullptr && !spellCh->entries.empty());
+            }
+            if (const auto* activeHealth = activePlayer->GetComponent<HEIN::HealthComponent>())
+            {
+                hintCtx.activeHealthRatio = (activeHealth->GetMaxHealth() > 0.0f)
+                    ? (activeHealth->GetCurrentHealth() / activeHealth->GetMaxHealth())
+                    : 1.0f;
+            }
+            if (const auto* playerTransform = activePlayer->GetComponent<HEIN::TransformComponent>())
+            {
+                // Detect active combat generically by checking if any awake hostile actor is within engagement range.
+                const DirectX::SimpleMath::Vector3 pPos = playerTransform->GetPosition();
+                constexpr float kCombatRangeSq = 60.0f * 60.0f;
+                for (const auto& pair : m_actorManager.GetAllActors())
+                {
+                    HEIN::Actor* cand = pair.second.get();
+                    if (!cand || cand == activePlayer || !cand->IsActive()) continue;
+                    const auto* f = cand->GetComponent<HEIN::FactionComponent>();
+                    if (!f || (f->GetFactionMask() & 2u) == 0u) continue;
+                    const auto* h = cand->GetComponent<HEIN::HealthComponent>();
+                    if (h && h->isDead()) continue;
+                    const auto* enc = cand->GetComponent<HEIN::EncounterTriggerComponent>();
+                    if (enc && enc->IsEncounterDormant()) continue;
+                    if (const auto* t = cand->GetComponent<HEIN::TransformComponent>())
+                    {
+                        if (DirectX::SimpleMath::Vector3::DistanceSquared(pPos, t->GetPosition()) <= kCombatRangeSq)
+                        {
+                            hintCtx.isInCombat = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (HEIN::ContextualHintComponent* hintComp : hintComponents)
+        {
+            if (hintComp) hintComp->UpdateObservation(hintCtx);
+        }
+    }
+}
+
+void GameScene::SyncTransitCamera(GameContext& gameContext)
+{
+    HEIN::CameraController* camera = GetActiveCameraController(gameContext);
+    if (!camera) return;
+    auto* transitCam = dynamic_cast<HEIN::TransitCameraMode*>(camera->GetCurrentCameraMode());
+    if (!transitCam) return;
+
+    const HEIN::SlingshotVisualState& vis = m_possessionSystem.GetVisualState();
+    if (vis.phase == HEIN::SlingshotPhase::Aiming)
+    {
+        transitCam->SetPhase(HEIN::TransitCameraPhase::Aim);
+    }
+    else if (vis.phase == HEIN::SlingshotPhase::InFlight)
+    {
+        transitCam->SetPhase(HEIN::TransitCameraPhase::Flight);
+    }
+    else if (vis.phase == HEIN::SlingshotPhase::Intercepted)
+    {
+        transitCam->SetPhase(HEIN::TransitCameraPhase::Intercept);
+    }
+    transitCam->SetFramingAnchors(vis.startPos, vis.endPos, vis.soulPos, vis.flightDir, vis.soulActorID);
+    transitCam->SetThreatFocus(vis.hasThreat, vis.threatPos);
+    transitCam->SetAimTensionRatio(vis.aimTensionRatio);
+    transitCam->SetInterceptPoint(vis.interceptPos);
+}
+
+void GameScene::QueueSoulTetherVisuals(GameContext& /*gameContext*/)
+{
+    auto clearLastRibbon = [&]()
+    {
+        if (m_lastTetherVfxActorID != HEIN::INVALID_ACTOR_ID)
+        {
+            if (HEIN::Actor* prev = m_actorManager.GetActor(m_lastTetherVfxActorID))
+            {
+                if (auto* prevParticle = prev->GetComponent<HEIN::ParticleComponent>())
+                {
+                    prevParticle->ClearArcRibbon();
+                }
+            }
+            m_lastTetherVfxActorID = HEIN::INVALID_ACTOR_ID;
+        }
+    };
+
+    const HEIN::SlingshotVisualState& vis = m_possessionSystem.GetVisualState();
+    if (vis.phase != HEIN::SlingshotPhase::Aiming && vis.phase != HEIN::SlingshotPhase::InFlight)
+    {
+        clearLastRibbon();
+        return;
+    }
+
+    // Only attach the ribbon to an active, visible actor so hidden standby Ghosts never swallow the draw call.
+    HEIN::Actor* vfxOwner = m_actorManager.GetActor(vis.soulActorID);
+    if (!vfxOwner || !vfxOwner->IsActive() || !vfxOwner->IsVisible())
+    {
+        vfxOwner = GetPlayerActor();
+    }
+    if (!vfxOwner || !vfxOwner->IsActive() || !vfxOwner->IsVisible())
+    {
+        clearLastRibbon();
+        return;
+    }
+    if (m_lastTetherVfxActorID != vfxOwner->GetID())
+    {
+        clearLastRibbon();
+        m_lastTetherVfxActorID = vfxOwner->GetID();
+    }
+
+    auto* particleComp = vfxOwner->GetComponent<HEIN::ParticleComponent>();
+    if (!particleComp)
+    {
+        particleComp = vfxOwner->AddComponent<HEIN::ParticleComponent>(&m_actorManager);
+    }
+    if (!particleComp) return;
+
+    const DirectX::SimpleMath::Vector3 arcStart = (vis.phase == HEIN::SlingshotPhase::InFlight) ? vis.soulPos : vis.startPos;
+    const DirectX::SimpleMath::Vector3 arcEnd = vis.endPos;
+    float configuredAimLift = 5.5f;
+    if (HEIN::Actor* srcVessel = m_actorManager.GetActor(vis.sourceVesselID))
+    {
+        if (const auto* p = srcVessel->GetComponent<HEIN::PossessableComponent>())
+        {
+            configuredAimLift = p->GetTetherArcLift();
+        }
+    }
+    const float arcLift = (vis.phase == HEIN::SlingshotPhase::Aiming) ? configuredAimLift : (configuredAimLift * 0.45f);
+    const float ribbonWidth = (vis.phase == HEIN::SlingshotPhase::Aiming)
+        ? (0.55f + 0.35f * vis.aimTensionRatio)
+        : 0.70f;
+    const float emissiveMult = 1.0f + 0.65f * vis.aimTensionRatio;
+
+    static constexpr char kSoulSlingVFXPath[] = "Resources/Data/VFX/SoulSlingVFX.json";
+    const float flash = 0.55f + 0.45f * std::sin(m_tetherPulseTime * 22.0f);
+    const DirectX::SimpleMath::Vector4 dangerCore(1.0f, 0.35f * flash, 0.25f * flash, 1.0f);
+    const DirectX::SimpleMath::Vector4 dangerEdge(1.0f, 0.08f, 0.08f, 0.95f);
+    const DirectX::SimpleMath::Vector4* corePtr = vis.isLineThreatened ? &dangerCore : nullptr;
+    const DirectX::SimpleMath::Vector4* edgePtr = vis.isLineThreatened ? &dangerEdge : nullptr;
+
+    particleComp->QueueArcRibbon(arcStart, arcEnd, arcLift, ribbonWidth, 20, kSoulSlingVFXPath, corePtr, edgePtr, emissiveMult);
+
+    if (m_tetherVfxEmitTimer <= 0.0f)
+    {
+        m_tetherVfxEmitTimer = 0.085f;
+        particleComp->EmitAssetCue(kSoulSlingVFXPath, "SoulAnchor", arcStart, DirectX::SimpleMath::Vector3::UnitY, 1.0f, DirectX::SimpleMath::Vector3::Zero, edgePtr);
+        particleComp->EmitAssetCue(kSoulSlingVFXPath, "SoulTarget", arcEnd, DirectX::SimpleMath::Vector3::UnitY, 1.0f, DirectX::SimpleMath::Vector3::Zero, edgePtr);
+        if (vis.isLineThreatened && vis.hasThreat)
+        {
+            particleComp->EmitAssetCue(kSoulSlingVFXPath, "SoulThreat", vis.threatPos, DirectX::SimpleMath::Vector3::UnitY, 1.0f);
+        }
+    }
 }
 
 void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float deltaTime)
@@ -900,6 +1327,34 @@ void GameScene::UpdateEncounterTriggersAndLockOn(GameContext& gameContext, float
                     break;
                 }
             }
+        }
+    }
+
+    // Evaluate generic ScenePortalComponent triggers (active even in Ghost form so players can always exit freely).
+    for (HEIN::ScenePortalComponent* portal : m_actorManager.GetActiveComponents<HEIN::ScenePortalComponent>())
+    {
+        if (portal != nullptr)
+        {
+            portal->UpdatePortalProximity(gameContext, player, m_isPlaying && !IsMatchEnded());
+        }
+    }
+
+    // Evaluate generic InteractableSpawnerComponent actors (summoning statues, shrines, training totems).
+    for (HEIN::InteractableSpawnerComponent* spawner : m_actorManager.GetActiveComponents<HEIN::InteractableSpawnerComponent>())
+    {
+        if (spawner != nullptr)
+        {
+            spawner->UpdateInteractable(gameContext, m_actorManager, player, m_isPlaying && !IsMatchEnded());
+        }
+    }
+
+    // Drive any generic PhasedEncounterComponent (phase-by-phase locomotion -> combat progression).
+    const bool isPlayerGhost = m_possessionSystem.IsGhost() || IsActorGhostMode(player);
+    for (HEIN::PhasedEncounterComponent* director : m_actorManager.GetActiveComponents<HEIN::PhasedEncounterComponent>())
+    {
+        if (director != nullptr)
+        {
+            director->UpdateDirector(gameContext, m_actorManager, player, isPlayerGhost, m_isPlaying && !IsMatchEnded(), deltaTime);
         }
     }
 }
@@ -944,6 +1399,14 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
                         }
                         ChangeFlowState(GameFlowState::Gameplay, gameContext);
                     }
+                }
+                else if (m_flowTimer >= 0.5f)
+                {
+                    if (auto* enc = GetActiveEncounterComponent())
+                    {
+                        enc->EndEncounter(gameContext);
+                    }
+                    ChangeFlowState(GameFlowState::Gameplay, gameContext);
                 }
             }
         }
@@ -992,7 +1455,20 @@ void GameScene::ProcessSimulationPhase(GameContext& gameContext, float deltaTime
             }
         }
 
-        m_sceneWorld.StepSimulation(gameContext, deltaTime);
+        const float worldDt = deltaTime * m_possessionSystem.GetWorldTimeScale();
+        SyncTransitCamera(gameContext);
+        m_sceneWorld.StepSimulation(gameContext, worldDt);
+
+        // Keep CameraController running at full unscaled framerate while the combat world is in slow motion.
+        const float unscaledCameraMakeupDt = std::max(0.0f, deltaTime - worldDt);
+        if (unscaledCameraMakeupDt > 0.0001f)
+        {
+            if (HEIN::CameraController* camera = GetActiveCameraController(gameContext))
+            {
+                SyncTransitCamera(gameContext);
+                camera->Update(unscaledCameraMakeupDt);
+            }
+        }
     }
     else
     {
@@ -1069,7 +1545,10 @@ for (const auto& pair : m_actorManager.GetAllActors())
         {
             enemyDiedActors.push_back(currentActor);
         }
-        else if (currentActor->GetID() != m_victoryBannerID && currentActor->GetID() != m_backToTitleButtonID &&
+        else if (currentActor->GetID() != m_playerID &&
+                 currentActor->GetID() != m_possessionSystem.GetVisualState().soulActorID &&
+                 currentActor->GetActorType() != HEIN::ActorType::Ghost &&
+                 currentActor->GetID() != m_victoryBannerID && currentActor->GetID() != m_backToTitleButtonID &&
                  currentActor->GetID() != m_gameOverBannerID && currentActor->GetID() != m_retryButtonID &&
                  currentActor->GetID() != m_possessionSystem.GetPossessPromptID() &&
                  currentActor->GetTag() != L"VictoryBanner" && currentActor->GetTag() != L"BackToTitleButton" &&
@@ -1090,9 +1569,27 @@ if (!enemyDiedActors.empty())
 {
     bool diedEnemyTriggersVictory = false;
     bool hasVictoryEncounterInScene = false;
+    std::vector<HEIN::Actor*> destroyedEnemies;
     for (HEIN::Actor* enemyDiedActor : enemyDiedActors)
     {
         if (!enemyDiedActor) continue;
+        // Let any actor with a Death combat state play its full death animation before despawning.
+        if (auto* sm = enemyDiedActor->GetComponent<HEIN::CombatStateMachineComponent>())
+        {
+            if (const HEIN::StateConfig* deathCfg = sm->FindDeathConfig())
+            {
+                if (!sm->IsInDeathState())
+                {
+                    sm->ChangeState(deathCfg->stateName, 0.12f);
+                    sm->ApplyPendingState();
+                    continue;
+                }
+                if (!sm->HasFinishedDeathAnimation())
+                {
+                    continue;
+                }
+            }
+        }
         if (auto* enc = enemyDiedActor->GetComponent<HEIN::EncounterTriggerComponent>())
         {
             if (enc->IsTriggerVictoryOnDeath())
@@ -1101,142 +1598,72 @@ if (!enemyDiedActors.empty())
                 hasVictoryEncounterInScene = true;
             }
         }
+        destroyedEnemies.push_back(enemyDiedActor);
         m_actorManager.DestroyID(enemyDiedActor->GetID());
     }
 
-    // Check remaining active victory triggers and living enemies
-    bool livingVictoryTriggerRemains = false;
-    for (HEIN::EncounterTriggerComponent* otherEnc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
+    if (!destroyedEnemies.empty())
     {
-        if (!otherEnc || !otherEnc->IsTriggerVictoryOnDeath()) continue;
-        HEIN::Actor* otherActor = otherEnc->GetOwner();
-        if (!otherActor || !otherActor->IsActive()) continue;
-        if (std::find(enemyDiedActors.begin(), enemyDiedActors.end(), otherActor) != enemyDiedActors.end()) continue;
-        hasVictoryEncounterInScene = true;
-        if (auto* hp = otherActor->GetComponent<HEIN::HealthComponent>())
+        // Check remaining active victory triggers and living enemies
+        bool livingVictoryTriggerRemains = false;
+        for (HEIN::EncounterTriggerComponent* otherEnc : m_actorManager.GetActiveComponents<HEIN::EncounterTriggerComponent>())
         {
-            if (!hp->isDead())
-            {
-                livingVictoryTriggerRemains = true;
-                break;
-            }
-        }
-    }
-
-    bool shouldTriggerVictory = false;
-    if (hasVictoryEncounterInScene)
-    {
-        // Only victory-flagged encounters can end an encounter map while bosses still live
-        shouldTriggerVictory = diedEnemyTriggersVictory && !livingVictoryTriggerRemains;
-    }
-    else
-    {
-        // On pure skirmish maps, trigger victory only when no living hostile actors remain
-        bool livingOpponentRemains = false;
-        for (HEIN::FactionComponent* faction : m_actorManager.GetActiveComponents<HEIN::FactionComponent>())
-        {
-            if (!faction || (faction->GetFactionMask() & 2u) == 0u) continue;
-            HEIN::Actor* otherActor = faction->GetOwner();
+            if (!otherEnc || !otherEnc->IsTriggerVictoryOnDeath()) continue;
+            HEIN::Actor* otherActor = otherEnc->GetOwner();
             if (!otherActor || !otherActor->IsActive()) continue;
-            if (std::find(enemyDiedActors.begin(), enemyDiedActors.end(), otherActor) != enemyDiedActors.end()) continue;
+            if (std::find(destroyedEnemies.begin(), destroyedEnemies.end(), otherActor) != destroyedEnemies.end()) continue;
+            hasVictoryEncounterInScene = true;
             if (auto* hp = otherActor->GetComponent<HEIN::HealthComponent>())
             {
                 if (!hp->isDead())
                 {
-                    livingOpponentRemains = true;
+                    livingVictoryTriggerRemains = true;
                     break;
                 }
             }
         }
-        shouldTriggerVictory = !livingOpponentRemains;
-    }
 
-    if (shouldTriggerVictory && m_flowState != GameFlowState::Victory)
-    {
-        ChangeFlowState(GameFlowState::Victory, gameContext);
+        bool shouldTriggerVictory = false;
+        if (hasVictoryEncounterInScene)
+        {
+            // Only victory-flagged encounters can end an encounter map while bosses still live
+            shouldTriggerVictory = diedEnemyTriggersVictory && !livingVictoryTriggerRemains;
+        }
+        else if (m_sceneConfig.triggerVictoryWhenAllHostilesDie)
+        {
+            // On pure skirmish maps, trigger victory only when no living hostile actors remain
+            bool livingOpponentRemains = false;
+            for (HEIN::FactionComponent* faction : m_actorManager.GetActiveComponents<HEIN::FactionComponent>())
+            {
+                if (!faction || (faction->GetFactionMask() & 2u) == 0u) continue;
+                HEIN::Actor* otherActor = faction->GetOwner();
+                if (!otherActor || !otherActor->IsActive()) continue;
+                if (std::find(destroyedEnemies.begin(), destroyedEnemies.end(), otherActor) != destroyedEnemies.end()) continue;
+                if (auto* hp = otherActor->GetComponent<HEIN::HealthComponent>())
+                {
+                    if (!hp->isDead())
+                    {
+                        livingOpponentRemains = true;
+                        break;
+                    }
+                }
+            }
+            shouldTriggerVictory = !livingOpponentRemains;
+        }
+
+        if (shouldTriggerVictory && m_flowState != GameFlowState::Victory)
+        {
+            ChangeFlowState(GameFlowState::Victory, gameContext);
+        }
     }
 }
     if (m_flowState == GameFlowState::Victory || m_isVictory)
     {
-        // Enforce player Idle state throughout victory celebration
-        if (HEIN::Actor* player = GetPlayerActor())
-        {
-            if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
-            {
-                bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
-                bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
-                bb->isAttacking = false;
-                bb->isJumping = false;
-                bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
-            }
-            if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
-            {
-                rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-            }
-        }
-
-        m_victoryTimer += deltaTime;
-        bool backToTitle = false;
-
-        // Debounce delay: require at least 2.0 seconds of victory celebration before accepting return inputs
-        if (m_victoryTimer >= 2.0f)
-        {
-            if (auto* btnActor = m_actorManager.GetActor(m_backToTitleButtonID))
-            {
-                if (auto* btnComp = btnActor->GetComponent<HEIN::UIButtonComponent>())
-                {
-                    btnComp->SetVisible(true);
-                    if (btnComp->IsClicked())
-                    {
-                        backToTitle = true;
-                    }
-                }
-            }
-
-            if (m_victoryTimer >= 25.0f)
-            {
-                backToTitle = true;
-            }
-        }
-
-        if (backToTitle && gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
-        {
-            gameContext.sceneManager->LoadScene("TitleScene");
-            return;
-        }
+        UpdateEndScreenFlow(gameContext, deltaTime, m_victoryTimer, false);
     }
-    if (m_flowState == GameFlowState::GameOver)
+    else if (m_flowState == GameFlowState::GameOver || m_isGameOver)
     {
-        m_flowTimer += deltaTime;
-        // Check Retry Button click
-        if (auto* retryActor = m_actorManager.GetActor(m_retryButtonID))
-        {
-            if (auto* retryComp = retryActor->GetComponent<HEIN::UIButtonComponent>())
-            {
-                if (retryComp->IsClicked())
-                {
-                    ResetMatch(gameContext);
-                    return;
-                }
-            }
-        }
-        // Check Back to Title Button click
-        bool backToTitle = false;
-        if (auto* btnActor = m_actorManager.GetActor(m_backToTitleButtonID))
-        {
-            if (auto* btnComp = btnActor->GetComponent<HEIN::UIButtonComponent>())
-            {
-                if (btnComp->IsClicked())
-                {
-                    backToTitle = true;
-                }
-            }
-        }
-        if (backToTitle && gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
-        {
-            gameContext.sceneManager->LoadScene("TitleScene");
-            return;
-        }
+        UpdateEndScreenFlow(gameContext, deltaTime, m_gameOverTimer, true);
     }
 
     // Handle Player Death -> Spawn Ghost & Destroy Current Body
@@ -1255,6 +1682,13 @@ if (!enemyDiedActors.empty())
                 SetupCameraModes(gameContext, camera, ghost->GetComponent<HEIN::SkinnedModelComponent>());
                 camera->RequestSwitch(HEIN::CameraType::Spring);
                 camera->ApplyRequest();
+            }
+        },
+        [&]()
+        {
+            if (m_flowState != GameFlowState::GameOver)
+            {
+                ChangeFlowState(GameFlowState::GameOver, gameContext);
             }
         }))
     {
@@ -1443,6 +1877,27 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
             m_isPlaying = true;
         }
     }
+    else if (uiAction == HEIN::EditorAction::LoadSceneAssetRequested)
+    {
+        const std::string& scenePath = m_debugDisplay->GetDebugUI().GetRequestedSceneAssetPath();
+        nlohmann::json j;
+        if (!scenePath.empty() && HEIN::SceneFileHelper::LoadJSONFromCandidates({ scenePath }, j))
+        {
+            if (auto* audio = AudioSystem::GetInstance())
+            {
+                audio->ResetAllDucking();
+                audio->StopAllLoopingSFX();
+                audio->StopBGM(0.0f);
+            }
+
+            gameContext.mainCamera = nullptr;
+            m_actorManager.ClearAllActors();
+            m_actorManager.Deserialize(j);
+            m_actorManager.InitializeAfterDeserialize(gameContext);
+            PostSceneLoadInit(gameContext);
+            m_isPlaying = false;
+        }
+    }
     else if (uiAction == HEIN::EditorAction::NewScenePressed)
     {
         if (auto* audio = AudioSystem::GetInstance())
@@ -1460,21 +1915,17 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
     else if (uiAction == HEIN::EditorAction::SavePressed)
     {
-        HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
-        HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
-        const std::string serialized = m_actorManager.Serialize().dump(4);
+        const std::string serialized = SerializeSanitizedScene();
         HEIN::SceneFileHelper::SaveJSONFileDialog(
             gameContext.deviceResources.GetWindow(),
             serialized,
-            { HEIN::SceneFileHelper::ResolveDataWritePath("GameScene.json") }
+            { HEIN::SceneFileHelper::ResolveDataWritePath(m_sceneConfig.sceneFileName) }
         );
     }
     else if (uiAction == HEIN::EditorAction::AutoSavePressed)
     {
-        HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
-        HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
-        const std::string serialized = m_actorManager.Serialize().dump(4);
-        HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath("GameScene.json") });
+        const std::string serialized = SerializeSanitizedScene();
+        HEIN::SceneFileHelper::WriteTextToPaths(serialized, { HEIN::SceneFileHelper::ResolveDataWritePath(m_sceneConfig.sceneFileName) });
     }
 
     else if (uiAction == HEIN::EditorAction::CreateStagePressed)
@@ -1487,12 +1938,37 @@ void GameScene::HandleEditorActions(GameContext& gameContext)
     }
 }
 
+std::string GameScene::SerializeSanitizedScene()
+{
+    // Remember the active player's live control flags before sanitizing, because SanitizeVesselsForSave turns off input and occupation for clean disk saves.
+    HEIN::Actor* player = GetPlayerActor();
+    auto* playerInput = player ? player->GetComponent<HEIN::PlayerInputComponent>() : nullptr;
+    auto* playerPossessable = player ? player->GetComponent<HEIN::PossessableComponent>() : nullptr;
+    const bool wasInputEnabled = playerInput ? playerInput->IsInputEnabled() : false;
+    const bool wasOccupied = playerPossessable ? playerPossessable->IsOccupied() : false;
+    const bool wasRegistered = playerPossessable ? playerPossessable->IsRegistered() : false;
+
+    HEIN::AnimatorComponent::SaveAllLinkedStanceProfiles(m_actorManager);
+    HEIN::PossessionSystem::SanitizeVesselsForSave(m_actorManager);
+    const std::string serialized = m_actorManager.Serialize().dump(4);
+
+    if (playerInput)
+    {
+        playerInput->SetInputEnabled(wasInputEnabled);
+    }
+    if (playerPossessable)
+    {
+        playerPossessable->SetOccupied(wasOccupied);
+        playerPossessable->SetRegistered(wasRegistered);
+    }
+
+    return serialized;
+}
+
 void GameScene::LoadSceneData(GameContext& gameContext)
 {
     const std::vector<std::string> candidates = {
-        "Resources/Data/GameScene.json",
-        "Dual/Resources/Data/GameScene.json",
-        "../Dual/Resources/Data/GameScene.json"
+        m_sceneConfig.sceneRelativePath
     };
 
     nlohmann::json j;
@@ -1521,12 +1997,24 @@ HEIN::Actor* GameScene::GetPlayerActor()
         }
     }
 
-    // Always prefer an explicitly authored starting Player actor before generic faction/possessable fallbacks
+    // Always prefer an explicitly authored starting Player actor before Ghost or generic vessel fallbacks
     for (const auto& pair : m_actorManager.GetAllActors())
     {
         HEIN::Actor* cand = pair.second.get();
         if (!cand || IsActorGhostMode(cand) || cand->GetComponent<HEIN::BehaviourTreeComponent>()) continue;
         if (cand->GetActorType() == HEIN::ActorType::Player)
+        {
+            m_playerID = pair.first;
+            return cand;
+        }
+    }
+
+    // If no physical ActorType::Player is authored, allow starting directly in Soul Form via an authored Ghost actor
+    for (const auto& pair : m_actorManager.GetAllActors())
+    {
+        HEIN::Actor* cand = pair.second.get();
+        if (!cand || !IsActorGhostMode(cand) || cand->GetComponent<HEIN::BehaviourTreeComponent>()) continue;
+        if (cand->GetComponent<HEIN::PlayerInputComponent>())
         {
             m_playerID = pair.first;
             return cand;
@@ -1583,18 +2071,34 @@ HEIN::Actor* GameScene::GetEnemyActor()
     HEIN::Actor* enemy = m_actorManager.GetActor(m_enemyID);
     if (!enemy)
     {
+        // Prefer an actor carrying EncounterTriggerComponent (boss encounter) so road minions never hijack boss flow.
+        HEIN::Actor* fallbackHostile = nullptr;
+        HEIN::ActorID fallbackID = HEIN::INVALID_ACTOR_ID;
         for (const auto& pair : m_actorManager.GetAllActors())
         {
             HEIN::Actor* cand = pair.second.get();
             if (!cand) continue;
-            const auto* faction = cand->GetComponent<HEIN::FactionComponent>();
-            const bool isOpposingFaction = (faction && (faction->GetFactionMask() & 2u) != 0u);
-            if (isOpposingFaction || cand->GetComponent<HEIN::BehaviourTreeComponent>() || cand->GetComponent<HEIN::EncounterTriggerComponent>())
+            if (cand->GetComponent<HEIN::EncounterTriggerComponent>())
             {
                 enemy = cand;
                 m_enemyID = pair.first;
                 break;
             }
+            if (!fallbackHostile)
+            {
+                const auto* faction = cand->GetComponent<HEIN::FactionComponent>();
+                const bool isOpposingFaction = (faction && (faction->GetFactionMask() & 2u) != 0u);
+                if (isOpposingFaction || cand->GetComponent<HEIN::BehaviourTreeComponent>())
+                {
+                    fallbackHostile = cand;
+                    fallbackID = pair.first;
+                }
+            }
+        }
+        if (!enemy && fallbackHostile)
+        {
+            enemy = fallbackHostile;
+            m_enemyID = fallbackID;
         }
     }
     return enemy;
@@ -1689,6 +2193,13 @@ void GameScene::SetupCameraModes(GameContext& gameContext, HEIN::CameraControlle
 
         );
         cameraComp->RegisterCamera(
+            HEIN::CameraType::Transit,
+            [this]()
+            {
+                return std::make_unique<HEIN::TransitCameraMode>(&m_actorManager);
+            }
+        );
+        cameraComp->RegisterCamera(
             HEIN::CameraType::Cinematic,
             [this, cameraComp]()
             {
@@ -1744,6 +2255,56 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
     else m_retryButtonID = HEIN::INVALID_ACTOR_ID;
 
     m_possessionSystem.RefreshPossessPromptActor(m_actorManager, m_isPlaying);
+
+    // Ensure a unified UIComponent with a "SoulSling" IconSlot exists on GameManager (placeholder icon ready, swappable in Inspector).
+    bool hasSoulSlingSlot = false;
+    for (HEIN::UIComponent* uiComp : m_actorManager.GetActiveComponents<HEIN::UIComponent>())
+    {
+        if (uiComp && uiComp->FindElement("SoulSling"))
+        {
+            hasSoulSlingSlot = true;
+            break;
+        }
+    }
+    if (!hasSoulSlingSlot)
+    {
+        HEIN::Actor* hudHost = m_actorManager.GetActor(m_gameManagerID);
+        if (!hudHost) hudHost = m_actorManager.GetActorByName(L"GameManager");
+        if (hudHost)
+        {
+            auto* uiComp = hudHost->GetComponent<HEIN::UIComponent>();
+            if (!uiComp) uiComp = hudHost->AddComponent<HEIN::UIComponent>();
+            if (uiComp && !uiComp->FindElement("SoulSling"))
+            {
+                uiComp->AddIconSlot("SoulSling", { 48.0f, 588.0f }, { 68.0f, 68.0f }, "Q");
+            }
+            m_actorManager.InvalidateComponentCache();
+        }
+    }
+
+    // Ensure a ContextualHintComponent exists on GameManager so non-blocking Soul-Whisper prompts work out of the box.
+    bool hasContextualHint = false;
+    for (HEIN::ContextualHintComponent* hintComp : m_actorManager.GetActiveComponents<HEIN::ContextualHintComponent>())
+    {
+        if (hintComp)
+        {
+            hintComp->ResetProgress();
+            hasContextualHint = true;
+        }
+    }
+    if (!hasContextualHint)
+    {
+        HEIN::Actor* hudHost = m_actorManager.GetActor(m_gameManagerID);
+        if (!hudHost) hudHost = m_actorManager.GetActorByName(L"GameManager");
+        if (hudHost)
+        {
+            if (auto* hintComp = hudHost->AddComponent<HEIN::ContextualHintComponent>())
+            {
+                hintComp->Start();
+            }
+            m_actorManager.InvalidateComponentCache();
+        }
+    }
     // Reset health and invincibility on all loaded actors for fresh gameplay state
     for (const auto& pair : m_actorManager.GetAllActors())
     {
@@ -1763,16 +2324,41 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
     if (player != nullptr)
     {
+        const bool startsAsGhost = IsActorGhostMode(player);
         m_playerID = player->GetID();
         gameContext.activeViewerActorID = m_playerID;
         m_possessionSystem.ClearTransitionState();
+        m_possessionSystem.SetGhostState(startsAsGhost);
 
         auto* playerFaction = player->GetComponent<HEIN::FactionComponent>();
         if (!playerFaction) playerFaction = player->AddComponent<HEIN::FactionComponent>();
         playerFaction->SetFactionMask(1u);
-        playerFaction->SetHostileMask(2u);
+        playerFaction->SetHostileMask(startsAsGhost ? 0u : 2u);
         playerFaction->SetTargetable(true);
         playerFaction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 8.0f, 0.0f));
+
+        if (startsAsGhost)
+        {
+            player->SetActive(true);
+            player->SetVisible(true);
+            if (auto* model = player->GetComponent<HEIN::SkinnedModelComponent>())
+            {
+                model->SetVisible(true);
+                model->SetGhostMode(true);
+            }
+            if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
+            {
+                rb->SetKinematic(false);
+                rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
+            }
+            if (auto* anim = player->GetComponent<HEIN::AnimatorComponent>())
+            {
+                if (anim->GetPoseSourceType() == HEIN::PoseSourceType::MotionMatching)
+                {
+                    anim->SetLocomotionDriven(true);
+                }
+            }
+        }
 
         if (auto* input = player->GetComponent<HEIN::PlayerInputComponent>())
         {
@@ -1781,15 +2367,38 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
 
         if (auto* health = player->GetComponent<HEIN::HealthComponent>())
         {
-            health->SetCurrentHealth(health->GetMaxHealth());
+            if (startsAsGhost)
+            {
+                health->SetMaxHealth(1.0f);
+                health->SetCurrentHealth(1.0f);
+            }
+            else
+            {
+                health->SetCurrentHealth(health->GetMaxHealth());
+            }
             health->SetGameplayInvincible(false);
         }
 
-        // If this actor is a possessable vessel, mark it as occupied
+        // If this actor is a possessable vessel, mark it as occupied and registered for Soul Slingshot swaps
         if (auto* possessable = player->GetComponent<HEIN::PossessableComponent>())
         {
             possessable->SetOccupied(true);
+            m_possessionSystem.RegisterVessel(player);
             playerFaction->RemoveTargetLock(possessable);
+        }
+        if (auto* playerSm = player->GetComponent<HEIN::CombatStateMachineComponent>())
+        {
+            playerSm->SetSimulationEnabled(!startsAsGhost);
+        }
+        if (auto* playerCm = player->GetComponent<HEIN::CharacterMovementComponent>())
+        {
+            playerCm->SetMovementEnabled(true);
+            if (startsAsGhost)
+            {
+                // Keep auto-locomotion enabled so CharacterMovementComponent drives LocomotionDriven(true) without a CombatFSM.
+                playerCm->SetAutoCrossfadeLocomotion(true);
+                playerCm->SetAllowLockOnFacing(false);
+            }
         }
 
         // Ensure player's gauge is visible
@@ -1819,11 +2428,11 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
             }
         }
 
-        // Any pre-placed Ghost actors in the level are kept dormant/invisible until player dies
+        // Any pre-placed standby Ghost actors (other than a starting Soul player) are kept dormant until needed
         for (const auto& pair : m_actorManager.GetAllActors())
         {
             HEIN::Actor* cand = pair.second.get();
-            if (cand && IsActorGhostMode(cand))
+            if (cand && cand != player && IsActorGhostMode(cand))
             {
                 auto* gFaction = cand->GetComponent<HEIN::FactionComponent>();
                 if (!gFaction) gFaction = cand->AddComponent<HEIN::FactionComponent>();
@@ -1840,7 +2449,6 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                 {
                     rb->SetKinematic(true);
                     rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
-                    rb->SetGroundHoverOffset(3.5f);
                 }
             }
         }
@@ -1875,11 +2483,17 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
                     {
                         health->SetGameplayInvincible(true);
                     }
-                    // Ensure dormant vessel is playing Idle animation
-                    if (auto* animator = actor->GetComponent<HEIN::AnimatorComponent>())
+                    // Pause combat FSM and movement so they do not overwrite the dormant vessel animation
+                    if (auto* sm = actor->GetComponent<HEIN::CombatStateMachineComponent>())
                     {
-                        animator->ChangeAnimation("Idle");
+                        sm->SetSimulationEnabled(false);
                     }
+                    if (auto* cm = actor->GetComponent<HEIN::CharacterMovementComponent>())
+                    {
+                        cm->SetMovementEnabled(false);
+                    }
+                    // Play the vessel's configured dormant animation (defaults to Idle)
+                    possessable->ApplyDormantAnimation(0.0f);
                 }
             }
         }
@@ -1975,7 +2589,7 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
         {
             bb = candidate->AddComponent<HEIN::CombatBlackBoard>();
         }
-        bb->hasMultiParryStagger = true;
+        // Respect each actor's serialized HasMultiParryStagger so Minions stagger on 1 parry while Bosses/Elites require 2+.
         if (auto* bt = candidate->GetComponent<HEIN::BehaviourTreeComponent>())
         {
             if (auto* trans = candidate->GetComponent<HEIN::TransformComponent>())
@@ -2193,13 +2807,28 @@ void GameScene::PostSceneLoadInit(GameContext& gameContext)
         SetupCameraModes(gameContext, camera, pModel);
     }
 }
-void GameScene::TriggerVictory(GameContext& gameContext)
+std::wstring GameScene::ResolveEndScreenFontPath() const
 {
-    if (m_isVictory) return;
-    m_isVictory = true;
-    m_victoryTimer = 0.0f;
+    std::wstring defaultFontPath;
+    const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
+    for (const auto& fontPath : discoveredFonts)
+    {
+        if (fontPath.find(L"Cinzel-Bold") != std::wstring::npos || fontPath.find(L"ITZorak") != std::wstring::npos)
+        {
+            defaultFontPath = fontPath;
+            break;
+        }
+    }
+    if (defaultFontPath.empty() && !discoveredFonts.empty())
+    {
+        defaultFontPath = discoveredFonts.front();
+    }
+    return defaultFontPath;
+}
 
-    // Transition player into Idle state, clear all movement intent and zero external impulses
+void GameScene::PrepareEndScreenActorAndCamera(GameContext& gameContext)
+{
+    // Transition active player into Idle state, clear all movement intent, and zero external impulses
     if (HEIN::Actor* player = GetPlayerActor())
     {
         if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
@@ -2211,38 +2840,33 @@ void GameScene::TriggerVictory(GameContext& gameContext)
             bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
             bb->currentStance = HEIN::CombatStance::Idle;
         }
-
         if (auto* sm = player->GetComponent<HEIN::CombatStateMachineComponent>())
         {
             sm->ChangeState("Idle", 0.15f);
             sm->ApplyPendingState();
         }
-        else
+        else if (auto* animator = player->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (auto* animator = player->GetComponent<HEIN::AnimatorComponent>())
+            if (animator->HasAnimation("Idle"))
             {
-                if (animator->HasAnimation("Idle"))
-                {
-                    animator->CrossfadeAnimation("Idle", 0.15f);
-                }
+                animator->CrossfadeAnimation("Idle", 0.15f);
             }
         }
-
         if (auto* moveComp = player->GetComponent<HEIN::CharacterMovementComponent>())
         {
             moveComp->ClearImpulse();
         }
-
         if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
         {
             rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
         }
     }
 
-    // Disengage camera lock-on so camera smoothly returns to spring mode
+    // Disengage LockOn or Transit camera modes so camera returns smoothly to Spring mode
     if (auto* camera = GetActiveCameraController(gameContext))
     {
-        if (camera->GetCurrentCameraType() == HEIN::CameraType::LockOn)
+        const auto activeType = camera->GetCurrentCameraType();
+        if (activeType == HEIN::CameraType::LockOn || activeType == HEIN::CameraType::Transit)
         {
             camera->RequestSwitch(HEIN::CameraType::Spring);
 #if HEIN_WITH_EDITOR
@@ -2253,16 +2877,6 @@ void GameScene::TriggerVictory(GameContext& gameContext)
 #endif
         }
     }
-    // Delete the boss actor upon defeat as requested
-    if (HEIN::Actor* enemy = GetEnemyActor())
-    {
-        m_actorManager.DestroyID(enemy->GetID());
-    }
-    if (m_enemyID != HEIN::INVALID_ACTOR_ID)
-    {
-        m_actorManager.DestroyID(m_enemyID);
-    }
-    m_enemyID = HEIN::INVALID_ACTOR_ID;
 
     // Restore mouse cursor to absolute mode and ensure it is visible for UI interaction
 #if HEIN_WITH_EDITOR
@@ -2283,97 +2897,222 @@ void GameScene::TriggerVictory(GameContext& gameContext)
     {
     }
     while (ShowCursor(TRUE) < 0);
+}
 
-    // Resolve font path from discovered assets
-    std::wstring defaultFontPath = L"";
-    const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
-    for (const auto& fontPath : discoveredFonts)
-    {
-        if (fontPath.find(L"ITZorak") != std::wstring::npos)
-        {
-            defaultFontPath = fontPath;
-            break;
-        }
-    }
-    if (defaultFontPath.empty() && !discoveredFonts.empty())
-    {
-        defaultFontPath = discoveredFonts.front();
-    }
-
-    // Reuse existing persistent VictoryBanner actor from scene data if created in editor
-    HEIN::Actor* bannerActor = m_actorManager.GetActor(m_victoryBannerID);
+void GameScene::ActivateEndScreenBanner(
+    GameContext& gameContext,
+    HEIN::ActorID& bannerID,
+    const wchar_t* bannerName,
+    const char* fallbackText,
+    const DirectX::SimpleMath::Vector4& fallbackColor,
+    const std::wstring& defaultFontPath
+)
+{
+    HEIN::Actor* bannerActor = m_actorManager.GetActor(bannerID);
     if (!bannerActor)
     {
-        bannerActor = m_actorManager.GetActorByName(L"VictoryBanner");
+        bannerActor = m_actorManager.GetActorByName(bannerName);
     }
-
     if (bannerActor)
     {
         bannerActor->SetVisible(true);
         bannerActor->SetActive(true);
-        m_victoryBannerID = bannerActor->GetID();
+        bannerID = bannerActor->GetID();
         if (auto* bannerComp = bannerActor->GetComponent<HEIN::UIButtonComponent>())
         {
             bannerComp->SetVisible(true);
         }
-    }
-    else
-    {
-        bannerActor = m_actorManager.CreateActor(L"VictoryBanner");
-        m_victoryBannerID = bannerActor->GetID();
-        bannerActor->AddComponent<HEIN::TransformComponent>();
-        auto* bannerComp = bannerActor->AddComponent<HEIN::UIButtonComponent>();
-        bannerComp->SetElementType(HEIN::UIElementType::Text);
-        bannerComp->SetText("Y O U   W I N");
-        if (!defaultFontPath.empty())
-        {
-            bannerComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
-        }
-        bannerComp->SetFontSize(1.6f);
-        bannerComp->SetTextColor(DirectX::SimpleMath::Vector4(0.98f, 0.86f, 0.38f, 1.0f));
-        bannerComp->SetPosition(DirectX::SimpleMath::Vector2(440.0f, 210.0f));
-        bannerComp->SetSize(DirectX::SimpleMath::Vector2(400.0f, 80.0f));
-        bannerComp->Initialize(gameContext, nullptr, nullptr, nullptr);
-        bannerActor->Start();
+        return;
     }
 
-    // Reuse existing persistent BackToTitleButton actor from scene data
-    HEIN::Actor* backButtonActor = m_actorManager.GetActor(m_backToTitleButtonID);
-    if (!backButtonActor)
+    bannerActor = m_actorManager.CreateActor(bannerName);
+    bannerID = bannerActor->GetID();
+    bannerActor->AddComponent<HEIN::TransformComponent>();
+    auto* bannerComp = bannerActor->AddComponent<HEIN::UIButtonComponent>();
+    bannerComp->SetElementType(HEIN::UIElementType::Text);
+    bannerComp->SetText(fallbackText);
+    if (!defaultFontPath.empty())
     {
-        backButtonActor = m_actorManager.GetActorByName(L"BackToTitleButton");
+        bannerComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+    }
+    bannerComp->SetFontSize(1.26f);
+    bannerComp->SetTextColor(fallbackColor);
+    bannerComp->SetNormalTextColor(fallbackColor);
+    bannerComp->SetHoverTextColor(fallbackColor);
+    bannerComp->SetGlowColor(DirectX::SimpleMath::Vector4(fallbackColor.x, fallbackColor.y, fallbackColor.z, 0.8f));
+    bannerComp->SetUseEldenStyle(false);
+    bannerComp->SetDrawDiamonds(false);
+    bannerComp->SetPosition(DirectX::SimpleMath::Vector2(284.634f, 171.203f));
+    bannerComp->SetSize(DirectX::SimpleMath::Vector2(710.0f, 129.0f));
+    bannerComp->Initialize(gameContext, nullptr, nullptr, nullptr);
+    bannerActor->Start();
+}
+
+void GameScene::ActivateEndScreenButton(
+    GameContext& gameContext,
+    HEIN::ActorID& buttonID,
+    const wchar_t* buttonName,
+    const char* fallbackText,
+    const DirectX::SimpleMath::Vector2& fallbackPos,
+    const DirectX::SimpleMath::Vector2& fallbackSize,
+    const std::wstring& defaultFontPath
+)
+{
+    HEIN::Actor* buttonActor = m_actorManager.GetActor(buttonID);
+    if (!buttonActor)
+    {
+        buttonActor = m_actorManager.GetActorByName(buttonName);
+    }
+    if (buttonActor)
+    {
+        buttonActor->SetVisible(true);
+        buttonActor->SetActive(true);
+        buttonID = buttonActor->GetID();
+        if (auto* buttonComp = buttonActor->GetComponent<HEIN::UIButtonComponent>())
+        {
+            // Keep button hidden until the end-screen reveal debounce timer finishes
+            buttonComp->SetVisible(false);
+        }
+        return;
     }
 
-    if (backButtonActor)
+    buttonActor = m_actorManager.CreateActor(buttonName);
+    buttonID = buttonActor->GetID();
+    buttonActor->AddComponent<HEIN::TransformComponent>();
+    auto* buttonComp = buttonActor->AddComponent<HEIN::UIButtonComponent>();
+    buttonComp->SetElementType(HEIN::UIElementType::Button);
+    buttonComp->SetText(fallbackText);
+    if (!defaultFontPath.empty())
     {
-        backButtonActor->SetVisible(true);
-        backButtonActor->SetActive(true);
-        m_backToTitleButtonID = backButtonActor->GetID();
-        if (auto* backButtonComp = backButtonActor->GetComponent<HEIN::UIButtonComponent>())
+        buttonComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+    }
+    buttonComp->SetFontSize(0.57f);
+    buttonComp->SetUseEldenStyle(true);
+    buttonComp->SetDrawDiamonds(true);
+    buttonComp->SetPosition(fallbackPos);
+    buttonComp->SetSize(fallbackSize);
+    buttonComp->SetVisible(false);
+    buttonComp->Initialize(gameContext, nullptr, nullptr, nullptr);
+    auto* btnSound = buttonActor->AddComponent<HEIN::SoundComponent>();
+    btnSound->ApplyPreset("UIButton");
+    buttonActor->Start();
+}
+
+void GameScene::UpdateEndScreenFlow(GameContext& gameContext, float deltaTime, float& timer, bool allowRetry)
+{
+    // Hold active player stationary while the Victory or GameOver overlay is presented
+    if (HEIN::Actor* player = GetPlayerActor())
+    {
+        if (auto* bb = player->GetComponent<HEIN::CombatBlackBoard>())
         {
-            backButtonComp->SetVisible(false); // Managed by victory reveal timer
+            bb->moveIntent = DirectX::SimpleMath::Vector3::Zero;
+            bb->localMoveIntent = DirectX::SimpleMath::Vector3::Zero;
+            bb->isAttacking = false;
+            bb->isJumping = false;
+            bb->currentVelocity = DirectX::SimpleMath::Vector3::Zero;
+        }
+        if (auto* rb = player->GetComponent<HEIN::RigidBodyComponent>())
+        {
+            rb->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
         }
     }
-    else
+
+    timer += deltaTime;
+    bool backToTitle = false;
+    bool retryMatch = false;
+
+    // Wait 2.0 seconds before revealing interactive buttons so combat clicks cannot skip the banner
+    if (timer >= 2.0f)
     {
-        backButtonActor = m_actorManager.CreateActor(L"BackToTitleButton");
-        m_backToTitleButtonID = backButtonActor->GetID();
-        backButtonActor->AddComponent<HEIN::TransformComponent>();
-        auto* backButtonComp = backButtonActor->AddComponent<HEIN::UIButtonComponent>();
-        backButtonComp->SetElementType(HEIN::UIElementType::Button);
-        backButtonComp->SetText("BACK TO TITLE");
-        if (!defaultFontPath.empty())
+        if (allowRetry)
         {
-            backButtonComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+            if (auto* retryActor = m_actorManager.GetActor(m_retryButtonID))
+            {
+                if (auto* retryComp = retryActor->GetComponent<HEIN::UIButtonComponent>())
+                {
+                    retryComp->SetVisible(true);
+                    if (retryComp->IsClicked())
+                    {
+                        retryMatch = true;
+                    }
+                }
+            }
         }
-        backButtonComp->SetFontSize(0.85f);
-        backButtonComp->SetUseEldenStyle(true);
-        backButtonComp->SetPosition(DirectX::SimpleMath::Vector2(500.0f, 340.0f));
-        backButtonComp->SetSize(DirectX::SimpleMath::Vector2(280.0f, 56.0f));
-        backButtonComp->SetVisible(false);
-        backButtonComp->Initialize(gameContext, nullptr, nullptr, nullptr);
-        backButtonActor->Start();
+
+        if (auto* btnActor = m_actorManager.GetActor(m_backToTitleButtonID))
+        {
+            if (auto* btnComp = btnActor->GetComponent<HEIN::UIButtonComponent>())
+            {
+                btnComp->SetVisible(true);
+                if (btnComp->IsClicked())
+                {
+                    backToTitle = true;
+                }
+            }
+        }
+
+        if (timer >= 25.0f)
+        {
+            backToTitle = true;
+        }
     }
+
+    if (retryMatch)
+    {
+        if (gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
+        {
+            gameContext.sceneManager->LoadScene("GameScene");
+        }
+        else
+        {
+            ResetMatch(gameContext);
+        }
+        return;
+    }
+
+    if (backToTitle && gameContext.sceneManager && !gameContext.sceneManager->IsTransitioning())
+    {
+        gameContext.sceneManager->LoadScene("TitleScene");
+    }
+}
+
+void GameScene::TriggerVictory(GameContext& gameContext)
+{
+    if (m_isVictory) return;
+    m_isVictory = true;
+    m_victoryTimer = 0.0f;
+
+    PrepareEndScreenActorAndCamera(gameContext);
+
+    // Delete the boss actor upon defeat as requested
+    if (HEIN::Actor* enemy = GetEnemyActor())
+    {
+        m_actorManager.DestroyID(enemy->GetID());
+    }
+    if (m_enemyID != HEIN::INVALID_ACTOR_ID)
+    {
+        m_actorManager.DestroyID(m_enemyID);
+    }
+    m_enemyID = HEIN::INVALID_ACTOR_ID;
+
+    const std::wstring defaultFontPath = ResolveEndScreenFontPath();
+    ActivateEndScreenBanner(
+        gameContext,
+        m_victoryBannerID,
+        L"VictoryBanner",
+        "Y O U   W I N",
+        DirectX::SimpleMath::Vector4(0.98f, 0.86f, 0.38f, 1.0f),
+        defaultFontPath
+    );
+    ActivateEndScreenButton(
+        gameContext,
+        m_backToTitleButtonID,
+        L"BackToTitleButton",
+        "BACK TO TITLE",
+        DirectX::SimpleMath::Vector2(514.2f, 336.186f),
+        DirectX::SimpleMath::Vector2(280.0f, 50.0f),
+        defaultFontPath
+    );
 }
 
 HEIN::EncounterTriggerComponent* GameScene::GetActiveEncounterComponent()
@@ -2563,168 +3302,42 @@ void GameScene::ChangeFlowState(GameFlowState newState, GameContext& gameContext
 }
 void GameScene::TriggerGameOver(GameContext& gameContext)
 {
-    // Disengage camera lock-on so camera smoothly returns to spring mode
-    if (auto* camera = GetActiveCameraController(gameContext))
-    {
-        if (camera->GetCurrentCameraType() == HEIN::CameraType::LockOn)
-        {
-            camera->RequestSwitch(HEIN::CameraType::Spring);
-#if HEIN_WITH_EDITOR
-            if (gameContext.isEditorApplication)
-            {
-                camera->ApplyRequest();
-            }
-#endif
-        }
-    }
+    if (m_isGameOver) return;
+    m_isGameOver = true;
+    m_gameOverTimer = 0.0f;
 
-    // Restore mouse cursor to absolute mode and ensure it is visible for UI interaction
-#if HEIN_WITH_EDITOR
-    if (gameContext.isEditorApplication)
-    {
-        m_isGameViewFocused = false;
-        gameContext.isGameViewFocused = false;
-    }
-    ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
-    ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
-#endif
-    ::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
-    try
-    {
-        DirectX::Mouse::Get().SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-    }
-    catch (...)
-    {
-    }
-    while (ShowCursor(TRUE) < 0);
+    // End any active intercept slow-motion or Soul Realm post-process tint before showing GameOver UI
+    m_possessionSystem.ClearTransitionState();
+    m_postProcessSystem.ClearRuntimeOverride();
+    PrepareEndScreenActorAndCamera(gameContext);
 
-    // Resolve font path from discovered assets
-    std::wstring defaultFontPath = L"";
-
-    const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
-    for (const auto& fontPath : discoveredFonts)
-    {
-        if (fontPath.find(L"ITZorak") != std::wstring::npos)
-        {
-            defaultFontPath = fontPath;
-            break;
-        }
-    }
-    if (defaultFontPath.empty() && !discoveredFonts.empty())
-    {
-        defaultFontPath = discoveredFonts.front();
-    }
-
-    // Reuse existing persistent GameOverBanner actor from scene data if created in editor
-    HEIN::Actor* bannerActor = m_actorManager.GetActor(m_gameOverBannerID);
-    if (!bannerActor)
-    {
-        bannerActor = m_actorManager.GetActorByName(L"GameOverBanner");
-    }
-
-    if (bannerActor)
-    {
-        bannerActor->SetVisible(true);
-        bannerActor->SetActive(true);
-        m_gameOverBannerID = bannerActor->GetID();
-        if (auto* bannerComp = bannerActor->GetComponent<HEIN::UIButtonComponent>())
-        {
-            bannerComp->SetVisible(true);
-        }
-    }
-    else
-    {
-        bannerActor = m_actorManager.CreateActor(L"GameOverBanner");
-        m_gameOverBannerID = bannerActor->GetID();
-        bannerActor->AddComponent<HEIN::TransformComponent>();
-        auto* bannerComp = bannerActor->AddComponent<HEIN::UIButtonComponent>();
-        bannerComp->SetElementType(HEIN::UIElementType::Text);
-        bannerComp->SetText("Y O U   D I E D");
-        if (!defaultFontPath.empty())
-        {
-            bannerComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
-        }
-        bannerComp->SetFontSize(1.6f);
-        bannerComp->SetTextColor(DirectX::SimpleMath::Vector4(0.85f, 0.12f, 0.12f, 1.0f));
-        bannerComp->SetPosition(DirectX::SimpleMath::Vector2(440.0f, 210.0f));
-        bannerComp->SetSize(DirectX::SimpleMath::Vector2(400.0f, 80.0f));
-        bannerComp->Initialize(gameContext, nullptr, nullptr, nullptr);
-        bannerActor->Start();
-    }
-
-    // Reuse existing persistent RetryButton actor from scene data
-    HEIN::Actor* retryButtonActor = m_actorManager.GetActor(m_retryButtonID);
-    if (!retryButtonActor)
-    {
-        retryButtonActor = m_actorManager.GetActorByName(L"RetryButton");
-    }
-
-    if (retryButtonActor)
-    {
-        retryButtonActor->SetVisible(true);
-        retryButtonActor->SetActive(true);
-        m_retryButtonID = retryButtonActor->GetID();
-        if (auto* retryComp = retryButtonActor->GetComponent<HEIN::UIButtonComponent>())
-        {
-            retryComp->SetVisible(true);
-        }
-    }
-    else
-    {
-        retryButtonActor = m_actorManager.CreateActor(L"RetryButton");
-        m_retryButtonID = retryButtonActor->GetID();
-        retryButtonActor->AddComponent<HEIN::TransformComponent>();
-        auto* retryComp = retryButtonActor->AddComponent<HEIN::UIButtonComponent>();
-        retryComp->SetElementType(HEIN::UIElementType::Button);
-        retryComp->SetText("RETRY");
-        if (!defaultFontPath.empty())
-        {
-            retryComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
-        }
-        retryComp->SetFontSize(0.85f);
-        retryComp->SetUseEldenStyle(true);
-        retryComp->SetPosition(DirectX::SimpleMath::Vector2(500.0f, 320.0f));
-        retryComp->SetSize(DirectX::SimpleMath::Vector2(280.0f, 50.0f));
-        retryComp->Initialize(gameContext, nullptr, nullptr, nullptr);
-        retryButtonActor->Start();
-    }
-
-    // Reuse existing persistent BackToTitleButton actor from scene data
-    HEIN::Actor* backButtonActor = m_actorManager.GetActor(m_backToTitleButtonID);
-    if (!backButtonActor)
-    {
-        backButtonActor = m_actorManager.GetActorByName(L"BackToTitleButton");
-    }
-
-    if (backButtonActor)
-    {
-        backButtonActor->SetVisible(true);
-        backButtonActor->SetActive(true);
-        m_backToTitleButtonID = backButtonActor->GetID();
-        if (auto* backButtonComp = backButtonActor->GetComponent<HEIN::UIButtonComponent>())
-        {
-            backButtonComp->SetVisible(true);
-        }
-    }
-    else
-    {
-        backButtonActor = m_actorManager.CreateActor(L"BackToTitleButton");
-        m_backToTitleButtonID = backButtonActor->GetID();
-        backButtonActor->AddComponent<HEIN::TransformComponent>();
-        auto* backButtonComp = backButtonActor->AddComponent<HEIN::UIButtonComponent>();
-        backButtonComp->SetElementType(HEIN::UIElementType::Button);
-        backButtonComp->SetText("BACK TO TITLE");
-        if (!defaultFontPath.empty())
-        {
-            backButtonComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
-        }
-        backButtonComp->SetFontSize(0.85f);
-        backButtonComp->SetUseEldenStyle(true);
-        backButtonComp->SetPosition(DirectX::SimpleMath::Vector2(500.0f, 385.0f));
-        backButtonComp->SetSize(DirectX::SimpleMath::Vector2(280.0f, 50.0f));
-        backButtonComp->Initialize(gameContext, nullptr, nullptr, nullptr);
-        backButtonActor->Start();
-    }
+    const std::wstring defaultFontPath = ResolveEndScreenFontPath();
+    ActivateEndScreenBanner(
+        gameContext,
+        m_gameOverBannerID,
+        L"GameOverBanner",
+        "Y O U   D I E D",
+        DirectX::SimpleMath::Vector4(0.85f, 0.12f, 0.12f, 1.0f),
+        defaultFontPath
+    );
+    ActivateEndScreenButton(
+        gameContext,
+        m_backToTitleButtonID,
+        L"BackToTitleButton",
+        "BACK TO TITLE",
+        DirectX::SimpleMath::Vector2(514.2f, 336.186f),
+        DirectX::SimpleMath::Vector2(280.0f, 50.0f),
+        defaultFontPath
+    );
+    ActivateEndScreenButton(
+        gameContext,
+        m_retryButtonID,
+        L"RetryButton",
+        "RETRY",
+        DirectX::SimpleMath::Vector2(514.2f, 406.0f),
+        DirectX::SimpleMath::Vector2(280.0f, 50.0f),
+        defaultFontPath
+    );
 }
 void GameScene::ResetMatch(GameContext& gameContext)
 {
@@ -2738,8 +3351,61 @@ void GameScene::ResetMatch(GameContext& gameContext)
     if (auto* backBtn = m_actorManager.GetActor(m_backToTitleButtonID)) { backBtn->SetVisible(false); backBtn->SetActive(false); }
     else if (auto* bAct = m_actorManager.GetActorByName(L"BackToTitleButton")) { bAct->SetVisible(false); bAct->SetActive(false); }
     m_possessionSystem.RefreshPossessPromptActor(m_actorManager, m_isPlaying);
+
+    // Ensure a unified UIComponent with a "SoulSling" IconSlot exists on GameManager.
+    bool hasSoulSlingSlot = false;
+    for (HEIN::UIComponent* uiComp : m_actorManager.GetActiveComponents<HEIN::UIComponent>())
+    {
+        if (uiComp && uiComp->FindElement("SoulSling"))
+        {
+            hasSoulSlingSlot = true;
+            break;
+        }
+    }
+    if (!hasSoulSlingSlot)
+    {
+        HEIN::Actor* hudHost = m_actorManager.GetActor(m_gameManagerID);
+        if (!hudHost) hudHost = m_actorManager.GetActorByName(L"GameManager");
+        if (hudHost)
+        {
+            auto* uiComp = hudHost->GetComponent<HEIN::UIComponent>();
+            if (!uiComp) uiComp = hudHost->AddComponent<HEIN::UIComponent>();
+            if (uiComp && !uiComp->FindElement("SoulSling"))
+            {
+                uiComp->AddIconSlot("SoulSling", { 48.0f, 588.0f }, { 68.0f, 68.0f }, "Q");
+            }
+            m_actorManager.InvalidateComponentCache();
+        }
+    }
+
+    // Ensure a ContextualHintComponent exists on GameManager so non-blocking Soul-Whisper prompts work out of the box.
+    bool hasContextualHint = false;
+    for (HEIN::ContextualHintComponent* hintComp : m_actorManager.GetActiveComponents<HEIN::ContextualHintComponent>())
+    {
+        if (hintComp)
+        {
+            hintComp->ResetProgress();
+            hasContextualHint = true;
+        }
+    }
+    if (!hasContextualHint)
+    {
+        HEIN::Actor* hudHost = m_actorManager.GetActor(m_gameManagerID);
+        if (!hudHost) hudHost = m_actorManager.GetActorByName(L"GameManager");
+        if (hudHost)
+        {
+            if (auto* hintComp = hudHost->AddComponent<HEIN::ContextualHintComponent>())
+            {
+                hintComp->Start();
+            }
+            m_actorManager.InvalidateComponentCache();
+        }
+    }
     m_isVictory = false;
     m_victoryTimer = 0.0f;
+    m_isGameOver = false;
+    m_gameOverTimer = 0.0f;
+    m_postProcessSystem.ClearRuntimeOverride();
     m_possessionSystem.ClearTransitionState();
     // Reset actors and re-link post scene load
 
