@@ -1,0 +1,38 @@
+{
+    "rigProfile": "UnrealMannequin",
+    "sourceSkeletonModel": "Resources/Models/uefn_mannequin/SKM_UEFN_Mannequin.sdkmesh",
+    "animations": [
+        {
+            "Name": "Idle",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle.sdkmesh_anim"
+        },
+        {
+            "Name": "Idle_Relaxed",
+            "Path": "Resources/Models/uefn_mannequin/anims/Idle_Relaxed.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v01",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v01.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v02",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v02.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v03",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v03.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v04",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v04.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v05",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v05.sdkmesh_anim"
+        },
+        {
+            "Name": "Stand_Idle_Break_v06",
+            "Path": "Resources/Models/uefn_mannequin/anims/Stand_Idle_Break_v06.sdkmesh_anim"
+        }
+    ]
+}

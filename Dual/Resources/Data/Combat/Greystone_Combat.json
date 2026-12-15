@@ -1086,6 +1086,62 @@
                     ],
                     "radiusScale": 1.0,
                     "startTime": 0.0
+                },
+                {
+                    "colliderTag": "RupLegCollider",
+                    "enableCollider": false,
+                    "endTime": 0.6499999761581421,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.05000000074505806
+                },
+                {
+                    "colliderTag": "RLegCollider",
+                    "enableCollider": false,
+                    "endTime": 0.6499999761581421,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.05000000074505806
+                },
+                {
+                    "colliderTag": "LupLegCollider",
+                    "enableCollider": false,
+                    "endTime": 0.6499999761581421,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.05000000074505806
+                },
+                {
+                    "colliderTag": "LLegCollider",
+                    "enableCollider": false,
+                    "endTime": 0.6499999761581421,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.05000000074505806
                 }
             ],
             "combatStateType": "Jump",
@@ -3228,7 +3284,78 @@
                 0.0,
                 0.0
             ],
-            "colliderModifiers": [],
+            "colliderModifiers": [
+                {
+                    "colliderTag": "PlayerRoot",
+                    "enableCollider": true,
+                    "endTime": 999.0,
+                    "followRootMotionY": true,
+                    "heightScale": 0.6499999761581421,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.0
+                },
+                {
+                    "colliderTag": "RupLegCollider",
+                    "enableCollider": false,
+                    "endTime": 999.0,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.0
+                },
+                {
+                    "colliderTag": "RLegCollider",
+                    "enableCollider": false,
+                    "endTime": 999.0,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.0
+                },
+                {
+                    "colliderTag": "LupLegCollider",
+                    "enableCollider": false,
+                    "endTime": 999.0,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.0
+                },
+                {
+                    "colliderTag": "LLegCollider",
+                    "enableCollider": false,
+                    "endTime": 999.0,
+                    "followRootMotionY": false,
+                    "heightScale": 1.0,
+                    "offsetDelta": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "radiusScale": 1.0,
+                    "startTime": 0.0
+                }
+            ],
             "effects": [],
             "comboAnimationNames": [],
             "comboEndTimes": [],
