@@ -25,11 +25,13 @@
 #include "Components/GameFlowStateMachineComponent.h"
 #include "Components/EncounterTriggerComponent.h"
 #include "Components/EquipmentLoadoutComponent.h"
-#include "Components/ActionSlotHUDComponent.h"
 #include "Components/ContextualHintComponent.h"
 #include "Components/ScenePortalComponent.h"
+#include "Components/SceneStateSwitcherComponent.h"
+#include "Components/SlidingDoorComponent.h"
 #include "Components/InteractableSpawnerComponent.h"
 #include "Components/PhasedEncounterComponent.h"
+#include "Systems/PossessionSystem.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -37,19 +39,19 @@
 #include "../../External/Engine/BehaviourTree/BTSelector.h"
 #include "../../External/Engine/BehaviourTree/BTSequence.h"
 #include "../../External/Engine/Camera/CameraController.h"
-#include "../../External/Engine/System/DamageSystem.h"
+#include "../../External/Engine/Camera/LockOnCameraMode.h"
+#include "../../External/Engine/Scene/SceneWorld.h"
+#include "Systems/DamageSystem.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/AABBColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/MeshColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/OBBColliderComponent.h"
-#include "../../External/Engine/Components/DamageDealerComponent.h"
-#include "../../External/Engine/Components/FactionComponent.h"
-#include "../../External/Engine/Components/GaugeComponent.h"
+#include "Components/DamageDealerComponent.h"
+#include "Components/FactionComponent.h"
 #include "../../External/Engine/Components/UIComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
-#include "../../External/Engine/Components/ProceduralAnimationComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/SocketComponent.h"
@@ -143,13 +145,127 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<GameFlowStateMachineComponent>("GameFlowStateMachineComponent");
     ComponentFactory::RegisterComponent<EncounterTriggerComponent>("EncounterTriggerComponent");
     ComponentFactory::RegisterComponent<EquipmentLoadoutComponent>("EquipmentLoadoutComponent");
-    ComponentFactory::RegisterComponent<ActionSlotHUDComponent>("ActionSlotHUDComponent");
+    // Legacy compatibility: route retired ActionSlotHUDComponent names into the engine's unified UIComponent.
+    auto legacyActionSlotMigrator = [](HEIN::Actor* owner, HEIN::ActorManager* /*manager*/) -> HEIN::IComponent*
+    {
+        if (!owner) return nullptr;
+        if (auto* existing = owner->GetComponent<HEIN::UIComponent>()) return existing;
+        return owner->AddComponent<HEIN::UIComponent>();
+    };
+    ComponentFactory::RegisterLegacyCreator("ActionSlotHUDComponent", legacyActionSlotMigrator);
+    ComponentFactory::RegisterLegacyCreator("QuickSlotHUDComponent", legacyActionSlotMigrator);
+    ComponentFactory::RegisterLegacyCreator("SpellSlotHUDComponent", legacyActionSlotMigrator);
     ComponentFactory::RegisterComponent<ContextualHintComponent>("ContextualHintComponent");
     ComponentFactory::RegisterComponent<ScenePortalComponent>("ScenePortalComponent");
+    ComponentFactory::RegisterComponent<SceneStateSwitcherComponent>("SceneStateSwitcherComponent");
+    ComponentFactory::RegisterComponent<SlidingDoorComponent>("SlidingDoorComponent");
+    ComponentFactory::RegisterComponent<HealthComponent>("HealthComponent");
+    ComponentFactory::RegisterComponent<DamageDealerComponent>("DamageDealerComponent");
+    ComponentFactory::RegisterComponent<FactionComponent>("FactionComponent");
+    ComponentFactory::RegisterAlias("TargetTrackingComponent", "FactionComponent");
+
+    // Wire game-layer combat hooks into generic engine delegates (keeps External/Engine 100% genre-agnostic).
+    SceneWorld::SetGlobalTriggerHandler([](const TriggerEventPayLoad& payLoad, ActorManager& actorManager)
+    {
+        DamageSystem::GetInstance().HandlTriggerHit(payLoad, actorManager);
+    });
+    ColliderComponent::SetDebugStateResolver([](Actor* owner, ColliderDebugVisualState& outState) -> bool
+    {
+        if (!owner) return false;
+        if (const auto* dealer = owner->GetComponent<DamageDealerComponent>())
+        {
+            if (!dealer->IsActive())
+            {
+                outState = ColliderDebugVisualState::Disabled;
+                return true;
+            }
+        }
+        if (const auto* health = owner->GetComponent<HealthComponent>())
+        {
+            if (health->IsInvincible())
+            {
+                outState = ColliderDebugVisualState::Invincible;
+                return true;
+            }
+        }
+        return false;
+    });
+    ParticleComponent::SetTrailEmitQuery([](Actor* owner) -> bool
+    {
+        if (!owner) return false;
+        if (const auto* dealer = owner->GetComponent<DamageDealerComponent>())
+        {
+            return dealer->IsActive();
+        }
+        return false;
+    });
+    LockOnTargetProvider lockOnProvider;
+    lockOnProvider.resolveAnchorOffset = [](Actor* actor, const DirectX::SimpleMath::Vector3& defaultOffset) -> DirectX::SimpleMath::Vector3
+    {
+        if (actor)
+        {
+            if (const auto* faction = actor->GetComponent<FactionComponent>())
+            {
+                return faction->GetLockOnOffset();
+            }
+        }
+        return defaultOffset;
+    };
+    lockOnProvider.isValidTarget = [](Actor* ownerActor, Actor* candidate) -> bool
+    {
+        if (!candidate || !candidate->IsActive() || candidate == ownerActor) return false;
+        if (const auto* health = candidate->GetComponent<HealthComponent>())
+        {
+            if (health->isDead()) return false;
+        }
+        const auto* candFaction = candidate->GetComponent<FactionComponent>();
+        if (candFaction && !candFaction->IsTargetable()) return false;
+        if (ownerActor)
+        {
+            if (const auto* ownerFaction = ownerActor->GetComponent<FactionComponent>())
+            {
+                return ownerFaction->IsHostileTo(candFaction);
+            }
+        }
+        return candidate->GetComponent<HealthComponent>() != nullptr;
+    };
+    lockOnProvider.forEachCandidate = [](ActorManager* manager, Actor* ownerActor, const std::function<void(Actor*)>& visitor)
+    {
+        if (!manager || !visitor) return;
+        if (ownerActor && ownerActor->GetComponent<FactionComponent>())
+        {
+            for (FactionComponent* candFaction : manager->GetActiveComponents<FactionComponent>())
+            {
+                if (candFaction && candFaction->GetOwner()) visitor(candFaction->GetOwner());
+            }
+            return;
+        }
+        for (const auto& [id, actorPtr] : manager->GetAllActors())
+        {
+            if (actorPtr) visitor(actorPtr.get());
+        }
+    };
+    lockOnProvider.canOwnerLockOn = [](Actor* ownerActor) -> bool
+    {
+        if (!ownerActor || !ownerActor->IsActive()) return false;
+        if (const auto* ownerFaction = ownerActor->GetComponent<FactionComponent>())
+        {
+            if (!ownerFaction->IsTargetable() && ownerFaction->GetHostileMask() == 0u) return false;
+        }
+        return true;
+    };
+    lockOnProvider.syncOwnerLockState = [](Actor* ownerActor, bool locked, ActorID targetID, bool updateTargetID)
+    {
+        if (!ownerActor) return;
+        if (auto* tracking = ownerActor->GetComponent<FactionComponent>())
+        {
+            tracking->SetLockedOn(locked);
+            if (updateTargetID) tracking->SetTargetID(targetID);
+        }
+    };
+    LockOnCameraMode::SetTargetProvider(std::move(lockOnProvider));
     ComponentFactory::RegisterComponent<InteractableSpawnerComponent>("InteractableSpawnerComponent");
     ComponentFactory::RegisterComponent<PhasedEncounterComponent>("PhasedEncounterComponent");
-    ComponentFactory::RegisterAlias("QuickSlotHUDComponent", "ActionSlotHUDComponent");
-    ComponentFactory::RegisterAlias("SpellSlotHUDComponent", "ActionSlotHUDComponent");
 
     BehaviourTreeComponent::SetDefaultInitializer(&ActorFactory::SetupEnemyAI);
 
@@ -194,45 +310,136 @@ void HEIN::ActorFactory::RegisterGameComponents()
         return false;
     });
 
-    // UI pulls Stamina and Mana directly from unified CombatBlackBoard
-    GaugeComponent::SetExternalSyncHandler([](Actor* target, GaugeType type, float& outCurrent, float& outMax) -> bool {
+    // Register zero-dependency action slot bindings so UIComponent IconSlots can pull any actor's loadout data directly.
+    auto populateSlotFromEntry = [](const Actor* target, const LoadoutEntry& entry, float alertTimer, bool isSelected, UISlotBindingState& outState)
+    {
+        outState.hasEntry = true;
+        outState.iconTexPath = entry.iconTexPath;
+        outState.statusLabel = entry.displayName;
+        outState.keyHint = entry.keybindLabel;
+        outState.accentColor = entry.accentColor;
+        outState.overrideAccentColor = true;
+        outState.cooldownRemaining = std::max(0.0f, entry.cooldownRemaining);
+        outState.cooldownMax = std::max(0.05f, entry.cooldownDuration);
+        outState.isActive = isSelected;
+        outState.isAlerting = (alertTimer > 0.001f);
+
+        bool enoughMana = true;
+        if (entry.manaCost > 0.001f && target != nullptr)
+        {
+            if (const auto* bb = target->GetComponent<CombatBlackBoard>())
+            {
+                if (bb->useMana && bb->currentMana < entry.manaCost)
+                {
+                    enoughMana = false;
+                }
+            }
+        }
+        outState.isReady = (outState.cooldownRemaining <= 0.01f) && enoughMana;
+        outState.isDanger = outState.isAlerting && !enoughMana;
+    };
+
+    UIBindingRegistry::RegisterSlotProvider("Loadout.Active", [populateSlotFromEntry](Actor* target, const std::string& channelArg, UISlotBindingState& outState) -> bool
+    {
+        if (!target) return false;
+        const auto* loadout = target->GetComponent<EquipmentLoadoutComponent>();
+        if (!loadout) return false;
+
+        const LoadoutChannel* ch = nullptr;
+        if (!channelArg.empty())
+        {
+            ch = loadout->FindChannel(channelArg);
+        }
+        else if (!loadout->GetChannels().empty())
+        {
+            ch = &loadout->GetChannels().front();
+        }
+        if (!ch || ch->entries.empty() || ch->activeIndex < 0 || ch->activeIndex >= static_cast<int>(ch->entries.size()))
+        {
+            outState.hasEntry = false;
+            return true;
+        }
+
+        populateSlotFromEntry(target, ch->entries[ch->activeIndex], loadout->GetAlertFlashTimer(ch->key), false, outState);
+        return true;
+    });
+
+    UIBindingRegistry::RegisterSlotProvider("Loadout.Index", [populateSlotFromEntry](Actor* target, const std::string& arg, UISlotBindingState& outState) -> bool
+    {
+        if (!target) return false;
+        const auto* loadout = target->GetComponent<EquipmentLoadoutComponent>();
+        if (!loadout) return false;
+
+        std::string channelKey;
+        int slotIdx = 0;
+        const size_t colonPos = arg.find(':');
+        if (colonPos != std::string::npos)
+        {
+            channelKey = arg.substr(0, colonPos);
+            try { slotIdx = std::stoi(arg.substr(colonPos + 1)); }
+            catch (...) { slotIdx = 0; }
+        }
+        else if (!arg.empty())
+        {
+            try { slotIdx = std::stoi(arg); }
+            catch (...) { channelKey = arg; slotIdx = 0; }
+        }
+
+        const LoadoutChannel* ch = nullptr;
+        if (!channelKey.empty())
+        {
+            ch = loadout->FindChannel(channelKey);
+        }
+        else if (!loadout->GetChannels().empty())
+        {
+            ch = &loadout->GetChannels().front();
+        }
+        if (!ch || slotIdx < 0 || slotIdx >= static_cast<int>(ch->entries.size()))
+        {
+            outState.hasEntry = false;
+            return true;
+        }
+
+        const bool isSelected = (ch->activeIndex == slotIdx);
+        populateSlotFromEntry(target, ch->entries[slotIdx], isSelected ? loadout->GetAlertFlashTimer(ch->key) : 0.0f, isSelected, outState);
+        return true;
+    });
+
+    UIBindingRegistry::RegisterSlotProvider("Ability.SoulSling", [](Actor* /*target*/, const std::string& /*arg*/, UISlotBindingState& outState) -> bool
+    {
+        outState = PossessionSystem::GetPublishedAbilityHudState();
+        return true;
+    });
+
+    // Register Stamina, Mana, Dodge, and Block data bindings on the engine's generic UIBindingRegistry.
+    auto staminaOrManaProvider = [](Actor* target, float& outCurrent, float& outMax) -> bool
+    {
         if (!target) return false;
         auto* bb = target->GetComponent<CombatBlackBoard>();
         if (!bb) return false;
-
-        if (type == GaugeType::Mana)
+        if (bb->useMana && !bb->CanGuard() && !bb->useStamina)
         {
             outCurrent = std::max(0.0f, bb->currentMana);
             outMax = bb->maxMana;
-            return true;
         }
-
-        if (type == GaugeType::Custom)
+        else
         {
-            if (bb->useMana)
-            {
-                outCurrent = std::max(0.0f, bb->currentMana);
-                outMax = bb->maxMana;
-                return true;
-            }
-            return false;
+            outCurrent = std::max(0.0f, bb->currentStamina);
+            outMax = bb->maxStamina;
         }
-
-        if (type == GaugeType::Stamina || type == GaugeType::Block || type == GaugeType::Dodge)
-        {
-            if (bb->useMana && !bb->CanGuard() && !bb->useStamina)
-            {
-                outCurrent = std::max(0.0f, bb->currentMana);
-                outMax = bb->maxMana;
-            }
-            else
-            {
-                outCurrent = std::max(0.0f, bb->currentStamina);
-                outMax = bb->maxStamina;
-            }
-            return true;
-        }
-        return false;
+        return true;
+    };
+    UIBindingRegistry::RegisterRangeProvider("Stamina", staminaOrManaProvider);
+    UIBindingRegistry::RegisterRangeProvider("Block", staminaOrManaProvider);
+    UIBindingRegistry::RegisterRangeProvider("Dodge", staminaOrManaProvider);
+    UIBindingRegistry::RegisterRangeProvider("Mana", [](Actor* target, float& outCurrent, float& outMax) -> bool
+    {
+        if (!target) return false;
+        auto* bb = target->GetComponent<CombatBlackBoard>();
+        if (!bb) return false;
+        outCurrent = std::max(0.0f, bb->currentMana);
+        outMax = bb->maxMana;
+        return true;
     });
 
     // Intercept melee hits and route through unified CombatDamageResolver
@@ -272,9 +479,10 @@ void HEIN::ActorFactory::SetupEnemyAI(Actor* enemyActor, ActorManager* actorMana
         faction->SetLockOnOffset(DirectX::SimpleMath::Vector3(0.0f, 10.0f, 0.0f));
     }
     faction->SetAutoAcquire(true);
-    if (!enemyActor->GetComponent<HEIN::ProceduralAnimationComponent>())
+    if (auto* animator = enemyActor->GetComponent<HEIN::AnimatorComponent>())
     {
-        enemyActor->AddComponent<HEIN::ProceduralAnimationComponent>(actorManager);
+        animator->EnsureDefaultFootIKChains();
+        animator->SetIKEnabled(true);
     }
 
     HEIN::BehaviourTreeComponent* btComp = enemyActor->GetComponent<HEIN::BehaviourTreeComponent>();
@@ -492,16 +700,11 @@ void HEIN::ActorFactory::PossessVessel(
         health->SetGameplayInvincible(false);
     }
 
-    // Ensure GaugeComponent is visible and active for player HUD
-    if (auto* gauge = vessel->GetComponent<HEIN::GaugeComponent>())
+    // Enable integrated procedural foot IK on possessed vessel
+    if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
     {
-        gauge->SetVisible(true);
-    }
-
-    // Enable procedural animation
-    if (auto* procAnim = vessel->GetComponent<HEIN::ProceduralAnimationComponent>())
-    {
-        procAnim->SetEnabled(true);
+        animator->EnsureDefaultFootIKChains();
+        animator->SetIKEnabled(true);
     }
 
     // Ensure PlayerInputComponent is attached and enabled
@@ -525,9 +728,12 @@ void HEIN::ActorFactory::PossessVessel(
     {
         loadout->SyncEquippedVisuals(true);
     }
-    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
+    if (auto* uiComp = vessel->GetComponent<HEIN::UIComponent>())
     {
-        actionHud->SetVisible(true);
+        if (uiComp->GetHudVisibilityMode() == HEIN::HudVisibilityMode::ActiveViewerOnly)
+        {
+            uiComp->SetVisible(true);
+        }
     }
     if (bb)
     {
@@ -650,14 +856,12 @@ void HEIN::ActorFactory::ReleaseVessel(
         input->SetInputEnabled(false);
     }
 
-    if (auto* gauge = vessel->GetComponent<HEIN::GaugeComponent>())
+    if (auto* uiComp = vessel->GetComponent<HEIN::UIComponent>())
     {
-        gauge->SetVisible(false);
-    }
-
-    if (auto* actionHud = vessel->GetComponent<HEIN::ActionSlotHUDComponent>())
-    {
-        actionHud->SetVisible(false);
+        if (uiComp->GetHudVisibilityMode() == HEIN::HudVisibilityMode::ActiveViewerOnly)
+        {
+            uiComp->SetVisible(false);
+        }
     }
 
     if (auto* bb = vessel->GetComponent<HEIN::CombatBlackBoard>())
@@ -729,9 +933,9 @@ void HEIN::ActorFactory::SettleReleasedVesselDormant(
         health->SetGameplayInvincible(true);
     }
 
-    if (auto* procAnim = vessel->GetComponent<HEIN::ProceduralAnimationComponent>())
+    if (auto* animator = vessel->GetComponent<HEIN::AnimatorComponent>())
     {
-        procAnim->SetEnabled(false);
+        animator->SetIKEnabled(false);
     }
 
     if (auto* bb = vessel->GetComponent<HEIN::CombatBlackBoard>())

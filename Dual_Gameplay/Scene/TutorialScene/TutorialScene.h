@@ -3,7 +3,7 @@
 
 namespace HEIN
 {
-	// Free-roam Street Fighter 6 White-Space training scene reusing the full GameScene combat runtime.
+	// Free-roam White-Space training scene reusing the full GameScene combat runtime.
 	class TutorialScene : public GameScene
 	{
 	public:

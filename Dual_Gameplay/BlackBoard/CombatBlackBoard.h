@@ -1,8 +1,8 @@
 #pragma once
 #include "SimpleMath.h"
 #include "../../External/Engine/Components/IComponent.h"
-#include "../../External/Engine/Components/FactionComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/FactionComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"

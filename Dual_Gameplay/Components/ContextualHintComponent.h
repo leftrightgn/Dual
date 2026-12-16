@@ -46,6 +46,17 @@ namespace HEIN
 		bool completed = false;
 	};
 
+	struct DiscoveryCalloutRule
+	{
+		std::string id;
+		Message::MessageID messageID = 0;
+		std::string title;
+		std::string detail;
+		DirectX::SimpleMath::Vector4 accentColor = DirectX::SimpleMath::Vector4(0.98f, 0.84f, 0.42f, 1.0f);
+		float duration = 2.5f;
+		bool enabled = true;
+	};
+
 	struct HintObservationContext
 	{
 		bool isGameplayActive = false;
@@ -78,6 +89,9 @@ namespace HEIN
 
 		std::vector<HintRule> m_rules;
 		std::vector<float> m_ruleTimers;
+		std::vector<DiscoveryCalloutRule> m_calloutRules;
+		bool m_rulesLoadedFromData = false;
+		bool m_calloutsLoadedFromData = false;
 		HintObservationContext m_obs;
 		ActorID m_registeredActorID = INVALID_ACTOR_ID;
 		ActorID m_prevObservedActorID = INVALID_ACTOR_ID;
@@ -167,6 +181,7 @@ namespace HEIN
 
 		void UpdateObservation(const HintObservationContext& ctx);
 		void ApplyDefaultDualHintRules();
+		void ApplyDefaultDiscoveryCallouts();
 		void ResetProgress();
 		void TriggerDiscoveryCallout(
 			const std::string& title,
@@ -179,6 +194,8 @@ namespace HEIN
 		bool IsEnabled() const noexcept { return m_enabled; }
 		void SetDiscoveryCalloutsEnabled(bool enabled) noexcept { m_enableDiscoveryCallouts = enabled; }
 		bool AreDiscoveryCalloutsEnabled() const noexcept { return m_enableDiscoveryCallouts; }
+		const std::vector<DiscoveryCalloutRule>& GetDiscoveryCalloutRules() const noexcept { return m_calloutRules; }
+		std::vector<DiscoveryCalloutRule>& GetDiscoveryCalloutRules() noexcept { return m_calloutRules; }
 		float GetMinStrategicSpacing() const noexcept { return m_minStrategicSpacing; }
 		void SetMinStrategicSpacing(float spacing) noexcept { m_minStrategicSpacing = spacing; }
 	};

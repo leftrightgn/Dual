@@ -10,12 +10,12 @@
 #include "../../External/Engine/Common/InputManager.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -276,7 +276,7 @@ namespace HEIN
 		}
 		if (!m_font && !m_spriteFontPath.empty())
 		{
-			m_font = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
+			m_font = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
 		}
 		if (!m_font) return;
 

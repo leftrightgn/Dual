@@ -5,7 +5,7 @@
 #pragma once
 #include "pch.h"
 #include "../../External/Engine/Camera/CameraController.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/DebugingTools/DebugDisplayController.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Scene/IScene.h"
@@ -40,6 +40,7 @@ private:
     HEIN::SceneWorld m_sceneWorld;
     std::unique_ptr<HEIN::Skybox>& m_skybox = m_sceneWorld.skybox;
     HEIN::ShadowSystem& m_shadowSystem = m_sceneWorld.shadowSystem;
+    HEIN::PostProcessSystem& m_postProcessSystem = m_sceneWorld.postProcessSystem;
     HEIN::ActorManager& m_actorManager = m_sceneWorld.actorManager;
 
     DirectX::SimpleMath::Matrix m_proj;
@@ -50,9 +51,9 @@ private:
     HEIN::ActorID m_trainingButtonID = HEIN::INVALID_ACTOR_ID;
     HEIN::ActorID m_exitButtonID = HEIN::INVALID_ACTOR_ID;
 
-    HEIN::UIButtonComponent* m_startButton = nullptr;
-    HEIN::UIButtonComponent* m_trainingButton = nullptr;
-    HEIN::UIButtonComponent* m_exitButton = nullptr;
+    HEIN::UIComponent* m_startButton = nullptr;
+    HEIN::UIComponent* m_trainingButton = nullptr;
+    HEIN::UIComponent* m_exitButton = nullptr;
     HEIN::CameraController* m_cameraController = nullptr;
 
     std::unique_ptr<HEIN::DebugDisplayController> m_debugDisplay;

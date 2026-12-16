@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../External/Engine/Entities/Actor.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "SimpleMath.h"
 #include <cfloat>
 #include <functional>
@@ -93,6 +94,8 @@ namespace HEIN
 		 * @brief Restores possessed vessels back to dormant template state prior to scene JSON serialization.
 		 */
 		static void SanitizeVesselsForSave(ActorManager& actorManager);
+		static void PublishAbilityHudState(const UISlotBindingState& state) { MutablePublishedHudState() = state; }
+		static const UISlotBindingState& GetPublishedAbilityHudState() { return MutablePublishedHudState(); }
 
 		bool IsGhost() const { return m_isGhost; }
 		void SetGhostState(bool isGhost) { m_isGhost = isGhost; }
@@ -112,6 +115,11 @@ namespace HEIN
 		void SetDeathAnimDuration(float duration) { m_deathAnimDuration = duration; }
 
 	private:
+		static UISlotBindingState& MutablePublishedHudState()
+		{
+			static UISlotBindingState s_state;
+			return s_state;
+		}
 		void SetPhase(SlingshotPhase nextPhase, const PossessionCallbacks& callbacks);
 		void UpdateTimeScale(float rawDt);
 		void UpdateLingeringVessel(ActorManager& actorManager, float worldDt, Actor* activePlayer);

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "PossessableComponent.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
-#include "../../External/Engine/Components/FactionComponent.h"
+#include "Components/FactionComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"

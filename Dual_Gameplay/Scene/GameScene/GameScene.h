@@ -12,6 +12,7 @@
 #include "../../Components/GameFlowStateMachineComponent.h"
 #include "../../Components/EncounterTriggerComponent.h"
 #include "../../Systems/PossessionSystem.h"
+#include <unordered_map>
 
 namespace HEIN
 {
@@ -112,6 +113,9 @@ private:
 		const std::wstring& defaultFontPath
 	);
 	void UpdateEndScreenFlow(GameContext& gameContext, float deltaTime, float& timer, bool allowRetry);
+	void SetPauseMenuOpen(bool open, GameContext& gameContext);
+	void UpdatePauseMenu(GameContext& gameContext);
+	void RespawnPlayerInScene(GameContext& gameContext);
 
 	HEIN::GameFlowStateMachineComponent* GetGameFlowComponent();
 	HEIN::EncounterTriggerComponent* GetActiveEncounterComponent();
@@ -164,6 +168,12 @@ private:
 	HEIN::ActorID m_backToTitleButtonID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_retryButtonID = HEIN::INVALID_ACTOR_ID;
 	HEIN::ActorID m_gameOverBannerID = HEIN::INVALID_ACTOR_ID;
+	HEIN::ActorID m_pauseBannerID = HEIN::INVALID_ACTOR_ID;
+	HEIN::ActorID m_resumeButtonID = HEIN::INVALID_ACTOR_ID;
+	bool m_isPauseMenuOpen = false;
+	DirectX::SimpleMath::Vector3 m_initialPlayerSpawnPos = DirectX::SimpleMath::Vector3::Zero;
+	bool m_hasInitialPlayerSpawnPos = false;
+	std::unordered_map<HEIN::ActorID, DirectX::SimpleMath::Vector3> m_initialActorSpawnPositions;
 
 HEIN::ActorID m_gameManagerID = HEIN::INVALID_ACTOR_ID;
 HEIN::ActorID m_activeEncounterActorID = HEIN::INVALID_ACTOR_ID;

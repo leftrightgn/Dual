@@ -11,13 +11,13 @@
 #include "../../External/Engine/Assets/AssetRegistry.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Framework/Game.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -831,11 +831,11 @@ namespace HEIN
 		}
 		if (!m_titleFont && !m_titleFontPath.empty())
 		{
-			m_titleFont = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_titleFontPath));
+			m_titleFont = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_titleFontPath));
 		}
 		if (!m_bodyFont && !m_bodyFontPath.empty())
 		{
-			m_bodyFont = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_bodyFontPath));
+			m_bodyFont = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_bodyFontPath));
 		}
 		DirectX::SpriteFont* bodyFont = m_bodyFont ? m_bodyFont.get() : m_titleFont.get();
 		ID3D11ShaderResourceView* featherTex = GetOrCreatePhaseFeatherTexture(device);

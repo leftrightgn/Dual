@@ -21,6 +21,7 @@ namespace HEIN
 		float m_stateTimer = 0.0f;
 		bool m_hasPlayedIntro = false;
 		bool m_enableIntroCinematic = true;
+		bool m_respawnOnDeath = false;
 		bool m_drawDebugTriggerRange = true;
 		float m_bossIntroTriggerDistance = 30.0f;
 		float m_introMaxDuration = 8.5f;
@@ -70,6 +71,8 @@ namespace HEIN
 		// Configuration Getters & Setters
 		bool IsIntroCinematicEnabled() const { return m_enableIntroCinematic; }
 		void SetIntroCinematicEnabled(bool enabled) { m_enableIntroCinematic = enabled; }
+		bool IsRespawnOnDeathEnabled() const { return m_respawnOnDeath; }
+		void SetRespawnOnDeathEnabled(bool enabled) { m_respawnOnDeath = enabled; }
 		bool IsDrawDebugTriggerRange() const { return m_drawDebugTriggerRange; }
 		void SetDrawDebugTriggerRange(bool draw) { m_drawDebugTriggerRange = draw; }
 		float GetBossIntroTriggerDistance() const { return m_bossIntroTriggerDistance; }

@@ -3,7 +3,7 @@
 #include "Common/GameplayMessages.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Common/StringUtils.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Framework/Game.h"
 #include "../../External/Engine/Message/Messenger.h"
 #if HEIN_WITH_EDITOR
@@ -212,7 +212,6 @@ namespace HEIN
 	ContextualHintComponent::ContextualHintComponent(Actor* owner)
 		: IComponent(owner)
 	{
-		ApplyDefaultDualHintRules();
 	}
 
 	ContextualHintComponent::~ContextualHintComponent()
@@ -266,6 +265,39 @@ namespace HEIN
 		m_calloutAlpha = 0.0f;
 	}
 
+	void ContextualHintComponent::ApplyDefaultDiscoveryCallouts()
+	{
+		m_calloutRules.clear();
+		const DirectX::SimpleMath::Vector4 gold(0.98f, 0.84f, 0.42f, 1.0f);
+		const DirectX::SimpleMath::Vector4 iceBlue(0.45f, 0.86f, 1.0f, 1.0f);
+		const DirectX::SimpleMath::Vector4 amber(0.96f, 0.64f, 0.30f, 1.0f);
+		const DirectX::SimpleMath::Vector4 crimson(0.98f, 0.28f, 0.26f, 1.0f);
+
+		auto addCallout = [&](const char* id, Message::MessageID msgID, const char* title, const char* detail, const DirectX::SimpleMath::Vector4& color, float duration)
+		{
+			DiscoveryCalloutRule rule;
+			rule.id = id;
+			rule.messageID = msgID;
+			rule.title = title;
+			rule.detail = detail;
+			rule.accentColor = color;
+			rule.duration = duration;
+			rule.enabled = true;
+			m_calloutRules.push_back(std::move(rule));
+		};
+
+		addCallout("perfect_parry", GameplayMessage::COMBAT_PERFECT_PARRY, "P E R F E C T   P A R R Y", "Soul Sling cooldown reset", gold, 2.5f);
+		addCallout("parry_lockout", GameplayMessage::COMBAT_PARTIAL_PARRY_LOCKOUT, "P A R R Y   L O C K O U T", "Time [RMB] on impact - avoid mashing", amber, 2.6f);
+		addCallout("partial_parry", GameplayMessage::COMBAT_PARTIAL_PARRY, "P A R T I A L   P A R R Y", "Deflect closer to impact for a full parry", amber, 2.3f);
+		addCallout("guard_broken", GameplayMessage::COMBAT_GUARD_BREAK, "G U A R D   B R O K E N", "Watch stamina or dodge heavy strikes", crimson, 2.6f);
+		addCallout("guard_counter", GameplayMessage::COMBAT_GUARD_COUNTER, "G U A R D   C O U N T E R", "Enemy poise shattered", gold, 2.2f);
+		addCallout("stamina_depleted", GameplayMessage::COMBAT_STAMINA_EXHAUSTED, "S T A M I N A   D E P L E T E D", "Hold [Q] to Soul Sling and refill", amber, 2.6f);
+		addCallout("near_miss_surge", GameplayMessage::COMBAT_SOUL_SLING_NEAR_MISS, "N E A R - M I S S   S U R G E", "Risky flight bonus (1.6x damage)", iceBlue, 2.6f);
+		addCallout("linger_bait", GameplayMessage::COMBAT_SOUL_SLING_LINGER_BAIT, "L I N G E R I N G   B A I T", "Previous vessel finishes attack and holds aggro", iceBlue, 2.6f);
+		addCallout("soul_surge", GameplayMessage::COMBAT_SOUL_SLING_SURGE, "S O U L   S U R G E", "Stamina and mana refilled (1.3x damage)", iceBlue, 2.2f);
+		addCallout("soul_intercepted", GameplayMessage::COMBAT_SOUL_SLING_INTERCEPT, "S O U L   I N T E R C E P T E D", "Avoid swapping across the red tether", crimson, 2.8f);
+	}
+
 	void ContextualHintComponent::ResetProgress()
 	{
 		for (auto& r : m_rules)
@@ -305,10 +337,6 @@ namespace HEIN
 
 	void ContextualHintComponent::Start()
 	{
-		if (m_rules.empty())
-		{
-			ApplyDefaultDualHintRules();
-		}
 		m_ruleTimers.assign(m_rules.size(), 0.0f);
 		m_activeRuleIndex = -1;
 		m_activeDisplayTimer = 0.0f;
@@ -455,53 +483,16 @@ namespace HEIN
 			MarkRulesByTrigger(HintTriggerKind::HasSpellChannel);
 		}
 
-		// Surface hidden high-skill rules the instant the player triggers or gets punished by them.
+		// Dispatch data-driven reactive discovery callouts configured on this component.
 		if (m_enableDiscoveryCallouts && m_obs.isGameplayActive)
 		{
-			const DirectX::SimpleMath::Vector4 gold(0.98f, 0.84f, 0.42f, 1.0f);
-			const DirectX::SimpleMath::Vector4 iceBlue(0.45f, 0.86f, 1.0f, 1.0f);
-			const DirectX::SimpleMath::Vector4 amber(0.96f, 0.64f, 0.30f, 1.0f);
-			const DirectX::SimpleMath::Vector4 crimson(0.98f, 0.28f, 0.26f, 1.0f);
-
-			if (messageID == GameplayMessage::COMBAT_PERFECT_PARRY)
+			for (const auto& callout : m_calloutRules)
 			{
-				TriggerDiscoveryCallout("P E R F E C T   P A R R Y", "Soul Sling cooldown reset", gold, 2.5f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_PARTIAL_PARRY_LOCKOUT)
-			{
-				TriggerDiscoveryCallout("P A R R Y   L O C K O U T", "Time [RMB] on impact - avoid mashing", amber, 2.6f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_PARTIAL_PARRY)
-			{
-				TriggerDiscoveryCallout("P A R T I A L   P A R R Y", "Deflect closer to impact for a full parry", amber, 2.3f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_GUARD_BREAK)
-			{
-				TriggerDiscoveryCallout("G U A R D   B R O K E N", "Watch stamina or dodge heavy strikes", crimson, 2.6f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_GUARD_COUNTER)
-			{
-				TriggerDiscoveryCallout("G U A R D   C O U N T E R", "Enemy poise shattered", gold, 2.2f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_STAMINA_EXHAUSTED)
-			{
-				TriggerDiscoveryCallout("S T A M I N A   D E P L E T E D", "Hold [Q] to Soul Sling and refill", amber, 2.6f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_SOUL_SLING_NEAR_MISS)
-			{
-				TriggerDiscoveryCallout("N E A R - M I S S   S U R G E", "Risky flight bonus (1.6x damage)", iceBlue, 2.6f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_SOUL_SLING_LINGER_BAIT)
-			{
-				TriggerDiscoveryCallout("L I N G E R I N G   B A I T", "Previous vessel finishes attack and holds aggro", iceBlue, 2.6f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_SOUL_SLING_SURGE)
-			{
-				TriggerDiscoveryCallout("S O U L   S U R G E", "Stamina and mana refilled (1.3x damage)", iceBlue, 2.2f);
-			}
-			else if (messageID == GameplayMessage::COMBAT_SOUL_SLING_INTERCEPT)
-			{
-				TriggerDiscoveryCallout("S O U L   I N T E R C E P T E D", "Avoid swapping across the red tether", crimson, 2.8f);
+				if (callout.enabled && callout.messageID != 0 && callout.messageID == messageID)
+				{
+					TriggerDiscoveryCallout(callout.title, callout.detail, callout.accentColor, callout.duration);
+					break;
+				}
 			}
 		}
 		for (auto& r : m_rules)
@@ -755,11 +746,11 @@ namespace HEIN
 		}
 		if (!m_font && !m_spriteFontPath.empty())
 		{
-			m_font = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
+			m_font = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
 		}
 		if (!m_bodyFont && !m_bodyFontPath.empty())
 		{
-			m_bodyFont = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_bodyFontPath));
+			m_bodyFont = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_bodyFontPath));
 		}
 		DirectX::SpriteFont* bodyFont = m_bodyFont ? m_bodyFont.get() : m_font.get();
 
@@ -965,6 +956,20 @@ namespace HEIN
 			rulesArr.push_back(std::move(rj));
 		}
 		data["Rules"] = rulesArr;
+		nlohmann::json calloutsArr = nlohmann::json::array();
+		for (const auto& c : m_calloutRules)
+		{
+			nlohmann::json cj;
+			cj["Id"] = c.id;
+			cj["MessageID"] = c.messageID;
+			cj["Title"] = c.title;
+			cj["Detail"] = c.detail;
+			cj["AccentColor"] = { c.accentColor.x, c.accentColor.y, c.accentColor.z, c.accentColor.w };
+			cj["Duration"] = c.duration;
+			cj["Enabled"] = c.enabled;
+			calloutsArr.push_back(std::move(cj));
+		}
+		data["DiscoveryCallouts"] = calloutsArr;
 		return data;
 	}
 
@@ -1018,8 +1023,9 @@ namespace HEIN
 		m_spriteFontPath = data.value("SpriteFontPath", std::string("Resources/Font/Cinzel-Bold.spritefont"));
 		m_bodyFontPath = data.value("BodyFontPath", std::string("Resources/Font/SegoeUI_18.spritefont"));
 
-		if (data.contains("Rules") && data["Rules"].is_array() && !data["Rules"].empty())
+		if (data.contains("Rules") && data["Rules"].is_array())
 		{
+			m_rulesLoadedFromData = true;
 			m_rules.clear();
 			for (const auto& rj : data["Rules"])
 			{
@@ -1038,7 +1044,39 @@ namespace HEIN
 		}
 		else
 		{
-			ApplyDefaultDualHintRules();
+			m_rulesLoadedFromData = false;
+			m_rules.clear();
+		}
+
+		if (data.contains("DiscoveryCallouts") && data["DiscoveryCallouts"].is_array())
+		{
+			m_calloutsLoadedFromData = true;
+			m_calloutRules.clear();
+			for (const auto& cj : data["DiscoveryCallouts"])
+			{
+				DiscoveryCalloutRule c;
+				c.id = cj.value("Id", std::string("callout"));
+				c.messageID = cj.value("MessageID", static_cast<Message::MessageID>(0));
+				c.title = cj.value("Title", std::string(""));
+				c.detail = cj.value("Detail", std::string(""));
+				if (cj.contains("AccentColor") && cj["AccentColor"].is_array() && cj["AccentColor"].size() >= 4)
+				{
+					c.accentColor = DirectX::SimpleMath::Vector4(
+						cj["AccentColor"][0].get<float>(),
+						cj["AccentColor"][1].get<float>(),
+						cj["AccentColor"][2].get<float>(),
+						cj["AccentColor"][3].get<float>()
+					);
+				}
+				c.duration = std::max(0.5f, cj.value("Duration", 2.5f));
+				c.enabled = cj.value("Enabled", true);
+				m_calloutRules.push_back(std::move(c));
+			}
+		}
+		else
+		{
+			m_calloutsLoadedFromData = false;
+			m_calloutRules.clear();
 		}
 
 		m_ruleTimers.assign(m_rules.size(), 0.0f);
@@ -1056,6 +1094,8 @@ namespace HEIN
 		if (!ImGui::CollapsingHeader("Contextual Hint Component", ImGuiTreeNodeFlags_DefaultOpen)) return;
 
 		ImGui::Checkbox("Tutorial Hints Enabled", &m_enabled);
+		ImGui::Checkbox("Discovery Callouts Enabled", &m_enableDiscoveryCallouts);
+		ImGui::DragFloat("Callout Anchor Y", &m_calloutAnchorY, 1.0f, 0.0f, kRefHeight, "%.0f");
 		ImGui::DragFloat("Reticle Dot Size (px)", &m_dotSizePx, 0.5f, 8.0f, 64.0f, "%.0f");
 		ImGui::DragFloat3("Vessel Dot Offset", &m_vesselDotOffset.x, 0.25f, -50.0f, 50.0f, "%.1f");
 		ImGui::DragFloat3("Enemy Dot Offset", &m_enemyDotOffset.x, 0.25f, -50.0f, 50.0f, "%.1f");
@@ -1075,7 +1115,17 @@ namespace HEIN
 
 		if (ImGui::SmallButton("Reset Learned Hints")) ResetProgress();
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Load Dual Defaults")) ApplyDefaultDualHintRules();
+		if (ImGui::SmallButton("Load Dual Hint Presets")) ApplyDefaultDualHintRules();
+		ImGui::SameLine();
+		if (ImGui::SmallButton("+ Add Hint"))
+		{
+			HintRule r;
+			r.id = "custom_hint_" + std::to_string(m_rules.size() + 1);
+			r.keyGlyph = "Key";
+			r.message = "Action";
+			m_rules.push_back(std::move(r));
+			m_ruleTimers.assign(m_rules.size(), 0.0f);
+		}
 
 		const char* triggerNames[] = {
 			"None", "GhostPossess", "StaminaLocked", "InCombatNoLockOn",
@@ -1083,6 +1133,7 @@ namespace HEIN
 			"MoveBasic", "SprintBasic", "JumpBasic", "DodgeBasic",
 			"MageCastSpell", "CombatAttack", "CombatBlock", "CombatSoulSling"
 		};
+		int removeHintIndex = -1;
 		for (int i = 0; i < static_cast<int>(m_rules.size()); ++i)
 		{
 			HintRule& r = m_rules[i];
@@ -1094,6 +1145,8 @@ namespace HEIN
 				ImGui::Checkbox("Enabled", &r.enabled);
 				ImGui::SameLine();
 				ImGui::Checkbox("Completed", &r.completed);
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Remove")) removeHintIndex = i;
 				int tk = static_cast<int>(r.triggerKind);
 				if (ImGui::Combo("Trigger", &tk, triggerNames, 16))
 				{
@@ -1110,6 +1163,115 @@ namespace HEIN
 				ImGui::TreePop();
 			}
 			ImGui::PopID();
+		}
+		if (removeHintIndex >= 0 && removeHintIndex < static_cast<int>(m_rules.size()))
+		{
+			m_rules.erase(m_rules.begin() + removeHintIndex);
+			m_ruleTimers.assign(m_rules.size(), 0.0f);
+			m_activeRuleIndex = -1;
+		}
+
+		ImGui::Separator();
+		ImGui::Text("Discovery Callouts (Combat & Event Banners)");
+		if (ImGui::SmallButton("+ Add Callout"))
+		{
+			DiscoveryCalloutRule c;
+			c.id = "custom_callout_" + std::to_string(m_calloutRules.size() + 1);
+			c.messageID = GameplayMessage::COMBAT_PERFECT_PARRY;
+			c.title = "C A L L O U T";
+			c.detail = "Event detail text";
+			m_calloutRules.push_back(std::move(c));
+		}
+		ImGui::SameLine();
+		if (ImGui::SmallButton("Load Callout Presets")) ApplyDefaultDiscoveryCallouts();
+
+		struct CalloutEventPreset
+		{
+			const char* label;
+			Message::MessageID id;
+		};
+		static const CalloutEventPreset kEventPresets[] = {
+			{ "Custom / Other", 0 },
+			{ "Perfect Parry (1023)", GameplayMessage::COMBAT_PERFECT_PARRY },
+			{ "Partial Parry (1024)", GameplayMessage::COMBAT_PARTIAL_PARRY },
+			{ "Parry Lockout (1025)", GameplayMessage::COMBAT_PARTIAL_PARRY_LOCKOUT },
+			{ "Guard Break (1026)", GameplayMessage::COMBAT_GUARD_BREAK },
+			{ "Guard Counter (1027)", GameplayMessage::COMBAT_GUARD_COUNTER },
+			{ "Stamina Exhausted (1028)", GameplayMessage::COMBAT_STAMINA_EXHAUSTED },
+			{ "Soul Sling Surge (1029)", GameplayMessage::COMBAT_SOUL_SLING_SURGE },
+			{ "Soul Sling Near Miss (1030)", GameplayMessage::COMBAT_SOUL_SLING_NEAR_MISS },
+			{ "Soul Sling Intercept (1031)", GameplayMessage::COMBAT_SOUL_SLING_INTERCEPT },
+			{ "Soul Sling Linger Bait (1032)", GameplayMessage::COMBAT_SOUL_SLING_LINGER_BAIT }
+		};
+		constexpr int kEventPresetCount = static_cast<int>(sizeof(kEventPresets) / sizeof(kEventPresets[0]));
+
+		int removeCalloutIndex = -1;
+		for (int i = 0; i < static_cast<int>(m_calloutRules.size()); ++i)
+		{
+			DiscoveryCalloutRule& c = m_calloutRules[i];
+			ImGui::PushID(10000 + i);
+			char header[160];
+			sprintf_s(header, "[%u] %s%s", static_cast<unsigned int>(c.messageID), c.id.c_str(), c.enabled ? "" : " (Off)");
+			if (ImGui::TreeNode(header))
+			{
+				ImGui::Checkbox("Enabled", &c.enabled);
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Test Banner"))
+				{
+					TriggerDiscoveryCallout(c.title, c.detail, c.accentColor, c.duration);
+				}
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Remove")) removeCalloutIndex = i;
+
+				char idBuf[64];
+				sprintf_s(idBuf, "%s", c.id.c_str());
+				if (ImGui::InputText("Id", idBuf, sizeof(idBuf))) c.id = idBuf;
+
+				int presetIdx = 0;
+				for (int p = 1; p < kEventPresetCount; ++p)
+				{
+					if (kEventPresets[p].id == c.messageID)
+					{
+						presetIdx = p;
+						break;
+					}
+				}
+				if (ImGui::BeginCombo("Event Message", kEventPresets[presetIdx].label))
+				{
+					for (int p = 0; p < kEventPresetCount; ++p)
+					{
+						const bool selected = (p == presetIdx);
+						if (ImGui::Selectable(kEventPresets[p].label, selected))
+						{
+							if (p > 0) c.messageID = kEventPresets[p].id;
+						}
+						if (selected) ImGui::SetItemDefaultFocus();
+					}
+					ImGui::EndCombo();
+				}
+				int rawMsgId = static_cast<int>(c.messageID);
+				if (ImGui::InputInt("Message ID", &rawMsgId))
+				{
+					c.messageID = static_cast<Message::MessageID>(std::max(0, rawMsgId));
+				}
+
+				char titleBuf[160];
+				sprintf_s(titleBuf, "%s", c.title.c_str());
+				if (ImGui::InputText("Title", titleBuf, sizeof(titleBuf))) c.title = titleBuf;
+
+				char detailBuf[200];
+				sprintf_s(detailBuf, "%s", c.detail.c_str());
+				if (ImGui::InputText("Detail", detailBuf, sizeof(detailBuf))) c.detail = detailBuf;
+
+				ImGui::ColorEdit4("Accent Color", &c.accentColor.x);
+				ImGui::DragFloat("Duration (s)", &c.duration, 0.1f, 0.5f, 10.0f, "%.1f");
+				ImGui::TreePop();
+			}
+			ImGui::PopID();
+		}
+		if (removeCalloutIndex >= 0 && removeCalloutIndex < static_cast<int>(m_calloutRules.size()))
+		{
+			m_calloutRules.erase(m_calloutRules.begin() + removeCalloutIndex);
 		}
 	}
 #else

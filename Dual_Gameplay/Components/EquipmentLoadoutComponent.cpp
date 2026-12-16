@@ -4,7 +4,7 @@
 #include "Components/CombatStateMachineComponent.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/AnimatorComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"

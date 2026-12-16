@@ -59,6 +59,9 @@
     <ClCompile Include="Systems\PossessionSystem.cpp">
       <Filter>Systems</Filter>
     </ClCompile>
+    <ClCompile Include="Systems\DamageSystem.cpp">
+      <Filter>Systems</Filter>
+    </ClCompile>
     <ClCompile Include="Scene\SceneFileHelper.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
@@ -71,9 +74,6 @@
     <ClCompile Include="Components\EquipmentLoadoutComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
-    <ClCompile Include="Components\ActionSlotHUDComponent.cpp">
-      <Filter>Components</Filter>
-    </ClCompile>
     <ClCompile Include="Components\ContextualHintComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
@@ -84,6 +84,21 @@
       <Filter>Components</Filter>
     </ClCompile>
     <ClCompile Include="Components\ScenePortalComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\SceneStateSwitcherComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\SlidingDoorComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\HealthComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\DamageDealerComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\FactionComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
     <ClCompile Include="Common\PlayerProfile.cpp">
@@ -172,6 +187,9 @@
     <ClInclude Include="Systems\PossessionSystem.h">
       <Filter>Systems</Filter>
     </ClInclude>
+    <ClInclude Include="Systems\DamageSystem.h">
+      <Filter>Systems</Filter>
+    </ClInclude>
     <ClInclude Include="Scene\SceneFileHelper.h">
       <Filter>Scene</Filter>
     </ClInclude>
@@ -190,9 +208,6 @@
     <ClInclude Include="Components\EquipmentLoadoutComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
-    <ClInclude Include="Components\ActionSlotHUDComponent.h">
-      <Filter>Components</Filter>
-    </ClInclude>
     <ClInclude Include="Components\ContextualHintComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
@@ -203,6 +218,21 @@
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\ScenePortalComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\SceneStateSwitcherComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\SlidingDoorComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\HealthComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\DamageDealerComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\FactionComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\GameFlowStateMachineComponent.h">

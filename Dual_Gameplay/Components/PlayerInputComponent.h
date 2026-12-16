@@ -45,13 +45,16 @@ namespace HEIN
 		/// @brief Component-driven input enable gate (disabling replaces hardcoded ActorType gating).
 		bool m_inputEnabled = true;
 
-		// Per-instance hold timer for tap-to-cycle / hold-to-reset spell slots.
+		// Per-instance hold timer for tap-to-cycle / hold-to-reset loadout slots.
+		std::string m_loadoutChannelKey = "Spells";
 		float m_cycleUpHoldTimer = 0.0f;
 		bool m_cycleUpResetFired = false;
 
 	public:
 		void SetInputEnabled(bool enabled) noexcept { m_inputEnabled = enabled; }
 		bool IsInputEnabled() const noexcept { return m_inputEnabled; }
+		const std::string& GetLoadoutChannelKey() const noexcept { return m_loadoutChannelKey; }
+		void SetLoadoutChannelKey(const std::string& channelKey) { m_loadoutChannelKey = channelKey; }
 		PlayerInputComponent(
 			Actor* owner,
 			ActorManager* actorManager
@@ -81,6 +84,8 @@ namespace HEIN
 		void OnMessageAccepted(Message::MessageID messageID) override;
 
 		void OnInspectorGUI(GameContext& gameContext) override;
+		nlohmann::json Serialize() override;
+		void Deserialize(const nlohmann::json& data) override;
 
 		std::string GetComponentName() const override { return "PlayerInputComponent"; }
 	};

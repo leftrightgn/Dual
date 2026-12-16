@@ -7,7 +7,7 @@
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/LockOnCameraMode.h"
-#include "../../External/Engine/Components/FactionComponent.h"
+#include "Components/FactionComponent.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -257,15 +257,23 @@ void HEIN::PlayerInputComponent::OnMessageAccepted(Message::MessageID messageID)
 	}
 	if (auto* loadout = m_owner ? m_owner->GetComponent<HEIN::EquipmentLoadoutComponent>() : nullptr)
 	{
-		switch (messageID)
+		std::string activeChannel = m_loadoutChannelKey;
+		if (activeChannel.empty() && !loadout->GetChannels().empty())
 		{
-		case GameplayMessage::COMBAT_SLOT_CYCLE_UP:    loadout->CycleChannel("Spells"); return;
-		case GameplayMessage::COMBAT_SLOT_RESET_UP:    loadout->ResetChannelToFirst("Spells"); return;
-		case GameplayMessage::COMBAT_SLOT_SELECT_1:    loadout->SelectChannelIndex("Spells", 0); return;
-		case GameplayMessage::COMBAT_SLOT_SELECT_2:    loadout->SelectChannelIndex("Spells", 1); return;
-		case GameplayMessage::COMBAT_SLOT_SELECT_3:    loadout->SelectChannelIndex("Spells", 2); return;
-		case GameplayMessage::COMBAT_SLOT_SELECT_4:    loadout->SelectChannelIndex("Spells", 3); return;
-		default: break;
+			activeChannel = loadout->GetChannels().front().key;
+		}
+		if (!activeChannel.empty())
+		{
+			switch (messageID)
+			{
+			case GameplayMessage::COMBAT_SLOT_CYCLE_UP:    loadout->CycleChannel(activeChannel); return;
+			case GameplayMessage::COMBAT_SLOT_RESET_UP:    loadout->ResetChannelToFirst(activeChannel); return;
+			case GameplayMessage::COMBAT_SLOT_SELECT_1:    loadout->SelectChannelIndex(activeChannel, 0); return;
+			case GameplayMessage::COMBAT_SLOT_SELECT_2:    loadout->SelectChannelIndex(activeChannel, 1); return;
+			case GameplayMessage::COMBAT_SLOT_SELECT_3:    loadout->SelectChannelIndex(activeChannel, 2); return;
+			case GameplayMessage::COMBAT_SLOT_SELECT_4:    loadout->SelectChannelIndex(activeChannel, 3); return;
+			default: break;
+			}
 		}
 	}
 
@@ -296,7 +304,13 @@ void HEIN::PlayerInputComponent::OnInspectorGUI(GameContext& /*gameContext*/)
 {
 	if (ImGui::CollapsingHeader("PlayerInputComponent", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		ImGui::Text("Input Mode: Active Player Controller");
+		ImGui::Checkbox("Input Enabled", &m_inputEnabled);
+		char chBuf[64] = {};
+		strncpy_s(chBuf, m_loadoutChannelKey.c_str(), sizeof(chBuf) - 1);
+		if (ImGui::InputText("Loadout Channel Key", chBuf, sizeof(chBuf)))
+		{
+			m_loadoutChannelKey = chBuf;
+		}
 		ImGui::Text("Blackboard: %s", m_blackboard ? "Connected" : "Disconnected");
 		ImGui::Text("Local Intent: (%.2f, %.2f, %.2f)", m_localInput.x, m_localInput.y, m_localInput.z);
 	}
@@ -304,4 +318,18 @@ void HEIN::PlayerInputComponent::OnInspectorGUI(GameContext& /*gameContext*/)
 #else
 void HEIN::PlayerInputComponent::OnInspectorGUI(GameContext& /*gameContext*/) {}
 #endif
+
+nlohmann::json HEIN::PlayerInputComponent::Serialize()
+{
+	nlohmann::json data;
+	data["InputEnabled"] = m_inputEnabled;
+	data["LoadoutChannelKey"] = m_loadoutChannelKey;
+	return data;
+}
+
+void HEIN::PlayerInputComponent::Deserialize(const nlohmann::json& data)
+{
+	if (data.contains("InputEnabled") && data["InputEnabled"].is_boolean()) m_inputEnabled = data["InputEnabled"].get<bool>();
+	if (data.contains("LoadoutChannelKey") && data["LoadoutChannelKey"].is_string()) m_loadoutChannelKey = data["LoadoutChannelKey"].get<std::string>();
+}
 } // namespace HEIN

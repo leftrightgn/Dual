@@ -3,8 +3,8 @@
 #include "BehaviourTreeComponent.h"
 #include "BlackBoard/CombatBlackBoard.h"
 #include "CombatStateMachineComponent.h"
-#include "../../External/Engine/Components/FactionComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/FactionComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #if HEIN_WITH_EDITOR

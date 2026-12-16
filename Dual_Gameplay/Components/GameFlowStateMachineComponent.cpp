@@ -7,7 +7,7 @@
 #include "BlackBoard/CombatBlackBoard.h"
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Camera/CinematicMode.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
@@ -289,6 +289,7 @@ void HEIN::GameFlowStateMachineComponent::OnInspectorGUI(GameContext& gameContex
 		ImGui::Separator();
 		ImGui::Text("Intro & Cinematic Configuration:");
 		ImGui::Checkbox("Enable Intro Cinematic", &m_enableIntroCinematic);
+		ImGui::Checkbox("Respawn On Death (Skip Game Over)", &m_respawnOnDeath);
 		ImGui::Checkbox("Draw Trigger Range (Debug Mode)", &m_drawDebugTriggerRange);
 		ImGui::DragFloat("Intro Trigger Distance (m)", &m_bossIntroTriggerDistance, 0.5f, 5.0f, 1000.0f, "%.1f m");
 		ImGui::DragFloat("Max Intro Duration (s)", &m_introMaxDuration, 0.1f, 1.0f, 30.0f, "%.1f s");
@@ -358,6 +359,7 @@ nlohmann::json HEIN::GameFlowStateMachineComponent::Serialize()
 	nlohmann::json data = IComponent::Serialize();
 	data["CurrentState"] = static_cast<int>(m_currentState);
 	data["EnableIntroCinematic"] = m_enableIntroCinematic;
+	data["RespawnOnDeath"] = m_respawnOnDeath;
 	data["DrawDebugTriggerRange"] = m_drawDebugTriggerRange;
 	data["BossIntroTriggerDistance"] = m_bossIntroTriggerDistance;
 	data["IntroMaxDuration"] = m_introMaxDuration;
@@ -380,8 +382,12 @@ void HEIN::GameFlowStateMachineComponent::Deserialize(const nlohmann::json& data
 		m_currentState = static_cast<GameFlowState>(data["CurrentState"].get<int>());
 	if (data.contains("EnableIntroCinematic") && data["EnableIntroCinematic"].is_boolean())
 		m_enableIntroCinematic = data["EnableIntroCinematic"].get<bool>();
+	if (data.contains("RespawnOnDeath") && data["RespawnOnDeath"].is_boolean())
+		m_respawnOnDeath = data["RespawnOnDeath"].get<bool>();
 	if (data.contains("DrawDebugTriggerRange") && data["DrawDebugTriggerRange"].is_boolean())
 		m_drawDebugTriggerRange = data["DrawDebugTriggerRange"].get<bool>();
+	if (data.contains("IntroTrackName") && data["IntroTrackName"].is_string())
+		m_introTrackName = data["IntroTrackName"].get<std::string>();
 	if (data.contains("BossIntroTriggerDistance") && data["BossIntroTriggerDistance"].is_number())
 		m_bossIntroTriggerDistance = data["BossIntroTriggerDistance"].get<float>();
 	if (data.contains("IntroMaxDuration") && data["IntroMaxDuration"].is_number())

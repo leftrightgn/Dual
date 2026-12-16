@@ -16,6 +16,7 @@
 #include "../../External/Engine/Common/json.hpp"
 #include "../../External/Engine/Components/AnimatorComponent.h"
 #include "../../External/Engine/Components/LightComponent.h"
+#include "Components/SceneStateSwitcherComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -39,7 +40,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
     worldConfig.shadowMapWidth = GameConstants::Shadow::DefaultMapWidth;
     worldConfig.shadowMapHeight = GameConstants::Shadow::DefaultMapHeight;
     worldConfig.enablePhysicsAndDamage = false;
-    worldConfig.enablePostProcess = false;
+    worldConfig.enablePostProcess = true;
     worldConfig.enableSkybox = true;
     worldConfig.resetAudioOnEnter = false;
     worldConfig.resetMessengerOnEnter = false;
@@ -59,7 +60,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
     gameContext.gameViewport = isEditorVisible
         ? m_debugDisplay->GetDebugUI().GetGameViewport(gameContext)
         : gameContext.deviceResources.GetScreenViewport();
-    HEIN::UIButtonComponent::SetActiveUIViewport(gameContext.gameViewport);
+    HEIN::UIComponent::SetActiveUIViewport(gameContext.gameViewport);
 
     // Auto-load last saved title scene changes if available
     bool hasAutoSave = false;
@@ -103,7 +104,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
 
         // Dynamically resolve default font from discovered assets on disk
         std::wstring defaultFontPath = L"";
-        const auto discoveredFonts = HEIN::UIButtonComponent::GetDiscoveredFontPaths();
+        const auto discoveredFonts = HEIN::UIComponent::GetDiscoveredFontPaths();
         for (const auto& fontPath : discoveredFonts)
         {
             if (fontPath.find(L"ITZorak") != std::wstring::npos)
@@ -116,124 +117,133 @@ void TitleScene::OnEnter(GameContext& gameContext)
         {
             defaultFontPath = discoveredFonts.front();
         }
+        const std::string fontPathUtf8 = defaultFontPath.empty() ? std::string("Resources/Font/Cinzel-Bold.spritefont") : HEIN::StringUtils::ToString(defaultFontPath);
 
         // Setup Title Logo / Banner Text Element
         HEIN::Actor* titleActor = m_actorManager.CreateActor(L"TitleBanner");
         titleActor->AddComponent<HEIN::TransformComponent>();
-        auto* titleComp = titleActor->AddComponent<HEIN::UIButtonComponent>();
-        titleComp->SetElementType(HEIN::UIElementType::Text);
-        titleComp->SetText("D U A L");
-        if (!defaultFontPath.empty())
+        auto* titleComp = titleActor->AddComponent<HEIN::UIComponent>();
         {
-            titleComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+            auto& elem = titleComp->AddText("TitleBanner", SimpleMath::Vector2(screenW * 0.38f, screenH * 0.20f), "D U A L", 1.35f);
+            elem.layout.size = SimpleMath::Vector2(300.0f, 80.0f);
+            elem.layout.fontPath = fontPathUtf8;
+            if (auto* txt = std::get_if<HEIN::UITextData>(&elem.data))
+            {
+                txt->color = SimpleMath::Vector4(0.95f, 0.98f, 1.0f, 1.0f);
+            }
         }
-        titleComp->SetFontSize(1.35f);
-        titleComp->SetTextColor(SimpleMath::Vector4(0.95f, 0.98f, 1.0f, 1.0f));
-        titleComp->SetPosition(SimpleMath::Vector2(screenW * 0.38f, screenH * 0.20f));
-        titleComp->SetSize(SimpleMath::Vector2(300.0f, 80.0f));
-        titleComp->Initialize(gameContext, nullptr, nullptr, nullptr);
         titleActor->Start();
 
         // Setup Subtitle Text Element
         HEIN::Actor* subtitleActor = m_actorManager.CreateActor(L"Subtitle");
         subtitleActor->AddComponent<HEIN::TransformComponent>();
-        auto* subtitleComp = subtitleActor->AddComponent<HEIN::UIButtonComponent>();
-        subtitleComp->SetElementType(HEIN::UIElementType::Text);
-        subtitleComp->SetText("Action Combat RPG System");
-        if (!defaultFontPath.empty())
+        auto* subtitleComp = subtitleActor->AddComponent<HEIN::UIComponent>();
         {
-            subtitleComp->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+            auto& elem = subtitleComp->AddText("Subtitle", SimpleMath::Vector2(screenW * 0.37f, screenH * 0.30f), "Action Combat RPG System", 0.65f);
+            elem.layout.size = SimpleMath::Vector2(320.0f, 40.0f);
+            elem.layout.fontPath = fontPathUtf8;
+            if (auto* txt = std::get_if<HEIN::UITextData>(&elem.data))
+            {
+                txt->color = SimpleMath::Vector4(0.7f, 0.8f, 0.95f, 0.9f);
+            }
         }
-        subtitleComp->SetFontSize(0.65f);
-        subtitleComp->SetTextColor(SimpleMath::Vector4(0.7f, 0.8f, 0.95f, 0.9f));
-        subtitleComp->SetPosition(SimpleMath::Vector2(screenW * 0.37f, screenH * 0.30f));
-        subtitleComp->SetSize(SimpleMath::Vector2(320.0f, 40.0f));
-        subtitleComp->Initialize(gameContext, nullptr, nullptr, nullptr);
         subtitleActor->Start();
 
         // Setup Start Game Button Actor
         HEIN::Actor* startButtonActor = m_actorManager.CreateActor(L"StartButton");
         m_startButtonID = startButtonActor->GetID();
         startButtonActor->AddComponent<HEIN::TransformComponent>();
-        m_startButton = startButtonActor->AddComponent<HEIN::UIButtonComponent>();
-        m_startButton->SetElementType(HEIN::UIElementType::Button);
-        m_startButton->SetText("START GAME");
-        if (!defaultFontPath.empty())
+        m_startButton = startButtonActor->AddComponent<HEIN::UIComponent>();
         {
-            m_startButton->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+            auto& elem = m_startButton->AddButton("StartGame", SimpleMath::Vector2(btnX, startBtnY), SimpleMath::Vector2(btnW, btnH), "START GAME");
+            elem.layout.actionId = "StartGame";
+            elem.layout.fontPath = fontPathUtf8;
+            if (auto* btn = std::get_if<HEIN::UIButtonData>(&elem.data))
+            {
+                btn->fontScale = 0.85f;
+                btn->drawBackgroundBox = false;
+                btn->useOrnamentalGlow = true;
+            }
         }
-        m_startButton->SetFontSize(0.85f);
-        m_startButton->SetUseEldenStyle(true);
-        m_startButton->SetPosition(SimpleMath::Vector2(btnX, startBtnY));
-        m_startButton->SetSize(SimpleMath::Vector2(btnW, btnH));
-        m_startButton->Initialize(gameContext, nullptr, nullptr, nullptr);
         startButtonActor->Start();
 
         // Setup Exit Game Button Actor
         HEIN::Actor* exitButtonActor = m_actorManager.CreateActor(L"ExitButton");
         m_exitButtonID = exitButtonActor->GetID();
         exitButtonActor->AddComponent<HEIN::TransformComponent>();
-        m_exitButton = exitButtonActor->AddComponent<HEIN::UIButtonComponent>();
-        m_exitButton->SetElementType(HEIN::UIElementType::Button);
-        m_exitButton->SetText("QUIT GAME");
-        if (!defaultFontPath.empty())
+        m_exitButton = exitButtonActor->AddComponent<HEIN::UIComponent>();
         {
-            m_exitButton->SetSpriteFontPath(defaultFontPath, gameContext.deviceResources.GetD3DDevice());
+            auto& elem = m_exitButton->AddButton("ExitGame", SimpleMath::Vector2(btnX, exitBtnY), SimpleMath::Vector2(btnW, btnH), "QUIT GAME");
+            elem.layout.actionId = "ExitGame";
+            elem.layout.fontPath = fontPathUtf8;
+            if (auto* btn = std::get_if<HEIN::UIButtonData>(&elem.data))
+            {
+                btn->fontScale = 0.85f;
+                btn->drawBackgroundBox = false;
+                btn->useOrnamentalGlow = true;
+            }
         }
-        m_exitButton->SetFontSize(0.85f);
-        m_exitButton->SetUseEldenStyle(true);
-        m_exitButton->SetPosition(SimpleMath::Vector2(btnX, exitBtnY));
-        m_exitButton->SetSize(SimpleMath::Vector2(btnW, btnH));
-        m_exitButton->Initialize(gameContext, nullptr, nullptr, nullptr);
         exitButtonActor->Start();
     }
 
-    // Rebind pointers and camera
-    auto startAct = m_actorManager.GetActorByName(L"StartButton");
+    // Rebind UI buttons via semantic ActionId (with legacy actor-name fallback) and discover the scene camera by component.
+    auto findSceneCameraActor = [&]() -> HEIN::Actor*
+    {
+        for (const auto& pair : m_actorManager.GetAllActors())
+        {
+            if (pair.second && pair.second->GetComponent<HEIN::CameraController>())
+            {
+                return pair.second.get();
+            }
+        }
+        return m_actorManager.GetActorByName(L"TitleCamera");
+    };
+    auto startAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartGame", L"StartButton");
     RegisterDualAudioPresets();
     if (startAct)
     {
         m_startButtonID = startAct->GetID();
-        m_startButton = startAct->GetComponent<UIButtonComponent>();
+        m_startButton = startAct->GetComponent<UIComponent>();
         if (!startAct->GetComponent<SoundComponent>())
         {
             auto* sfx = startAct->AddComponent<SoundComponent>();
             sfx->ApplyPreset("UIButton");
         }
     }
-    auto trainingAct = m_actorManager.GetActorByName(L"TrainingButton");
+    auto trainingAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartTraining", L"TrainingButton");
     if (!trainingAct && m_startButton)
     {
-        // Auto-create a matching Elden-style TRAINING button if an older TitleScene.json lacks one.
+        // Auto-create a matching stylized TRAINING button if an older TitleScene.json lacks one.
         trainingAct = m_actorManager.CreateActor(L"TrainingButton");
         trainingAct->AddComponent<HEIN::TransformComponent>();
-        auto* trainBtn = trainingAct->AddComponent<HEIN::UIButtonComponent>();
-        trainBtn->SetElementType(HEIN::UIElementType::Button);
-        trainBtn->SetText("TRAINING");
-        trainBtn->SetSpriteFontPath(L"Resources/Font/Cinzel-Bold.spritefont", gameContext.deviceResources.GetD3DDevice());
-        trainBtn->SetFontSize(0.83f);
-        trainBtn->SetUseEldenStyle(true);
-        const auto startPos = m_startButton->GetPosition();
-        trainBtn->SetPosition(SimpleMath::Vector2(startPos.x, startPos.y + 84.0f));
-        trainBtn->SetSize(SimpleMath::Vector2(260.0f, 64.0f));
-        trainBtn->Initialize(gameContext, nullptr, nullptr, nullptr);
+        auto* trainUi = trainingAct->AddComponent<HEIN::UIComponent>();
+        const auto startPos = m_startButton->GetPrimaryPosition();
+        auto& elem = trainUi->AddButton("StartTraining", SimpleMath::Vector2(startPos.x, startPos.y + 84.0f), SimpleMath::Vector2(260.0f, 64.0f), "TRAINING");
+        elem.layout.actionId = "StartTraining";
+        elem.layout.fontPath = "Resources/Font/Cinzel-Bold.spritefont";
+        if (auto* btn = std::get_if<HEIN::UIButtonData>(&elem.data))
+        {
+            btn->fontScale = 0.83f;
+            btn->drawBackgroundBox = false;
+            btn->useOrnamentalGlow = true;
+        }
         trainingAct->Start();
     }
     if (trainingAct)
     {
         m_trainingButtonID = trainingAct->GetID();
-        m_trainingButton = trainingAct->GetComponent<UIButtonComponent>();
+        m_trainingButton = trainingAct->GetComponent<UIComponent>();
         if (!trainingAct->GetComponent<SoundComponent>())
         {
             auto* sfx = trainingAct->AddComponent<SoundComponent>();
             sfx->ApplyPreset("UIButton");
         }
     }
-    auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
+    auto exitAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "ExitGame", L"ExitButton");
     if (exitAct)
     {
         m_exitButtonID = exitAct->GetID();
-        m_exitButton = exitAct->GetComponent<UIButtonComponent>();
+        m_exitButton = exitAct->GetComponent<UIComponent>();
         if (!exitAct->GetComponent<SoundComponent>())
         {
             auto* sfx = exitAct->AddComponent<SoundComponent>();
@@ -268,7 +278,7 @@ void TitleScene::OnEnter(GameContext& gameContext)
     {
         bgmSound->PlayCue("BGM_Intro", 0.65f);
     }
-    auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
+    auto camAct = findSceneCameraActor();
     if (camAct)
     {
         m_cameraID = camAct->GetID();
@@ -319,20 +329,20 @@ void TitleScene::OnEnter(GameContext& gameContext)
         }
         if (auto* animator = ghostAct->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (animator->HasAnimation("Anim0"))
+            if (!animator->HasIdleVariantConfigured() && animator->HasAnimation("Anim0"))
             {
                 animator->ChangeAnimation("Anim0");
             }
         }
     }
 
-    // Ensure Player diorama animation playback if present
+    // Ensure Player diorama animation playback if present (unless driven by IdleVariant settings)
     HEIN::Actor* playerAct = m_actorManager.GetActorByName(L"Player");
     if (playerAct)
     {
         if (auto* animator = playerAct->GetComponent<HEIN::AnimatorComponent>())
         {
-            if (animator->HasAnimation("Anim0"))
+            if (!animator->HasIdleVariantConfigured() && animator->HasAnimation("Anim0"))
             {
                 animator->ChangeAnimation("Anim0");
             }
@@ -428,12 +438,14 @@ void TitleScene::Update(GameContext& gameContext)
 
     gameContext.actorManager = &m_actorManager;
     gameContext.shadowSystem = &m_shadowSystem;
+    gameContext.postProcessSystem = &m_postProcessSystem;
+    m_postProcessSystem.Update(deltaTime);
 
     bool isEditorVisible = (m_debugDisplay != nullptr && m_debugDisplay->isVisible());
     gameContext.gameViewport = isEditorVisible
         ? m_debugDisplay->GetDebugUI().GetGameViewport(gameContext)
         : gameContext.deviceResources.GetScreenViewport();
-    HEIN::UIButtonComponent::SetActiveUIViewport(gameContext.gameViewport);
+    HEIN::UIComponent::SetActiveUIViewport(gameContext.gameViewport);
 
     if (gameContext.isEditorApplication && m_debugDisplay == nullptr)
     {
@@ -488,13 +500,22 @@ void TitleScene::Update(GameContext& gameContext)
                     }
                 }
 
-                auto startAct = m_actorManager.GetActorByName(L"StartButton");
-                if (startAct) { m_startButtonID = startAct->GetID(); m_startButton = startAct->GetComponent<HEIN::UIButtonComponent>(); }
-                auto trainingAct = m_actorManager.GetActorByName(L"TrainingButton");
-                if (trainingAct) { m_trainingButtonID = trainingAct->GetID(); m_trainingButton = trainingAct->GetComponent<HEIN::UIButtonComponent>(); }
-                auto exitAct = m_actorManager.GetActorByName(L"ExitButton");
-                if (exitAct) { m_exitButtonID = exitAct->GetID(); m_exitButton = exitAct->GetComponent<HEIN::UIButtonComponent>(); }
-                auto camAct = m_actorManager.GetActorByName(L"TitleCamera");
+                auto startAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartGame", L"StartButton");
+                if (startAct) { m_startButtonID = startAct->GetID(); m_startButton = startAct->GetComponent<HEIN::UIComponent>(); }
+                auto trainingAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartTraining", L"TrainingButton");
+                if (trainingAct) { m_trainingButtonID = trainingAct->GetID(); m_trainingButton = trainingAct->GetComponent<HEIN::UIComponent>(); }
+                auto exitAct = HEIN::UIComponent::FindActorByActionId(m_actorManager, "ExitGame", L"ExitButton");
+                if (exitAct) { m_exitButtonID = exitAct->GetID(); m_exitButton = exitAct->GetComponent<HEIN::UIComponent>(); }
+                HEIN::Actor* camAct = nullptr;
+                for (const auto& pair : m_actorManager.GetAllActors())
+                {
+                    if (pair.second && pair.second->GetComponent<HEIN::CameraController>())
+                    {
+                        camAct = pair.second.get();
+                        break;
+                    }
+                }
+                if (!camAct) camAct = m_actorManager.GetActorByName(L"TitleCamera");
                 if (camAct)
                 {
                     m_cameraID = camAct->GetID();
@@ -572,35 +593,52 @@ void TitleScene::Update(GameContext& gameContext)
     HEIN::Actor* startActor = m_actorManager.GetActor(m_startButtonID);
     if (!startActor)
     {
-        startActor = m_actorManager.GetActorByName(L"StartButton");
+        startActor = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartGame", L"StartButton");
         if (startActor) m_startButtonID = startActor->GetID();
     }
-    m_startButton = startActor ? startActor->GetComponent<HEIN::UIButtonComponent>() : nullptr;
+    m_startButton = startActor ? startActor->GetComponent<HEIN::UIComponent>() : nullptr;
 
     HEIN::Actor* trainingActor = m_actorManager.GetActor(m_trainingButtonID);
     if (!trainingActor)
     {
-        trainingActor = m_actorManager.GetActorByName(L"TrainingButton");
+        trainingActor = HEIN::UIComponent::FindActorByActionId(m_actorManager, "StartTraining", L"TrainingButton");
         if (trainingActor) m_trainingButtonID = trainingActor->GetID();
     }
-    m_trainingButton = trainingActor ? trainingActor->GetComponent<HEIN::UIButtonComponent>() : nullptr;
+    m_trainingButton = trainingActor ? trainingActor->GetComponent<HEIN::UIComponent>() : nullptr;
 
     HEIN::Actor* exitActor = m_actorManager.GetActor(m_exitButtonID);
     if (!exitActor)
     {
-        exitActor = m_actorManager.GetActorByName(L"ExitButton");
+        exitActor = HEIN::UIComponent::FindActorByActionId(m_actorManager, "ExitGame", L"ExitButton");
         if (exitActor) m_exitButtonID = exitActor->GetID();
     }
-    m_exitButton = exitActor ? exitActor->GetComponent<HEIN::UIButtonComponent>() : nullptr;
+    m_exitButton = exitActor ? exitActor->GetComponent<HEIN::UIComponent>() : nullptr;
 
     HEIN::Actor* camActor = m_actorManager.GetActor(m_cameraID);
     if (!camActor)
     {
-        camActor = m_actorManager.GetActorByName(L"TitleCamera");
+        for (const auto& pair : m_actorManager.GetAllActors())
+        {
+            if (pair.second && pair.second->GetComponent<HEIN::CameraController>())
+            {
+                camActor = pair.second.get();
+                break;
+            }
+        }
+        if (!camActor) camActor = m_actorManager.GetActorByName(L"TitleCamera");
         if (camActor) m_cameraID = camActor->GetID();
     }
     m_cameraController = camActor ? camActor->GetComponent<HEIN::CameraController>() : nullptr;
     gameContext.mainCamera = m_cameraController;
+
+    // Sync generic state switchers with Play/Editor state so random-time toggling pauses while editing.
+    for (HEIN::SceneStateSwitcherComponent* switcher : m_actorManager.GetActiveComponents<HEIN::SceneStateSwitcherComponent>())
+    {
+        if (switcher)
+        {
+            switcher->SetSimulationActive(m_isPlaying);
+        }
+    }
 
     // Update all UI and actors
     m_actorManager.UpdateAll(deltaTime);
@@ -612,9 +650,9 @@ void TitleScene::Update(GameContext& gameContext)
     {
         bool isTransitioning = (gameContext.sceneManager != nullptr && gameContext.sceneManager->IsTransitioning());
         bool startPressed = !isTransitioning && gameContext.showUI &&
-            (m_startButton && m_startButton->IsClicked());
+            (m_startButton && m_startButton->IsAnyButtonClicked());
         bool trainingPressed = !isTransitioning && gameContext.showUI &&
-            (m_trainingButton && m_trainingButton->IsClicked());
+            (m_trainingButton && m_trainingButton->IsAnyButtonClicked());
 
         if (trainingPressed)
         {
@@ -637,7 +675,7 @@ void TitleScene::Update(GameContext& gameContext)
         }
 
         // Check Exit Button or Escape key (Escape only quits in Debug builds)
-        bool exitPressed = (gameContext.showUI && m_exitButton && m_exitButton->IsClicked());
+        bool exitPressed = (gameContext.showUI && m_exitButton && m_exitButton->IsAnyButtonClicked());
 #ifdef _DEBUG
         if (HEIN::InputManager::WasActionPressed(gameContext, HEIN::InputAction::Escape)) exitPressed = true;
 #endif
@@ -692,11 +730,12 @@ void TitleScene::Render(GameContext& gameContext)
 
     gameContext.actorManager = &m_actorManager;
     gameContext.shadowSystem = &m_shadowSystem;
+    gameContext.postProcessSystem = &m_postProcessSystem;
 
     gameContext.gameViewport = isEditorVisible
         ? m_debugDisplay->GetDebugUI().GetGameViewport(gameContext)
         : gameContext.deviceResources.GetScreenViewport();
-    HEIN::UIButtonComponent::SetActiveUIViewport(gameContext.gameViewport);
+    HEIN::UIComponent::SetActiveUIViewport(gameContext.gameViewport);
     gameContext.isEditorMode = isEditorVisible || !m_isPlaying;
 
     // Shadow Depth Map Pass
@@ -717,6 +756,8 @@ void TitleScene::Render(GameContext& gameContext)
         SceneMainPassDesc mainDesc;
         mainDesc.actorManager = &m_actorManager;
         mainDesc.shadowSystem = &m_shadowSystem;
+        mainDesc.postProcessSystem = &m_postProcessSystem;
+        mainDesc.hdrTarget = &m_postProcessSystem.GetStandaloneHDRTarget();
         mainDesc.skybox = m_skybox.get();
         mainDesc.outputRTV = gameContext.deviceResources.GetRenderTargetView();
         mainDesc.outputDSV = gameContext.deviceResources.GetDepthStencilView();
@@ -724,7 +765,7 @@ void TitleScene::Render(GameContext& gameContext)
         mainDesc.view = view;
         mainDesc.proj = m_proj;
         mainDesc.bindOutputTargetWhenNoPostProcess = true;
-        mainDesc.clearOutputRTVBeforePostProcess = false;
+        mainDesc.clearOutputRTVBeforePostProcess = true;
         mainDesc.draw2D = true;
         mainDesc.flushDebugCollision = false;
         SceneRenderer::RenderMainPass(gameContext, context, mainDesc);

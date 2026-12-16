@@ -4,7 +4,7 @@
 #include "../../External/Engine/Camera/CameraController.h"
 #include "../../External/Engine/Common/StringUtils.h"
 #include "../../External/Engine/Components/TransformComponent.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Scene/SceneManager.h"
 #if HEIN_WITH_EDITOR
 #include "../../External/Engine/ImGui/imgui.h"
@@ -79,7 +79,7 @@ namespace HEIN
 		}
 		if (!m_font && !m_spriteFontPath.empty())
 		{
-			m_font = UIButtonComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
+			m_font = UIComponent::GetOrCreateFont(device, StringUtils::ToWString(m_spriteFontPath));
 		}
 		if (!m_font) return;
 

@@ -7,13 +7,13 @@
 #include "../../External/Engine/Entities/Actor.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/System/ColliderPrimitives.h"
-#include "../../External/Engine/Components/DamageDealerComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/DamageDealerComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
 #include "../../External/Engine/Common/SkeletonProfile.h"
-#include "../../External/Engine/Components/FactionComponent.h"
+#include "Components/FactionComponent.h"
 #include "../../External/Engine/Message/Messenger.h"
 #include "../../External/Engine/Assets/AssetRegistry.h"
 #if HEIN_WITH_EDITOR
@@ -1529,7 +1529,7 @@ static bool RenderCommonStateProperties(StateConfig& cfg)
     if (cfg.IsDodgeState())
     {
         ImGui::Separator();
-        ImGui::TextColored(ImVec4(0.45f, 0.90f, 1.0f, 1.0f), "(Directional Dodge & Elden-Ring Backstep)");
+        ImGui::TextColored(ImVec4(0.45f, 0.90f, 1.0f, 1.0f), "(Directional Dodge & Neutral Backstep)");
         const char* backModes[] = { "Back-Jump / Backstep (Stay Facing)", "Directional Roll (Turn 180)" };
         int backModeIdx = static_cast<int>(cfg.lockOnBackBehavior);
         if (ImGui::Combo("Lock-On Back Input", &backModeIdx, backModes, IM_ARRAYSIZE(backModes)))

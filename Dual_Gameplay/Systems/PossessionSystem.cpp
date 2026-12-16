@@ -16,17 +16,16 @@
 #include "../../External/Engine/Components/ColliderComponent/AABBColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/CapsuleColliderComponent.h"
 #include "../../External/Engine/Components/ColliderComponent/TerrainColliderComponent.h"
-#include "../../External/Engine/Components/DamageDealerComponent.h"
-#include "../../External/Engine/Components/FactionComponent.h"
-#include "../../External/Engine/Components/GaugeComponent.h"
-#include "../../External/Engine/Components/HealthComponent.h"
+#include "Components/DamageDealerComponent.h"
+#include "Components/FactionComponent.h"
+#include "Components/HealthComponent.h"
 #include "../../External/Engine/Components/ParticleComponent.h"
 #include "../../External/Engine/Components/RigidBodyComponent.h"
 #include "../../External/Engine/Components/SkinnedModelComponent.h"
 #include "../../External/Engine/Components/SocketAttachmentComponent.h"
 #include "../../External/Engine/Components/SoundComponent.h"
 #include "../../External/Engine/Components/TransformComponent.h"
-#include "../../External/Engine/Components/UIButtonComponent.h"
+#include "../../External/Engine/Components/UIComponent.h"
 #include "../../External/Engine/Entities/ActorManager.h"
 #include "../../External/Engine/Framework/GameContext.h"
 #include "../../External/Engine/Message/Messenger.h"
@@ -201,7 +200,7 @@ namespace HEIN
 		Actor* possessPromptAct = actorManager.GetActor(m_possessPromptID);
 		if (!possessPromptAct)
 		{
-			possessPromptAct = actorManager.GetActorByName(L"PossessPrompt");
+			possessPromptAct = UIComponent::FindActorByActionId(actorManager, "PossessPrompt", L"PossessPrompt");
 		}
 		if (possessPromptAct)
 		{
@@ -209,7 +208,7 @@ namespace HEIN
 			if (hidePrompt)
 			{
 				possessPromptAct->SetVisible(false);
-				if (auto* ui = possessPromptAct->GetComponent<UIButtonComponent>())
+				if (auto* ui = possessPromptAct->GetComponent<UIComponent>())
 				{
 					ui->SetVisible(false);
 				}
@@ -1377,7 +1376,7 @@ namespace HEIN
 		Actor* promptActor = actorManager.GetActor(m_possessPromptID);
 		if (!promptActor)
 		{
-			promptActor = actorManager.GetActorByName(L"PossessPrompt");
+			promptActor = UIComponent::FindActorByActionId(actorManager, "PossessPrompt", L"PossessPrompt");
 			if (promptActor)
 			{
 				m_possessPromptID = promptActor->GetID();
@@ -1386,7 +1385,7 @@ namespace HEIN
 		if (promptActor)
 		{
 			promptActor->SetVisible(false);
-			if (auto* ui = promptActor->GetComponent<UIButtonComponent>())
+			if (auto* ui = promptActor->GetComponent<UIComponent>())
 			{
 				ui->SetVisible(false);
 			}

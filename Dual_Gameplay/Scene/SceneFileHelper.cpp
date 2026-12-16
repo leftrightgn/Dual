@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneFileHelper.h"
 #include "../../External/Engine/Assets/AssetRegistry.h"
+#include "../../External/Engine/Common/StringUtils.h"
 #include <commdlg.h>
 #include <filesystem>
 #include <fstream>
@@ -28,7 +29,7 @@ namespace
 		}
 		catch (const std::exception& e)
 		{
-			OutputDebugStringA(("Failed to parse scene JSON (" + filePath.string() + "): ").c_str());
+			OutputDebugStringA(("Failed to parse scene JSON (" + HEIN::StringUtils::PathToUtf8(filePath) + "): ").c_str());
 			OutputDebugStringA(e.what());
 			OutputDebugStringA("\n");
 			return false;
@@ -43,7 +44,7 @@ namespace HEIN
 		namespace fs = std::filesystem;
 		std::error_code ec;
 		const std::string target = AssetRegistry::ResolveWritePath("Resources/Data/" + filenameUnderResourcesData);
-		fs::create_directories(fs::path(target).parent_path(), ec);
+		fs::create_directories(StringUtils::Utf8ToPath(target).parent_path(), ec);
 		return target;
 	}
 
@@ -62,15 +63,16 @@ namespace HEIN
 				const fs::path resolved = registry->ResolveDiskPath(path);
 				if (!resolved.empty() && fs::exists(resolved, ec) && ParseJSONFile(resolved, outJson))
 				{
-					if (outLoadedPath) *outLoadedPath = resolved.string();
+					if (outLoadedPath) *outLoadedPath = StringUtils::PathToUtf8(resolved);
 					return true;
 				}
 			}
 		}
 		for (const std::string& path : candidatePaths)
 		{
-			if (!fs::exists(path, ec)) continue;
-			if (ParseJSONFile(path, outJson))
+			const fs::path candidatePath = StringUtils::Utf8ToPath(path);
+			if (!fs::exists(candidatePath, ec)) continue;
+			if (ParseJSONFile(candidatePath, outJson))
 			{
 				if (outLoadedPath) *outLoadedPath = path;
 				return true;
