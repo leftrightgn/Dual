@@ -375,7 +375,9 @@
                                     0.0
                                 ],
                                 "WorldToScreen": false,
-                                "ZOrder": 0
+                                "ZOrder": 0,
+                                "ActionType": "LoadScene",
+                                "ActionTarget": "TutorialScene"
                             }
                         ],
                         "HudVisibilityMode": 0,
@@ -566,7 +568,8 @@
                                     0.0
                                 ],
                                 "WorldToScreen": false,
-                                "ZOrder": 0
+                                "ZOrder": 0,
+                                "ActionType": "QuitGame"
                             }
                         ],
                         "HudVisibilityMode": 0,
@@ -1316,7 +1319,8 @@
                         "ModelPath": "Resources/Models/uefn_mannequin/SKM_UEFN_Mannequin.sdkmesh",
                         "SkeletonPreset": "UnrealMannequin",
                         "TextureDir": "Resources/Models/uefn_mannequin/",
-                        "UseComputeSkinning": true
+                        "UseComputeSkinning": true,
+                        "IsGhostMode": true
                     },
                     "Type": "SkinnedModelComponent"
                 },
@@ -1619,6 +1623,47 @@
             "IsVisible": true,
             "Name": "TitleShowcaseSwitcher",
             "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Components": [
+                {
+                    "Data": {
+                        "AllowDebugEscapeQuit": true,
+                        "BgmCueName": "BGM_Intro",
+                        "BgmVolumeMultiplier": 0.65,
+                        "CheckTutorialProfile": true,
+                        "DefaultPlayScene": "GameScene",
+                        "StartActionId": "StartGame",
+                        "TutorialScene": "TutorialScene"
+                    },
+                    "Type": "TitleMenuControllerComponent"
+                }
+            ],
+            "EnableFrustumCulling": false,
+            "IsActive": true,
+            "IsVisible": true,
+            "Name": "TitleMenuController"
         }
-    ]
+    ],
+    "SceneSettings": {
+        "SkyboxTexturePath": "Resources/Textures/cloudyskybox.dds",
+        "EnableSkybox": true,
+        "EnablePhysics": false,
+        "EnablePostProcess": true,
+        "ResetAudioOnEnter": false,
+        "ResetMessengerOnEnter": false,
+        "BgmFadeOutOnExit": 0.5,
+        "ShowFPS": true,
+        "LockCursorInPlay": false,
+        "SkipShadowIfNoCaster": false,
+        "ShadowMapWidth": 2048,
+        "ShadowMapHeight": 2048,
+        "ClearColor": [
+            0.1,
+            0.1,
+            0.12,
+            1.0
+        ]
+    }
 }

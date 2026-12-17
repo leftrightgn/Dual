@@ -29,6 +29,12 @@
 #include "Components/ScenePortalComponent.h"
 #include "Components/SceneStateSwitcherComponent.h"
 #include "Components/SlidingDoorComponent.h"
+#include "Components/TitleMenuControllerComponent.h"
+#include "Components/CombatModeComponent.h"
+#include "Components/PossessionControllerComponent.h"
+#include "Components/MatchFlowControllerComponent.h"
+#include "Combat/CombatAudioHelper.h"
+#include "../../External/Engine/Scene/WorldScene.h"
 #include "Components/InteractableSpawnerComponent.h"
 #include "Components/PhasedEncounterComponent.h"
 #include "Systems/PossessionSystem.h"
@@ -159,12 +165,76 @@ void HEIN::ActorFactory::RegisterGameComponents()
     ComponentFactory::RegisterComponent<ScenePortalComponent>("ScenePortalComponent");
     ComponentFactory::RegisterComponent<SceneStateSwitcherComponent>("SceneStateSwitcherComponent");
     ComponentFactory::RegisterComponent<SlidingDoorComponent>("SlidingDoorComponent");
+    ComponentFactory::RegisterComponent<TitleMenuControllerComponent>("TitleMenuControllerComponent");
+    ComponentFactory::RegisterComponent<CombatModeComponent>("CombatModeComponent");
+    ComponentFactory::RegisterComponent<PossessionControllerComponent>("PossessionControllerComponent");
+    ComponentFactory::RegisterComponent<MatchFlowControllerComponent>("MatchFlowControllerComponent");
     ComponentFactory::RegisterComponent<HealthComponent>("HealthComponent");
     ComponentFactory::RegisterComponent<DamageDealerComponent>("DamageDealerComponent");
     ComponentFactory::RegisterComponent<FactionComponent>("FactionComponent");
     ComponentFactory::RegisterAlias("TargetTrackingComponent", "FactionComponent");
 
     // Wire game-layer combat hooks into generic engine delegates (keeps External/Engine 100% genre-agnostic).
+    RegisterDualAudioPresets();
+    WorldScene::SetCreateStageHook([](ActorManager& actorManager, GameContext& gameContext) -> ActorID
+    {
+        return ActorFactory::CreateStage(actorManager, gameContext);
+    });
+    struct ActiveVesselSaveSnapshot
+    {
+        ActorID actorID = INVALID_ACTOR_ID;
+        bool hadInput = false;
+        bool wasInputEnabled = false;
+        bool hadPossessable = false;
+        bool wasOccupied = false;
+        bool wasRegistered = false;
+    };
+    static ActiveVesselSaveSnapshot s_activeVesselSaveSnapshot;
+    WorldScene::SetBeforeSaveHook([](ActorManager& actorManager, GameContext& gameContext)
+    {
+        s_activeVesselSaveSnapshot = ActiveVesselSaveSnapshot{};
+        if (Actor* activeViewer = actorManager.GetActor(gameContext.activeViewerActorID))
+        {
+            s_activeVesselSaveSnapshot.actorID = activeViewer->GetID();
+            if (auto* input = activeViewer->GetComponent<PlayerInputComponent>())
+            {
+                s_activeVesselSaveSnapshot.hadInput = true;
+                s_activeVesselSaveSnapshot.wasInputEnabled = input->IsInputEnabled();
+            }
+            if (auto* possessable = activeViewer->GetComponent<PossessableComponent>())
+            {
+                s_activeVesselSaveSnapshot.hadPossessable = true;
+                s_activeVesselSaveSnapshot.wasOccupied = possessable->IsOccupied();
+                s_activeVesselSaveSnapshot.wasRegistered = possessable->IsRegistered();
+            }
+        }
+        PossessionSystem::SanitizeVesselsForSave(actorManager);
+    });
+    WorldScene::SetAfterSaveHook([](ActorManager& actorManager, GameContext&)
+    {
+        if (s_activeVesselSaveSnapshot.actorID != INVALID_ACTOR_ID)
+        {
+            if (Actor* activeViewer = actorManager.GetActor(s_activeVesselSaveSnapshot.actorID))
+            {
+                if (s_activeVesselSaveSnapshot.hadInput)
+                {
+                    if (auto* input = activeViewer->GetComponent<PlayerInputComponent>())
+                    {
+                        input->SetInputEnabled(s_activeVesselSaveSnapshot.wasInputEnabled);
+                    }
+                }
+                if (s_activeVesselSaveSnapshot.hadPossessable)
+                {
+                    if (auto* possessable = activeViewer->GetComponent<PossessableComponent>())
+                    {
+                        possessable->SetOccupied(s_activeVesselSaveSnapshot.wasOccupied);
+                        possessable->SetRegistered(s_activeVesselSaveSnapshot.wasRegistered);
+                    }
+                }
+            }
+        }
+        s_activeVesselSaveSnapshot = ActiveVesselSaveSnapshot{};
+    });
     SceneWorld::SetGlobalTriggerHandler([](const TriggerEventPayLoad& payLoad, ActorManager& actorManager)
     {
         DamageSystem::GetInstance().HandlTriggerHit(payLoad, actorManager);

@@ -186,6 +186,11 @@
       "VirtualPath": "Resources/Data/PostProcess/CustomLook.json"
     },
     {
+      "AssetID": 8474748068025658916,
+      "Type": "Asset",
+      "VirtualPath": "Resources/Data/ProjectConfig.json"
+    },
+    {
       "AssetID": 6683175482053676956,
       "Type": "Asset",
       "VirtualPath": "Resources/Data/SceneTransition.json"
@@ -199,11 +204,6 @@
       "AssetID": 9029762924447939581,
       "Type": "Stance",
       "VirtualPath": "Resources/Data/Stances/SwordAndShield.json"
-    },
-    {
-      "AssetID": 9165536377487970967,
-      "Type": "Asset",
-      "VirtualPath": "Resources/Data/TitleAutoSave.json"
     },
     {
       "AssetID": 1486373810083358488,

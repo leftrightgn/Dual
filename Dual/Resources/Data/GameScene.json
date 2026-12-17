@@ -5746,7 +5746,7 @@
                     "Data": {
                         "BossIntroAnim": "Idle",
                         "BossIntroTriggerDistance": 162.0,
-                        "CurrentState": 2,
+                        "CurrentState": 1,
                         "DrawDebugTriggerRange": false,
                         "EnableIntroCinematic": true,
                         "GameOverBgmCue": "BGM_GameOver",
@@ -6003,6 +6003,20 @@
                         ]
                     },
                     "Type": "ContextualHintComponent"
+                },
+                {
+                    "Type": "CombatModeComponent",
+                    "Data": {
+                        "TriggerVictoryWhenAllHostilesDie": true
+                    }
+                },
+                {
+                    "Type": "PossessionControllerComponent",
+                    "Data": {}
+                },
+                {
+                    "Type": "MatchFlowControllerComponent",
+                    "Data": {}
                 }
             ],
             "EnableFrustumCulling": false,
@@ -7471,5 +7485,25 @@
             "Name": "ResumeButton",
             "OwnerID": 0
         }
-    ]
+    ],
+    "SceneSettings": {
+        "SkyboxTexturePath": "Resources/Textures/cloudyskybox.dds",
+        "EnableSkybox": true,
+        "EnablePhysics": true,
+        "EnablePostProcess": true,
+        "ResetAudioOnEnter": true,
+        "ResetMessengerOnEnter": true,
+        "BgmFadeOutOnExit": 0.0,
+        "ShowFPS": true,
+        "LockCursorInPlay": true,
+        "SkipShadowIfNoCaster": true,
+        "ShadowMapWidth": 2048,
+        "ShadowMapHeight": 2048,
+        "ClearColor": [
+            0.1,
+            0.1,
+            0.12,
+            1.0
+        ]
+    }
 }

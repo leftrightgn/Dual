@@ -44,12 +44,6 @@
     <ClCompile Include="pch.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Scene\GameScene\GameScene.cpp">
-      <Filter>Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="Scene\TitleScene\TitleScene.cpp">
-      <Filter>Scene</Filter>
-    </ClCompile>
     <ClCompile Include="Factory\ActorFactory.cpp">
       <Filter>Factory</Filter>
     </ClCompile>
@@ -90,6 +84,18 @@
       <Filter>Components</Filter>
     </ClCompile>
     <ClCompile Include="Components\SlidingDoorComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\TitleMenuControllerComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\CombatModeComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\PossessionControllerComponent.cpp">
+      <Filter>Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\MatchFlowControllerComponent.cpp">
       <Filter>Components</Filter>
     </ClCompile>
     <ClCompile Include="Components\HealthComponent.cpp">
@@ -169,15 +175,6 @@
     <ClInclude Include="Framework\GameConstants.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Scene\GameScene\GameScene.h">
-      <Filter>Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Scene\TitleScene\TitleScene.h">
-      <Filter>Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Scene\TutorialScene\TutorialScene.h">
-      <Filter>Scene</Filter>
-    </ClInclude>
     <ClInclude Include="Factory\ActorFactory.h">
       <Filter>Factory</Filter>
     </ClInclude>
@@ -224,6 +221,18 @@
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\SlidingDoorComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\TitleMenuControllerComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\CombatModeComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\PossessionControllerComponent.h">
+      <Filter>Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\MatchFlowControllerComponent.h">
       <Filter>Components</Filter>
     </ClInclude>
     <ClInclude Include="Components\HealthComponent.h">

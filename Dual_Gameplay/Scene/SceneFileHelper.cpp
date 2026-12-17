@@ -6,9 +6,9 @@
 #include <filesystem>
 #include <fstream>
 
-namespace
+namespace HEIN
 {
-	bool ParseJSONFile(const std::filesystem::path& filePath, nlohmann::json& outJson)
+	static bool ParseJSONFile(const std::filesystem::path& filePath, nlohmann::json& outJson)
 	{
 		std::ifstream file(filePath);
 		if (!file.is_open()) return false;
@@ -29,16 +29,13 @@ namespace
 		}
 		catch (const std::exception& e)
 		{
-			OutputDebugStringA(("Failed to parse scene JSON (" + HEIN::StringUtils::PathToUtf8(filePath) + "): ").c_str());
+			OutputDebugStringA(("Failed to parse scene JSON (" + StringUtils::PathToUtf8(filePath) + "): ").c_str());
 			OutputDebugStringA(e.what());
 			OutputDebugStringA("\n");
 			return false;
 		}
 	}
-}
 
-namespace HEIN
-{
 	std::string SceneFileHelper::ResolveDataWritePath(const std::string& filenameUnderResourcesData)
 	{
 		namespace fs = std::filesystem;

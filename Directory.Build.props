@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <HeinShaderOutputDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*' or '$([System.IO.Path]::GetFullPath(`$(SolutionDir)`).TrimEnd(`\`))'=='$([System.IO.Path]::GetFullPath(`$(MSBuildThisFileDirectory)`).TrimEnd(`\`))'">$(MSBuildThisFileDirectory)Dual\Resources\Shaders\</HeinShaderOutputDir>
+  </PropertyGroup>
+</Project>

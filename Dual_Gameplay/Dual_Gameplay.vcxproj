@@ -128,9 +128,6 @@
     <ClInclude Include="Systems\PossessionSystem.h" />
     <ClInclude Include="Systems\DamageSystem.h" />
     <ClInclude Include="Scene\SceneFileHelper.h" />
-    <ClInclude Include="Scene\GameScene\GameScene.h" />
-    <ClInclude Include="Scene\TutorialScene\TutorialScene.h" />
-    <ClInclude Include="Scene\TitleScene\TitleScene.h" />
     <ClInclude Include="Factory\ActorFactory.h" />
     <ClInclude Include="States\CombatStates.h" />
     <ClInclude Include="States\ICombatState.h" />
@@ -144,6 +141,10 @@
     <ClInclude Include="Components\ScenePortalComponent.h" />
     <ClInclude Include="Components\SceneStateSwitcherComponent.h" />
     <ClInclude Include="Components\SlidingDoorComponent.h" />
+    <ClInclude Include="Components\TitleMenuControllerComponent.h" />
+    <ClInclude Include="Components\CombatModeComponent.h" />
+    <ClInclude Include="Components\PossessionControllerComponent.h" />
+    <ClInclude Include="Components\MatchFlowControllerComponent.h" />
     <ClInclude Include="Components\HealthComponent.h" />
     <ClInclude Include="Components\DamageDealerComponent.h" />
     <ClInclude Include="Components\FactionComponent.h" />
@@ -176,8 +177,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Shipping|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Scene\GameScene\GameScene.cpp" />
-    <ClCompile Include="Scene\TitleScene\TitleScene.cpp" />
     <ClCompile Include="Factory\ActorFactory.cpp" />
     <ClCompile Include="Combat\CombatDamageResolver.cpp" />
     <ClCompile Include="Systems\PossessionSystem.cpp" />
@@ -191,6 +190,10 @@
     <ClCompile Include="Components\ScenePortalComponent.cpp" />
     <ClCompile Include="Components\SceneStateSwitcherComponent.cpp" />
     <ClCompile Include="Components\SlidingDoorComponent.cpp" />
+    <ClCompile Include="Components\TitleMenuControllerComponent.cpp" />
+    <ClCompile Include="Components\CombatModeComponent.cpp" />
+    <ClCompile Include="Components\PossessionControllerComponent.cpp" />
+    <ClCompile Include="Components\MatchFlowControllerComponent.cpp" />
     <ClCompile Include="Components\HealthComponent.cpp" />
     <ClCompile Include="Components\DamageDealerComponent.cpp" />
     <ClCompile Include="Components\FactionComponent.cpp" />

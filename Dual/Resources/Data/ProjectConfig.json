@@ -1,0 +1,6 @@
+{
+    "ProjectName": "Dual",
+    "StartupScene": "TitleScene",
+    "EditorStartupScene": "GameScene",
+    "ScenesDirectory": "Resources/Data"
+}
