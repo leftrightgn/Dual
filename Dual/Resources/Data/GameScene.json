@@ -52,13 +52,13 @@
                                             "duration": 2.4000000953674316,
                                             "eye": [
                                                 -87.99171447753906,
-                                                -93.45535278320313,
+                                                -93.45535278320312,
                                                 -1401.2298583984375
                                             ],
                                             "fov": 45.0,
                                             "lookAt": [
                                                 -89.99171447753906,
-                                                -91.45535278320313,
+                                                -91.45535278320312,
                                                 -1408.7298583984375
                                             ]
                                         },
@@ -301,33 +301,6 @@
                         "defaultState": "Idle"
                     },
                     "Type": "CombatStateMachineComponent"
-                },
-                {
-                    "Data": {
-                        "Enabled": false,
-                        "GlobalIKWeight": 1.0,
-                        "IKChains": [
-                            {
-                                "Effector": "foot_l",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_l",
-                                "Root": "thigh_l",
-                                "Toe": "ball_l",
-                                "Weight": 1.0
-                            },
-                            {
-                                "Effector": "foot_r",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_r",
-                                "Root": "thigh_r",
-                                "Toe": "ball_r",
-                                "Weight": 1.0
-                            }
-                        ]
-                    },
-                    "Type": "ProceduralAnimationComponent"
                 },
                 {
                     "Data": {
@@ -696,202 +669,276 @@
                 },
                 {
                     "Data": {
-                        "ActivationRange": 20.0,
-                        "AnchorMode": 0,
-                        "Bars": [
+                        "Elements": [
                             {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
+                                "BackgroundColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.23529411852359772
+                                ],
                                 "BevelIntensity": 1.2899999618530273,
-                                "BgColorA": 0.23529411852359772,
-                                "BgColorB": 0.0,
-                                "BgColorG": 0.0,
-                                "BgColorR": 0.0,
-                                "BorderColorA": 0.7098039388656616,
-                                "BorderColorB": 0.1921568661928177,
-                                "BorderColorG": 0.1921568661928177,
-                                "BorderColorR": 0.21176470816135406,
-                                "BorderTexPath": "",
+                                "BgTexPath": "",
+                                "BindingKey": "Health",
+                                "BorderColor": [
+                                    0.21176470816135406,
+                                    0.1921568661928177,
+                                    0.1921568661928177,
+                                    0.7098039388656616
+                                ],
+                                "BorderThickness": 2.0,
                                 "ClipTexture": true,
                                 "CurrentValue": 100.0,
-                                "CustomSyncKey": "",
                                 "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.0,
-                                "FillColorG": 0.0,
-                                "FillColorR": 1.0,
+                                "FillColor": [
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
                                 "FillEndPoint": 1.0,
                                 "FillRightToLeft": false,
                                 "FillStartPoint": 0.0,
                                 "FillTexMatchesFrame": true,
                                 "FillTexPath": "",
-                                "FontSize": 1.409999966621399,
-                                "GaugeType": 0,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.0,
-                                "LabelColorG": 0.0,
-                                "LabelColorR": 1.0,
-                                "LowColorA": 1.0,
-                                "LowColorB": 0.10000000149011612,
-                                "LowColorG": 0.10000000149011612,
-                                "LowColorR": 0.8999999761581421,
+                                "FontPath": "Resources/Font/Shadows.spritefont",
+                                "FontScale": 1.409999966621399,
+                                "FrameTexPath": "",
+                                "Id": "HP",
+                                "LabelColor": [
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    0.8999999761581421,
+                                    0.10000000149011612,
+                                    0.10000000149011612,
+                                    1.0
+                                ],
                                 "LowThreshold": 0.25,
                                 "MaxValue": 100.0,
                                 "MeniscusGlow": 1.6299999952316284,
-                                "Name": "HP",
-                                "OffsetX": 20.0,
-                                "OffsetY": -561.0,
+                                "Position": [
+                                    70.0,
+                                    39.0
+                                ],
                                 "ShowDamageNumbers": false,
                                 "ShowDamageTrail": true,
                                 "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 260.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
-                                "TextOffsetX": -31.0,
-                                "TextOffsetY": -5.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    260.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    -31.0,
+                                    -5.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
                             },
                             {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
+                                "BackgroundColor": [
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.800000011920929
+                                ],
                                 "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.800000011920929,
-                                "BgColorB": 0.15000000596046448,
-                                "BgColorG": 0.15000000596046448,
-                                "BgColorR": 0.15000000596046448,
-                                "BorderColorA": 0.4156862795352936,
-                                "BorderColorB": 0.0,
-                                "BorderColorG": 0.0,
-                                "BorderColorR": 0.0,
-                                "BorderTexPath": "",
+                                "BgTexPath": "",
+                                "BindingKey": "Stamina",
+                                "BorderColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.4156862795352936
+                                ],
+                                "BorderThickness": 2.0,
                                 "ClipTexture": true,
                                 "CurrentValue": 100.0,
-                                "CustomSyncKey": "",
                                 "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.0,
-                                "FillColorG": 0.5196078419685364,
-                                "FillColorR": 0.13754326105117798,
+                                "FillColor": [
+                                    0.13754326105117798,
+                                    0.5196078419685364,
+                                    0.0,
+                                    1.0
+                                ],
                                 "FillEndPoint": 1.0,
                                 "FillRightToLeft": false,
                                 "FillStartPoint": 0.0,
                                 "FillTexMatchesFrame": true,
                                 "FillTexPath": "",
-                                "FontSize": 1.2200000286102295,
-                                "GaugeType": 1,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.02941155433654785,
-                                "LabelColorG": 1.0,
-                                "LabelColorR": 0.0,
-                                "LowColorA": 1.0,
-                                "LowColorB": 1.0,
-                                "LowColorG": 1.0,
-                                "LowColorR": 1.0,
+                                "FontPath": "Resources/Font/Shadows.spritefont",
+                                "FontScale": 1.2200000286102295,
+                                "FrameTexPath": "",
+                                "Id": "Stamina",
+                                "LabelColor": [
+                                    0.0,
+                                    1.0,
+                                    0.02941155433654785,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
                                 "LowThreshold": 0.25,
                                 "MaxValue": 100.0,
                                 "MeniscusGlow": 0.6499999761581421,
-                                "Name": "Stamina",
-                                "OffsetX": 20.0,
-                                "OffsetY": -539.0,
+                                "Position": [
+                                    70.0,
+                                    61.0
+                                ],
                                 "ShowDamageNumbers": false,
                                 "ShowDamageTrail": true,
                                 "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 200.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
-                                "TextOffsetX": -61.0,
-                                "TextOffsetY": -5.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    200.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    -61.0,
+                                    -5.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
                             },
                             {
-                                "AutoBind": false,
-                                "BackgroundTexPath": "",
+                                "BackgroundColor": [
+                                    0.10196078568696976,
+                                    0.09019608050584793,
+                                    0.09019608050584793,
+                                    0.0
+                                ],
                                 "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.0,
-                                "BgColorB": 0.09019608050584793,
-                                "BgColorG": 0.09019608050584793,
-                                "BgColorR": 0.10196078568696976,
-                                "BorderColorA": 0.0,
-                                "BorderColorB": 0.0,
-                                "BorderColorG": 0.0,
-                                "BorderColorR": 0.0,
-                                "BorderTexPath": "",
+                                "BgTexPath": "",
+                                "BindingKey": "",
+                                "BorderColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ],
+                                "BorderThickness": 2.0,
                                 "ClipTexture": true,
                                 "CurrentValue": 66.0,
-                                "CustomSyncKey": "",
                                 "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.4117646813392639,
-                                "FillColorG": 0.4117646813392639,
-                                "FillColorR": 0.4117646813392639,
+                                "FillColor": [
+                                    0.4117646813392639,
+                                    0.4117646813392639,
+                                    0.4117646813392639,
+                                    1.0
+                                ],
                                 "FillEndPoint": 1.0,
                                 "FillRightToLeft": false,
                                 "FillStartPoint": 0.0,
                                 "FillTexMatchesFrame": true,
                                 "FillTexPath": "",
-                                "FontSize": 0.800000011920929,
-                                "GaugeType": 4,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.7799999713897705,
-                                "LabelColorG": 0.8799999952316284,
-                                "LabelColorR": 0.9200000166893005,
-                                "LowColorA": 1.0,
-                                "LowColorB": 0.0,
-                                "LowColorG": 0.0,
-                                "LowColorR": 0.0,
+                                "FontPath": "",
+                                "FontScale": 0.800000011920929,
+                                "FrameTexPath": "",
+                                "Id": "cover",
+                                "LabelColor": [
+                                    0.9200000166893005,
+                                    0.8799999952316284,
+                                    0.7799999713897705,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
                                 "LowThreshold": 0.25,
                                 "MaxValue": 100.0,
                                 "MeniscusGlow": 0.6499999761581421,
-                                "Name": "cover",
-                                "OffsetX": 14.0,
-                                "OffsetY": -573.0,
+                                "Position": [
+                                    64.0,
+                                    27.0
+                                ],
                                 "ShowDamageNumbers": false,
                                 "ShowDamageTrail": false,
                                 "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 10.0,
-                                "SizeY": 69.0,
-                                "SpriteFontPath": "",
-                                "TextOffsetX": 0.0,
-                                "TextOffsetY": 0.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": false,
-                                "UseProceduralFrame": false
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    10.0,
+                                    69.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": false,
+                                "UseProceduralFrame": false,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
                             }
                         ],
-                        "DeactivationRange": 25.0,
-                        "IsVisible": false,
-                        "RangeTargetActorID": 0,
-                        "ScreenPosX": 50.0,
-                        "ScreenPosY": 600.0,
-                        "UseRangeActivation": false,
-                        "VisibilityMode": 1,
-                        "WorldOffsetX": 0.0,
-                        "WorldOffsetY": 2.5,
-                        "WorldOffsetZ": 0.0
+                        "HudVisibilityMode": 1,
+                        "Visible": false
                     },
-                    "Type": "GaugeComponent"
+                    "Type": "UIComponent"
                 },
                 {
                     "Data": {
@@ -937,12 +984,16 @@
                         "MaxChargeTime": 1.0,
                         "MaxMana": 100.0,
                         "MaxStamina": 100.0,
+                        "NonLethalCombat": false,
+                        "NonLethalOutgoing": false,
+                        "OutgoingDamageMultiplier": 1.0,
                         "ParriesRequiredForStagger": 2,
                         "ParryActiveWindow": 0.20000000298023224,
                         "ParryDecayDelay": 8.0,
                         "PartialParryWindow": 0.3199999928474426,
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
+                        "PracticeAutoHealDelay": 2.0,
                         "PreferredCombatRange": 25.0,
                         "ProjectileSocket": "",
                         "SprintResumeStaminaThreshold": 20.0,
@@ -1264,20 +1315,20 @@
                         "AnimPrefix": "",
                         "Animations": [
                             {
-                                "Name": "Stun",
-                                "Path": "Resources/Models/greystone/anims/Stun.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "Slash1",
                                 "Path": "Resources/Models/greystone/anims/Slash1.sdkmesh_anim"
                             },
                             {
-                                "Name": "Stance_Idle",
-                                "Path": "Resources/Models/greystone/anims/Stance_Idle.sdkmesh_anim"
+                                "Name": "Stun",
+                                "Path": "Resources/Models/greystone/anims/Stun.sdkmesh_anim"
                             },
                             {
                                 "Name": "Slash2",
                                 "Path": "Resources/Models/greystone/anims/Slash2.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "Stance_Idle",
+                                "Path": "Resources/Models/greystone/anims/Stance_Idle.sdkmesh_anim"
                             },
                             {
                                 "Name": "Slash3",
@@ -1320,6 +1371,29 @@
                         "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
                         "DefaultBlendDuration": 0.18000000715255737,
                         "EnableRootMotion": true,
+                        "IdleVariant": {
+                            "ActorTimeScale": 1.0,
+                            "ApplyActorTimeScale": false,
+                            "BaseIdleClips": [
+                                "Idle"
+                            ],
+                            "BlendInDuration": 0.44999998807907104,
+                            "BlendOutDuration": 0.5,
+                            "EarlyReturnLeadTime": 0.3799999952316284,
+                            "Enabled": true,
+                            "IdleBreakClips": [
+                                "Stand_Idle_Break_v01",
+                                "Stand_Idle_Break_v02",
+                                "Stand_Idle_Break_v03",
+                                "Stand_Idle_Break_v04",
+                                "Stand_Idle_Break_v05",
+                                "Stand_Idle_Break_v06"
+                            ],
+                            "MaxBaseHoldSeconds": 9.0,
+                            "MaxIdleSpeed": 0.20000000298023224,
+                            "MinBaseHoldSeconds": 4.5,
+                            "RequireLocomotionIdle": true
+                        },
                         "LocomotionDriven": true,
                         "MotionMatchingConfig": {
                             "BlendDuration": 0.18000000715255737,
@@ -1342,6 +1416,30 @@
                             "VelocityChangeTrigger": 1.5
                         },
                         "PoseSourceType": "MotionMatching",
+                        "ProceduralIK": {
+                            "Enabled": false,
+                            "GlobalIKWeight": 1.0,
+                            "IKChains": [
+                                {
+                                    "Effector": "foot_l",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_l",
+                                    "Root": "thigh_l",
+                                    "Toe": "ball_l",
+                                    "Weight": 1.0
+                                },
+                                {
+                                    "Effector": "foot_r",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_r",
+                                    "Root": "thigh_r",
+                                    "Toe": "ball_r",
+                                    "Weight": 1.0
+                                }
+                            ]
+                        },
                         "RootBoneName": "root",
                         "RootMotionExtractY": false,
                         "RootMotionMinSpeed": 0.5,
@@ -1393,7 +1491,10 @@
                     "Type": "AnimatorComponent"
                 },
                 {
-                    "Data": null,
+                    "Data": {
+                        "InputEnabled": false,
+                        "LoadoutChannelKey": "Spells"
+                    },
                     "Type": "PlayerInputComponent"
                 }
             ],
@@ -2111,6 +2212,7 @@
                 {
                     "Data": {
                         "aggroRange": 200.0,
+                        "aiProfile": 0,
                         "hasSetSpawnPosition": true,
                         "spawnPosition": [
                             -203.6259765625,
@@ -2129,109 +2231,104 @@
                 },
                 {
                     "Data": {
-                        "Enabled": true,
-                        "GlobalIKWeight": 1.0,
-                        "IKChains": [
-                            {
-                                "Effector": "foot_l",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_l",
-                                "Root": "thigh_l",
-                                "Toe": "",
-                                "Weight": 1.0
-                            },
-                            {
-                                "Effector": "foot_r",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_r",
-                                "Root": "thigh_r",
-                                "Toe": "",
-                                "Weight": 1.0
-                            }
-                        ]
-                    },
-                    "Type": "ProceduralAnimationComponent"
-                },
-                {
-                    "Data": {
                         "ActivationRange": 150.0,
-                        "AnchorMode": 0,
-                        "Bars": [
+                        "DeactivationRange": 160.0,
+                        "Elements": [
                             {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
+                                "BackgroundColor": [
+                                    0.07999999821186066,
+                                    0.07000000029802322,
+                                    0.07000000029802322,
+                                    0.8799999952316284
+                                ],
                                 "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.8799999952316284,
-                                "BgColorB": 0.07000000029802322,
-                                "BgColorG": 0.07000000029802322,
-                                "BgColorR": 0.07999999821186066,
-                                "BorderColorA": 0.0,
-                                "BorderColorB": 1.0,
-                                "BorderColorG": 1.0,
-                                "BorderColorR": 1.0,
-                                "BorderTexPath": "",
+                                "BgTexPath": "",
+                                "BindingKey": "Health",
+                                "BorderColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    0.0
+                                ],
+                                "BorderThickness": 2.0,
                                 "ClipTexture": true,
                                 "CurrentValue": 100.0,
-                                "CustomSyncKey": "",
                                 "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.10999999940395355,
-                                "FillColorG": 0.10999999940395355,
-                                "FillColorR": 0.6800000071525574,
+                                "FillColor": [
+                                    0.6800000071525574,
+                                    0.10999999940395355,
+                                    0.10999999940395355,
+                                    1.0
+                                ],
                                 "FillEndPoint": 1.0,
                                 "FillRightToLeft": false,
                                 "FillStartPoint": 0.0,
                                 "FillTexMatchesFrame": true,
                                 "FillTexPath": "",
-                                "FontSize": 0.800000011920929,
-                                "GaugeType": 0,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 1.0,
-                                "LabelColorG": 1.0,
-                                "LabelColorR": 1.0,
-                                "LowColorA": 1.0,
-                                "LowColorB": 0.04282008111476898,
-                                "LowColorG": 0.04282008111476898,
-                                "LowColorR": 0.4852941036224365,
+                                "FontPath": "",
+                                "FontScale": 0.800000011920929,
+                                "FrameTexPath": "",
+                                "Id": "HP",
+                                "LabelColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    0.4852941036224365,
+                                    0.04282008111476898,
+                                    0.04282008111476898,
+                                    1.0
+                                ],
                                 "LowThreshold": 0.25,
                                 "MaxValue": 100.0,
                                 "MeniscusGlow": 0.6499999761581421,
-                                "Name": "HP",
-                                "OffsetX": 253.0,
-                                "OffsetY": 81.0,
+                                "Position": [
+                                    303.0,
+                                    681.0
+                                ],
                                 "ShowDamageNumbers": false,
                                 "ShowDamageTrail": true,
                                 "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 704.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "",
-                                "TextOffsetX": 0.0,
-                                "TextOffsetY": 0.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    704.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
                             }
                         ],
-                        "DeactivationRange": 160.0,
-                        "IsVisible": true,
+                        "HudVisibilityMode": 0,
                         "RangeTargetActorID": 0,
-                        "ScreenPosX": 50.0,
-                        "ScreenPosY": 600.0,
                         "UseRangeActivation": true,
-                        "VisibilityMode": 0,
-                        "WorldOffsetX": 0.0,
-                        "WorldOffsetY": 2.5,
-                        "WorldOffsetZ": 0.0
+                        "Visible": true
                     },
-                    "Type": "GaugeComponent"
+                    "Type": "UIComponent"
                 },
                 {
                     "Data": {
@@ -2257,12 +2354,16 @@
                         "MaxChargeTime": 1.0,
                         "MaxMana": 100.0,
                         "MaxStamina": 100.0,
+                        "NonLethalCombat": false,
+                        "NonLethalOutgoing": false,
+                        "OutgoingDamageMultiplier": 1.0,
                         "ParriesRequiredForStagger": 2,
                         "ParryActiveWindow": 0.20000000298023224,
                         "ParryDecayDelay": 8.0,
                         "PartialParryWindow": 0.3199999928474426,
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
+                        "PracticeAutoHealDelay": 2.0,
                         "PreferredCombatRange": 28.0,
                         "ProjectileSocket": "",
                         "SprintResumeStaminaThreshold": 20.0,
@@ -2627,6 +2728,30 @@
                         "EnableRootMotion": true,
                         "LocomotionDriven": true,
                         "PoseSourceType": "Directional",
+                        "ProceduralIK": {
+                            "Enabled": true,
+                            "GlobalIKWeight": 1.0,
+                            "IKChains": [
+                                {
+                                    "Effector": "foot_l",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_l",
+                                    "Root": "thigh_l",
+                                    "Toe": "",
+                                    "Weight": 1.0
+                                },
+                                {
+                                    "Effector": "foot_r",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_r",
+                                    "Root": "thigh_r",
+                                    "Toe": "",
+                                    "Weight": 1.0
+                                }
+                            ]
+                        },
                         "RootBoneName": "root",
                         "RootMotionExtractY": false,
                         "RootMotionMinSpeed": 0.5,
@@ -2717,49 +2842,181 @@
                         },
                         {
                             "Data": {
-                                "AlphaCutoff": 0.8999999761581421,
-                                "BarkColor": [
-                                    0.3499999940395355,
-                                    0.2199999988079071,
-                                    0.11999999731779099,
-                                    1.0
-                                ],
+                                "AODarkness": 0.5199999809265137,
+                                "AOPower": 1.0499999523162842,
                                 "Bend": 0.5299999713897705,
-                                "FlowerColor": [
-                                    0.949999988079071,
-                                    0.2800000011920929,
-                                    0.3799999952316284,
-                                    1.0
-                                ],
-                                "FoliageDataPath": "Resources/Data/FoliageData.json",
-                                "GrassRootColor": [
-                                    0.1539161503314972,
-                                    0.4264705777168274,
-                                    0.1149798110127449,
-                                    1.0
-                                ],
-                                "GrassTipColor": [
-                                    0.4364558756351471,
-                                    0.6715686321258545,
-                                    0.13168011605739594,
-                                    1.0
-                                ],
-                                "LeafColor": [
-                                    0.18000000715255737,
-                                    0.5799999833106995,
-                                    0.15000000596046448,
-                                    1.0
-                                ],
+                                "BinaryAssetID": 0,
+                                "BinaryDataPath": "Resources/Data/FoliageData.bin",
+                                "CastShadows": false,
+                                "ChunkSize": 128.0,
+                                "ClumpColorStrength": 0.3199999928474426,
+                                "ClumpScale": 0.10000000149011612,
+                                "ClumpStrength": 0.6499999761581421,
+                                "ColorMapBlend": 0.4000000059604645,
+                                "CullToMainCamera": true,
+                                "EnableFrustumCulling": true,
+                                "EnablePersistentTrail": true,
+                                "FarFilterStart": 30.0,
+                                "FarNormalConvergence": 0.8500000238418579,
+                                "FarWidthBoost": 1.649999976158142,
+                                "GlobalHeightScale": 1.0,
+                                "Lod0Distance": 35.0,
+                                "LodSwitchDistance": 140.0,
                                 "MaxGrassHeight": 2.5999999046325684,
                                 "MaxGrassWidth": 0.25999999046325684,
-                                "NoiseScale": 0.01899999938905239,
-                                "Tilt": 7.25,
+                                "MaxProceduralBlades": 262144,
+                                "MaxRenderDistance": 900.0,
+                                "MinFarDensity": 0.2800000011920929,
+                                "MinPixelWidth": 1.149999976158142,
+                                "PlacementMode": 0,
+                                "ProceduralNearGridDim": 32,
+                                "ProceduralTileSize": 16.0,
+                                "RestTiltRadians": 0.4000000059604645,
+                                "RoadExclusionThreshold": 0.3499999940395355,
+                                "SSSColor": [
+                                    0.8799999952316284,
+                                    0.9599999785423279,
+                                    0.41999998688697815,
+                                    0.6499999761581421
+                                ],
+                                "SecondaryTipCurl": 0.3499999940395355,
+                                "ShadowDarkness": 0.47999998927116394,
+                                "SpeciesProfiles": [
+                                    {
+                                        "AccentColor": [
+                                            0.949999988079071,
+                                            0.8799999952316284,
+                                            0.44999998807907104,
+                                            1.0
+                                        ],
+                                        "BendMultiplier": 1.0,
+                                        "HeightMultiplier": 1.0,
+                                        "MidColor": [
+                                            0.30931299924850464,
+                                            0.561274528503418,
+                                            0.12416497617959976,
+                                            1.0
+                                        ],
+                                        "RootColor": [
+                                            0.1539161503314972,
+                                            0.4264705777168274,
+                                            0.1149798110127449,
+                                            1.0
+                                        ],
+                                        "SSSMultiplier": 1.0,
+                                        "TipColor": [
+                                            0.4364558756351471,
+                                            0.6715686321258545,
+                                            0.13168011605739594,
+                                            1.0
+                                        ],
+                                        "WidthMultiplier": 1.0
+                                    },
+                                    {
+                                        "AccentColor": [
+                                            1.0,
+                                            0.9599999785423279,
+                                            0.8500000238418579,
+                                            1.0
+                                        ],
+                                        "BendMultiplier": 1.3200000524520874,
+                                        "HeightMultiplier": 1.850000023841858,
+                                        "MidColor": [
+                                            0.5600000023841858,
+                                            0.5799999833106995,
+                                            0.3400000035762787,
+                                            1.0
+                                        ],
+                                        "RootColor": [
+                                            0.23999999463558197,
+                                            0.30000001192092896,
+                                            0.14000000059604645,
+                                            1.0
+                                        ],
+                                        "SSSMultiplier": 1.5499999523162842,
+                                        "TipColor": [
+                                            0.949999988079071,
+                                            0.9200000166893005,
+                                            0.7799999713897705,
+                                            1.0
+                                        ],
+                                        "WidthMultiplier": 0.8500000238418579
+                                    },
+                                    {
+                                        "AccentColor": [
+                                            1.0,
+                                            0.7200000286102295,
+                                            0.3400000035762787,
+                                            1.0
+                                        ],
+                                        "BendMultiplier": 1.149999976158142,
+                                        "HeightMultiplier": 1.350000023841858,
+                                        "MidColor": [
+                                            0.5799999833106995,
+                                            0.47999998927116394,
+                                            0.15000000596046448,
+                                            1.0
+                                        ],
+                                        "RootColor": [
+                                            0.2199999988079071,
+                                            0.2199999988079071,
+                                            0.07000000029802322,
+                                            1.0
+                                        ],
+                                        "SSSMultiplier": 1.25,
+                                        "TipColor": [
+                                            0.9200000166893005,
+                                            0.7599999904632568,
+                                            0.25999999046325684,
+                                            1.0
+                                        ],
+                                        "WidthMultiplier": 1.100000023841858
+                                    },
+                                    {
+                                        "AccentColor": [
+                                            0.6200000047683716,
+                                            0.800000011920929,
+                                            0.3199999928474426,
+                                            1.0
+                                        ],
+                                        "BendMultiplier": 0.550000011920929,
+                                        "HeightMultiplier": 0.550000011920929,
+                                        "MidColor": [
+                                            0.1599999964237213,
+                                            0.3799999952316284,
+                                            0.10000000149011612,
+                                            1.0
+                                        ],
+                                        "RootColor": [
+                                            0.07000000029802322,
+                                            0.20000000298023224,
+                                            0.05999999865889549,
+                                            1.0
+                                        ],
+                                        "SSSMultiplier": 0.6499999761581421,
+                                        "TipColor": [
+                                            0.3400000035762787,
+                                            0.5799999833106995,
+                                            0.15000000596046448,
+                                            1.0
+                                        ],
+                                        "WidthMultiplier": 1.75
+                                    }
+                                ],
+                                "SpecularColor": [
+                                    1.0,
+                                    0.9599999785423279,
+                                    0.8399999737739563,
+                                    0.2800000011920929
+                                ],
+                                "TerrainNormalBlend": 0.6800000071525574,
+                                "TerrainSplatBlend": 0.550000011920929,
+                                "ThinStartDistance": 280.0,
+                                "TrailMaxVerticalDist": 3.5,
+                                "TrailRecoveryRate": 1.25,
+                                "TrailWorldSize": 64.0,
                                 "UseColorMap": true,
-                                "UseTexture": false,
-                                "WindDirX": 1.0,
-                                "WindDirY": 0.3499999940395355,
-                                "WindSpeed": 2.0999999046325684,
-                                "WindStrength": 1.0
+                                "ViewThickenStrength": 0.699999988079071
                             },
                             "Type": "FoliageComponent"
                         }
@@ -3625,7 +3882,7 @@
                 {
                     "Data": {
                         "Position": [
-                            116.34072875976563,
+                            116.34072875976562,
                             -87.50721740722656,
                             -1220.483642578125
                         ],
@@ -3667,12 +3924,16 @@
                         "MaxChargeTime": 1.0,
                         "MaxMana": 100.0,
                         "MaxStamina": 100.0,
+                        "NonLethalCombat": false,
+                        "NonLethalOutgoing": false,
+                        "OutgoingDamageMultiplier": 1.0,
                         "ParriesRequiredForStagger": 2,
                         "ParryActiveWindow": 0.20000000298023224,
                         "ParryDecayDelay": 8.0,
                         "PartialParryWindow": 0.3199999928474426,
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
+                        "PracticeAutoHealDelay": 2.0,
                         "PreferredCombatRange": 25.0,
                         "ProjectileSocket": "",
                         "SprintResumeStaminaThreshold": 20.0,
@@ -3738,7 +3999,10 @@
                     "Type": "CapsuleColliderComponent"
                 },
                 {
-                    "Data": null,
+                    "Data": {
+                        "InputEnabled": true,
+                        "LoadoutChannelKey": "Spells"
+                    },
                     "Type": "PlayerInputComponent"
                 },
                 {
@@ -3777,6 +4041,29 @@
                         "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
                         "DefaultBlendDuration": 0.18000000715255737,
                         "EnableRootMotion": true,
+                        "IdleVariant": {
+                            "ActorTimeScale": 1.0,
+                            "ApplyActorTimeScale": false,
+                            "BaseIdleClips": [
+                                "Idle"
+                            ],
+                            "BlendInDuration": 0.44999998807907104,
+                            "BlendOutDuration": 0.5,
+                            "EarlyReturnLeadTime": 0.3799999952316284,
+                            "Enabled": true,
+                            "IdleBreakClips": [
+                                "Stand_Idle_Break_v01",
+                                "Stand_Idle_Break_v02",
+                                "Stand_Idle_Break_v03",
+                                "Stand_Idle_Break_v04",
+                                "Stand_Idle_Break_v05",
+                                "Stand_Idle_Break_v06"
+                            ],
+                            "MaxBaseHoldSeconds": 9.0,
+                            "MaxIdleSpeed": 0.20000000298023224,
+                            "MinBaseHoldSeconds": 4.5,
+                            "RequireLocomotionIdle": true
+                        },
                         "LocomotionDriven": true,
                         "MotionMatchingConfig": {
                             "BlendDuration": 0.18000000715255737,
@@ -3839,6 +4126,132 @@
                         "MinHealthFloor": 0.0
                     },
                     "Type": "HealthComponent"
+                },
+                {
+                    "Data": {
+                        "ActivationScope": 2,
+                        "BlendDistance": 25.0,
+                        "BlendRadius": 80.0,
+                        "BlendWeight": 0.47999998927116394,
+                        "IsGlobal": true,
+                        "OverrideGlobal": true,
+                        "Priority": 10,
+                        "Settings": {
+                            "BloomIntensity": 0.47999998927116394,
+                            "BloomScatter": 0.6800000071525574,
+                            "BloomSoftKnee": 0.5,
+                            "BloomThreshold": 0.8500000238418579,
+                            "BloomTint": [
+                                0.41999998688697815,
+                                0.8199999928474426,
+                                1.0
+                            ],
+                            "ChromaticAberration": 0.0044999998062849045,
+                            "ColorFilter": [
+                                0.5199999809265137,
+                                0.8199999928474426,
+                                1.3200000524520874
+                            ],
+                            "Contrast": 1.1200000047683716,
+                            "DebugViewMode": 0,
+                            "EnableBloom": true,
+                            "EnableChromaticAberration": true,
+                            "EnableColorGrading": true,
+                            "EnableFXAA": true,
+                            "EnableFilmGrain": false,
+                            "EnableFog": false,
+                            "EnableLiftGammaGain": true,
+                            "EnablePostProcess": true,
+                            "EnableRadialBlur": false,
+                            "EnableSSAO": true,
+                            "EnableSharpen": true,
+                            "EnableSplitToning": true,
+                            "EnableTAA": false,
+                            "EnableVignette": true,
+                            "EnableVolumetricFog": false,
+                            "EnableWhiteBalance": true,
+                            "FXAAEdgeThreshold": 0.125,
+                            "FXAAEdgeThresholdMin": 0.03999999910593033,
+                            "FXAASubpix": 0.75,
+                            "FilmGrainIntensity": 0.029999999329447746,
+                            "FogAnisotropy": 0.550000011920929,
+                            "FogBaseHeight": 0.0,
+                            "FogColor": [
+                                0.1599999964237213,
+                                0.20000000298023224,
+                                0.2800000011920929
+                            ],
+                            "FogDensity": 0.0044999998062849045,
+                            "FogHeightFalloff": 0.03500000014901161,
+                            "FogInscatterColor": [
+                                1.0,
+                                0.8199999928474426,
+                                0.550000011920929
+                            ],
+                            "FogLightShaftIntensity": 1.350000023841858,
+                            "FogMaxDistance": 450.0,
+                            "FogNoiseAmount": 0.41999998688697815,
+                            "FogNoiseScale": 0.03999999910593033,
+                            "FogRaymarchSteps": 16,
+                            "FogStartDistance": 15.0,
+                            "FogWindSpeed": 0.550000011920929,
+                            "Gain": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                0.0
+                            ],
+                            "Gamma": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                0.0
+                            ],
+                            "HighlightTint": [
+                                0.44999998807907104,
+                                0.8799999952316284,
+                                1.0
+                            ],
+                            "HueShift": 0.0,
+                            "Lift": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "PostExposure": -0.14000000059604645,
+                            "RadialBlurCenter": [
+                                0.5,
+                                0.5
+                            ],
+                            "RadialBlurStrength": 0.0,
+                            "SSAOBias": 0.02500000037252903,
+                            "SSAOIntensity": 0.75,
+                            "SSAORadius": 0.44999998807907104,
+                            "Saturation": 0.5199999809265137,
+                            "ShadowTint": [
+                                0.07999999821186066,
+                                0.2199999988079071,
+                                0.5199999809265137
+                            ],
+                            "SharpenStrength": 0.2199999988079071,
+                            "SplitBalance": -0.15000000596046448,
+                            "SplitScreenPosition": 0.5,
+                            "TAABlendFactor": 0.8799999952316284,
+                            "TAAVarianceClampGamma": 1.149999976158142,
+                            "Temperature": -72.0,
+                            "Tint": -8.0,
+                            "TonemapMode": 0,
+                            "VignetteColor": [
+                                0.019999999552965164,
+                                0.14000000059604645,
+                                0.3400000035762787
+                            ],
+                            "VignetteIntensity": 0.46000000834465027,
+                            "VignetteSmoothness": 0.6200000047683716
+                        }
+                    },
+                    "Type": "PostProcessVolumeComponent"
                 }
             ],
             "EnableFrustumCulling": true,
@@ -3874,7 +4287,7 @@
                     "Data": {
                         "Position": [
                             35.0,
-                            -86.72000122070313,
+                            -86.72000122070312,
                             -1275.0
                         ],
                         "Rotation": [
@@ -3934,33 +4347,6 @@
                         "defaultState": "Idle"
                     },
                     "Type": "CombatStateMachineComponent"
-                },
-                {
-                    "Data": {
-                        "Enabled": false,
-                        "GlobalIKWeight": 1.0,
-                        "IKChains": [
-                            {
-                                "Effector": "foot_l",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_l",
-                                "Root": "thigh_l",
-                                "Toe": "ball_l",
-                                "Weight": 1.0
-                            },
-                            {
-                                "Effector": "foot_r",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_r",
-                                "Root": "thigh_r",
-                                "Toe": "ball_r",
-                                "Weight": 1.0
-                            }
-                        ]
-                    },
-                    "Type": "ProceduralAnimationComponent"
                 },
                 {
                     "Data": {
@@ -4329,265 +4715,6 @@
                 },
                 {
                     "Data": {
-                        "ActivationRange": 20.0,
-                        "AnchorMode": 0,
-                        "Bars": [
-                            {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
-                                "BevelIntensity": 1.2899999618530273,
-                                "BgColorA": 0.23529411852359772,
-                                "BgColorB": 0.0,
-                                "BgColorG": 0.0,
-                                "BgColorR": 0.0,
-                                "BorderColorA": 0.7098039388656616,
-                                "BorderColorB": 0.1921568661928177,
-                                "BorderColorG": 0.1921568661928177,
-                                "BorderColorR": 0.21176470816135406,
-                                "BorderTexPath": "",
-                                "ClipTexture": true,
-                                "CurrentValue": 90.0,
-                                "CustomSyncKey": "",
-                                "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.0,
-                                "FillColorG": 0.0,
-                                "FillColorR": 1.0,
-                                "FillEndPoint": 1.0,
-                                "FillRightToLeft": false,
-                                "FillStartPoint": 0.0,
-                                "FillTexMatchesFrame": true,
-                                "FillTexPath": "",
-                                "FontSize": 1.409999966621399,
-                                "GaugeType": 0,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.0,
-                                "LabelColorG": 0.0,
-                                "LabelColorR": 1.0,
-                                "LowColorA": 1.0,
-                                "LowColorB": 0.10000000149011612,
-                                "LowColorG": 0.10000000149011612,
-                                "LowColorR": 0.8999999761581421,
-                                "LowThreshold": 0.25,
-                                "MaxValue": 90.0,
-                                "MeniscusGlow": 1.6299999952316284,
-                                "Name": "HP",
-                                "OffsetX": 20.0,
-                                "OffsetY": -561.0,
-                                "ShowDamageNumbers": false,
-                                "ShowDamageTrail": true,
-                                "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 260.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
-                                "TextOffsetX": -31.0,
-                                "TextOffsetY": -5.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
-                            },
-                            {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
-                                "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.800000011920929,
-                                "BgColorB": 0.15000000596046448,
-                                "BgColorG": 0.15000000596046448,
-                                "BgColorR": 0.15000000596046448,
-                                "BorderColorA": 0.4156862795352936,
-                                "BorderColorB": 0.0,
-                                "BorderColorG": 0.0,
-                                "BorderColorR": 0.0,
-                                "BorderTexPath": "",
-                                "ClipTexture": true,
-                                "CurrentValue": 120.0,
-                                "CustomSyncKey": "",
-                                "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.949999988079071,
-                                "FillColorG": 0.47999998927116394,
-                                "FillColorR": 0.11999999731779099,
-                                "FillEndPoint": 1.0,
-                                "FillRightToLeft": false,
-                                "FillStartPoint": 0.0,
-                                "FillTexMatchesFrame": true,
-                                "FillTexPath": "",
-                                "FontSize": 1.2200000286102295,
-                                "GaugeType": 5,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 1.0,
-                                "LabelColorG": 0.7200000286102295,
-                                "LabelColorR": 0.25,
-                                "LowColorA": 1.0,
-                                "LowColorB": 1.0,
-                                "LowColorG": 1.0,
-                                "LowColorR": 1.0,
-                                "LowThreshold": 0.25,
-                                "MaxValue": 120.0,
-                                "MeniscusGlow": 0.6499999761581421,
-                                "Name": "Mana",
-                                "OffsetX": 20.0,
-                                "OffsetY": -539.0,
-                                "ShowDamageNumbers": false,
-                                "ShowDamageTrail": true,
-                                "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 220.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
-                                "TextOffsetX": -61.0,
-                                "TextOffsetY": -5.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
-                            },
-                            {
-                                "AutoBind": true,
-                                "BackgroundTexPath": "",
-                                "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.800000011920929,
-                                "BgColorB": 0.15000000596046448,
-                                "BgColorG": 0.15000000596046448,
-                                "BgColorR": 0.15000000596046448,
-                                "BorderColorA": 0.4156862795352936,
-                                "BorderColorB": 0.0,
-                                "BorderColorG": 0.0,
-                                "BorderColorR": 0.0,
-                                "BorderTexPath": "",
-                                "ClipTexture": true,
-                                "CurrentValue": 100.0,
-                                "CustomSyncKey": "",
-                                "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.0,
-                                "FillColorG": 0.5196078419685364,
-                                "FillColorR": 0.13754326105117798,
-                                "FillEndPoint": 1.0,
-                                "FillRightToLeft": false,
-                                "FillStartPoint": 0.0,
-                                "FillTexMatchesFrame": true,
-                                "FillTexPath": "",
-                                "FontSize": 1.2200000286102295,
-                                "GaugeType": 1,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.02941155433654785,
-                                "LabelColorG": 1.0,
-                                "LabelColorR": 0.0,
-                                "LowColorA": 1.0,
-                                "LowColorB": 1.0,
-                                "LowColorG": 1.0,
-                                "LowColorR": 1.0,
-                                "LowThreshold": 0.25,
-                                "MaxValue": 100.0,
-                                "MeniscusGlow": 0.6499999761581421,
-                                "Name": "Stamina",
-                                "OffsetX": 20.0,
-                                "OffsetY": -517.0,
-                                "ShowDamageNumbers": false,
-                                "ShowDamageTrail": true,
-                                "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 200.0,
-                                "SizeY": 20.0,
-                                "SpriteFontPath": "Resources/Font/Shadows.spritefont",
-                                "TextOffsetX": -61.0,
-                                "TextOffsetY": -5.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": true,
-                                "UseProceduralFrame": true
-                            },
-                            {
-                                "AutoBind": false,
-                                "BackgroundTexPath": "",
-                                "BevelIntensity": 0.8500000238418579,
-                                "BgColorA": 0.0,
-                                "BgColorB": 0.09019608050584793,
-                                "BgColorG": 0.09019608050584793,
-                                "BgColorR": 0.10196078568696976,
-                                "BorderColorA": 0.0,
-                                "BorderColorB": 0.0,
-                                "BorderColorG": 0.0,
-                                "BorderColorR": 0.0,
-                                "BorderTexPath": "",
-                                "ClipTexture": true,
-                                "CurrentValue": 66.0,
-                                "CustomSyncKey": "",
-                                "DamageDisplayDuration": 1.7999999523162842,
-                                "FillColorA": 1.0,
-                                "FillColorB": 0.4117646813392639,
-                                "FillColorG": 0.4117646813392639,
-                                "FillColorR": 0.4117646813392639,
-                                "FillEndPoint": 1.0,
-                                "FillRightToLeft": false,
-                                "FillStartPoint": 0.0,
-                                "FillTexMatchesFrame": true,
-                                "FillTexPath": "",
-                                "FontSize": 0.800000011920929,
-                                "GaugeType": 4,
-                                "LabelColorA": 1.0,
-                                "LabelColorB": 0.7799999713897705,
-                                "LabelColorG": 0.8799999952316284,
-                                "LabelColorR": 0.9200000166893005,
-                                "LowColorA": 1.0,
-                                "LowColorB": 0.0,
-                                "LowColorG": 0.0,
-                                "LowColorR": 0.0,
-                                "LowThreshold": 0.25,
-                                "MaxValue": 100.0,
-                                "MeniscusGlow": 0.6499999761581421,
-                                "Name": "cover",
-                                "OffsetX": 14.0,
-                                "OffsetY": -573.0,
-                                "ShowDamageNumbers": false,
-                                "ShowDamageTrail": false,
-                                "ShowLabel": false,
-                                "ShowValue": false,
-                                "SizeX": 10.0,
-                                "SizeY": 85.0,
-                                "SpriteFontPath": "",
-                                "TextOffsetX": 0.0,
-                                "TextOffsetY": 0.0,
-                                "TrailColorA": 0.949999988079071,
-                                "TrailColorB": 0.25999999046325684,
-                                "TrailColorG": 0.7599999904632568,
-                                "TrailColorR": 0.949999988079071,
-                                "TrailDrainSpeed": 4.0,
-                                "TrailHoldDelay": 0.44999998807907104,
-                                "UseEldenRingShader": false,
-                                "UseProceduralFrame": false
-                            }
-                        ],
-                        "DeactivationRange": 25.0,
-                        "IsVisible": false,
-                        "RangeTargetActorID": 0,
-                        "ScreenPosX": 50.0,
-                        "ScreenPosY": 600.0,
-                        "UseRangeActivation": false,
-                        "VisibilityMode": 1,
-                        "WorldOffsetX": 0.0,
-                        "WorldOffsetY": 2.5,
-                        "WorldOffsetZ": 0.0
-                    },
-                    "Type": "GaugeComponent"
-                },
-                {
-                    "Data": {
                         "BaseStaminaRegenDelay": 0.5,
                         "BlockCooldownDuration": 0.18000000715255737,
                         "BlockHeldRecoveryRate": 6.0,
@@ -4610,12 +4737,16 @@
                         "MaxChargeTime": 1.0,
                         "MaxMana": 120.0,
                         "MaxStamina": 100.0,
+                        "NonLethalCombat": false,
+                        "NonLethalOutgoing": false,
+                        "OutgoingDamageMultiplier": 1.0,
                         "ParriesRequiredForStagger": 2,
                         "ParryActiveWindow": 0.20000000298023224,
                         "ParryDecayDelay": 8.0,
                         "PartialParryWindow": 0.3199999928474426,
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
+                        "PracticeAutoHealDelay": 2.0,
                         "PreferredCombatRange": 65.0,
                         "ProjectileSocket": "CastHand",
                         "SprintResumeStaminaThreshold": 20.0,
@@ -4952,12 +5083,12 @@
                                 "Path": "Resources/Models/gideon/anims/Block.sdkmesh_anim"
                             },
                             {
-                                "Name": "CastMeteorShower",
-                                "Path": "Resources/Models/gideon/anims/CastMeteorShower.sdkmesh_anim"
-                            },
-                            {
                                 "Name": "CastBolt1",
                                 "Path": "Resources/Models/gideon/anims/CastBolt1.sdkmesh_anim"
+                            },
+                            {
+                                "Name": "CastMeteorShower",
+                                "Path": "Resources/Models/gideon/anims/CastMeteorShower.sdkmesh_anim"
                             },
                             {
                                 "Name": "CastBolt2",
@@ -5002,6 +5133,30 @@
                             "VelocityChangeTrigger": 1.5
                         },
                         "PoseSourceType": "MotionMatching",
+                        "ProceduralIK": {
+                            "Enabled": false,
+                            "GlobalIKWeight": 1.0,
+                            "IKChains": [
+                                {
+                                    "Effector": "foot_l",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_l",
+                                    "Root": "thigh_l",
+                                    "Toe": "ball_l",
+                                    "Weight": 1.0
+                                },
+                                {
+                                    "Effector": "foot_r",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_r",
+                                    "Root": "thigh_r",
+                                    "Toe": "ball_r",
+                                    "Weight": 1.0
+                                }
+                            ]
+                        },
                         "RootBoneName": "root",
                         "RootMotionExtractY": false,
                         "RootMotionMinSpeed": 0.5,
@@ -5136,65 +5291,424 @@
                 },
                 {
                     "Data": {
-                        "BgColor": [
-                            0.05000000074505806,
-                            0.05000000074505806,
-                            0.07000000029802322,
-                            0.8799999952316284
-                        ],
-                        "BorderColor": [
-                            0.41999998688697815,
-                            0.36000001430511475,
-                            0.23999999463558197,
-                            0.8199999928474426
-                        ],
-                        "BorderThickness": 2.0,
-                        "FontScale": 1.0,
-                        "HighlightColor": [
-                            0.8399999737739563,
-                            0.6899999976158142,
-                            0.3400000035762787,
-                            0.9599999785423279
-                        ],
-                        "HintColor": [
-                            0.7599999904632568,
-                            0.699999988079071,
-                            0.5600000023841858,
-                            0.8600000143051147
-                        ],
-                        "IsVisible": false,
-                        "ShowActiveTitle": false,
-                        "ShowKeyHints": true,
-                        "SlotPadding": 5.0,
-                        "Slots": [
+                        "Elements": [
                             {
+                                "BackgroundColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.23529411852359772
+                                ],
+                                "BevelIntensity": 1.2899999618530273,
                                 "BgTexPath": "",
-                                "ChannelKey": "Spells",
-                                "EmptyIconStyle": "Empty",
-                                "FixedIndex": 0,
+                                "BindingKey": "Health",
+                                "BorderColor": [
+                                    0.21176470816135406,
+                                    0.1921568661928177,
+                                    0.1921568661928177,
+                                    0.7098039388656616
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClipTexture": true,
+                                "CurrentValue": 90.0,
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColor": [
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontPath": "Resources/Font/Shadows.spritefont",
+                                "FontScale": 1.409999966621399,
                                 "FrameTexPath": "",
-                                "Height": 68.0,
-                                "HideWhenEmpty": false,
-                                "Id": "ActiveSpell",
-                                "KeyHint": "C",
-                                "PosX": 132.0,
-                                "PosY": 588.0,
-                                "SelectedFrameTexPath": "",
-                                "ShowFixedIndex": false,
+                                "Id": "HP",
+                                "LabelColor": [
+                                    1.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    0.8999999761581421,
+                                    0.10000000149011612,
+                                    0.10000000149011612,
+                                    1.0
+                                ],
+                                "LowThreshold": 0.25,
+                                "MaxValue": 90.0,
+                                "MeniscusGlow": 1.6299999952316284,
+                                "Position": [
+                                    70.0,
+                                    39.0
+                                ],
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": true,
+                                "ShowLabel": false,
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    260.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    -31.0,
+                                    -5.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 1,
                                 "Visible": true,
-                                "Width": 64.0
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            },
+                            {
+                                "BackgroundColor": [
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.800000011920929
+                                ],
+                                "BevelIntensity": 0.8500000238418579,
+                                "BgTexPath": "",
+                                "BindingKey": "Mana",
+                                "BorderColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.4156862795352936
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClipTexture": true,
+                                "CurrentValue": 120.0,
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColor": [
+                                    0.11999999731779099,
+                                    0.47999998927116394,
+                                    0.949999988079071,
+                                    1.0
+                                ],
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontPath": "Resources/Font/Shadows.spritefont",
+                                "FontScale": 1.2200000286102295,
+                                "FrameTexPath": "",
+                                "Id": "Mana",
+                                "LabelColor": [
+                                    0.25,
+                                    0.7200000286102295,
+                                    1.0,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "LowThreshold": 0.25,
+                                "MaxValue": 120.0,
+                                "MeniscusGlow": 0.6499999761581421,
+                                "Position": [
+                                    70.0,
+                                    61.0
+                                ],
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": true,
+                                "ShowLabel": false,
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    220.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    -61.0,
+                                    -5.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            },
+                            {
+                                "BackgroundColor": [
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.15000000596046448,
+                                    0.800000011920929
+                                ],
+                                "BevelIntensity": 0.8500000238418579,
+                                "BgTexPath": "",
+                                "BindingKey": "Stamina",
+                                "BorderColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.4156862795352936
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClipTexture": true,
+                                "CurrentValue": 100.0,
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColor": [
+                                    0.13754326105117798,
+                                    0.5196078419685364,
+                                    0.0,
+                                    1.0
+                                ],
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontPath": "Resources/Font/Shadows.spritefont",
+                                "FontScale": 1.2200000286102295,
+                                "FrameTexPath": "",
+                                "Id": "Stamina",
+                                "LabelColor": [
+                                    0.0,
+                                    1.0,
+                                    0.02941155433654785,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "LowThreshold": 0.25,
+                                "MaxValue": 100.0,
+                                "MeniscusGlow": 0.6499999761581421,
+                                "Position": [
+                                    70.0,
+                                    83.0
+                                ],
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": true,
+                                "ShowLabel": false,
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    200.0,
+                                    20.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    -61.0,
+                                    -5.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": true,
+                                "UseProceduralFrame": true,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            },
+                            {
+                                "BackgroundColor": [
+                                    0.10196078568696976,
+                                    0.09019608050584793,
+                                    0.09019608050584793,
+                                    0.0
+                                ],
+                                "BevelIntensity": 0.8500000238418579,
+                                "BgTexPath": "",
+                                "BindingKey": "",
+                                "BorderColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClipTexture": true,
+                                "CurrentValue": 66.0,
+                                "DamageDisplayDuration": 1.7999999523162842,
+                                "FillColor": [
+                                    0.4117646813392639,
+                                    0.4117646813392639,
+                                    0.4117646813392639,
+                                    1.0
+                                ],
+                                "FillEndPoint": 1.0,
+                                "FillRightToLeft": false,
+                                "FillStartPoint": 0.0,
+                                "FillTexMatchesFrame": true,
+                                "FillTexPath": "",
+                                "FontPath": "",
+                                "FontScale": 0.800000011920929,
+                                "FrameTexPath": "",
+                                "Id": "cover",
+                                "LabelColor": [
+                                    0.9200000166893005,
+                                    0.8799999952316284,
+                                    0.7799999713897705,
+                                    1.0
+                                ],
+                                "LagColor": [
+                                    0.949999988079071,
+                                    0.7599999904632568,
+                                    0.25999999046325684,
+                                    0.949999988079071
+                                ],
+                                "LagDelay": 0.44999998807907104,
+                                "LagSpeed": 4.0,
+                                "LowColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "LowThreshold": 0.25,
+                                "MaxValue": 100.0,
+                                "MeniscusGlow": 0.6499999761581421,
+                                "Position": [
+                                    64.0,
+                                    27.0
+                                ],
+                                "ShowDamageNumbers": false,
+                                "ShowDamageTrail": false,
+                                "ShowLabel": false,
+                                "ShowNumericLabel": false,
+                                "Size": [
+                                    10.0,
+                                    85.0
+                                ],
+                                "SmoothSpeed": 14.0,
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Gauge",
+                                "UseBevelShader": false,
+                                "UseProceduralFrame": false,
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    2.5,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            },
+                            {
+                                "AlertColor": [
+                                    0.8399999737739563,
+                                    0.6899999976158142,
+                                    0.3400000035762787,
+                                    0.9599999785423279
+                                ],
+                                "BgColor": [
+                                    0.05000000074505806,
+                                    0.05000000074505806,
+                                    0.07000000029802322,
+                                    0.8799999952316284
+                                ],
+                                "BindingArg": "Spells",
+                                "BindingKey": "Loadout.Active",
+                                "BorderColor": [
+                                    0.41999998688697815,
+                                    0.36000001430511475,
+                                    0.23999999463558197,
+                                    0.8199999928474426
+                                ],
+                                "BorderThickness": 2.0,
+                                "DangerColor": [
+                                    1.0,
+                                    0.20000000298023224,
+                                    0.18000000715255737,
+                                    1.0
+                                ],
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 1.0,
+                                "HideWhenEmpty": false,
+                                "IconTexPath": "",
+                                "IconTint": [
+                                    0.8399999737739563,
+                                    0.6899999976158142,
+                                    0.3400000035762787,
+                                    0.9599999785423279
+                                ],
+                                "Id": "ActiveSpell",
+                                "KeyHint": "",
+                                "PlaceholderStyle": 1,
+                                "Position": [
+                                    132.0,
+                                    588.0
+                                ],
+                                "Size": [
+                                    64.0,
+                                    68.0
+                                ],
+                                "Type": "IconSlot",
+                                "VisibilityMode": 1,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
                             }
                         ],
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "TitleColor": [
-                            0.949999988079071,
-                            0.9100000262260437,
-                            0.800000011920929,
-                            0.9800000190734863
-                        ],
-                        "VisibilityMode": 1
+                        "HudVisibilityMode": 1,
+                        "Visible": false
                     },
-                    "Type": "ActionSlotHUDComponent"
+                    "Type": "UIComponent"
                 }
             ],
             "EnableFrustumCulling": true,
@@ -5241,6 +5755,7 @@
                         "IntroBgmCue": "BGM_Arena",
                         "IntroMaxDuration": 8.5,
                         "IntroTrackName": "Boss_Intro",
+                        "RespawnOnDeath": false,
                         "VictoryBgmCue": "BGM_Victory"
                     },
                     "Type": "GameFlowStateMachineComponent"
@@ -5395,6 +5910,8 @@
                                     0.10000000149011612,
                                     0.8799999952316284
                                 ],
+                                "BindingArg": "",
+                                "BindingKey": "Ability.SoulSling",
                                 "BorderColor": [
                                     0.18000000715255737,
                                     0.8399999737739563,
@@ -5410,6 +5927,7 @@
                                 ],
                                 "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
                                 "FontScale": 1.0,
+                                "HideWhenEmpty": false,
                                 "IconTexPath": "",
                                 "IconTint": [
                                     0.30000001192092896,
@@ -5418,7 +5936,7 @@
                                     0.9599999785423279
                                 ],
                                 "Id": "SoulSling",
-                                "KeyHint": "Q",
+                                "KeyHint": "",
                                 "PlaceholderStyle": 0,
                                 "Position": [
                                     48.0,
@@ -5449,6 +5967,9 @@
                     "Data": {
                         "AnchorCenterX": 640.0,
                         "AnchorY": 642.0,
+                        "BodyFontPath": "Resources/Font/SegoeUI_18.spritefont",
+                        "CalloutAnchorY": 568.0,
+                        "DiscoveryCallouts": [],
                         "DotSizePx": 28.0,
                         "DotTint": [
                             0.2199999988079071,
@@ -5456,6 +5977,7 @@
                             1.0,
                             1.0
                         ],
+                        "EnableDiscoveryCallouts": false,
                         "Enabled": true,
                         "EnemyDotOffset": [
                             0.0,
@@ -5469,61 +5991,10 @@
                             1.0
                         ],
                         "FadeSpeed": 6.5,
-                        "FirstPossessLabel": "Press [Q]",
+                        "FirstPossessLabel": "",
                         "FontScale": 0.36000001430511475,
                         "MinStrategicSpacing": 25.0,
-                        "Rules": [
-                            {
-                                "CompletionMessageID": 0,
-                                "Enabled": true,
-                                "HesitationDelay": 0.0,
-                                "Id": "hint_stamina_swap",
-                                "KeyGlyph": "Hold Q",
-                                "Message": "Soul Sling",
-                                "MinDisplayDuration": 1.7999999523162842,
-                                "TriggerKind": 2
-                            },
-                            {
-                                "CompletionMessageID": 0,
-                                "Enabled": true,
-                                "HesitationDelay": 0.0,
-                                "Id": "hint_strategic_space",
-                                "KeyGlyph": "Hold Q",
-                                "Message": "Spread Vessels Apart",
-                                "MinDisplayDuration": 2.5999999046325684,
-                                "TriggerKind": 6
-                            },
-                            {
-                                "CompletionMessageID": 1014,
-                                "Enabled": true,
-                                "HesitationDelay": 1.2000000476837158,
-                                "Id": "hint_mage_spells",
-                                "KeyGlyph": "C / 1-4",
-                                "Message": "Switch Spell",
-                                "MinDisplayDuration": 2.0,
-                                "TriggerKind": 7
-                            },
-                            {
-                                "CompletionMessageID": 0,
-                                "Enabled": true,
-                                "HesitationDelay": 4.0,
-                                "Id": "hint_lock_on",
-                                "KeyGlyph": "Tab",
-                                "Message": "Lock On",
-                                "MinDisplayDuration": 2.0,
-                                "TriggerKind": 3
-                            },
-                            {
-                                "CompletionMessageID": 1008,
-                                "Enabled": true,
-                                "HesitationDelay": 0.0,
-                                "Id": "hint_defense",
-                                "KeyGlyph": "RMB / Space",
-                                "Message": "Parry / Dodge",
-                                "MinDisplayDuration": 2.4000000953674316,
-                                "TriggerKind": 4
-                            }
-                        ],
+                        "Rules": [],
                         "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
                         "VesselDotOffset": [
                             0.0,
@@ -5567,51 +6038,55 @@
                 },
                 {
                     "Data": {
-                        "BeamHeightScale": 1.0,
-                        "BeamWidthScale": 1.0,
-                        "ClickSoundCue": "UI_Click",
-                        "DrawDiamonds": false,
-                        "DrawFallbackBox": false,
-                        "ElementType": 2,
-                        "FontSize": 1.2599999904632568,
-                        "GlowColorA": 0.800000011920929,
-                        "GlowColorB": 0.3799999952316284,
-                        "GlowColorG": 0.8600000143051147,
-                        "GlowColorR": 0.9800000190734863,
-                        "HoverSoundCue": "UI_Hover",
-                        "HoverTex": "",
-                        "HoverTextColorA": 1.0,
-                        "HoverTextColorB": 0.3799999952316284,
-                        "HoverTextColorG": 0.8600000143051147,
-                        "HoverTextColorR": 0.9800000190734863,
+                        "Elements": [
+                            {
+                                "ActionId": "VictoryBanner",
+                                "Centered": false,
+                                "Color": [
+                                    0.9800000190734863,
+                                    0.8600000143051147,
+                                    0.3799999952316284,
+                                    1.0
+                                ],
+                                "DrawShadow": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 1.2599999904632568,
+                                "Id": "VictoryBanner",
+                                "Position": [
+                                    284.634033203125,
+                                    171.20347595214844
+                                ],
+                                "ShadowColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.85
+                                ],
+                                "Size": [
+                                    710.0,
+                                    129.0
+                                ],
+                                "Text": "Y O U   W I N",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Text",
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
                         "HudVisibilityMode": 0,
-                        "IsVisible": true,
-                        "NormalTex": "",
-                        "NormalTextColorA": 1.0,
-                        "NormalTextColorB": 0.3799999952316284,
-                        "NormalTextColorG": 0.8600000143051147,
-                        "NormalTextColorR": 0.9800000190734863,
-                        "PosX": 284.634033203125,
-                        "PosY": 171.20347595214844,
-                        "PressedTex": "",
-                        "SizeX": 710.0,
-                        "SizeY": 129.0,
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "SubmitKeys": [],
-                        "Text": "Y O U   W I N",
-                        "TextColorA": 1.0,
-                        "TextColorB": 0.3799999952316284,
-                        "TextColorG": 0.8600000143051147,
-                        "TextColorR": 0.9800000190734863,
-                        "TextOffsetX": 0.0,
-                        "TextOffsetY": 0.0,
-                        "TintA": 1.0,
-                        "TintB": 1.0,
-                        "TintG": 1.0,
-                        "TintR": 1.0,
-                        "UseEldenStyle": false
+                        "Visible": true
                     },
-                    "Type": "UIButtonComponent"
+                    "Type": "UIComponent"
                 }
             ],
             "EnableFrustumCulling": false,
@@ -5647,51 +6122,55 @@
                 },
                 {
                     "Data": {
-                        "BeamHeightScale": 1.0,
-                        "BeamWidthScale": 1.0,
-                        "ClickSoundCue": "UI_Click",
-                        "DrawDiamonds": false,
-                        "DrawFallbackBox": false,
-                        "ElementType": 2,
-                        "FontSize": 1.2599999904632568,
-                        "GlowColorA": 0.800000011920929,
-                        "GlowColorB": 0.11999999731779099,
-                        "GlowColorG": 0.11999999731779099,
-                        "GlowColorR": 0.8500000238418579,
-                        "HoverSoundCue": "UI_Hover",
-                        "HoverTex": "",
-                        "HoverTextColorA": 1.0,
-                        "HoverTextColorB": 0.11999999731779099,
-                        "HoverTextColorG": 0.11999999731779099,
-                        "HoverTextColorR": 0.8500000238418579,
+                        "Elements": [
+                            {
+                                "ActionId": "GameOverBanner",
+                                "Centered": false,
+                                "Color": [
+                                    0.8500000238418579,
+                                    0.11999999731779099,
+                                    0.11999999731779099,
+                                    1.0
+                                ],
+                                "DrawShadow": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 1.2599999904632568,
+                                "Id": "GameOverBanner",
+                                "Position": [
+                                    284.634033203125,
+                                    171.20347595214844
+                                ],
+                                "ShadowColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.85
+                                ],
+                                "Size": [
+                                    710.0,
+                                    129.0
+                                ],
+                                "Text": "Y O U   D I E D",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Text",
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
                         "HudVisibilityMode": 0,
-                        "IsVisible": true,
-                        "NormalTex": "",
-                        "NormalTextColorA": 1.0,
-                        "NormalTextColorB": 0.11999999731779099,
-                        "NormalTextColorG": 0.11999999731779099,
-                        "NormalTextColorR": 0.8500000238418579,
-                        "PosX": 284.634033203125,
-                        "PosY": 171.20347595214844,
-                        "PressedTex": "",
-                        "SizeX": 710.0,
-                        "SizeY": 129.0,
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "SubmitKeys": [],
-                        "Text": "Y O U   D I E D",
-                        "TextColorA": 1.0,
-                        "TextColorB": 0.11999999731779099,
-                        "TextColorG": 0.11999999731779099,
-                        "TextColorR": 0.8500000238418579,
-                        "TextOffsetX": 0.0,
-                        "TextOffsetY": 0.0,
-                        "TintA": 1.0,
-                        "TintB": 1.0,
-                        "TintG": 1.0,
-                        "TintR": 1.0,
-                        "UseEldenStyle": false
+                        "Visible": true
                     },
-                    "Type": "UIButtonComponent"
+                    "Type": "UIComponent"
                 }
             ],
             "EnableFrustumCulling": false,
@@ -5727,51 +6206,100 @@
                 },
                 {
                     "Data": {
-                        "BeamHeightScale": 1.2000000476837158,
-                        "BeamWidthScale": 1.2000000476837158,
-                        "ClickSoundCue": "UI_Click",
-                        "DrawDiamonds": true,
-                        "DrawFallbackBox": false,
-                        "ElementType": 0,
-                        "FontSize": 0.5699999928474426,
-                        "GlowColorA": 0.699999988079071,
-                        "GlowColorB": 0.3499999940395355,
-                        "GlowColorG": 0.8199999928474426,
-                        "GlowColorR": 1.0,
-                        "HoverSoundCue": "UI_Hover",
-                        "HoverTex": "",
-                        "HoverTextColorA": 1.0,
-                        "HoverTextColorB": 0.800000011920929,
-                        "HoverTextColorG": 0.9599999785423279,
-                        "HoverTextColorR": 1.0,
+                        "Elements": [
+                            {
+                                "ActionId": "BackToTitleButton",
+                                "BeamHeightScale": 1.2000000476837158,
+                                "BeamWidthScale": 1.2000000476837158,
+                                "BorderColor": [
+                                    0.72,
+                                    0.65,
+                                    0.48,
+                                    0.9
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClickSoundCue": "UI_Click",
+                                "DrawBackgroundBox": false,
+                                "DrawDiamonds": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 0.5699999928474426,
+                                "GlowColor": [
+                                    1.0,
+                                    0.8199999928474426,
+                                    0.3499999940395355,
+                                    0.699999988079071
+                                ],
+                                "HoverBgColor": [
+                                    0.16,
+                                    0.2,
+                                    0.26,
+                                    0.94
+                                ],
+                                "HoverSoundCue": "UI_Hover",
+                                "HoverTexPath": "",
+                                "HoverTextColor": [
+                                    1.0,
+                                    0.9599999785423279,
+                                    0.800000011920929,
+                                    1.0
+                                ],
+                                "Id": "BackToTitleButton",
+                                "NormalBgColor": [
+                                    0.08,
+                                    0.09,
+                                    0.12,
+                                    0.88
+                                ],
+                                "NormalTexPath": "",
+                                "NormalTextColor": [
+                                    0.7200000286102295,
+                                    0.6800000071525574,
+                                    0.6000000238418579,
+                                    0.8999999761581421
+                                ],
+                                "Position": [
+                                    514.1995849609375,
+                                    336.1864318847656
+                                ],
+                                "PressedBgColor": [
+                                    0.05,
+                                    0.12,
+                                    0.18,
+                                    0.96
+                                ],
+                                "PressedTexPath": "",
+                                "Size": [
+                                    280.0,
+                                    50.0
+                                ],
+                                "Text": "BACK TO TITLE",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "TintColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "Type": "Button",
+                                "UseOrnamentalGlow": true,
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
                         "HudVisibilityMode": 0,
-                        "IsVisible": true,
-                        "NormalTex": "",
-                        "NormalTextColorA": 0.8999999761581421,
-                        "NormalTextColorB": 0.6000000238418579,
-                        "NormalTextColorG": 0.6800000071525574,
-                        "NormalTextColorR": 0.7200000286102295,
-                        "PosX": 514.1995849609375,
-                        "PosY": 336.1864318847656,
-                        "PressedTex": "",
-                        "SizeX": 280.0,
-                        "SizeY": 50.0,
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "SubmitKeys": [],
-                        "Text": "BACK TO TITLE",
-                        "TextColorA": 1.0,
-                        "TextColorB": 1.0,
-                        "TextColorG": 1.0,
-                        "TextColorR": 1.0,
-                        "TextOffsetX": 0.0,
-                        "TextOffsetY": 0.0,
-                        "TintA": 1.0,
-                        "TintB": 1.0,
-                        "TintG": 1.0,
-                        "TintR": 1.0,
-                        "UseEldenStyle": true
+                        "Visible": true
                     },
-                    "Type": "UIButtonComponent"
+                    "Type": "UIComponent"
                 },
                 {
                     "Data": {
@@ -5869,51 +6397,100 @@
                 },
                 {
                     "Data": {
-                        "BeamHeightScale": 1.2000000476837158,
-                        "BeamWidthScale": 1.2000000476837158,
-                        "ClickSoundCue": "UI_Click",
-                        "DrawDiamonds": true,
-                        "DrawFallbackBox": false,
-                        "ElementType": 0,
-                        "FontSize": 0.5699999928474426,
-                        "GlowColorA": 0.699999988079071,
-                        "GlowColorB": 0.3499999940395355,
-                        "GlowColorG": 0.8199999928474426,
-                        "GlowColorR": 1.0,
-                        "HoverSoundCue": "UI_Hover",
-                        "HoverTex": "",
-                        "HoverTextColorA": 1.0,
-                        "HoverTextColorB": 0.800000011920929,
-                        "HoverTextColorG": 0.9599999785423279,
-                        "HoverTextColorR": 1.0,
+                        "Elements": [
+                            {
+                                "ActionId": "RetryButton",
+                                "BeamHeightScale": 1.2000000476837158,
+                                "BeamWidthScale": 1.2000000476837158,
+                                "BorderColor": [
+                                    0.72,
+                                    0.65,
+                                    0.48,
+                                    0.9
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClickSoundCue": "UI_Click",
+                                "DrawBackgroundBox": false,
+                                "DrawDiamonds": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 0.5699999928474426,
+                                "GlowColor": [
+                                    1.0,
+                                    0.8199999928474426,
+                                    0.3499999940395355,
+                                    0.699999988079071
+                                ],
+                                "HoverBgColor": [
+                                    0.16,
+                                    0.2,
+                                    0.26,
+                                    0.94
+                                ],
+                                "HoverSoundCue": "UI_Hover",
+                                "HoverTexPath": "",
+                                "HoverTextColor": [
+                                    1.0,
+                                    0.9599999785423279,
+                                    0.800000011920929,
+                                    1.0
+                                ],
+                                "Id": "RetryButton",
+                                "NormalBgColor": [
+                                    0.08,
+                                    0.09,
+                                    0.12,
+                                    0.88
+                                ],
+                                "NormalTexPath": "",
+                                "NormalTextColor": [
+                                    0.7200000286102295,
+                                    0.6800000071525574,
+                                    0.6000000238418579,
+                                    0.8999999761581421
+                                ],
+                                "Position": [
+                                    514.1995849609375,
+                                    406.0
+                                ],
+                                "PressedBgColor": [
+                                    0.05,
+                                    0.12,
+                                    0.18,
+                                    0.96
+                                ],
+                                "PressedTexPath": "",
+                                "Size": [
+                                    280.0,
+                                    50.0
+                                ],
+                                "Text": "RETRY",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "TintColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "Type": "Button",
+                                "UseOrnamentalGlow": true,
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
                         "HudVisibilityMode": 0,
-                        "IsVisible": true,
-                        "NormalTex": "",
-                        "NormalTextColorA": 0.8999999761581421,
-                        "NormalTextColorB": 0.6000000238418579,
-                        "NormalTextColorG": 0.6800000071525574,
-                        "NormalTextColorR": 0.7200000286102295,
-                        "PosX": 514.1995849609375,
-                        "PosY": 406.0,
-                        "PressedTex": "",
-                        "SizeX": 280.0,
-                        "SizeY": 50.0,
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "SubmitKeys": [],
-                        "Text": "RETRY",
-                        "TextColorA": 1.0,
-                        "TextColorB": 1.0,
-                        "TextColorG": 1.0,
-                        "TextColorR": 1.0,
-                        "TextOffsetX": 0.0,
-                        "TextOffsetY": 0.0,
-                        "TintA": 1.0,
-                        "TintB": 1.0,
-                        "TintG": 1.0,
-                        "TintR": 1.0,
-                        "UseEldenStyle": true
+                        "Visible": true
                     },
-                    "Type": "UIButtonComponent"
+                    "Type": "UIComponent"
                 },
                 {
                     "Data": {
@@ -6011,51 +6588,100 @@
                 },
                 {
                     "Data": {
-                        "BeamHeightScale": 1.2000000476837158,
-                        "BeamWidthScale": 1.2000000476837158,
-                        "ClickSoundCue": "UI_Click",
-                        "DrawDiamonds": true,
-                        "DrawFallbackBox": false,
-                        "ElementType": 0,
-                        "FontSize": 0.8500000238418579,
-                        "GlowColorA": 0.699999988079071,
-                        "GlowColorB": 0.8500000238418579,
-                        "GlowColorG": 1.0,
-                        "GlowColorR": 0.20000000298023224,
-                        "HoverSoundCue": "UI_Hover",
-                        "HoverTex": "",
-                        "HoverTextColorA": 1.0,
-                        "HoverTextColorB": 0.8500000238418579,
-                        "HoverTextColorG": 1.0,
-                        "HoverTextColorR": 0.20000000298023224,
+                        "Elements": [
+                            {
+                                "ActionId": "PossessPrompt",
+                                "BeamHeightScale": 1.2000000476837158,
+                                "BeamWidthScale": 1.2000000476837158,
+                                "BorderColor": [
+                                    0.72,
+                                    0.65,
+                                    0.48,
+                                    0.9
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClickSoundCue": "UI_Click",
+                                "DrawBackgroundBox": false,
+                                "DrawDiamonds": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 0.8500000238418579,
+                                "GlowColor": [
+                                    0.20000000298023224,
+                                    1.0,
+                                    0.8500000238418579,
+                                    0.699999988079071
+                                ],
+                                "HoverBgColor": [
+                                    0.16,
+                                    0.2,
+                                    0.26,
+                                    0.94
+                                ],
+                                "HoverSoundCue": "UI_Hover",
+                                "HoverTexPath": "",
+                                "HoverTextColor": [
+                                    0.20000000298023224,
+                                    1.0,
+                                    0.8500000238418579,
+                                    1.0
+                                ],
+                                "Id": "PossessPrompt",
+                                "NormalBgColor": [
+                                    0.08,
+                                    0.09,
+                                    0.12,
+                                    0.88
+                                ],
+                                "NormalTexPath": "",
+                                "NormalTextColor": [
+                                    0.20000000298023224,
+                                    1.0,
+                                    0.8500000238418579,
+                                    1.0
+                                ],
+                                "Position": [
+                                    440.0,
+                                    560.0
+                                ],
+                                "PressedBgColor": [
+                                    0.05,
+                                    0.12,
+                                    0.18,
+                                    0.96
+                                ],
+                                "PressedTexPath": "",
+                                "Size": [
+                                    400.0,
+                                    60.0
+                                ],
+                                "Text": "[Q] POSSESS VESSEL",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "TintColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "Type": "Button",
+                                "UseOrnamentalGlow": true,
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
                         "HudVisibilityMode": 0,
-                        "IsVisible": false,
-                        "NormalTex": "",
-                        "NormalTextColorA": 1.0,
-                        "NormalTextColorB": 0.8500000238418579,
-                        "NormalTextColorG": 1.0,
-                        "NormalTextColorR": 0.20000000298023224,
-                        "PosX": 440.0,
-                        "PosY": 560.0,
-                        "PressedTex": "",
-                        "SizeX": 400.0,
-                        "SizeY": 60.0,
-                        "SpriteFontPath": "Resources/Font/Cinzel-Bold.spritefont",
-                        "SubmitKeys": [],
-                        "Text": "[Q] POSSESS VESSEL",
-                        "TextColorA": 1.0,
-                        "TextColorB": 0.8500000238418579,
-                        "TextColorG": 1.0,
-                        "TextColorR": 0.20000000298023224,
-                        "TextOffsetX": 0.0,
-                        "TextOffsetY": 0.0,
-                        "TintA": 1.0,
-                        "TintB": 1.0,
-                        "TintG": 1.0,
-                        "TintR": 1.0,
-                        "UseEldenStyle": true
+                        "Visible": false
                     },
-                    "Type": "UIButtonComponent"
+                    "Type": "UIComponent"
                 },
                 {
                     "Data": {
@@ -6153,10 +6779,12 @@
                 },
                 {
                     "Data": {
+                        "ActivationScope": 0,
                         "BlendDistance": 25.0,
                         "BlendRadius": 80.0,
                         "BlendWeight": 1.0,
                         "IsGlobal": true,
+                        "OverrideGlobal": false,
                         "Priority": 0,
                         "Settings": {
                             "BloomIntensity": 0.7400000095367432,
@@ -6179,6 +6807,7 @@
                             "EnableBloom": true,
                             "EnableChromaticAberration": false,
                             "EnableColorGrading": true,
+                            "EnableFXAA": true,
                             "EnableFilmGrain": false,
                             "EnableFog": true,
                             "EnableLiftGammaGain": true,
@@ -6187,9 +6816,13 @@
                             "EnableSSAO": true,
                             "EnableSharpen": true,
                             "EnableSplitToning": false,
+                            "EnableTAA": false,
                             "EnableVignette": false,
                             "EnableVolumetricFog": true,
                             "EnableWhiteBalance": true,
+                            "FXAAEdgeThreshold": 0.125,
+                            "FXAAEdgeThresholdMin": 0.03999999910593033,
+                            "FXAASubpix": 0.75,
                             "FilmGrainIntensity": 0.029999999329447746,
                             "FogAnisotropy": 0.75,
                             "FogBaseHeight": 65.0,
@@ -6254,6 +6887,8 @@
                             "SharpenStrength": 0.23000000417232513,
                             "SplitBalance": 0.009999999776482582,
                             "SplitScreenPosition": 0.5,
+                            "TAABlendFactor": 0.8799999952316284,
+                            "TAAVarianceClampGamma": 1.149999976158142,
                             "Temperature": 0.0,
                             "Tint": 0.0,
                             "TonemapMode": 3,
@@ -6387,12 +7022,16 @@
                         "MaxChargeTime": 1.0,
                         "MaxMana": 100.0,
                         "MaxStamina": 100.0,
+                        "NonLethalCombat": false,
+                        "NonLethalOutgoing": false,
+                        "OutgoingDamageMultiplier": 1.0,
                         "ParriesRequiredForStagger": 2,
                         "ParryActiveWindow": 0.20000000298023224,
                         "ParryDecayDelay": 8.0,
                         "PartialParryWindow": 0.3199999928474426,
                         "Phase2HealthThresholdPct": 0.5,
                         "Phase2ParriesRequired": 3,
+                        "PracticeAutoHealDelay": 2.0,
                         "PreferredCombatRange": 25.0,
                         "ProjectileSocket": "",
                         "SprintResumeStaminaThreshold": 20.0,
@@ -6464,33 +7103,6 @@
                 },
                 {
                     "Data": {
-                        "Enabled": false,
-                        "GlobalIKWeight": 1.0,
-                        "IKChains": [
-                            {
-                                "Effector": "foot_l",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_l",
-                                "Root": "thigh_l",
-                                "Toe": "ball_l",
-                                "Weight": 1.0
-                            },
-                            {
-                                "Effector": "foot_r",
-                                "HeightOffset": 0.0,
-                                "IsFoot": true,
-                                "Mid": "calf_r",
-                                "Root": "thigh_r",
-                                "Toe": "ball_r",
-                                "Weight": 1.0
-                            }
-                        ]
-                    },
-                    "Type": "ProceduralAnimationComponent"
-                },
-                {
-                    "Data": {
                         "ActiveStanceProfileId": "",
                         "AnimPrefix": "",
                         "Animations": [],
@@ -6498,6 +7110,29 @@
                         "BaseAnimSetPath": "Resources/Data/AnimSets/UEFN_GASP_Base.json",
                         "DefaultBlendDuration": 0.18000000715255737,
                         "EnableRootMotion": true,
+                        "IdleVariant": {
+                            "ActorTimeScale": 1.0,
+                            "ApplyActorTimeScale": false,
+                            "BaseIdleClips": [
+                                "Idle"
+                            ],
+                            "BlendInDuration": 0.44999998807907104,
+                            "BlendOutDuration": 0.5,
+                            "EarlyReturnLeadTime": 0.3799999952316284,
+                            "Enabled": true,
+                            "IdleBreakClips": [
+                                "Stand_Idle_Break_v01",
+                                "Stand_Idle_Break_v02",
+                                "Stand_Idle_Break_v03",
+                                "Stand_Idle_Break_v04",
+                                "Stand_Idle_Break_v05",
+                                "Stand_Idle_Break_v06"
+                            ],
+                            "MaxBaseHoldSeconds": 9.0,
+                            "MaxIdleSpeed": 0.20000000298023224,
+                            "MinBaseHoldSeconds": 4.5,
+                            "RequireLocomotionIdle": true
+                        },
                         "LocomotionDriven": false,
                         "MotionMatchingConfig": {
                             "BlendDuration": 0.18000000715255737,
@@ -6520,6 +7155,30 @@
                             "VelocityChangeTrigger": 1.5
                         },
                         "PoseSourceType": "MotionMatching",
+                        "ProceduralIK": {
+                            "Enabled": false,
+                            "GlobalIKWeight": 1.0,
+                            "IKChains": [
+                                {
+                                    "Effector": "foot_l",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_l",
+                                    "Root": "thigh_l",
+                                    "Toe": "ball_l",
+                                    "Weight": 1.0
+                                },
+                                {
+                                    "Effector": "foot_r",
+                                    "HeightOffset": 0.0,
+                                    "IsFoot": true,
+                                    "Mid": "calf_r",
+                                    "Root": "thigh_r",
+                                    "Toe": "ball_r",
+                                    "Weight": 1.0
+                                }
+                            ]
+                        },
                         "RootBoneName": "root",
                         "RootMotionExtractY": false,
                         "RootMotionMinSpeed": 0.5,
@@ -6535,6 +7194,281 @@
             "IsActive": true,
             "IsVisible": true,
             "Name": "UEFN_Mannequin_Test",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [],
+            "Components": [
+                {
+                    "Data": {
+                        "Position": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "Rotation": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "Scale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "Elements": [
+                            {
+                                "ActionId": "PauseBanner",
+                                "Centered": false,
+                                "Color": [
+                                    0.9599999785423279,
+                                    0.8799999952316284,
+                                    0.6399999856948853,
+                                    1.0
+                                ],
+                                "DrawShadow": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 1.2599999904632568,
+                                "Id": "PauseBanner",
+                                "Position": [
+                                    284.634033203125,
+                                    156.0
+                                ],
+                                "ShadowColor": [
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.85
+                                ],
+                                "Size": [
+                                    710.0,
+                                    129.0
+                                ],
+                                "Text": "P A U S E D",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "Type": "Text",
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
+                        "HudVisibilityMode": 0,
+                        "Visible": true
+                    },
+                    "Type": "UIComponent"
+                }
+            ],
+            "EnableFrustumCulling": false,
+            "IsActive": false,
+            "IsVisible": false,
+            "Name": "PauseBanner",
+            "OwnerID": 0
+        },
+        {
+            "ActorType": 0,
+            "Children": [],
+            "Components": [
+                {
+                    "Data": {
+                        "Position": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "Rotation": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "Scale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ]
+                    },
+                    "Type": "TransformComponent"
+                },
+                {
+                    "Data": {
+                        "Elements": [
+                            {
+                                "ActionId": "ResumeButton",
+                                "BeamHeightScale": 1.2000000476837158,
+                                "BeamWidthScale": 1.2000000476837158,
+                                "BorderColor": [
+                                    0.72,
+                                    0.65,
+                                    0.48,
+                                    0.9
+                                ],
+                                "BorderThickness": 2.0,
+                                "ClickSoundCue": "UI_Click",
+                                "DrawBackgroundBox": false,
+                                "DrawDiamonds": true,
+                                "FontPath": "Resources/Font/Cinzel-Bold.spritefont",
+                                "FontScale": 0.5699999928474426,
+                                "GlowColor": [
+                                    1.0,
+                                    0.8199999928474426,
+                                    0.3499999940395355,
+                                    0.699999988079071
+                                ],
+                                "HoverBgColor": [
+                                    0.16,
+                                    0.2,
+                                    0.26,
+                                    0.94
+                                ],
+                                "HoverSoundCue": "UI_Hover",
+                                "HoverTexPath": "",
+                                "HoverTextColor": [
+                                    1.0,
+                                    0.9599999785423279,
+                                    0.800000011920929,
+                                    1.0
+                                ],
+                                "Id": "ResumeButton",
+                                "NormalBgColor": [
+                                    0.08,
+                                    0.09,
+                                    0.12,
+                                    0.88
+                                ],
+                                "NormalTexPath": "",
+                                "NormalTextColor": [
+                                    0.7200000286102295,
+                                    0.6800000071525574,
+                                    0.6000000238418579,
+                                    0.8999999761581421
+                                ],
+                                "Position": [
+                                    514.1995849609375,
+                                    266.1864318847656
+                                ],
+                                "PressedBgColor": [
+                                    0.05,
+                                    0.12,
+                                    0.18,
+                                    0.96
+                                ],
+                                "PressedTexPath": "",
+                                "Size": [
+                                    280.0,
+                                    50.0
+                                ],
+                                "Text": "RESUME",
+                                "TextOffset": [
+                                    0.0,
+                                    0.0
+                                ],
+                                "TintColor": [
+                                    1.0,
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ],
+                                "Type": "Button",
+                                "UseOrnamentalGlow": true,
+                                "VisibilityMode": 0,
+                                "Visible": true,
+                                "WorldOffset": [
+                                    0.0,
+                                    20.0,
+                                    0.0
+                                ],
+                                "WorldToScreen": false,
+                                "ZOrder": 0
+                            }
+                        ],
+                        "HudVisibilityMode": 0,
+                        "Visible": true
+                    },
+                    "Type": "UIComponent"
+                },
+                {
+                    "Data": {
+                        "Cues": [
+                            {
+                                "AudioAsset": {
+                                    "AssetID": 7989703687295252357,
+                                    "Path": "Resources/Audio/UI_Hover.wav"
+                                },
+                                "Bus": "UISFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "UI_Hover",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.30000001192092896,
+                                "DuckReleaseSpeed": 3.200000047683716,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.25,
+                                "FilePath": "Resources/Audio/UI_Hover.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.019999999552965164,
+                                "PlayOnStart": false,
+                                "Volume": 0.75
+                            },
+                            {
+                                "AudioAsset": {
+                                    "AssetID": 5056456077957854238,
+                                    "Path": "Resources/Audio/UI_Click.wav"
+                                },
+                                "Bus": "UISFX",
+                                "CrossfadeDuration": 1.2000000476837158,
+                                "CueName": "UI_Click",
+                                "DuckAttackSpeed": 28.0,
+                                "DuckEnabled": false,
+                                "DuckHoldDuration": 0.30000001192092896,
+                                "DuckReleaseSpeed": 3.200000047683716,
+                                "DuckTargetBus": "BGM",
+                                "DuckTargetVolume": 0.25,
+                                "FilePath": "Resources/Audio/UI_Click.wav",
+                                "Is3D": false,
+                                "IsLooping": false,
+                                "MaxDistance": 160.0,
+                                "MinDistance": 15.0,
+                                "Pitch": 0.0,
+                                "PitchVariance": 0.009999999776482582,
+                                "PlayOnStart": false,
+                                "Volume": 0.949999988079071
+                            }
+                        ],
+                        "EventCueMap": {
+                            "BlockGuard": "Guard_Block",
+                            "FleshHit": "Hit_Flesh",
+                            "GuardBreak": "Guard_Break",
+                            "HeavyHit": "Hit_Flesh",
+                            "ParryClash": "Clash_Parry"
+                        }
+                    },
+                    "Type": "SoundComponent"
+                }
+            ],
+            "EnableFrustumCulling": false,
+            "IsActive": false,
+            "IsVisible": false,
+            "Name": "ResumeButton",
             "OwnerID": 0
         }
     ]

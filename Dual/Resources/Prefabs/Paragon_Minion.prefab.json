@@ -1,6 +1,6 @@
 {
+    "PrefabAssetID": 1880682108949288617,
     "PrefabVersion": 1,
-    "PrefabAssetID": 0,
     "RootActor": {
         "ActorType": 2,
         "Children": [
@@ -9,7 +9,6 @@
                 "Children": [],
                 "Components": [
                     {
-                        "Type": "DamageDealerComponent",
                         "Data": {
                             "CausesStun": true,
                             "DamageAmount": 10.0,
@@ -17,10 +16,10 @@
                             "HitstopFrames": 3,
                             "IsActive": false,
                             "KnockbackForce": 30.0
-                        }
+                        },
+                        "Type": "DamageDealerComponent"
                     },
                     {
-                        "Type": "TransformComponent",
                         "Data": {
                             "Position": [
                                 0.0,
@@ -34,69 +33,69 @@
                                 1.0
                             ],
                             "Scale": [
-                                0.138,
-                                0.138,
-                                0.138
+                                0.1379999965429306,
+                                0.1379999965429306,
+                                0.1379999965429306
                             ]
-                        }
+                        },
+                        "Type": "TransformComponent"
                     },
                     {
-                        "Type": "CapsuleColliderComponent",
                         "Data": {
                             "ColliderTag": "",
                             "Enabled": true,
-                            "Height": 14.2,
+                            "Height": 14.199999809265137,
                             "IsTrigger": true,
                             "Layer": 32,
                             "Mask": 20,
                             "OffsetX": 0.0,
-                            "OffsetY": -57.15,
-                            "OffsetZ": 5.45,
+                            "OffsetY": -57.150001525878906,
+                            "OffsetZ": 5.449999809265137,
                             "Radius": 2.0,
                             "RotW": 1.0,
                             "RotX": 0.0,
                             "RotY": 0.0,
                             "RotZ": 0.0
-                        }
+                        },
+                        "Type": "CapsuleColliderComponent"
                     },
                     {
-                        "Type": "SocketAttachmentComponent",
                         "Data": {
                             "OwnerTag": "Paragon_Minion",
                             "SocketName": "WeaponSocket"
-                        }
+                        },
+                        "Type": "SocketAttachmentComponent"
                     },
                     {
-                        "Type": "ParticleComponent",
                         "Data": {
                             "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
                             "BaseOffset": [
                                 0.0,
-                                25.0,
-                                0.0
+                                -50.05000305175781,
+                                5.449999809265137
                             ],
                             "HasCustomOffsets": true,
                             "TipOffset": [
                                 0.0,
-                                155.0,
-                                0.0
+                                -64.25,
+                                5.449999809265137
                             ],
                             "Type": "ParticleComponent"
-                        }
+                        },
+                        "Type": "ParticleComponent"
                     }
                 ],
                 "EnableFrustumCulling": true,
                 "IsActive": true,
                 "IsVisible": true,
                 "Name": "Minion_Sword_R",
-                "OwnerID": 4
+                "OwnerID": 26
             },
             {
                 "ActorType": 0,
                 "Children": [],
                 "Components": [
                     {
-                        "Type": "DamageDealerComponent",
                         "Data": {
                             "CausesStun": true,
                             "DamageAmount": 10.0,
@@ -104,10 +103,10 @@
                             "HitstopFrames": 3,
                             "IsActive": false,
                             "KnockbackForce": 30.0
-                        }
+                        },
+                        "Type": "DamageDealerComponent"
                     },
                     {
-                        "Type": "TransformComponent",
                         "Data": {
                             "Position": [
                                 0.0,
@@ -121,62 +120,63 @@
                                 1.0
                             ],
                             "Scale": [
-                                0.138,
-                                0.138,
-                                0.138
+                                0.1379999965429306,
+                                0.1379999965429306,
+                                0.1379999965429306
                             ]
-                        }
+                        },
+                        "Type": "TransformComponent"
                     },
                     {
-                        "Type": "CapsuleColliderComponent",
                         "Data": {
                             "ColliderTag": "",
                             "Enabled": true,
-                            "Height": 14.2,
+                            "Height": 14.199999809265137,
                             "IsTrigger": true,
                             "Layer": 32,
                             "Mask": 20,
                             "OffsetX": 0.0,
-                            "OffsetY": -57.15,
-                            "OffsetZ": 5.45,
+                            "OffsetY": -57.150001525878906,
+                            "OffsetZ": 5.449999809265137,
                             "Radius": 2.0,
                             "RotW": 1.0,
                             "RotX": 0.0,
                             "RotY": 0.0,
                             "RotZ": 0.0
-                        }
+                        },
+                        "Type": "CapsuleColliderComponent"
                     },
                     {
-                        "Type": "SocketAttachmentComponent",
                         "Data": {
                             "OwnerTag": "Paragon_Minion",
                             "SocketName": "WeaponSocket_L"
-                        }
+                        },
+                        "Type": "SocketAttachmentComponent"
                     },
                     {
-                        "Type": "ParticleComponent",
                         "Data": {
                             "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
                             "BaseOffset": [
                                 0.0,
-                                -25.0,
-                                0.0
+                                -50.05000305175781,
+                                5.449999809265137
                             ],
                             "HasCustomOffsets": true,
                             "TipOffset": [
                                 0.0,
-                                -155.0,
-                                0.0
+                                -64.25,
+                                5.449999809265137
                             ],
                             "Type": "ParticleComponent"
-                        }
+                        },
+                        "Type": "ParticleComponent"
                     }
                 ],
                 "EnableFrustumCulling": true,
                 "IsActive": true,
                 "IsVisible": true,
                 "Name": "Minion_Sword_L",
-                "OwnerID": 4
+                "OwnerID": 26
             }
         ],
         "Components": [
@@ -191,31 +191,31 @@
                         0.800000011920929
                     ],
                     "HitFlashDuration": 0.15000000596046448,
+                    "IncomingDamageScale": 1.0,
                     "IsGameplayInvincible": false,
                     "IsInvincible": false,
                     "MaxHealth": 120.0,
-                    "MinHealthFloor": 0.0,
-                    "IncomingDamageScale": 1.0
+                    "MinHealthFloor": 0.0
                 },
                 "Type": "HealthComponent"
             },
             {
                 "Data": {
                     "Position": [
-                        -203.6259765625,
-                        -109.04473114013672,
-                        -1692.1876220703125
+                        0.0,
+                        2.06000018119812,
+                        37.20035934448242
                     ],
                     "Rotation": [
                         0.0,
-                        -0.8971466422080994,
+                        -0.06201685592532158,
                         0.0,
-                        0.44173285365104675
+                        0.9980751276016235
                     ],
                     "Scale": [
-                        0.12,
-                        0.12,
-                        0.12
+                        0.1200001910328865,
+                        0.11999999731779099,
+                        0.1200001910328865
                     ]
                 },
                 "Type": "TransformComponent"
@@ -246,7 +246,7 @@
                                 0.5,
                                 0.5
                             ],
-                            "Height": 1.8,
+                            "Height": 1.7999999523162842,
                             "HumanoidBoneA": "Head",
                             "HumanoidBoneB": "Head",
                             "IsTrigger": true,
@@ -262,7 +262,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 3.6,
+                            "Radius": 3.5999999046325684,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -294,7 +294,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 6.8,
+                            "Radius": 6.800000190734863,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -326,7 +326,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.8,
+                            "Radius": 2.799999952316284,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -358,7 +358,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.2,
+                            "Radius": 2.200000047683716,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -390,7 +390,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.8,
+                            "Radius": 2.799999952316284,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -422,7 +422,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.2,
+                            "Radius": 2.200000047683716,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -454,7 +454,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 3.2,
+                            "Radius": 3.200000047683716,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -486,7 +486,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.6,
+                            "Radius": 2.5999999046325684,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -518,7 +518,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 3.2,
+                            "Radius": 3.200000047683716,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -550,7 +550,7 @@
                                 0.0
                             ],
                             "Mask": 4294967295,
-                            "Radius": 2.6,
+                            "Radius": 2.5999999046325684,
                             "RefMode": "Humanoid",
                             "Shape": "Capsule",
                             "SpanHeightScale": 1.0,
@@ -596,6 +596,8 @@
                     "GroundSnapOffset": 0.5,
                     "IsKinematic": false,
                     "Mass": 220.0,
+                    "MaxStepDownHeight": 2.5,
+                    "MinWalkableSlopeNormalY": 0.44999998807907104,
                     "NeedsInitialSnap": false,
                     "UseGravity": true
                 },
@@ -623,11 +625,12 @@
             {
                 "Data": {
                     "aggroRange": 55.0,
-                    "hasSetSpawnPosition": false,
+                    "aiProfile": 0,
+                    "hasSetSpawnPosition": true,
                     "spawnPosition": [
-                        -203.6259765625,
-                        -109.43873596191406,
-                        -1692.1876220703125
+                        0.0,
+                        0.0,
+                        39.0
                     ]
                 },
                 "Type": "BehaviourTreeComponent"
@@ -641,114 +644,104 @@
             },
             {
                 "Data": {
-                    "Enabled": true,
-                    "GlobalIKWeight": 1.0,
-                    "IKChains": [
-                        {
-                            "Effector": "foot_l",
-                            "HeightOffset": 0.0,
-                            "IsFoot": true,
-                            "Mid": "calf_l",
-                            "Root": "thigh_l",
-                            "Toe": "",
-                            "Weight": 1.0
-                        },
-                        {
-                            "Effector": "foot_r",
-                            "HeightOffset": 0.0,
-                            "IsFoot": true,
-                            "Mid": "calf_r",
-                            "Root": "thigh_r",
-                            "Toe": "",
-                            "Weight": 1.0
-                        }
-                    ]
-                },
-                "Type": "ProceduralAnimationComponent"
-            },
-            {
-                "Data": {
                     "ActivationRange": 160.0,
-                    "AnchorMode": 1,
-                    "Bars": [
+                    "DeactivationRange": 210.0,
+                    "Elements": [
                         {
-                            "AutoBind": true,
-                            "BackgroundTexPath": "",
+                            "BackgroundColor": [
+                                0.07999999821186066,
+                                0.07000000029802322,
+                                0.07000000029802322,
+                                0.8799999952316284
+                            ],
                             "BevelIntensity": 0.8500000238418579,
-                            "BgColorA": 0.8799999952316284,
-                            "BgColorB": 0.07000000029802322,
-                            "BgColorG": 0.07000000029802322,
-                            "BgColorR": 0.07999999821186066,
-                            "BorderColorA": 0.0,
-                            "BorderColorB": 1.0,
-                            "BorderColorG": 1.0,
-                            "BorderColorR": 1.0,
-                            "BorderTexPath": "",
+                            "BgTexPath": "",
+                            "BindingKey": "Health",
+                            "BorderColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                0.0
+                            ],
+                            "BorderThickness": 2.0,
                             "ClipTexture": true,
-                            "CurrentValue": 100.0,
-                            "CustomSyncKey": "",
+                            "CurrentValue": 120.0,
                             "DamageDisplayDuration": 1.7999999523162842,
-                            "FillColorA": 1.0,
-                            "FillColorB": 0.10999999940395355,
-                            "FillColorG": 0.10999999940395355,
-                            "FillColorR": 0.6800000071525574,
+                            "FillColor": [
+                                0.6800000071525574,
+                                0.10999999940395355,
+                                0.10999999940395355,
+                                1.0
+                            ],
                             "FillEndPoint": 1.0,
                             "FillRightToLeft": false,
                             "FillStartPoint": 0.0,
                             "FillTexMatchesFrame": true,
                             "FillTexPath": "",
-                            "FontSize": 0.800000011920929,
-                            "GaugeType": 0,
-                            "LabelColorA": 1.0,
-                            "LabelColorB": 1.0,
-                            "LabelColorG": 1.0,
-                            "LabelColorR": 1.0,
-                            "LowColorA": 1.0,
-                            "LowColorB": 0.04282008111476898,
-                            "LowColorG": 0.04282008111476898,
-                            "LowColorR": 0.4852941036224365,
+                            "FontPath": "",
+                            "FontScale": 0.800000011920929,
+                            "FrameTexPath": "",
+                            "Id": "HP",
+                            "LabelColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "LagColor": [
+                                0.949999988079071,
+                                0.7599999904632568,
+                                0.25999999046325684,
+                                0.949999988079071
+                            ],
+                            "LagDelay": 0.44999998807907104,
+                            "LagSpeed": 4.0,
+                            "LowColor": [
+                                0.4852941036224365,
+                                0.04282008111476898,
+                                0.04282008111476898,
+                                1.0
+                            ],
                             "LowThreshold": 0.25,
-                            "MaxValue": 100.0,
+                            "MaxValue": 120.0,
                             "MeniscusGlow": 0.6499999761581421,
-                            "Name": "HP",
-                            "OffsetX": -55.0,
-                            "OffsetY": 0.0,
+                            "Position": [
+                                -55.0,
+                                0.0
+                            ],
                             "ShowDamageNumbers": false,
                             "ShowDamageTrail": true,
                             "ShowLabel": false,
-                            "ShowValue": false,
-                            "SizeX": 110.0,
-                            "SizeY": 8.0,
-                            "SpriteFontPath": "",
-                            "TextOffsetX": 0.0,
-                            "TextOffsetY": 0.0,
-                            "TrailColorA": 0.949999988079071,
-                            "TrailColorB": 0.25999999046325684,
-                            "TrailColorG": 0.7599999904632568,
-                            "TrailColorR": 0.949999988079071,
-                            "TrailDrainSpeed": 4.0,
-                            "TrailHoldDelay": 0.44999998807907104,
-                            "UseEldenRingShader": true,
-                            "UseProceduralFrame": true
+                            "ShowNumericLabel": false,
+                            "Size": [
+                                110.0,
+                                8.0
+                            ],
+                            "SmoothSpeed": 14.0,
+                            "TextOffset": [
+                                0.0,
+                                0.0
+                            ],
+                            "Type": "Gauge",
+                            "UseBevelShader": true,
+                            "UseProceduralFrame": true,
+                            "VisibilityMode": 0,
+                            "Visible": true,
+                            "WorldOffset": [
+                                0.0,
+                                2.5,
+                                0.0
+                            ],
+                            "WorldToScreen": true,
+                            "ZOrder": 0
                         }
                     ],
-                    "DeactivationRange": 210.0,
-                    "IsVisible": true,
+                    "HudVisibilityMode": 0,
                     "RangeTargetActorID": 0,
-                    "ScreenPosX": 50.0,
-                    "ScreenPosY": 600.0,
                     "UseRangeActivation": true,
-                    "VisibilityMode": 0,
-                    "WorldOffsetX": 0.0,
-                    "WorldOffsetY": 2.5,
-                    "WorldOffsetZ": 0.0,
-                    "WorldOffset": [
-                        0.0,
-                        21.0,
-                        0.0
-                    ]
+                    "Visible": true
                 },
-                "Type": "GaugeComponent"
+                "Type": "UIComponent"
             },
             {
                 "Data": {
@@ -766,6 +759,7 @@
                     "HasBeenSeenByPlayer": false,
                     "HasGuardCapability": false,
                     "HasMultiParryStagger": false,
+                    "LockMovementOnZeroStamina": true,
                     "ManaRecoveryRate": 15.0,
                     "ManaRegenDelay": 0.5,
                     "MaxAirJumps": 0,
@@ -773,14 +767,19 @@
                     "MaxChargeTime": 1.0,
                     "MaxMana": 100.0,
                     "MaxStamina": 100.0,
+                    "NonLethalCombat": false,
+                    "NonLethalOutgoing": false,
+                    "OutgoingDamageMultiplier": 1.0,
                     "ParriesRequiredForStagger": 2,
                     "ParryActiveWindow": 0.20000000298023224,
                     "ParryDecayDelay": 8.0,
                     "PartialParryWindow": 0.3199999928474426,
                     "Phase2HealthThresholdPct": 0.5,
                     "Phase2ParriesRequired": 3,
+                    "PracticeAutoHealDelay": 2.0,
                     "PreferredCombatRange": 18.0,
                     "ProjectileSocket": "",
+                    "SprintResumeStaminaThreshold": 20.0,
                     "SprintStaminaDrainPerSec": 10.0,
                     "StaminaRecoveryRate": 40.0,
                     "UseMana": false,
@@ -1082,7 +1081,7 @@
                     "IsTargetable": true,
                     "LockOnOffset": [
                         0.0,
-                        18.0,
+                        10.0,
                         0.0
                     ],
                     "MaxTrackingRange": 600.0,
@@ -1122,6 +1121,30 @@
                     "EnableRootMotion": true,
                     "LocomotionDriven": true,
                     "PoseSourceType": "Directional",
+                    "ProceduralIK": {
+                        "Enabled": true,
+                        "GlobalIKWeight": 1.0,
+                        "IKChains": [
+                            {
+                                "Effector": "foot_l",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_l",
+                                "Root": "thigh_l",
+                                "Toe": "",
+                                "Weight": 1.0
+                            },
+                            {
+                                "Effector": "foot_r",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_r",
+                                "Root": "thigh_r",
+                                "Toe": "",
+                                "Weight": 1.0
+                            }
+                        ]
+                    },
                     "RootBoneName": "root",
                     "RootMotionExtractY": false,
                     "RootMotionMinSpeed": 0.5,

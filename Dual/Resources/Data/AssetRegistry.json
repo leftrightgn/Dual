@@ -111,6 +111,11 @@
       "VirtualPath": "Resources/Data/AnimSets/UEFN_GASP_MotionDB.json"
     },
     {
+      "AssetID": 7490023151526364435,
+      "Type": "AnimSet",
+      "VirtualPath": "Resources/Data/AnimSets/UEFN_IdleShowcase.json"
+    },
+    {
       "AssetID": 6227533011547217368,
       "Type": "SoundBank",
       "VirtualPath": "Resources/Data/Audio/BGM_Default.soundbank.json"
@@ -161,9 +166,9 @@
       "VirtualPath": "Resources/Data/Combat/Minion_Combat.json"
     },
     {
-      "AssetID": 8460969074255543392,
+      "AssetID": 9174200525889851009,
       "Type": "Foliage",
-      "VirtualPath": "Resources/Data/FoliageData.json"
+      "VirtualPath": "Resources/Data/FoliageData.bin"
     },
     {
       "AssetID": 2098047540478452006,
@@ -204,6 +209,11 @@
       "AssetID": 1486373810083358488,
       "Type": "Scene",
       "VirtualPath": "Resources/Data/TitleScene.json"
+    },
+    {
+      "AssetID": 7935998110738275155,
+      "Type": "Foliage",
+      "VirtualPath": "Resources/Data/TitleSceneFoliageData.bin"
     },
     {
       "AssetID": 1692577649901356182,
@@ -1776,9 +1786,24 @@
       "VirtualPath": "Resources/Models/training/summon_statue.sdkmesh"
     },
     {
+      "AssetID": 776650396151463202,
+      "Type": "Texture",
+      "VirtualPath": "Resources/Models/training/whitespace_black.dds"
+    },
+    {
       "AssetID": 1794962200375630792,
       "Type": "Texture",
       "VirtualPath": "Resources/Models/training/whitespace_blue.dds"
+    },
+    {
+      "AssetID": 5412342712141206543,
+      "Type": "Collider",
+      "VirtualPath": "Resources/Models/training/whitespace_ceiling.obj"
+    },
+    {
+      "AssetID": 814342946402457531,
+      "Type": "SkinnedMesh",
+      "VirtualPath": "Resources/Models/training/whitespace_ceiling.sdkmesh"
     },
     {
       "AssetID": 5321804492844786778,
@@ -3126,9 +3151,19 @@
       "VirtualPath": "Resources/Shaders/CustomSkinned_VS.cso"
     },
     {
+      "AssetID": 4506437967144483150,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/EnergyRibbon_PS.cso"
+    },
+    {
       "AssetID": 2488369485196593555,
       "Type": "Shader",
       "VirtualPath": "Resources/Shaders/Foliage_PS.cso"
+    },
+    {
+      "AssetID": 1872370229770343249,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/Foliage_Shadow_VS.cso"
     },
     {
       "AssetID": 4050186681314498261,
@@ -3139,6 +3174,21 @@
       "AssetID": 6666457170213718474,
       "Type": "Shader",
       "VirtualPath": "Resources/Shaders/GaugeUI_PS.cso"
+    },
+    {
+      "AssetID": 6493348599288691720,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/GrassCull_CS.cso"
+    },
+    {
+      "AssetID": 1804520023857053811,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/GrassPlace_CS.cso"
+    },
+    {
+      "AssetID": 8756947915038521805,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/GrassTrailUpdate_CS.cso"
     },
     {
       "AssetID": 1371415073156553432,
@@ -3221,6 +3271,11 @@
       "VirtualPath": "Resources/Shaders/PostProcess_Bloom_PS.cso"
     },
     {
+      "AssetID": 5539313194786026653,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/PostProcess_TAA_PS.cso"
+    },
+    {
       "AssetID": 4659284246833079618,
       "Type": "Shader",
       "VirtualPath": "Resources/Shaders/PostProcess_Uber_PS.cso"
@@ -3276,6 +3331,11 @@
       "VirtualPath": "Resources/Shaders/WeaponTrail_VS.cso"
     },
     {
+      "AssetID": 3705981557046354844,
+      "Type": "Shader",
+      "VirtualPath": "Resources/Shaders/WindFieldUpdate_CS.cso"
+    },
+    {
       "AssetID": 2110572714657579509,
       "Type": "Texture",
       "VirtualPath": "Resources/Textures/bar.dds"
@@ -3309,11 +3369,6 @@
       "AssetID": 8880828790148041739,
       "Type": "Texture",
       "VirtualPath": "Resources/Textures/dirt01d.dds"
-    },
-    {
-      "AssetID": 632679019397441078,
-      "Type": "Texture",
-      "VirtualPath": "Resources/Textures/download (1).jpg"
     },
     {
       "AssetID": 1575602669289156239,

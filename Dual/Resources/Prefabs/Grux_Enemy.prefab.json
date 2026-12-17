@@ -1,6 +1,6 @@
 {
-    "PrefabVersion": 1,
     "PrefabAssetID": 0,
+    "PrefabVersion": 1,
     "RootActor": {
         "ActorType": 2,
         "Children": [
@@ -9,7 +9,6 @@
                 "Children": [],
                 "Components": [
                     {
-                        "Type": "DamageDealerComponent",
                         "Data": {
                             "CausesStun": true,
                             "DamageAmount": 20.0,
@@ -17,10 +16,10 @@
                             "HitstopFrames": 5,
                             "IsActive": false,
                             "KnockbackForce": 60.0
-                        }
+                        },
+                        "Type": "DamageDealerComponent"
                     },
                     {
-                        "Type": "TransformComponent",
                         "Data": {
                             "Position": [
                                 0.0,
@@ -38,10 +37,10 @@
                                 0.138,
                                 0.138
                             ]
-                        }
+                        },
+                        "Type": "TransformComponent"
                     },
                     {
-                        "Type": "CapsuleColliderComponent",
                         "Data": {
                             "ColliderTag": "",
                             "Enabled": true,
@@ -57,17 +56,17 @@
                             "RotX": 0.0,
                             "RotY": 0.0,
                             "RotZ": 0.0
-                        }
+                        },
+                        "Type": "CapsuleColliderComponent"
                     },
                     {
-                        "Type": "SocketAttachmentComponent",
                         "Data": {
                             "OwnerTag": "Enemy",
                             "SocketName": "WeaponSocket"
-                        }
+                        },
+                        "Type": "SocketAttachmentComponent"
                     },
                     {
-                        "Type": "ParticleComponent",
                         "Data": {
                             "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
                             "BaseOffset": [
@@ -82,7 +81,8 @@
                                 0.0
                             ],
                             "Type": "ParticleComponent"
-                        }
+                        },
+                        "Type": "ParticleComponent"
                     }
                 ],
                 "EnableFrustumCulling": true,
@@ -96,7 +96,6 @@
                 "Children": [],
                 "Components": [
                     {
-                        "Type": "DamageDealerComponent",
                         "Data": {
                             "CausesStun": true,
                             "DamageAmount": 20.0,
@@ -104,10 +103,10 @@
                             "HitstopFrames": 5,
                             "IsActive": false,
                             "KnockbackForce": 60.0
-                        }
+                        },
+                        "Type": "DamageDealerComponent"
                     },
                     {
-                        "Type": "TransformComponent",
                         "Data": {
                             "Position": [
                                 0.0,
@@ -125,10 +124,10 @@
                                 0.138,
                                 0.138
                             ]
-                        }
+                        },
+                        "Type": "TransformComponent"
                     },
                     {
-                        "Type": "CapsuleColliderComponent",
                         "Data": {
                             "ColliderTag": "",
                             "Enabled": true,
@@ -144,17 +143,17 @@
                             "RotX": 0.0,
                             "RotY": 0.0,
                             "RotZ": 0.0
-                        }
+                        },
+                        "Type": "CapsuleColliderComponent"
                     },
                     {
-                        "Type": "SocketAttachmentComponent",
                         "Data": {
                             "OwnerTag": "Enemy",
                             "SocketName": "WeaponSocket_L"
-                        }
+                        },
+                        "Type": "SocketAttachmentComponent"
                     },
                     {
-                        "Type": "ParticleComponent",
                         "Data": {
                             "AssetPath": "Resources/Data/VFX/BloodflameSlashTrail.json",
                             "BaseOffset": [
@@ -169,7 +168,8 @@
                                 0.0
                             ],
                             "Type": "ParticleComponent"
-                        }
+                        },
+                        "Type": "ParticleComponent"
                     }
                 ],
                 "EnableFrustumCulling": true,
@@ -639,109 +639,104 @@
             },
             {
                 "Data": {
-                    "Enabled": true,
-                    "GlobalIKWeight": 1.0,
-                    "IKChains": [
-                        {
-                            "Effector": "foot_l",
-                            "HeightOffset": 0.0,
-                            "IsFoot": true,
-                            "Mid": "calf_l",
-                            "Root": "thigh_l",
-                            "Toe": "",
-                            "Weight": 1.0
-                        },
-                        {
-                            "Effector": "foot_r",
-                            "HeightOffset": 0.0,
-                            "IsFoot": true,
-                            "Mid": "calf_r",
-                            "Root": "thigh_r",
-                            "Toe": "",
-                            "Weight": 1.0
-                        }
-                    ]
-                },
-                "Type": "ProceduralAnimationComponent"
-            },
-            {
-                "Data": {
                     "ActivationRange": 150.0,
-                    "AnchorMode": 0,
-                    "Bars": [
+                    "DeactivationRange": 160.0,
+                    "Elements": [
                         {
-                            "AutoBind": true,
-                            "BackgroundTexPath": "",
+                            "BackgroundColor": [
+                                0.07999999821186066,
+                                0.07000000029802322,
+                                0.07000000029802322,
+                                0.8799999952316284
+                            ],
                             "BevelIntensity": 0.8500000238418579,
-                            "BgColorA": 0.8799999952316284,
-                            "BgColorB": 0.07000000029802322,
-                            "BgColorG": 0.07000000029802322,
-                            "BgColorR": 0.07999999821186066,
-                            "BorderColorA": 0.0,
-                            "BorderColorB": 1.0,
-                            "BorderColorG": 1.0,
-                            "BorderColorR": 1.0,
-                            "BorderTexPath": "",
+                            "BgTexPath": "",
+                            "BindingKey": "Health",
+                            "BorderColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                0.0
+                            ],
+                            "BorderThickness": 2.0,
                             "ClipTexture": true,
                             "CurrentValue": 100.0,
-                            "CustomSyncKey": "",
                             "DamageDisplayDuration": 1.7999999523162842,
-                            "FillColorA": 1.0,
-                            "FillColorB": 0.10999999940395355,
-                            "FillColorG": 0.10999999940395355,
-                            "FillColorR": 0.6800000071525574,
+                            "FillColor": [
+                                0.6800000071525574,
+                                0.10999999940395355,
+                                0.10999999940395355,
+                                1.0
+                            ],
                             "FillEndPoint": 1.0,
                             "FillRightToLeft": false,
                             "FillStartPoint": 0.0,
                             "FillTexMatchesFrame": true,
                             "FillTexPath": "",
-                            "FontSize": 0.800000011920929,
-                            "GaugeType": 0,
-                            "LabelColorA": 1.0,
-                            "LabelColorB": 1.0,
-                            "LabelColorG": 1.0,
-                            "LabelColorR": 1.0,
-                            "LowColorA": 1.0,
-                            "LowColorB": 0.04282008111476898,
-                            "LowColorG": 0.04282008111476898,
-                            "LowColorR": 0.4852941036224365,
+                            "FontPath": "",
+                            "FontScale": 0.800000011920929,
+                            "FrameTexPath": "",
+                            "Id": "HP",
+                            "LabelColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "LagColor": [
+                                0.949999988079071,
+                                0.7599999904632568,
+                                0.25999999046325684,
+                                0.949999988079071
+                            ],
+                            "LagDelay": 0.44999998807907104,
+                            "LagSpeed": 4.0,
+                            "LowColor": [
+                                0.4852941036224365,
+                                0.04282008111476898,
+                                0.04282008111476898,
+                                1.0
+                            ],
                             "LowThreshold": 0.25,
                             "MaxValue": 100.0,
                             "MeniscusGlow": 0.6499999761581421,
-                            "Name": "HP",
-                            "OffsetX": 253.0,
-                            "OffsetY": 81.0,
+                            "Position": [
+                                303.0,
+                                681.0
+                            ],
                             "ShowDamageNumbers": false,
                             "ShowDamageTrail": true,
                             "ShowLabel": false,
-                            "ShowValue": false,
-                            "SizeX": 704.0,
-                            "SizeY": 20.0,
-                            "SpriteFontPath": "",
-                            "TextOffsetX": 0.0,
-                            "TextOffsetY": 0.0,
-                            "TrailColorA": 0.949999988079071,
-                            "TrailColorB": 0.25999999046325684,
-                            "TrailColorG": 0.7599999904632568,
-                            "TrailColorR": 0.949999988079071,
-                            "TrailDrainSpeed": 4.0,
-                            "TrailHoldDelay": 0.44999998807907104,
-                            "UseEldenRingShader": true,
-                            "UseProceduralFrame": true
+                            "ShowNumericLabel": false,
+                            "Size": [
+                                704.0,
+                                20.0
+                            ],
+                            "SmoothSpeed": 14.0,
+                            "TextOffset": [
+                                0.0,
+                                0.0
+                            ],
+                            "Type": "Gauge",
+                            "UseBevelShader": true,
+                            "UseProceduralFrame": true,
+                            "VisibilityMode": 0,
+                            "Visible": true,
+                            "WorldOffset": [
+                                0.0,
+                                2.5,
+                                0.0
+                            ],
+                            "WorldToScreen": false,
+                            "ZOrder": 0
                         }
                     ],
-                    "DeactivationRange": 160.0,
-                    "IsVisible": true,
+                    "HudVisibilityMode": 0,
                     "RangeTargetActorID": 0,
-                    "ScreenPosX": 50.0,
-                    "ScreenPosY": 600.0,
                     "UseRangeActivation": true,
-                    "VisibilityMode": 0,
-                    "WorldOffsetX": 0.0,
-                    "WorldOffsetY": 2.5,
-                    "WorldOffsetZ": 0.0
+                    "Visible": true
                 },
-                "Type": "GaugeComponent"
+                "Type": "UIComponent"
             },
             {
                 "Data": {
@@ -818,10 +813,10 @@
                     "HasTriggered": false,
                     "IntroAnimName": "Intro",
                     "LockOnDistance": 45.0,
+                    "LoopIntroAnim": false,
                     "MaxDuration": 8.5,
                     "TriggerDistance": 195.0,
-                    "TriggerVictoryOnDeath": true,
-                    "LoopIntroAnim": false
+                    "TriggerVictoryOnDeath": true
                 },
                 "Type": "EncounterTriggerComponent"
             },
@@ -1135,6 +1130,30 @@
                     "EnableRootMotion": true,
                     "LocomotionDriven": true,
                     "PoseSourceType": "Directional",
+                    "ProceduralIK": {
+                        "Enabled": true,
+                        "GlobalIKWeight": 1.0,
+                        "IKChains": [
+                            {
+                                "Effector": "foot_l",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_l",
+                                "Root": "thigh_l",
+                                "Toe": "",
+                                "Weight": 1.0
+                            },
+                            {
+                                "Effector": "foot_r",
+                                "HeightOffset": 0.0,
+                                "IsFoot": true,
+                                "Mid": "calf_r",
+                                "Root": "thigh_r",
+                                "Toe": "",
+                                "Weight": 1.0
+                            }
+                        ]
+                    },
                     "RootBoneName": "root",
                     "RootMotionExtractY": false,
                     "RootMotionMinSpeed": 0.5,
